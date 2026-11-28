@@ -279,6 +279,8 @@ needed only if 2048 molecules are wanted.
 - **Form I.** The truth's Δ⋆(L) for each content and cell shape (MBX). Each rung's predicted slope and, for the pinned
   rungs, its level: the dagger's from the induced share of the cluster dipole, the C rung's from the matched response.
 - **Form II.** The L₀ law per rung: M_∞ flat; pinned rungs on the analytic floor ∝ L₀⁻³; MACE-LES ∝ L₀⁻¹.
+  *(Read since: M_∞ carries its training cell, tied to L₀ (jobs 1, 16); E4's model follows the cell (job 16); MACE-LES,
+  its LES cutoff's tail added back, follows the cell within ±0.001 (job 16.6). No 1/L₀ term shows in bulk water.)*
 - **ε_∞.**
   - The truth's comes from MBX on the 128 and 512 frames.
   - The C rung's is predicted within a few per cent: the response is matched and self-consistent.
@@ -690,6 +692,12 @@ code is still open: CP2K, GPAW, VASP or QE.
        K16.6.4 (job 17's slabs are not) are predicted to hold.*
        - *If they do, the plan's Form II row for MACE-LES (∝ 1/L₀) and job 15 §10's reading are revised: its bulk size
          dependence is its implementation's cutoff.*
+     - *Job 16.6 read 28 Nov (`e4-job16.6-results.md`): all four hold. With LES's cutoff tail added back, MACE-LES's bias
+       is flat within ±0.001 from 64 to 1024 molecules at both L₀. Its drift in jobs 15 and 16.5 was its implementation's
+       cutoff (dl = 2 Å), quadratic in its charges.*
+       - *§4's Form II row is revised for MACE-LES: it follows the cell, as E4's model does. Form II separates the cutoff
+         models (M_inf, plain MACE), not MACE-LES. Its weakness is where nothing screens: job 17's vacuum, its missing
+         response, job 18's extrapolation.*
      - *Job 16 registered 26 Nov (`e4-job16-preregistration.md`, v0.0.41; Vadic's go, with the cell test at 256 too).*
        - *Form II at L₀ = 128: M_inf, the dagger and E4's model, the same atoms as at 64 (K16.1: M_inf carries its
          training cell's long-range energy, the step reversed; K16.2–K16.3: E4's model follows the cell).*

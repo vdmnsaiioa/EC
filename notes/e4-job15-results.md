@@ -240,6 +240,13 @@ forces equal its continued control's (1.127 D, 0.210).*
 
 ## 10. Beside: MACE-LES's far field drifts with the cell, as its charges squared
 
+> **Corrected 28 Nov (`e4-job16.6-results.md`).** The drift is LES's k-space cutoff, not its free charges.
+> - LES's Ewald sums its Gaussian charges in reciprocal space alone, to |k| = π / Å. What it leaves out (0.05–0.07 kcal/mol
+>   per molecule) changes with the cell's k lattice by up to 0.008.
+> - With it added back, MACE-LES's bias is flat within ±0.001 from 64 to 1024 molecules.
+> - The c² law below is the tail's (it goes as the charges squared). The 1/L ratio was the k lattices' coincidence; at
+>   512 and 1024 molecules the bias turns back (job 16.5).
+
 The mean energy error per molecule (the model less MB-pol, kcal/mol) on the test frames: 30, 15 and 8 frames at 64, 128
 and 256 molecules. Not registered.
 
@@ -286,7 +293,8 @@ and 256 molecules. Not registered.
   (0.91–0.95).
 - **Its forces are half ours** (0.20–0.22 against E4's model's 0.444 and the best learned charges' 0.502). Its energy
   drifts with the cell nearly as much as the cutoff model's (§10). At the training size the classes do not separate;
-  by size they do: the dagger follows the cell, MACE-LES does not.
+  by size they do: the dagger follows the cell, MACE-LES does not. *(Corrected 28 Nov: that drift is LES's k-space
+  cutoff; with its tail added back MACE-LES follows the cell too, `e4-job16.6-results.md`.)*
 
 ## 12. Next, after arm E (proposed, not registered)
 

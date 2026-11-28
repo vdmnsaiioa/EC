@@ -2911,3 +2911,28 @@ python scripts/e4_job16_6.py read
 - a replica's invariance, a translation's, and the tail as the difference of two dl;
 - against les 0.2.0's own Ewald, numpy and torch (skipped without les);
 - K16.6.1–K16.6.4 on constructed models, and their edges.
+
+## v0.0.46, 28 Nov — job 16.6 read: MACE-LES's size dependence is LES's k-space cutoff (`notes/e4-job16.6-results.md`)
+
+Job 16.6 ran on Niflheim in a minute, without training: the tail of LES's reciprocal sum beyond |k| = π / Å, from each
+of job 16.5's four MACE-LES models' own latent charges, on every frame of 64–1024 molecules and on job 17's slabs.
+
+| | band | read | verdict | predicted |
+|---|---|---|---|---|
+| K16.6.1 | c₆₄(1024) − c₆₄(256) within ±0.0015 | +0.0011 (b: +0.0048) | holds | holds |
+| K16.6.2 | c₆₄'s drift to 256 at most half of b's | −0.0001 against −0.0079 | holds | holds |
+| K16.6.3 | c₁₂₈ − c₆₄ within ±0.0015 of the trained tails' difference (+0.0114) | +0.0110 to +0.0124 | holds | holds |
+| K16.6.4 | the slabs' tail change at most 10 % of MB-pol's | 4.5–5.5 % | holds | holds |
+
+- **The tail is 0.053–0.069 kcal/mol per molecule.** Up to 0.008 of it follows each cell's k lattice: +0.0050 / +0.0078
+  / +0.0020 / +0.0041 at 128 / 256 / 512 / 1024 against 64. It goes as the charges squared (1.12–1.14 between the two
+  L₀'s models, whose dipoles differ 1.05–1.07).
+- **With the tail added back, MACE-LES's bias is flat** within ±0.0007 (L₀ = 64) and ±0.0010 (L₀ = 128), from 64 to
+  1024 molecules.
+- **Revised:**
+  - job 15 §10 (the drift is the cutoff, not the free charges);
+  - job 16.5's K16.5.1–K16.5.2 (they read the tail);
+  - the plan's Form II row: MACE-LES follows the cell, as E4's model does. Form II separates the cutoff models.
+- **Job 17's K17.8 stands** with the tail added (seed 1: 0.320 → 0.358 at 9 Å). Its clusters are open frames, summed
+  directly by LES, without a cutoff.
+- **LES's default dl = 2 Å is coarse for water at σ = 1 Å.** dl = 1 Å takes the tail to about 10⁻⁹.

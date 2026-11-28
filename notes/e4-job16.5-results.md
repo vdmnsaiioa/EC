@@ -79,6 +79,11 @@ on the k lattice of each cell. It gives the shift of a model trained at 64 molec
 
 ## 5. What it means, if job 16.6 confirms it
 
+> **Job 16.6 confirms it (`e4-job16.6-results.md`):** all four of its readings hold.
+> - With the tail its own charges leave out added back, MACE-LES's bias is flat from 64 to 1024 molecules, within
+>   ±0.0007 at L₀ = 64 and ±0.0010 at 128.
+> - The training size's shift is the tail each model absorbed.
+
 - **MACE-LES's bulk size dependence would be its implementation's cutoff, not its class.** The plan's Form II row
   (MACE-LES ∝ 1/L₀) and job 15 §10's reading ("in LES's own term, consistent with 1/L") would both be revised. The
   paper could not claim a Form II difference against MACE-LES from these runs.
