@@ -2980,3 +2980,47 @@ MACE and MACE-LES ran and were read (`notes/e4-job18-preregistration.md` §12):
 - **The isolated monomers match the first read's implication** to 0.1 %: −0.9621 and −1.3401 kcal/mol for the default,
   +0.0716 for the one model predicted with the other sign. They spread by 10⁻¹¹ over the 1400 rigid molecules.
 - **An isolated MACE-LES water carries 0.018–0.034 e of net latent charge.**
+
+## v0.0.47 → v0.0.48, 28 Nov — job 19, stage 0: the fair comparison's dry run (`notes/e4-job19-plan.md`)
+
+**Why.** Jobs 17 and 18 pin MB-pol's site charges and C₆ and read against MB-pol, whose long range lies inside our
+model's form. Job 19's truth is ωB97M-V/def2-TZVPPD (density fitted, VV10 included) on gas-phase clusters. Our model's
+pins and response come from the monomer, far probes and small clusters at that level. Five arms train on the same
+energies and forces: MACE-LES, MACE-LES with a dipole loss, PolarMACE, our model, our learned charges.
+
+**What is added:**
+
+- **`scripts/e4_job19.py dryrun`:** one of each calculation the job needs, on the real structures, with PySCF (CPU) or
+  gpu4pyscf (GPU):
+  - the monomer: energy, gradient with and without the grids' response, dipole, finite-field polarisability;
+  - two monomers 10 Å apart;
+  - a 6-molecule training cluster: energy, gradient, polarisability;
+  - job 18's first test cluster of 16, 32 and 64 molecules, and job 17's 16 + 16 pair at 12 Å: energies.
+
+  - VV10's grid (level 1, `--nlc_level`) checked against level 3 on a hydrogen-bonded pair.
+
+  The calculations run smallest first, each written as started before it runs. Each records its wall time, the
+  process's peak memory (and the GPU pool's), its grids' points, one VV10 evaluation's time (CPU), the estimated size of
+  the density-fitting tensors, and a failure without stopping the rest, in `results/e4_job19/dryrun_<backend>.json`.
+- **`baselines/mace/train_dipole.py`:** MACE-LES with its latent charges' dipole as an output and
+  `--loss=energy_forces_dipole`, through mace-torch's own training loop.
+- **`run_e4_job19_dry_{cpu,gpu,mace}.sbatch`** (not in the repository).
+
+**Checked here** (def2-SVP, toy clusters):
+
+- PySCF 2.15's ωB97M-V includes VV10 (0.043 hartree in a monomer).
+- The gradient matches finite differences to 5 × 10⁻⁶ hartree/bohr, the grids' response.
+- **VV10 dominates the CPU's SCF** (87 s an evaluation for 18 atoms on two threads, against 3 s for the rest).
+  - Its grid at level 1 takes a tenth of the time of PySCF's default, level 3.
+  - It changes two molecules' interaction by 10⁻⁶ kcal/mol at 10 Å and 1.2 × 10⁻⁴ at 3.45 Å.
+- **PySCF's density-fitting tensors** are 162 GB at 32 molecules and 1.3 TB at 64 (dense, two for the range
+  separation). The CPU run stops at 32.
+- PolarMACE (graph_longrange 0.4.4) and MACE-LES with dipoles train on open clusters, stage two included.
+
+**Tests:** `tests/test_job19.py`, 4 tests:
+
+- the structures from job 18's and job 17's files, VV10's check pair, and their order;
+- the density-fitting estimate;
+- the monomer's calculation in def2-SVP.
+
+Nothing is registered.

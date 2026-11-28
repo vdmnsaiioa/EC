@@ -1,0 +1,112 @@
+# E4, job 19: the fair comparison, against a reference our model cannot represent — plan
+
+*28 Nov 2026. Not a pre-registration: the design, and stage 0, the dry run that measures what the reference costs at the
+real sizes before anything is registered. Vadic's go of 28 Nov: the fair comparison before the hybrid arm; hybrid DFT on
+clusters; PolarMACE added; PySCF.*
+
+## 1. Why
+
+Jobs 17 and 18 test our model against MB-pol with MB-pol's own site charges and C₆ pinned, and MB-pol's long range (point
+charges and a polarisable model) lies inside our model's function space. Our model's 0.6 % in job 17 is then largely
+built in (`e4-job17-results.md`). What does not depend on it — MACE-LES's class, the learned charges' sum rule — stands.
+Job 19 removes the circularity:
+
+- **The truth is ωB97M-V/def2-TZVPPD.** It has charge penetration, every multipole, anisotropic and non-linear
+  polarisation, and nonlocal (VV10) dispersion. None of them is exactly in our model's form.
+- **Our model's long range is matched only on small calculations at that level:**
+  - the monomer's charges, fitted to its multipoles or electrostatic potential;
+  - its polarisability, by finite fields;
+  - C₆ from the VV10 energy of two monomers at long range;
+  - the read-out on far probes (a core of 3–5 molecules and one more) and, calibrated, on 60 small clusters' response.
+  Nothing is fitted to the test structures, and nothing comes from MB-pol.
+- **Every model trains on the same reference energies and forces of job 18's clusters of 1–6 molecules.** The test
+  structures are held out.
+
+## 2. The arms
+
+| arm | long range | extra data it uses |
+|---|---|---|
+| MACE-LES, as deployed | latent charges learned from energies and forces | none |
+| MACE-LES with dipoles (`baselines/mace/train_dipole.py`) | the same, with a dipole loss | every training cluster's dipole |
+| PolarMACE (mace-torch[polar]) | charges, polarisability, a field response, learned | every training cluster's dipole |
+| our model | pinned from the monomer, response matched and calibrated | the monomer's properties; far probes; 60 clusters' response |
+| our learned charges | learned, each molecule neutral, no response | none (optionally the dipoles) |
+
+The dagger (pins, no response) and E₀ alone are read beside, as diagnostics. MACE plus our long range (the hybrid arm)
+comes later.
+
+**What is fair here.** Every arm sees the same energies and forces. The dipoles go to every arm that can use them.
+Polarisabilities go to our model alone: PolarMACE's loss in mace-torch 0.3.18 takes energies, forces and dipoles
+together, or dipoles and polarisabilities without energies. The pre-registration will say how that asymmetry is read,
+and whether our model is also run without the clusters' response (the probes alone).
+
+## 3. The structures (all open, gas phase)
+
+- **Training:** job 18's 2020 clusters of 1–6 molecules (1818 to train, 202 to validate): energies, forces, dipoles.
+- **Matching:** the monomer; two monomers at 8–20 Å for C₆; the far probes and trimers (E3's recipe, at the
+  reference); the 60 calibration clusters' dipole and polarisability.
+- **Test:**
+  - job 17's cluster pairs (8 and 16 molecules, 7–30 Å apart): the far field with nothing screening it;
+  - job 18's test clusters of 6, 16, 32 (and 64, if affordable) molecules: extrapolation in size;
+  - the test clusters' polarisability: a response observable that PolarMACE and our model have and MACE-LES has not.
+- *No slabs or liquid cells:* a Gaussian basis does not do periodic hybrids cheaply. A periodic check (VASP) can come
+  later.
+
+## 4. Stage 0, the dry run (v0.0.48)
+
+One of each calculation the job needs, at the reference level, on the real structures, with its time and memory:
+
+- `scripts/e4_job19.py dryrun`:
+  - the monomer (energy, gradient with and without the grids' response, dipole, finite-field polarisability);
+  - two monomers 10 Å apart;
+  - VV10's grid checked on the closest pair of a training cluster (below);
+  - a 6-molecule training cluster (energy, gradient, polarisability);
+  - job 18's first test cluster of 16, 32 and 64 molecules (energies);
+  - job 17's 16 + 16 pair at 12 Å (energy).
+
+  They run smallest first. Each is written as started before it runs, so one the scheduler kills leaves its trace and
+  everything before it. Each is tried on its own, and a failure is recorded without stopping the rest.
+- **`run_e4_job19_dry_cpu.sbatch`:** PySCF on an EPYC node (epyc96el9, 96 cores, 768 GB), to 32 molecules.
+- **`run_e4_job19_dry_gpu.sbatch`:** gpu4pyscf on an A100 (a100el9; 80 GB, 240 GB of the node's 512 GB host memory), to
+  64 molecules. Only if the group is authorised for it; the 3090s' double precision is too slow.
+
+**Two costs found here, before sending:**
+
+- **VV10 dominates PySCF's SCF on the CPU.** It is a double sum over its grid, quadratic in the atoms: 87 s an
+  evaluation for 18 atoms in def2-SVP on two threads, against 3 s for the rest of the exchange-correlation. Its grid's
+  level 1 (PySCF 2.15's default is 3) has a third of the points and takes a tenth of the time. In def2-SVP:
+  - the monomer's energy changes by 2 × 10⁻⁷ hartree;
+  - two monomers' interaction at 10 Å changes by 10⁻⁶ kcal/mol;
+  - two molecules' interaction at 3.45 Å O–O (−0.92 kcal/mol) changes by 1.2 × 10⁻⁴ kcal/mol.
+
+  The dry run uses level 1 and checks it again in def2-TZVPPD.
+- **PySCF's density fitting stores its three-index tensors dense, two of them for a range-separated hybrid.** At
+  def2-TZVPPD / def2-universal-jkfit (74 basis and 113 auxiliary functions a molecule) that is 20 GB at 16 molecules,
+  162 GB at 32 and 1.3 TB at 64. The CPU run stops at 32. Its sbatch shows how to try 64 from the node's local disk.
+  gpu4pyscf screens its tensors and may reach 64.
+- **`run_e4_job19_dry_mace.sbatch`:** PolarMACE and MACE-LES with dipoles, trained 3 epochs on job 18's clusters (zero
+  dipoles: the plumbing), then evaluated on job 18's test clusters up to 256 molecules.
+
+**Checked here before sending** (a CPU container, def2-SVP, toy clusters):
+
+- PySCF 2.15's ωB97M-V includes VV10. Turning it off changes a monomer's energy by 0.043 hartree.
+- The gradient agrees with finite differences to 5 × 10⁻⁶ hartree/bohr. That is the grids' response, which production
+  gradients will include.
+- The finite-field polarisability is positive and anisotropic (def2-SVP, without diffuse functions, underestimates it).
+- PolarMACE (with graph_longrange 0.4.4) and MACE-LES with the dipole loss each train a few epochs on open toy clusters
+  with mace-torch 0.3.18's own training loop, stage two included.
+
+## 5. After the dry run
+
+1. **The cost** at each size, on each backend, then the stage-1 plan: how many calculations, which nodes, how long. The
+   64-molecule test clusters stay only if affordable.
+2. **The harness's pins from the reference:**
+   - a site model (charges on O, H and the M-site) fitted to the monomer;
+   - site polarisabilities fitted to its tensor;
+   - C₆ from VV10. At long range the reference's dispersion is VV10's alone, and VV10's C₆ is a double integral over
+     the monomer's density (its kernel's large-R limit), exact for the functional. The dimer tail checks it.
+
+   They replace MB-pol's in `pin_rigid_site_model` and the dispersion pins.
+3. **The pre-registration of job 19:** its readings (the far field of the pairs, size extrapolation, the clusters'
+   polarisability, the probes) and predictions. It is registered after the dry run and before any reference label of
+   the test set exists.
