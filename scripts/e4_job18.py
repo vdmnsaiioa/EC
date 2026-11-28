@@ -24,6 +24,11 @@ then on the calibration clusters' response (job 2's second stage on clusters ins
 training.  Each run is read on the test clusters, the far probes and T5; one json and one .params.pkl per rung and seed.
 
 `read` reads K18.1-K18.7 (the pre-registration's section 5) from the runs' jsons and MACE's energies.
+
+v0.0.47 (after job 18's first run, whose every harness run ran out of the GPU's memory reading the test clusters of 128
+and 256 molecules): `train` saves each run's parameters (<stem>.params.pkl, <stem>.fit.json) as soon as it is trained,
+and a run whose parameters are there is read without training again; the test clusters' energies go in batches of at
+most --pairs atom pairs (one cluster of 256 molecules), halved down to one cluster if the GPU's memory runs out.
 """
 import argparse
 import glob
@@ -66,6 +71,7 @@ DELTA = 1e-4                             # e/A^2, the field step of the response
 
 TEST_SIZES = tuple(sorted(TEST_SOURCES))
 FAR_SIZES = (128, 256)                   # K18.2's sizes
+PAIRS = 600_000                          # v0.0.47: atom pairs a batch of test clusters (one cluster of 256 molecules)
 K18_3, K18_4, K18_5 = 2.0, 0.15, 2.0
 # the runs read: role -> (directory, rung)
 ROLES = {"model": ("results/e4_job18", "M_16C2pm_us_d20"),        # E4's model's rung, its response calibrated on clusters
@@ -411,7 +417,18 @@ def run_train(a):
             print(f"{name} seed {seed}: training on {len(train)} clusters, open"
                   + (", the read-out held" + (" (calibrated on the clusters' response)" if block else "")
                      if readout is not None else ""), flush=True)
-            params, info = T.fit(rung_open, train, seed=seed, steps=int(ad["steps"]), lr=float(ad["learning_rate"]),
+            if os.path.exists(stem + ".params.pkl") and os.path.exists(stem + ".fit.json"):
+                # v0.0.47: trained already (the parameters are saved before the readings); read only
+                with open(stem + ".params.pkl", "rb") as fh:
+                    params = jax.tree_util.tree_map(jax.numpy.asarray, pickle.load(fh))
+                with open(stem + ".fit.json") as fh:
+                    fit = json.load(fh)
+                info, t_train = fit["info"], fit["t_train"]
+                print(f"  {name} seed {seed}: trained already ({stem}.params.pkl, {t_train:.0f} s): reading only",
+                      flush=True)
+            else:
+                params, info, t_train = None, None, None
+            params, info = (params, info) if params is not None else T.fit(rung_open, train, seed=seed, steps=int(ad["steps"]), lr=float(ad["learning_rate"]),
                                  w_energy=float(ls["energy_weight"]), w_force=float(ls["force_weight"]),
                                  batch_size=int(ad["batch_size"]), lbfgs_steps=int(lb["steps"]),
                                  lbfgs_chunk=int(lb["chunk_size"]), lr_final_ratio=float(ad["final_learning_rate_ratio"]),
@@ -421,13 +438,16 @@ def run_train(a):
                                  force_mode=ls["forces"], verbose=True,
                                  lbfgs_max_seconds=60.0 * float(lb["max_minutes"]) if lb.get("max_minutes") else None,
                                  **extra)
-            t_train = time.time() - t0
+            if t_train is None:
+                t_train = time.time() - t0
+                with open(stem + ".params.pkl", "wb") as fh:     # v0.0.47: saved before the readings, which may fail
+                    pickle.dump(jax.tree_util.tree_map(np.asarray, params), fh)
+                with open(stem + ".fit.json", "w") as fh:
+                    json.dump({"info": {k: info[k] for k in ("time", "history", "training_options")},
+                               "t_train": t_train}, fh)
             t1 = time.time()
-            E_test = np.zeros(len(test))
-            for n in sorted(set(C["test"]["size"].tolist())):
-                idx = np.flatnonzero(C["test"]["size"] == n)
-                E_test[idx] = T.predict_energies(params, rung_open, [test[i] for i in idx],
-                                                 chunk=max(1, int(a.chunk_atoms) // (3 * n)))
+            E_test = predict_by_size(T, params, rung_open, test, C["test"]["size"], int(a.chunk_atoms),
+                                     int(getattr(a, "pairs", PAIRS)))
             rd = {"test_energy": E_test.tolist(), "test_seconds": time.time() - t1}
             err = (E_test - C["test"]["energy"]) * KCAL / C["test"]["size"]
             print(f"  {name} seed {seed}: the test clusters, error per molecule rms (mean) by size "
@@ -450,11 +470,31 @@ def run_train(a):
                       "training": {"time": t_train, "fit_time": info["time"], "history": info["history"],
                                    "options": info["training_options"]},
                       "readings": rd}
-            with open(stem + ".params.pkl", "wb") as fh:
-                pickle.dump(jax.tree_util.tree_map(np.asarray, params), fh)
             with open(stem + ".json", "w") as fh:
                 json.dump(result, fh, indent=1)
             print(f"  {name} seed {seed}: {E3_line(rd)}  [{time.time() - t0:.0f} s in all; {stem}.json]", flush=True)
+
+
+def predict_by_size(T, params, rung, structures, sizes, chunk_atoms, pairs=None):
+    """the test clusters' energies, size by size, in batches of at most chunk_atoms atoms and `pairs` atom pairs (E_0's
+    all-pairs arrays grow as the square of a cluster's atoms: job 18's first run ran out of the GPU's memory at 128 and
+    256 molecules, four and eight clusters a batch); out of memory, the batch is halved, down to one cluster."""
+    pairs = PAIRS if pairs is None else pairs
+    sizes = np.asarray(sizes)
+    E = np.zeros(len(structures))
+    for n in sorted(set(sizes.tolist())):
+        idx = np.flatnonzero(sizes == n)
+        chunk = max(1, min(chunk_atoms // (3 * n), pairs // (3 * n) ** 2))
+        while True:
+            try:
+                E[idx] = T.predict_energies(params, rung, [structures[i] for i in idx], chunk=chunk)
+                break
+            except Exception as e:                          # JAX's RESOURCE_EXHAUSTED, or its autotuner's
+                if chunk == 1 or "memory" not in str(e).lower():
+                    raise
+                chunk = max(1, chunk // 2)
+                print(f"  out of the GPU's memory at {n} molecules: {chunk} clusters a batch", flush=True)
+    return E
 
 
 def E3_line(rd):
@@ -670,6 +710,7 @@ def main():
     t.add_argument("--seeds", default=None)
     t.add_argument("--out_dir", required=True)
     t.add_argument("--chunk_atoms", type=int, default=3072, help="atoms per batch of the test clusters' energies")
+    t.add_argument("--pairs", type=int, default=PAIRS, help="atom pairs per batch of the test clusters' energies")
     r = sub.add_parser("read")
     r.add_argument("--clusters", default=OUT)
     r.add_argument("--mace", default=MACE_GLOB)

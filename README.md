@@ -886,9 +886,13 @@ CCSD(T).
 
 ```sh
 mkdir -p results/e4_job18 results/e4_job18p results/e4_job18_mace
-sbatch run_e4_job18.sbatch                 # 3 GPU tasks, 6-10 h each
+sbatch run_e4_job18.sbatch                 # 8 GPU tasks (v0.0.47); --array=0-5 when MACE's are done
 python scripts/e4_job18.py read
 ```
+
+v0.0.47: the first run's harness runs ran out of the GPU's memory reading the test clusters of 128 and 256 molecules.
+`train` now saves a run's parameters as soon as it is trained (a run read again does not train again) and reads the test
+clusters in batches of at most `--pairs` atom pairs.
 
 **Job 16.5** (`notes/e4-job16.5-preregistration.md`, v0.0.44): MACE-LES trained on cells of 128 molecules, job 16's L₀
 test for the external baseline.

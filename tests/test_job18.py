@@ -170,6 +170,48 @@ def test_job18_trains_on_small_clusters(small, tmp_path):
     assert r["readings"]["calibration"]["trace_ratio_mean"] > 0 and r["job18"]["calibration"]["weight"] == 0.1
     assert r["matching"]["liquid_cells"] == 2 and r["matching"]["liquid_hash"].startswith("cl")
     assert any("_liqcl" in f for f in os.listdir(out))
+    # v0.0.47: a run whose readings failed is read again from its saved parameters, without training
+    E_first = r["readings"]["test_energy"]
+    os.remove(out / "M_16C2pm_us_d20_seed0.json")
+
+    def no_fit(*args, **kw):
+        raise AssertionError("trained again")
+    from sseft import train as T
+    fit, T.fit = T.fit, no_fit
+    try:
+        J.run_train(SimpleNamespace(config=str(path), rungs="M_16C2pm_us_d20", seeds="0", out_dir=str(out),
+                                    chunk_atoms=3072, pairs=1))
+    finally:
+        T.fit = fit
+    r2 = json.load(open(out / "M_16C2pm_us_d20_seed0.json"))
+    assert np.allclose(r2["readings"]["test_energy"], E_first, rtol=1e-10)
+    assert r2["training"]["history"] == r["training"]["history"]
+
+
+def test_job18_test_batches_and_out_of_memory():
+    """the test clusters go in batches of at most `pairs` atom pairs; out of memory, a batch is halved down to one
+    cluster, and then the error stands."""
+    calls = []
+
+    class FakeT:
+        @staticmethod
+        def predict_energies(params, rung, structures, chunk):
+            calls.append((len(structures), chunk))
+            if chunk > 2:
+                raise RuntimeError("RESOURCE_EXHAUSTED: Out of memory while trying to allocate 8.37GiB.")
+            return np.arange(len(structures), dtype=float)
+    sizes = np.array([6] * 16 + [256] * 4 + [128] * 8)
+    E = J.predict_by_size(FakeT, None, None, list(range(len(sizes))), sizes, chunk_atoms=3072, pairs=600_000)
+    assert np.allclose(E[sizes == 256], np.arange(4)) and np.allclose(E[sizes == 6], np.arange(16))
+    assert (4, 1) in calls and (8, 4) in calls and (8, 2) in calls           # 256: one a batch; 128: four, then two
+    assert (16, 170) in calls and (16, 2) in calls and (16, 1) not in calls  # 6: by the atoms, 3072 // 18, halved
+
+    class Broken:
+        @staticmethod
+        def predict_energies(params, rung, structures, chunk):
+            raise RuntimeError("Out of memory")
+    with pytest.raises(RuntimeError, match="memory"):
+        J.predict_by_size(Broken, None, None, [0], np.array([256]), 3072, 600_000)
 
 
 def _run(C, scale, seed=0):

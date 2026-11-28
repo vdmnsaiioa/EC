@@ -217,3 +217,20 @@ by submitting it again.
   - forces 0.20–0.22 kcal/mol/Å at 64–256 molecules;
   - latent dipole c = 0.59–0.61;
   - energy drifting −0.0085 kcal/mol per molecule from 64 to 256 molecules (job 15).
+
+## 12. The first run (28 Nov), and what changed for the second
+
+- **Every harness run trained and then failed reading the test clusters.** E₀'s all-pairs arrays grow as the square of
+  a cluster's atoms, and the batches of 128 and 256 molecules (eight and four clusters) ran out of the GPU's memory.
+  The parameters were saved only after the readings, so none were kept.
+- **MACE and MACE-LES ran and were read.** Their numbers were seen before the harness ran again, our model's not yet.
+  - Seen: MACE-LES's error by size, 0.018 at 6 molecules and 0.094 / 0.141 at 128 / 256 (seed means; seed 0 0.16 / 0.25,
+    seed 1 0.026 / 0.033). K18.3 holds (7.96).
+  - Seen: plain MACE's, 0.34–0.79 at 32–256.
+- **v0.0.47 changes how the runs are read, not what.**
+  - A run saves its parameters as soon as it is trained, and a run whose parameters are there is read without
+    training.
+  - The test clusters' energies go in batches of at most 600,000 atom pairs (one cluster of 256 molecules), halved if
+    memory still runs out.
+  - The sbatch has eight tasks instead of three.
+  - Nothing in §5 changes.

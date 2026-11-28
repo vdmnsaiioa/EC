@@ -2936,3 +2936,33 @@ of job 16.5's four MACE-LES models' own latent charges, on every frame of 64–1
 - **Job 17's K17.8 stands** with the tail added (seed 1: 0.320 → 0.358 at 9 Å). Its clusters are open frames, summed
   directly by LES, without a cutoff.
 - **LES's default dl = 2 Å is coarse for water at σ = 1 Å.** dl = 1 Å takes the tail to about 10⁻⁹.
+
+## v0.0.46 → v0.0.47, 28 Nov — job 18's harness runs read in batches that fit, and resumable
+
+**Job 18's first run.** Every harness run trained, then failed reading the test clusters: out of the GPU's memory.
+- Our model (both read-outs), the dagger, our learned charges and E₀ alone, both seeds.
+- E₀'s all-pairs arrays grow as the square of a cluster's atoms. The batches at 128 and 256 molecules were eight and
+  four clusters (3072 atoms).
+- One batch took nearly two hours to compile before failing.
+- The parameters were saved only after the readings, so the training is lost.
+
+MACE and MACE-LES ran and were read (`notes/e4-job18-preregistration.md` §12):
+- MACE-LES's error per molecule, seed means: 0.018 at 6 molecules, 0.094 / 0.141 at 128 / 256. Seed 0 reads 0.16 /
+  0.25 there, seed 1 0.026 / 0.033.
+- K18.3 holds (7.96).
+
+**What changes:**
+
+- **`scripts/e4_job18.py train`:**
+  - saves `<stem>.params.pkl` and `<stem>.fit.json` as soon as a run is trained, and reads a run whose parameters are
+    there without training;
+  - `predict_by_size` puts the test clusters in batches of at most `--pairs` (600,000) atom pairs, one cluster of 256
+    molecules, and halves a batch that still runs out of memory, down to one.
+- **`run_e4_job18.sbatch`:** eight tasks: our model by seed (0, 1); its probes-only read-out by seed (2, 3); the dagger
+  (4); learned charges and E₀ alone (5); MACE-LES (6); MACE (7).
+- Nothing registered changes.
+
+**Tests:** `tests/test_job18.py`, 5 tests:
+
+- a run read again from its saved parameters with training disabled, its test energies the same to 10⁻¹⁰;
+- the batches by pairs, the halving and its floor.
