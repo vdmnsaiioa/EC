@@ -664,6 +664,8 @@ code is still open: CP2K, GPAW, VASP or QE.
        - *K17.2 (T5) failed as first read and K17.3 held: both read MACE-LES's isolated monomer (0.07–1.8 kcal/mol from
          zero) as non-additive energy, the reader assuming the truth's convention. Fixed in v0.0.45 and registered again
          before the monomers are computed (`run_e4_job17m.sbatch`): both predicted to hold.*
+       - *Completed 28 Nov: both hold (T5 zero to 10⁻⁹; 0.73–1.16 of the probes' non-additive energy left). All nine of
+         job 17's readings hold as predicted.*
        - *Proposed next: MACE-LES retrained with each molecule neutral (the sum-rule ablation).*
      - *Job 18 registered 27 Nov (`e4-job18-preregistration.md`, v0.0.43; Vadic's go to compare extrapolation from CCSD(T)
        on a few molecules to many, piloted with MB-pol).*

@@ -14,8 +14,8 @@ runs, 49–231 s each; twelve MACE-LES models, 40–121 s each; the read, 2 s. H
 | | band | Niflheim | verdict | predicted |
 |---|---|---|---|---|
 | **K17.1** | MACE-LES's cluster interaction equals its latent charges' Coulomb sum within 10⁻⁶ kcal/mol, every model and gap | worst 1.0 × 10⁻⁸; the charges unchanged in AB to 1.7 × 10⁻¹¹ e | **holds** | holds |
-| **K17.2** | MACE-LES's T5 within 10⁻⁶ of zero | worst 5.47 kcal/mol | *FAILS as first read: the reading's error (§2)* | holds |
-| **K17.3** | the default MACE-LES leaves ≥ 0.5 of the probes' non-additive energy at 10 / 12 / 15 Å | 361 / 673 / 1219 (seed 0), 503 / 938 / 1699 (seed 1) | *holds as first read; the numbers are the same error (§2)* | holds |
+| **K17.2** | MACE-LES's T5 within 10⁻⁶ of zero | completed: worst 0.000000000 (first read 5.47 kcal/mol, 3 × its isolated monomer, §2) | **holds** | holds |
+| **K17.3** | the default MACE-LES leaves ≥ 0.5 of the probes' non-additive energy at 10 / 12 / 15 Å | completed: 0.76 / 0.92 / 1.16 (seed 0), 0.73 / 0.95 / 1.06 (seed 1) (first read 361–1699, §2) | **holds** | holds |
 | **K17.4** | E4's model, clusters, ≤ 0.05 from 9 Å, every seed | 0.006–0.007, all four seeds alike | **holds** | holds |
 | **K17.5** | the default MACE-LES, clusters, ≥ 0.30 from 9 Å | 4.58 → 24.3 (seed 0), 1.86 → 9.29 (seed 1), growing with the gap | **holds** | holds |
 | **K17.6** | its error over its error with each molecule neutral, ≥ 1.5 at 25 and 30 Å | 25.6 / 34.2 (seed 0), 9.6 / 12.8 (seed 1) | **holds** | holds |
@@ -23,8 +23,8 @@ runs, 49–231 s each; twelve MACE-LES models, 40–121 s each; the read, 2 s. H
 | **K17.8** | the default MACE-LES, slabs, ≥ 0.30 | 1.56 / 2.00 / 2.54 (seed 0), 0.320 / 0.455 / 0.611 (seed 1) | **holds** | holds |
 | **K17.9** | our learned charges at most the default MACE-LES, seed means, from 9 Å | 0.245 → 0.234 against 3.22 → 16.8 | **holds** | holds |
 
-Seven hold as predicted. K17.8 holds on seed 1 at 9 Å by 0.02. K17.2 and K17.3 are read again, completed (§2), before
-they count.
+All nine hold as predicted, K17.2 and K17.3 as completed (§2): the first read failed K17.2 on the reader's convention,
+not the model. K17.8 holds on seed 1 at 9 Å by 0.02.
 
 ## 2. K17.2 and K17.3: the first read took MACE-LES's isolated monomer at zero
 
@@ -92,6 +92,19 @@ a model whose isolated monomer sits at e:
     model at 0.05, seed 0;
   - its spread over the 1400 molecules below 10⁻³ kcal/mol (E4's monomers are rigid);
   - the first read's T5 plus the trimer's monomers within 10⁻⁶ (the same statement as K17.2).
+
+**Completed 28 Nov** (`run_e4_job17m.sbatch` at c541c38: the 1400 monomers, about 45 s a model). Every prediction above
+holds.
+
+- **K17.2 holds:** every model's T5, its monomers subtracted, is 0 to 10⁻⁹. The first read's T5 plus the trimers'
+  monomers is 0 to 10⁻⁹ as well: the 5.47 kcal/mol was 3e, nothing else.
+- **K17.3 holds:** the default MACE-LES leaves 0.76 / 0.92 / 1.16 (seed 0) and 0.73 / 0.95 / 1.06 (seed 1) of the
+  probes' non-additive energy at 10 / 12 / 15 Å.
+- **The isolated monomers are as the first read implied,** to 0.1 %: −0.9621 and −1.3401 kcal/mol for the default
+  (implied 0.962, 1.340), −0.55 to −1.82 for nine more, and +0.0716 for the model released at 0.05, seed 0 (implied
+  0.072, the other sign). Over the 1400 molecules they spread by 2–5 × 10⁻¹¹ kcal/mol.
+- **An isolated MACE-LES water carries a net latent charge of 0.018–0.034 e,** 0.024 and 0.020 e for the default. That is
+  about what a molecule carries in the liquid (0.021–0.024 e rms, job 15).
 
 ## 3. The clusters: MACE-LES's far field is a monopole tail
 
@@ -170,7 +183,14 @@ a model whose isolated monomer sits at e:
   - the dagger and the cutoff model 1.000;
   - our learned charges 0.93–0.97: their environment dependence carries 3–7 %.
 - **T5's slope:** E4's model 1.0403; the dagger, the learned charges and the cutoff model 0.0000.
-- **MACE-LES:** read after the completion (§2).
+- **MACE-LES, completed (§2):**
+  - the far probes' non-additive energy left at 10 / 12 / 15 Å: 0.73–0.76 / 0.92–0.95 / 1.06–1.16 (default), 0.69–1.13 /
+    0.84–1.44 / 0.98–1.96 (all twelve);
+  - their interaction left: 0.95–1.18 / 1.34–1.89 / 1.78–2.61 (default);
+  - T5 exactly zero.
+- **The default MACE-LES carries a quarter of the core's induction at 10 Å, and none by 15 Å, where its error exceeds the
+  truth.** Its environment-dependent charges move within the core (24–27 % at 10 Å, against our learned charges' 3–7 %).
+  Its probe's own monopole adds a 1/R error that the truth's R⁻³–R⁻⁴ non-additive energy falls under.
 
 ## 6. What job 17 says
 
@@ -186,14 +206,14 @@ a model whose isolated monomer sits at e:
 - **The per-molecule sum rule is most of the gap to MACE-LES** (K17.9): our learned charges, on the same data without
   pins, read 0.22–0.27 against its 1.9–24.
 - **A model trained on the liquid alone does not fix its gas-phase reference.** MACE-LES's isolated monomer sits 0.07–1.8
-  kcal/mol from zero. No registered reading but K17.2–K17.3 sees it.
+  kcal/mol from zero and carries 0.02–0.03 e of net latent charge. No registered reading but K17.2–K17.3 sees it.
 - *Every structure here is out of the training distribution for every model: vacuum surfaces and gas-phase clusters.
   That is the design, the far field with nothing screening it. MACE-LES trained on clusters is job 18's question.*
 
 ## 7. Next
 
-1. **`run_e4_job17m.sbatch`** (v0.0.45, about 15 minutes): the monomers, then K17.2 and K17.3 read as completed (§2). It
-   also computes job 18's MACE models' monomers if they are there.
+1. *Done 28 Nov:* `run_e4_job17m.sbatch`, K17.2 and K17.3 completed (§2). It also computed job 18's MACE models'
+   monomers.
 2. **The sum-rule ablation** (pre-registration §8, proposed, not registered): MACE-LES retrained with each molecule's net
-   latent charge removed. K17.6 says it should take the clusters' error from 2–24 to about 0.7, and job 15 asks whether
-   it removes the drift with the cell.
+   latent charge removed. K17.6 says it should take the clusters' error from 2–24 to about 0.7. (Job 15's drift with the
+   cell is LES's cutoff, job 16.6, not the net charges.)

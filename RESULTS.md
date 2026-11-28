@@ -2966,3 +2966,17 @@ MACE and MACE-LES ran and were read (`notes/e4-job18-preregistration.md` §12):
 
 - a run read again from its saved parameters with training disabled, its test energies the same to 10⁻¹⁰;
 - the batches by pairs, the halving and its floor.
+
+## v0.0.47, 28 Nov — job 17 completed: K17.2 and K17.3 with MACE-LES's isolated monomers (`notes/e4-job17-results.md` §2)
+
+`run_e4_job17m.sbatch` ran at c541c38 in 14 minutes: the 1400 far molecules alone, every MACE model's energies of them
+(job 17's twelve, job 18's four), then job 17's read. **All nine of job 17's readings hold as predicted.**
+
+- **K17.2 holds:** every MACE-LES model's T5, its monomers subtracted, is zero to 10⁻⁹. The first read's 5.47 kcal/mol
+  was three times its isolated monomer, to 10⁻⁹.
+- **K17.3 holds:** the default MACE-LES leaves 0.76 / 0.92 / 1.16 and 0.73 / 0.95 / 1.06 of the far probes'
+  non-additive energy at 10 / 12 / 15 Å. Its error exceeds the truth by 15 Å: a 1/R monopole term against the truth's
+  faster fall.
+- **The isolated monomers match the first read's implication** to 0.1 %: −0.9621 and −1.3401 kcal/mol for the default,
+  +0.0716 for the one model predicted with the other sign. They spread by 10⁻¹¹ over the 1400 rigid molecules.
+- **An isolated MACE-LES water carries 0.018–0.034 e of net latent charge.**
