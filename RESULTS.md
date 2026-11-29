@@ -3024,3 +3024,21 @@ energies and forces: MACE-LES, MACE-LES with a dipole loss, PolarMACE, our model
 - the monomer's calculation in def2-SVP.
 
 Nothing is registered.
+
+## 29 Nov — job 18 read (`notes/e4-job18-results.md`): from six molecules, MACE-LES extrapolates at least as well
+
+v0.0.47's eight tasks read every run from its saved parameters, none failing (the log prints sseft 0.0.49).
+
+- **K18.2, the headline, fails, and K18.4–K18.6 with it.** Ours, its read-out calibrated on the 60 clusters' response,
+  errs 3.45 / 4.49 kcal/mol per molecule at 128 / 256 molecules, over-binding by 60 %; MACE-LES 0.094 / 0.141.
+- **The calibration broke the far field before any test cluster.**
+  - The far probes' non-additive energy left went from 2 % to 30–38 %, and the far trimers' slope from 1.04 to −0.26.
+  - The calibration clusters' induced dipole is still 21 % off.
+  - The training clusters' energy error doubled.
+- **The probes-only read-out over-binds by 3 %** (0.19 / 0.23).
+- **The dagger (pins, no response) ties MACE-LES:** 0.092 / 0.148 against 0.094 / 0.141, its seeds 0.13 and 0.17 at 256
+  against MACE-LES's 0.25 and 0.03.
+- **Every model with a response over-binds; every one without under-binds.** MB-pol's share beyond pairs is 5–8 %, and
+  its induction is 38 % at every size: E₀ from clusters of up to six molecules carries nearly all of it.
+- **K18.1 and K18.3 hold, K18.7 fails, as predicted.**
+- **Job 19's plan is revised:** the dagger is an arm, and our model's read-out is matched on the far probes alone.

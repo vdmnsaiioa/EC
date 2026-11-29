@@ -17,7 +17,8 @@ Job 19 removes the circularity:
   - the monomer's charges, fitted to its multipoles or electrostatic potential;
   - its polarisability, by finite fields;
   - C₆ from the VV10 energy of two monomers at long range;
-  - the read-out on far probes (a core of 3–5 molecules and one more) and, calibrated, on 60 small clusters' response.
+  - the read-out on far probes (a core of 3–5 molecules and one more). (Calibrating it on 60 small clusters' response
+    was dropped after job 18.)
   Nothing is fitted to the test structures, and nothing comes from MB-pol.
 - **Every model trains on the same reference energies and forces of job 18's clusters of 1–6 molecules.** The test
   structures are held out.
@@ -29,11 +30,19 @@ Job 19 removes the circularity:
 | MACE-LES, as deployed | latent charges learned from energies and forces | none |
 | MACE-LES with dipoles (`baselines/mace/train_dipole.py`) | the same, with a dipole loss | every training cluster's dipole |
 | PolarMACE (mace-torch[polar]) | charges, polarisability, a field response, learned | every training cluster's dipole |
-| our model | pinned from the monomer, response matched and calibrated | the monomer's properties; far probes; 60 clusters' response |
+| our model | pinned from the monomer, response matched on the far probes | the monomer's properties; far probes |
+| the dagger | pinned from the monomer, no response | the monomer's properties |
 | our learned charges | learned, each molecule neutral, no response | none (optionally the dipoles) |
 
-The dagger (pins, no response) and E₀ alone are read beside, as diagnostics. MACE plus our long range (the hybrid arm)
-comes later.
+E₀ alone is read beside, as a diagnostic. MACE plus our long range (the hybrid arm) comes later.
+
+> **Revised 29 Nov, after job 18's read (`e4-job18-results.md`), before anything of job 19 is registered:**
+> - **The dagger is an arm:** the pins from the DFT monomer, no response. On MB-pol it tied MACE-LES at 128 and 256
+>   molecules, with consistent seeds.
+> - **Our model's read-out is matched on the far probes alone.** Job 18's calibration on small clusters' response broke
+>   the far field and over-bound the large clusters by 60 %. The probes-only read-out over-bound them by 3 %; that is
+>   read, not assumed away.
+> - **The 60 clusters' response is not used to train any arm.** It stays a reading.
 
 **What is fair here.** Every arm sees the same energies and forces. The dipoles go to every arm that can use them.
 Polarisabilities go to our model alone: PolarMACE's loss in mace-torch 0.3.18 takes energies, forces and dipoles

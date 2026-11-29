@@ -676,6 +676,16 @@ code is still open: CP2K, GPAW, VASP or QE.
          MACE-LES.*
        - *§9: tight DLPNO- or LNO-CCSD(T) for clusters of 16–64 molecules, about a week of CPU per (H₂O)₂₀; ORCA as a
          personal academic install on Niflheim.*
+       - *Read 29 Nov (`e4-job18-results.md`). K18.2, the headline, fails, and K18.4–K18.6 with it.*
+         - *Ours, calibrated on the clusters' response, over-binds the large clusters by 60 % (3.45 / 4.49 kcal/mol per
+           molecule at 128 / 256). The calibration broke the far field it had matched (probes 2 % → 30–38 % left, T5's
+           sign flipped).*
+         - *Probes alone it over-binds by 3 % (0.19 / 0.23).*
+         - *The dagger (pins, no response) ties MACE-LES (0.092 / 0.148 against 0.094 / 0.141) with consistent seeds
+           (MACE-LES's: 0.25 and 0.03 at 256).*
+         - *Every model with a response over-binds, every one without under-binds. MB-pol's beyond-pairs share is 5–8 %:
+           E₀ from six molecules carries nearly all the induction of compact clusters.*
+         - *K18.1, K18.3 hold and K18.7 fails, as predicted. By §7, the CCSD(T) version is not worth running.*
      - *Job 16.5 registered 28 Nov (`e4-job16.5-preregistration.md`, v0.0.44; Vadic's go: job 15 §12(b), MACE-LES's Form
        II beside job 16).*
        - *MACE-LES trained at L₀ = 128, two seeds, against its 64-molecule baselines, paired with the dagger at each L₀.*
