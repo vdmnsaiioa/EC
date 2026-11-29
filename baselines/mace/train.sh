@@ -16,6 +16,11 @@
 # LES     MACELES only: the LES options (default baselines/mace/les.yaml)
 # TRAIN, VALID   v0.0.43 (E4 job 18): the training and validation extxyz instead of data/e4/{train,valid}_n<N0>.extxyz
 # BATCH   v0.0.43: the batch size (default 2)
+# v0.0.49 (E4 job 17P), in the mace-polar env (a clone of mace-les with graph_longrange 0.4.4):
+#   MODEL=PolarMACE         mace-torch's PolarMACE; POLAR: its options, one string (default: mace-torch's)
+#   MODEL=MACELES_DIPOLE    MACE-LES through baselines/mace/train_dipole.py, its latent charges' dipole in the loss
+#   DIPOLE   the dipole loss's weight (REF_dipole, e A; loss energy_forces_dipole), SWA_DIPOLE its weight in stage two
+#            (default DIPOLE); required for MACELES_DIPOLE, optional for PolarMACE
 #
 # --restart_latest: a run continues from its latest checkpoint in <OUT>/checkpoints, if any (a resubmission; job 15's
 # releases put a trained run's checkpoints there first).
@@ -27,17 +32,28 @@
 set -euo pipefail
 : "${MODEL:?}" "${NAME:?}" "${OUT:?}" "${N0:?}" "${SEED:?}" "${EPOCHS:?}" "${SWA:?}"
 
+RUN=(mace_run_train)
+ARCH="$MODEL"
 case "$MODEL" in
     MACE)    EXTRA=() ;;
     MACELES) EXTRA=(--les_arguments="${LES:-baselines/mace/les.yaml}") ;;
-    *) echo "MODEL must be MACE or MACELES, got $MODEL" >&2; exit 1 ;;
+    MACELES_DIPOLE)
+        : "${DIPOLE:?MACELES_DIPOLE needs DIPOLE, the weight of the dipole loss}"
+        RUN=(python -u baselines/mace/train_dipole.py); ARCH=MACELES
+        EXTRA=(--les_arguments="${LES:-baselines/mace/les.yaml}") ;;
+    PolarMACE) read -r -a EXTRA <<< "${POLAR:-}" ;;
+    *) echo "MODEL must be MACE, MACELES, MACELES_DIPOLE or PolarMACE, got $MODEL" >&2; exit 1 ;;
 esac
+if [ -n "${DIPOLE:-}" ]; then
+    EXTRA+=(--dipole_key=REF_dipole --loss=energy_forces_dipole --dipole_weight="$DIPOLE"
+            --swa_dipole_weight="${SWA_DIPOLE:-$DIPOLE}")
+fi
 mkdir -p "$OUT"
 
-mace_run_train \
+"${RUN[@]}" \
     --name="$NAME" \
     --work_dir="$OUT" \
-    --model="$MODEL" "${EXTRA[@]}" \
+    --model="$ARCH" ${EXTRA[@]+"${EXTRA[@]}"} \
     --train_file="${TRAIN:-data/e4/train_n${N0}.extxyz}" \
     --valid_file="${VALID:-data/e4/valid_n${N0}.extxyz}" \
     --energy_key=REF_energy \

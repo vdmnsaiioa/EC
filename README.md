@@ -894,6 +894,21 @@ v0.0.47: the first run's harness runs ran out of the GPU's memory reading the te
 `train` now saves a run's parameters as soon as it is trained (a run read again does not train again) and reads the test
 clusters in batches of at most `--pairs` atom pairs.
 
+**Job 17P** (`notes/e4-job17p-preregistration.md`): does a learned response do what ours does where nothing
+screens? PolarMACE and MACE-LES with a dipole loss, trained on job 18's clusters and training probes with MB-pol's
+energies, forces and dipoles, read on job 17's far field and on the clusters' polarisability, beside job 18's runs.
+
+- **`scripts/e4_job17p.py`:** `make` (MBX: the sets with MB-pol's dipoles, the response set), `harness` (a job 18 run's
+  dipoles and response), `read` (K17P.1–K17P.6).
+- **`baselines/mace/response.py`:** a MACE model's dipole and polarisability on open frames.
+- **`baselines/mace/train.sh`:** `MODEL=PolarMACE` and `MODEL=MACELES_DIPOLE`, with `DIPOLE`, `SWA_DIPOLE`, `POLAR`.
+
+```sh
+mkdir -p results/e4_job17p logs logs_error
+sbatch run_e4_job17p.sbatch                 # 8 tasks on RTX 3090s: make and the harness; six trainings; job 18's MACE
+python scripts/e4_job17p.py read
+```
+
 **Job 19, stage 0** (`notes/e4-job19-plan.md`, v0.0.48): the fair comparison, against ωB97M-V/def2-TZVPPD on gas-phase
 clusters (PySCF), which no arm's form contains. Not registered yet: the dry run measures each calculation at the real
 sizes first.

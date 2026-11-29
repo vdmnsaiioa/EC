@@ -710,6 +710,12 @@ code is still open: CP2K, GPAW, VASP or QE.
        - *§4's Form II row is revised for MACE-LES: it follows the cell, as E4's model does. Form II separates the cutoff
          models (M_inf, plain MACE), not MACE-LES. Its weakness is where nothing screens: job 17's vacuum, its missing
          response, job 18's extrapolation.*
+     - *Job 17P registered 29 Nov (`e4-job17p-preregistration.md`; Vadic's go: the programme's largest unknown first,
+       on MB-pol).*
+       - *PolarMACE (defaults; with atomic dipoles) and MACE-LES with the dipole loss, trained on job 18's clusters and
+         probes with MB-pol's dipoles, read on job 17's far field and the clusters' polarisability.*
+       - *K17P.3 (PolarMACE within 5 % on the pairs) and K17P.4 (its polarisability within 10 %) predicted to fail,
+         K17P.3 with low confidence. Both holding makes the programme's pivot likely.*
      - *Job 19 planned 28 Nov (`e4-job19-plan.md`, v0.0.48; Vadic's go: the fair comparison before the hybrid arm).*
        - *Jobs 17 and 18 pin MB-pol's charges and C₆ against MB-pol, whose long range lies in our model's form. Job 19's
          truth is ωB97M-V/def2-TZVPPD on gas-phase clusters (PySCF): our model's pins and response come from the monomer,

@@ -3042,3 +3042,46 @@ v0.0.47's eight tasks read every run from its saved parameters, none failing (th
   its induction is 38 % at every size: E₀ from clusters of up to six molecules carries nearly all of it.
 - **K18.1 and K18.3 hold, K18.7 fails, as predicted.**
 - **Job 19's plan is revised:** the dagger is an arm, and our model's read-out is matched on the far probes alone.
+
+## 29 Nov — job 17P pre-registered: does a learned response do what ours does where nothing screens? (`notes/e4-job17p-preregistration.md`)
+
+**Why.** The programme's largest unknown (`notes/programme-plan.md` §3, §8) is whether a model that learns its response
+passes what ours passes. Jobs 17 and 18 measured only models without one. Job 17P asks it on MB-pol before any DFT is
+labelled. It is circular for ours (MB-pol's pins) but not for PolarMACE, which learns everything from the same data.
+
+**The arms:**
+
+- **New:** PolarMACE with mace-torch's defaults; PolarMACE with atomic dipoles, l = 1 field features and two recursion
+  steps; MACE-LES with the dipole loss. Each trained on job 18's clusters, the 384 training probes and their cores (MB-pol's
+  energy, forces and dipole), two seeds.
+- **Already trained:** job 18's runs of ours (the probes alone), the calibrated read-out, the dagger, learned charges,
+  E₀ alone, MACE-LES, MACE.
+
+**Registered:**
+
+| | reading | band | predicted |
+|---|---|---|---|
+| K17P.1 | ours, job 17's pairs, every gap from 9 Å | at most 0.05 | holds |
+| K17P.2 | MACE-LES with dipoles, the pairs | at least 0.15 | holds |
+| K17P.3 | the better PolarMACE, the pairs | at most 0.05 | fails (low confidence) |
+| K17P.4 | the better PolarMACE, the clusters' polarisability | at most 0.10 | fails |
+| K17P.5 | ours, the clusters' polarisability | at most 0.10 | holds |
+| K17P.6 | the better PolarMACE, each cluster's net charge at 30 Å | at most 0.01 e | fails |
+
+**The gate:** K17P.3 and K17P.4 both holding makes the programme's pivot likely; otherwise Phase A as planned.
+
+**What is added:**
+
+- `scripts/e4_job17p.py` (`make`, `harness`, `read`);
+- `baselines/mace/response.py`;
+- `baselines/mace/train.sh`: PolarMACE and MACE-LES with dipoles;
+- `baselines/mace/eval.py`: PolarMACE's charges;
+- `run_e4_job17p.sbatch` (not in the repository).
+
+Nothing in `sseft` changes.
+
+**Tests:** `tests/test_job17p.py`, 3 tests:
+
+- `make` on job 18's stand-in truth: the dipoles, the probes and cores, the response set and its response;
+- `harness` on two job 18 runs trained a few steps: E4's model's rung and E₀ alone;
+- the readings on synthetic models, both ways through the gate.

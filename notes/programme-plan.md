@@ -47,6 +47,9 @@ share.
 | **B** | flexible water; the response calibrated on the liquid; ε_∞, Born charges, IR, the interface checked against DFT and experiment | 2–3 months | B's own registration | the method: Nature Communications, Nature Computational Science |
 | **C** | one science question at scale, against experiment | 3–6 months | the target's choice (§6) | Nature, Nature Physics |
 
+**Before A: job 17P** (`e4-job17p-preregistration.md`, registered 29 Nov). PolarMACE on MB-pol, against job 17's far
+field and the clusters' polarisability, a few GPU-days. It reads the pivot's question before any DFT is labelled.
+
 **The pivot.** If after A a learned-response model (PolarMACE) passes what ours passes, the method's own novelty is
 thin. The paper is then the theory (why each class fails where it fails) and the diagnostics. B and C are re-scoped.
 

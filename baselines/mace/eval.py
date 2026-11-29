@@ -33,7 +33,8 @@ def default_sets(data_dir):
 
 
 def predict(calc, atoms):
-    """Energy (eV), forces (eV/A) and, for MACE-LES, the latent charges, from one call of the model on the calculator's
+    """Energy (eV), forces (eV/A) and, for MACE-LES, the latent charges (PolarMACE: its charges), from one call of the
+    model on the calculator's
     own batch. (MACECalculator computes the latent charges but does not keep them; one call instead of two also halves
     the memory, which matters for the 1024-molecule cells on a 24 GB GPU.)"""
     from mace.tools import torch_tools
@@ -41,6 +42,8 @@ def predict(calc, atoms):
     with torch_tools.default_dtype("float64"):
         out = calc.models[0](batch.to_dict(), compute_force=True, compute_stress=False)
     q = out.get("latent_charges")
+    if q is None and type(calc.models[0]).__name__ == "PolarMACE":
+        q = out.get("charges")              # v0.0.49 (E4 job 17P): PolarMACE's charges (its density's l = 0 part)
     return (float(out["energy"].detach().cpu().sum()), out["forces"].detach().cpu().numpy(),
             None if q is None else q.detach().cpu().numpy())
 
