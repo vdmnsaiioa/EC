@@ -105,6 +105,49 @@ One of each calculation the job needs, at the reference level, on the real struc
 - PolarMACE (with graph_longrange 0.4.4) and MACE-LES with the dipole loss each train a few epochs on open toy clusters
   with mace-torch 0.3.18's own training loop, stage two included.
 
+## 4b. Stage 0 read (29 Nov)
+
+The CPU run went to a 24-core node (x178; 448 GB to PySCF; commit c8c14288, v0.0.49 there), the GPU run to an A100 of
+40 GB (sd654). The MACE run went to an RTX 3090.
+
+| ωB97M-V/def2-TZVPPD | atoms | basis | CPU, 24 threads | A100 40 GB | CPU peak memory |
+|---|---|---|---|---|---|
+| monomer: energy, gradient, dipole, α (7 SCFs) | 3 | 74 | 35 s | 71 s (start-up) | 0.5 GB |
+| two monomers at 10 Å | 6 | 148 | 10 s | 2 s | 0.8 GB |
+| VV10's grid on a pair at 2.67 Å O–O (6 SCFs) | 6 | 148 | 59 s | 7 s | 1.0 GB |
+| 6 molecules: energy and gradient | 18 | 444 | 50 + 17 s | 3 + 8 s | 5.5 GB |
+| 6 molecules: α (6 SCFs) | 18 | 444 | 298 s | 17 s | 5.5 GB |
+| 16 molecules: energy | 48 | 1184 | 435 s | 20 s | 31 GB |
+| 32 molecules: energy | 96 | 2368 | 2132 s | 181 s | 238 GB |
+| 16 + 16 at 12 Å: energy | 96 | 2368 | 1801 s | 162 s | 245 GB |
+| 64 molecules | 192 | 4736 | not run (1.3 TB of tensors) | started, result pending | |
+
+- **The reference is sane.** The monomer's α is 1.451 Å³ (MB-pol's 1.4075; experiment about 1.47), and its dipole
+  1.864 D (experiment 1.855). The CPU and the GPU agree on both, and on the check pair's interaction (−1.6539
+  kcal/mol).
+- **VV10's grid at level 1 costs 2 × 10⁻⁴ kcal/mol** on a pair at 2.67 Å O–O, against level 3 (CPU and GPU alike).
+- **The A100 is 10–20 times faster than 24 CPU cores** above 16 molecules. gpu4pyscf held 32 molecules in 50 GB of host
+  memory, against PySCF's 238 GB.
+- **The MACE arms run:**
+  - PolarMACE and MACE-LES with the dipole loss train an epoch of the 1818 clusters in 17–20 s on a 3090, so 300
+    epochs take about 1.5–2 h;
+  - each predicts job 18's 96 test clusters, up to 256 molecules, in under 20 s.
+
+**Stage 1's cost, from these** (the A100; a 24-core node about ten times longer):
+
+- **Training:** 2020 clusters of 1–6 molecules, energy, gradient and dipole, about 4 h.
+- **The pins and the read-out:**
+  - the monomer;
+  - two monomers at 8–20 Å;
+  - E3's far probes: 384 to match, 80 to test, cores of 3–5 molecules and one more.
+
+  Under an hour.
+- **The test set:**
+  - 16 clusters of each of 6, 16 and 32 molecules, about 1 h;
+  - their polarisability, about 5 h by finite fields (less analytically);
+  - job 17's pairs (12 of each size, 7 gaps): 168 pair calculations and 48 single clusters, about 4.5 h.
+- **About 15 GPU-hours in all,** without the 64-molecule clusters.
+
 ## 5. After the dry run
 
 1. **The cost** at each size, on each backend, then the stage-1 plan: how many calculations, which nodes, how long. The
