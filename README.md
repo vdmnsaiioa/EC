@@ -894,6 +894,14 @@ v0.0.47: the first run's harness runs ran out of the GPU's memory reading the te
 `train` now saves a run's parameters as soon as it is trained (a run read again does not train again) and reads the test
 clusters in batches of at most `--pairs` atom pairs.
 
+**Job 17Q** (`notes/e4-job17q-preregistration.md`): separability. Two neutral clusters' interaction must vanish as
+they separate, whatever the truth. Job 17's pairs out to 1000 Å, for the MACE-POLAR-1 foundation models and job 17P's
+models (`baselines/mace/separability.py`; no labels).
+
+```sh
+sbatch run_e4_job17q.sbatch                 # one RTX 3090, under an hour; the checkpoints downloaded first (its header)
+```
+
 **Job 17P** (`notes/e4-job17p-preregistration.md`): does a learned response do what ours does where nothing
 screens? PolarMACE and MACE-LES with a dipole loss, trained on job 18's clusters and training probes with MB-pol's
 energies, forces and dipoles, read on job 17's far field and on the clusters' polarisability, beside job 18's runs.

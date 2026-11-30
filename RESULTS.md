@@ -3115,3 +3115,31 @@ whole model, on clusters of up to 64 molecules. It had been tested only on clust
 - the finite differences against the whole energy's exact second derivative, on three structures;
 - that a lone molecule responds;
 - that the whole response is `induced_response`'s plus every molecule's alone.
+
+## 1 Dec — job 17Q pre-registered: separability (`notes/e4-job17q-preregistration.md`)
+
+**Why.** Job 17P's partial read (task 1) found its PolarMACE with atomic dipoles (seed 1) keeps about 0.2 kcal/mol of
+interaction between two clusters at every gap from 7 to 30 Å. Its relative error, 0.44 to 9.1, is that constant over a
+decaying truth.
+- Its polarisability is half MB-pol's for the monomer and 2–6 times too large per molecule in clusters, growing with size.
+- It extrapolates the compact clusters best of any model (0.035 kcal/mol per molecule at 256).
+- MACE-LES with dipoles leaves 7–11 % of the far field. K17P.2 fails: dipole labels teach the latent charges each
+  cluster's own induced polarisation.
+
+Job 17Q asks whether the plateau is the architecture, on MACE-POLAR-1, with a test that needs no reference.
+
+**Registered:**
+- K17Q.1: job 17P's PolarMACE is not separable; predicted to fail, a plateau near its 30 Å interaction.
+- K17Q.2: the plateau is electrostatic, with a constant charge moved between the clusters; predicted to hold.
+- K17Q.3: MACE-POLAR-1 M is separable; predicted to fail, about 60 %.
+- K17Q.4: MACE-LES with dipoles is separable; predicted to hold.
+
+"Separable": the interaction's rms at 1000 Å at most 10⁻³ kcal/mol.
+
+**What is added:**
+- `baselines/mace/separability.py`, any MACE model or a MACE-POLAR-1 name. It reports the interaction by gap to
+  1000 Å, PolarMACE's parts and each cluster's net charge.
+- `run_e4_job17q.sbatch` (not in the repository).
+
+**Checked here:** on an untrained toy PolarMACE the interaction is constant to 1000 Å. It is all electrostatic, with a
+constant 0.28 e on each cluster. A toy MACE-LES's decays as 1/R.
