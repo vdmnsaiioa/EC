@@ -10,6 +10,27 @@ dagger, 5 min for learned charges and E₀ alone. Nothing failed.*
   unless stated. "Ours" is E4's model with its read-out matched on the far probes and calibrated on the 60 clusters'
   response (`configs/e4_job18.yaml`).*
 
+> **Correction, 30 Nov: the calibration matched the wrong quantity (a bug, mine).** Found by job 17P's harness test.
+> - **What was compared.** `calibration_block` and `read_calibration` take `sseft.model.induced_response` on open
+>   clusters. That differentiates `energy_single`, which subtracts each molecule alone *in the same external field*.
+>   Its response is therefore the interaction's alone: a lone molecule's is exactly zero. The targets were MB-pol's
+>   *whole* response, every molecule's own polarisability included.
+> - **What it did.** The calibration drove the read-out's *intermolecular* response to about the clusters' whole
+>   polarisability ("0.955 of MB-pol's", read the same wrong way), many times what it should be.
+>   - That is the over-binding growing with size, the broken far probes and T5's flipped sign of §3. The mechanism §3
+>     offers (the clusters' rows trading away the far field) is withdrawn.
+>   - The zero-field induced dipoles were compared correctly: a lone molecule has none.
+> - **What stands.**
+>   - The probes-only read-out, the dagger, learned charges, E₀ alone, MACE and MACE-LES do not use the calibration.
+>     Their numbers stand.
+>   - So does K18.2's conclusion for the probes-only read-out (0.19 / 0.23 against MACE-LES's 0.094 / 0.141).
+>   - K18.6 compared against a broken arm and reads nothing.
+>   - **Calibrating on small clusters' response is not refuted: it was never tested.** Liquid cells (jobs 2 and 5) were
+>     right: in a cell the molecules alone are taken at zero field, and the response is the whole.
+> - **The fix (v0.0.49):** `sseft.model.whole_energy` and `whole_induced_dipole`, the open structure's energy with
+>   nothing subtracted. Its field derivatives are the whole response. Job 17P reads with them. Job 17P's test shows the
+>   whole response is the interaction's plus every molecule's alone.
+
 ## 1. The registered readings
 
 | | band | Niflheim | verdict | predicted |
@@ -55,7 +76,7 @@ as our model, and the size-extrapolation case for the response does not stand on
   - The cooperative induction that no small cluster shows (§1 of the pre-registration) is a few per cent of the
     interaction here, not the margin the registered bands assumed.
 
-## 3. The calibration on the clusters' response failed
+## 3. The calibration on the clusters' response failed — *a bug, see the correction above*
 
 The calibrated read-out is the probes-only one with its order-zero columns moved on the 60 clusters' induced dipole and
 field response (weight 0.1, job 2's second stage, on clusters instead of liquid cells). It fails before the test
@@ -93,7 +114,8 @@ clusters:
 - **The CCSD(T) version (§9), as designed, is not worth running.** The pre-registration's §7 says so for K18.2's
   failure. Nothing in this job asks for a larger truth.
 - **For job 19:**
-  - The calibrated read-out is not carried over.
+  - The calibrated read-out is not carried over. *(30 Nov: its failure was a bug. Whether job 19 calibrates on small
+    clusters' whole response is decided at its registration.)*
   - The dagger, pins from the DFT monomer without a response, becomes one of the arms.
   - Our model's response is matched on the far probes alone, and its over-binding (here 3 %, job 1's 16 % in χ) is
     read, not assumed away.

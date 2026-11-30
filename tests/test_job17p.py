@@ -187,3 +187,32 @@ def test_job17p_harness(small, tmp_path):
     assert np.all(np.isnan(np.array(cut["dipole"]))) and np.all(np.array(cut["response"]) == 0)
     errs = J.response_errors(Ro, mu, R)
     assert set(errs) == {"monomer1", "pair2", "test3"}
+    # 30 Nov: the finite differences (one gradient each) equal the exact second derivative of the WHOLE energy (jacfwd),
+    # on a structure of each kind; a lone molecule responds; and the whole response is the interaction's
+    # (induced_response, energy_single's) plus every molecule's alone
+    import jax
+    from sseft import model as M, structure as S, water as W
+    params, rung, C, _, _ = J.load_run(str(out / "M_16C2pm_us_d20_seed0"), small.out)
+    pin = lambda p: W.pin_rigid_site_model([W.water_structure(p, pinned_q=False)], C["site_q"], C["site_gamma"],
+                                           int(rung.K), float(rung.omega0))[0]
+    batch = lambda st: {kk: v[0] for kk, v in S.pad_batch([st], n_freq=rung.K).items()}
+
+    def whole(p):
+        b = batch(pin(p))
+        g = lambda ext: M.whole_induced_dipole(params, rung, {**b, "E_ext": ext})
+        z = jax.numpy.zeros(3, b["positions"].dtype)
+        return np.asarray(g(z)), np.asarray(jax.jacfwd(g)(z)) / J.BOHR_PER_ANGSTROM ** 3
+    for k in (0, 1, len(R["positions"]) - 1):
+        Mw, Rw = whole(R["positions"][k])
+        assert np.abs(Rw).max() > 1e-3                               # a lone molecule too (k = 0); this stand-in's
+                                                                     # read-out, matched on a toy truth, need not be positive
+        np.testing.assert_allclose(Ro[k], Rw, rtol=1e-6, atol=1e-9 * np.abs(Rw).max())
+        np.testing.assert_allclose(ours["induced"][k], Mw / J.BOHR_PER_ANGSTROM, atol=1e-10)
+    p = R["positions"][-1]
+    _, Ri = M.induced_response(params, rung, batch(pin(p)))           # energy_single's: the interaction's alone
+    Ri = np.asarray(Ri) / J.BOHR_PER_ANGSTROM ** 3
+    alone = sum(whole(p[3 * i:3 * i + 3])[1] for i in range(len(p) // 3))
+    np.testing.assert_allclose(whole(p)[1], Ri + alone, rtol=1e-8, atol=1e-10)
+    _, R0 = M.induced_response(params, rung, batch(pin(p[:3])))
+    assert np.abs(np.asarray(R0)).max() == 0.0                        # energy_single's response of a lone molecule
+    assert ours["failed"] == [] and cut["failed"] == []

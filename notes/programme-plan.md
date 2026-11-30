@@ -31,7 +31,7 @@ labels exist.*
 | MACE-LES's size drift is LES's k-space cutoff (dl = 2 Å) | job 16.6 | holds; a methods finding, fixable by its users |
 | the read-out calibrated on liquid cells: ε_∞ 1.6893 against MB-pol's 1.6885 | job 5 | holds; needs condensed-phase response data |
 | the response matched on far probes over-polarises dense environments | jobs 1, 18 | **a weakness:** +16 % in χ, 3 % over-binding at 256 molecules |
-| the calibration on small clusters' response | job 18 | **failed:** dropped |
+| the calibration on small clusters' response | job 18 | **untested:** job 18 matched the model's interaction-only response to MB-pol's whole (a bug, found 30 Nov) |
 | pins without response tie MACE-LES on size extrapolation, with steadier seeds | job 18 | circular, two seeds: to be tested |
 | a response gives better size extrapolation from small clusters | job 18 | **dead** |
 

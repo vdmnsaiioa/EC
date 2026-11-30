@@ -686,6 +686,9 @@ code is still open: CP2K, GPAW, VASP or QE.
          - *Every model with a response over-binds, every one without under-binds. MB-pol's beyond-pairs share is 5–8 %:
            E₀ from six molecules carries nearly all the induction of compact clusters.*
          - *K18.1, K18.3 hold and K18.7 fails, as predicted. By §7, the CCSD(T) version is not worth running.*
+         - *30 Nov correction: the calibrated arm's failure was a bug. Its calibration matched the model's interaction-only
+           response to MB-pol's whole. Calibrating on small clusters is untested; the probes-only and dagger readings
+           stand.*
      - *Job 16.5 registered 28 Nov (`e4-job16.5-preregistration.md`, v0.0.44; Vadic's go: job 15 §12(b), MACE-LES's Form
        II beside job 16).*
        - *MACE-LES trained at L₀ = 128, two seeds, against its 64-molecule baselines, paired with the dagger at each L₀.*

@@ -577,11 +577,28 @@ def dielectric_inf(params, rung: Rung, b):
     return jnp.eye(3) - 4.0 * jnp.pi * H / V
 
 
+def whole_energy(params, rung: Rung, b):
+    """an open structure's energy with nothing subtracted: neither its fragments alone nor its isolated atoms (v0.0.49).
+    energy_single subtracts each fragment alone in the same external field b["E_ext"], so for an open structure with
+    fragments its field derivatives are the interaction's response only -- an isolated molecule's is exactly zero.  The
+    field derivatives of this energy are the whole structure's, as a truth's are.  (In a cell _periodic_interaction takes
+    the fragments at zero field: there energy_single's response is the whole already.)"""
+    return _total_energy(params, rung, b, b["mask"], subtract_atoms=False)[0]
+
+
+def whole_induced_dipole(params, rung: Rung, b):
+    """an open structure's whole induced dipole, -d whole_energy / dE_ext at b["E_ext"] (v0.0.49)."""
+    return -jax.grad(lambda ext: whole_energy(params, rung, {**b, "E_ext": ext}))(b["E_ext"])
+
+
 def induced_response(params, rung: Rung, b):
     """the structure's induced dipole M = -dE/dE_ext (3,) and its response to a uniform external field R = -d^2E/dE_ext^2
     (3, 3), both at zero external field, clamped nuclei, atomic units (e bohr, bohr^3): the read-out's whole response,
     its orders >= 1 included.  For a cell eps_inf = 1 + 4 pi R / V (dielectric_inf); job 2 matches M and R of liquid
-    cells to MB-pol's (v0.0.24)."""
+    cells to MB-pol's (v0.024).  v0.0.49: for an OPEN structure with fragments, E is energy_single's interaction energy,
+    which subtracts each fragment alone in the same field: R is then the interaction's response only, without each
+    molecule's own (M at zero field is the whole, the fragments alone having no induced dipole there).  whole_energy
+    gives the whole."""
     z = jnp.zeros(3, b["positions"].dtype)
     g = lambda ext: -jax.grad(lambda e: energy_single(params, rung, {**b, "E_ext": e})[0])(ext)
     return g(z), jax.jacfwd(g)(z)

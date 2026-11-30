@@ -3085,3 +3085,33 @@ Nothing in `sseft` changes.
 - `make` on job 18's stand-in truth: the dipoles, the probes and cores, the response set and its response;
 - `harness` on two job 18 runs trained a few steps: E4's model's rung and E₀ alone;
 - the readings on synthetic models, both ways through the gate.
+
+## v0.0.48 → v0.0.49, 30 Nov — job 17P: the harness's whole response, by finite differences (task 0 stalled); job 18's calibration was a bug
+
+**The first run.** `run_e4_job17p.sbatch` ran as two tasks. Task 0's `make` and its first pairs-and-slabs read
+completed. Its first response read (`scripts/e4_job17p.py harness`) stalled: XLA asked for 7.9–9 GiB blocks and then
+compiled very slowly. That read took `sseft.model.induced_response`, a forward-mode Jacobian of a gradient through the
+whole model, on clusters of up to 64 molecules. It had been tested only on clusters of up to six.
+
+**What changes:**
+
+- **`harness`** takes the response as the central difference of the induced dipole at ±10⁻⁴ e/Å² (MB-pol's step). Each
+  dipole is one gradient, a force evaluation's cost.
+  - Measured on the CPU with configs/e4_job18p.yaml's model (two threads): 16 molecules, 6 s to compile and 0.7 s for six
+    more gradients, where the Jacobian took 85 s. 64 molecules: 10 s and 30 s, 5.4 GB at most.
+  - A structure that still fails is recorded as NaN; its group is then not read, and the rest go on.
+- **`load_run`:** a job 18 run's parameters and rung, shared by `harness` and the tests.
+- **The whole response (v0.0.49).** The new test found that `induced_response` on an open structure is the interaction's
+  response only. `energy_single` subtracts each molecule alone in the same field, so a lone molecule's response is exactly
+  zero.
+  - `sseft.model.whole_energy` and `whole_induced_dipole` give the open structure's energy with nothing subtracted, and
+    its whole response.
+  - `harness` uses them. It is the same quantity as MB-pol's, so nothing registered changes.
+- **Job 18's calibration matched that interaction-only response to MB-pol's whole (a bug).** Its calibrated arm's failure
+  is withdrawn as a finding; the correction is in `notes/e4-job18-results.md`. Liquid cells (jobs 2 and 5) were right: in
+  a cell the molecules alone are taken at zero field.
+
+**Tests:** `tests/test_job17p.py`'s harness test checks three things:
+- the finite differences against the whole energy's exact second derivative, on three structures;
+- that a lone molecule responds;
+- that the whole response is `induced_response`'s plus every molecule's alone.

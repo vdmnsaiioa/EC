@@ -26,7 +26,12 @@ are MB-pol's; not for PolarMACE, which learns everything from the same data).
   data/e4/job17p_done.json       last, with the files' hashes
 
 `harness` reads one of job 18's harness runs (its json and .params.pkl) on the response set: the dipole of its charges
-plus the read-out's induced dipole, and the read-out's response to a uniform field (sseft.model.induced_response).
+plus the read-out's induced dipole, and the read-out's response to a uniform field.  30 Nov (the first run's task 0
+stalled compiling sseft.model.induced_response -- jacfwd of a gradient through the whole model -- on the large
+clusters): the response is the induced dipole's central difference at +-DELTA, each dipole one gradient (a force
+evaluation's cost), and a structure that still fails is recorded as NaN and the rest go on.  v0.0.49: the dipole is the
+whole structure's (sseft.model.whole_induced_dipole), as MB-pol's is; energy_single's field derivative on an open
+structure is the interaction's alone.
 
 `read` reads K17P.1-K17P.6 (the pre-registration's section 5) and the readings beside them.
 """
@@ -236,55 +241,79 @@ def load_response(path=RESP):
             "dipole": np.asarray(d["dipole"]), "induced": np.asarray(d["induced"]), "response": np.asarray(d["response"])}
 
 
-def run_harness(a):
-    """one of job 18's runs on the response set: its charges' dipole plus the read-out's induced dipole at zero field
-    (e A), and the read-out's response to a uniform field (A^3)."""
+def load_run(run, clusters):
+    """(params, the open rung, the clusters (J18.load_clusters), rung name, seed) of one of job 18's harness runs, the
+    rung rebuilt as e4_job18.py train built it."""
     import pickle
     import jax
     import e4_water as E4
-    import sseft
-    from sseft import model as M, structure as S, water as W
-    with open(a.run + ".json") as fh:
+    from sseft import water as W
+    with open(run + ".json") as fh:
         js = json.load(fh)
-    with open(a.run + ".params.pkl", "rb") as fh:
+    with open(run + ".params.pkl", "rb") as fh:
         params = jax.tree_util.tree_map(jax.numpy.asarray, pickle.load(fh))
     cfg = E4.merge(E4.load_config(None), js["config"])
     name, seed = js["rung"], int(js["seed"])
     K, om = int(cfg["model"]["K"]), float(cfg["model"]["omega0"])
-    C = J18.load_clusters(a.clusters)
+    C = J18.load_clusters(clusters)
     cell = np.eye(3) * J17.cubic_length(np.asarray(np.load(C["meta"]["train_source"])["cell"]).reshape(-1, 3, 3)[0]) \
         * BOHR_PER_ANGSTROM
     _, rung_open = E4.rungs_for(name, cfg, cell)
     rung_open = E4.warm_started(name, rung_open, W.pin_rigid_site_model(
         [W.water_structure(C["train"][0][0], pinned_q=False)], C["site_q"], C["site_gamma"], K, om))
+    return params, rung_open, C, name, seed
+
+
+def run_harness(a):
+    """one of job 18's runs on the response set: its charges' dipole plus the read-out's induced dipole at zero field
+    (e A), and the read-out's response to a uniform field (A^3)."""
+    import jax
+    import sseft
+    from sseft import model as M, structure as S, water as W
+    params, rung_open, C, name, seed = load_run(a.run, a.clusters)
+    K, om = int(rung_open.K), float(rung_open.omega0)
     R = load_response(a.resp)
     structs = W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in R["positions"]], C["site_q"],
                                      C["site_gamma"], K, om)
     print(f"{a.run}: {name} seed {seed} (sseft {sseft.__version__}, JAX {jax.__version__}, {jax.devices()}); "
           f"{len(structs)} response structures", flush=True)
-    resp = jax.jit(lambda b: M.induced_response(params, rung_open, b))
+    h = DELTA / BOHR_PER_ANGSTROM ** 2                     # MB-pol's field step, e/A^2, in e/bohr^2
+    # v0.0.49: the WHOLE structure's dipole (sseft.model.whole_energy): energy_single's interaction energy subtracts each
+    # molecule alone in the same field, so its derivatives would leave out every molecule's own response
+    dip = jax.jit(lambda b, ext: M.whole_induced_dipole(params, rung_open, {**b, "E_ext": ext}))
     aux = jax.jit(lambda b: M.energy_single(params, rung_open, b)[1])
     t0 = time.time()
-    mu, m0, rr = [], [], []
+    mu, m0, rr, failed = [], [], [], []
     for k, st in enumerate(structs):
         b = {kk: v[0] for kk, v in S.pad_batch([st], n_freq=rung_open.K).items()}
-        if rung_open.band_fields >= 0:
-            Mi, Ri = resp(b)
-            Mi, Ri = np.asarray(Mi) / BOHR_PER_ANGSTROM, np.asarray(Ri) / BOHR_PER_ANGSTROM ** 3
-        else:
-            Mi, Ri = np.zeros(3), np.zeros((3, 3))
-        ax = aux(b)
-        if "q" in ax:
-            q = np.asarray(ax["q"])[np.asarray(b["mask"], bool)]
-            perm = (q[:, None] * np.asarray(R["positions"][k])).sum(axis=0)
-        else:
-            perm = np.full(3, np.nan)
+        try:
+            if rung_open.band_fields >= 0:
+                z = jax.numpy.zeros(3, b["positions"].dtype)
+                Mi = np.asarray(dip(b, z))
+                Ri = np.zeros((3, 3))
+                for j in range(3):
+                    e = np.zeros(3); e[j] = h
+                    Ri[:, j] = (np.asarray(dip(b, z + e)) - np.asarray(dip(b, z - e))) / (2 * h)
+                Mi, Ri = Mi / BOHR_PER_ANGSTROM, Ri / BOHR_PER_ANGSTROM ** 3
+            else:
+                Mi, Ri = np.zeros(3), np.zeros((3, 3))
+            ax = aux(b)
+            if "q" in ax:
+                q = np.asarray(ax["q"])[np.asarray(b["mask"], bool)]
+                perm = (q[:, None] * np.asarray(R["positions"][k])).sum(axis=0)
+            else:
+                perm = np.full(3, np.nan)
+        except Exception as e:                          # noqa: BLE001 -- out of memory, say: recorded, the rest go on
+            print(f"  structure {k} ({R['kind'][k]}, {R['size'][k]} molecules) FAILED: {type(e).__name__}: "
+                  f"{str(e)[:200]}", flush=True)
+            failed.append(k)
+            Mi, Ri, perm = np.full(3, np.nan), np.full((3, 3), np.nan), np.full(3, np.nan)
         mu.append(perm + Mi); m0.append(Mi); rr.append(Ri)
-        if (k + 1) % 25 == 0:
-            print(f"  {k + 1} of {len(structs)}  [{time.time() - t0:.0f} s]", flush=True)
+        if (k + 1) % 25 == 0 or k + 1 == len(structs):
+            print(f"  {k + 1} of {len(structs)} ({R['size'][k]} molecules)  [{time.time() - t0:.0f} s]", flush=True)
     out = {"run": a.run, "rung": name, "seed": seed, "sseft": sseft.__version__, "response_hash": file_hash(a.resp),
            "dipole": np.array(mu).tolist(), "induced": np.array(m0).tolist(), "response": np.array(rr).tolist(),
-           "seconds": time.time() - t0}
+           "failed": failed, "field_step_au": h, "seconds": time.time() - t0}
     os.makedirs(a.out_dir, exist_ok=True)
     path = os.path.join(a.out_dir, "response__" + J17.harness_tag(a.run) + ".json")
     with open(path, "w") as fh:
@@ -305,9 +334,11 @@ def response_errors(model_R, model_mu, truth):
         for n in sorted(set(truth["size"][sel_k].tolist())):
             s = sel_k & (truth["size"] == n)
             dm = mu_m[s] - mu_t[s]
+            ok = bool(np.all(np.isfinite(iso_m[s])))           # a group with a failed structure is not read
             out[f"{kind}{n}"] = {
-                "alpha_model": float(np.mean(iso_m[s]) / n), "alpha_truth": float(np.mean(iso_t[s]) / n),
-                "alpha_rel_rms": float(np.sqrt(np.mean((iso_m[s] - iso_t[s]) ** 2)) / np.sqrt(np.mean(iso_t[s] ** 2))),
+                "alpha_model": float(np.mean(iso_m[s]) / n) if ok else None, "alpha_truth": float(np.mean(iso_t[s]) / n),
+                "alpha_rel_rms": (float(np.sqrt(np.mean((iso_m[s] - iso_t[s]) ** 2)) / np.sqrt(np.mean(iso_t[s] ** 2)))
+                                  if ok else None),
                 "dipole_rel_rms": (float(np.sqrt(np.mean(np.sum(dm ** 2, 1))) / np.sqrt(np.mean(np.sum(mu_t[s] ** 2, 1))))
                                    if np.all(np.isfinite(dm)) else None)}
     return out
@@ -519,13 +550,13 @@ def report(ev):
                 line += f"; T5 slope {f(r['T5_slope'], 4)}"
             if r.get("response"):
                 line += "; alpha per molecule (truth) " + ", ".join(
-                    f"{k} {v['alpha_model']:.3f} ({v['alpha_truth']:.3f})" for k, v in r["response"].items())
+                    f"{k} {f(v['alpha_model'])} ({v['alpha_truth']:.3f})" for k, v in r["response"].items())
                 dp = [v["dipole_rel_rms"] for v in r["response"].values() if v["dipole_rel_rms"] is not None]
                 if dp:
                     line += f"; dipoles rel. rms {min(dp):.3f}-{max(dp):.3f}"
             if r.get("response_energy"):
                 line += "; alpha from its energy " + ", ".join(
-                    f"{k} {v['alpha_model']:.3f}" for k, v in r["response_energy"].items())
+                    f"{k} {f(v['alpha_model'])}" for k, v in r["response_energy"].items())
             L.append(line)
     return "\n".join(L)
 

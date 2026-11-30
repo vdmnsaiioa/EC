@@ -43,6 +43,9 @@ E₀ alone is read beside, as a diagnostic. MACE plus our long range (the hybrid
 >   the far field and over-bound the large clusters by 60 %. The probes-only read-out over-bound them by 3 %; that is
 >   read, not assumed away.
 > - **The 60 clusters' response is not used to train any arm.** It stays a reading.
+> - *30 Nov: job 18's calibration failure was a bug: it matched the model's interaction-only response to MB-pol's whole
+>   (`e4-job18-results.md`, the correction). Whether the read-out is calibrated on small clusters' whole response is
+>   decided at job 19's registration.*
 
 **What is fair here.** Every arm sees the same energies and forces. The dipoles go to every arm that can use them.
 Polarisabilities go to our model alone: PolarMACE's loss in mace-torch 0.3.18 takes energies, forces and dipoles
