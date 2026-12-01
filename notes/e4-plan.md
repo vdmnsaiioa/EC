@@ -743,6 +743,8 @@ code is still open: CP2K, GPAW, VASP or QE.
            ωB97M-V crosses to neutral atoms between 7 and 10 Å.*
          - *M and L are rotation-variant by up to 0.008 kcal/mol a molecule.*
          - *The reference separates.*
+         - *Checked after: near the crossing ωB97M-V has lower fractional-charge states (NaCl 10 Å: q +0.50, −4.1
+           kcal/mol; LiF 20 Å: q +0.07, −0.18); none at 50 Å.*
      - *Job 19 planned 28 Nov (`e4-job19-plan.md`, v0.0.48; Vadic's go: the fair comparison before the hybrid arm).*
        - *Jobs 17 and 18 pin MB-pol's charges and C₆ against MB-pol, whose long range lies in our model's form. Job 19's
          truth is ωB97M-V/def2-TZVPPD on gas-phase clusters (PySCF): our model's pins and response come from the monomer,

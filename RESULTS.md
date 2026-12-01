@@ -3290,5 +3290,24 @@ reads, before the registration.
 - `tests/test_job19_label.py`: the structures, the chunks and their resumption, and VV10's C₆.
 
 `run_e4_job19_label.sbatch` runs the two sets on two A100s. If the A100 queue is long,
-`run_e4_job19_label_cpu.sbatch` runs six independent 24-thread tasks (`--shard i/n`, every n-th chunk), about 5.5–7.5
-h each.
+`run_e4_job19_label_cpu.sbatch` runs three whole 96-core nodes, each with four 24-thread processes (`--shard i/n`,
+every n-th chunk), about 3–3.6 h.
+
+## 1 Dec — job 17R's reference checked near the crossing; job 17Q's remaining models
+
+**The reference near the ionic–covalent crossing** (`e4_job17r.py dft --check`, not registered;
+`notes/e4-job17r-results.md` §4). Two more singlet starts were run at 10, 20 and 50 Å: the ions, and halfway between
+atoms and ions.
+- **K17R.4 stands:** at 50 Å nothing lies below the neutral atoms.
+- **Nearer, ωB97M-V has lower states with a fraction of an electron moved:** NaCl at 10 Å (q +0.50, 4.1 kcal/mol below
+  the atoms) and LiF at 20 Å (q +0.07, 0.18 below). This is the functional's delocalisation error, shrinking with
+  distance.
+- So MACE-POLAR-1's ionic dissociation is read where the reference is clean: +19 kcal/mol at 20 Å, +27 at 50 Å (M's
+  NaCl). At 10 Å the reference is uncertain by about 4 kcal/mol, so the models' errors there are not read as theirs.
+
+**Job 17Q on job 17P's remaining PolarMACE models** (`notes/e4-job17q-results.md` §5).
+- **K17Q.1 fails for both seeds as registered:** the model with atomic dipoles keeps 0.039 (s0) and 0.249 (s1) kcal/mol
+  at 1000 Å.
+- **K17Q.2 holds for both.**
+- **Beside:** with charges only, PolarMACE keeps 0.71 (s0) and 0.071 (s1), the largest plateau of every model read. It
+  is rotation-invariant, to 10⁻¹³, as predicted.

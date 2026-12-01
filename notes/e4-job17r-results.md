@@ -84,18 +84,29 @@ All five verdicts read as predicted, with two qualifications.
 - **The reference crosses from ions to atoms between 7 and 10 Å,** where the ionic and covalent curves cross:
   - about 9.4 Å for NaCl (IP − EA = 1.53 eV), 7.2 Å for LiF;
   - its NaCl ionic state at 10 Å, from the ionic start, is +0.82, which puts its ionic limit near +34.
+  - *Not cleanly near the crossing (§4, the check): at NaCl 10 Å a lower singlet carries half an electron, and at LiF
+    20 Å a slightly lower one carries 0.07 e. From 20 Å for NaCl and at 50 Å for both, the neutral atoms are the
+    reference's lowest state.*
 - **MACE-POLAR-1 never crosses.**
   - It follows the ionic curve outward, the metal at +0.86 to +0.94 e at 1000 Å.
   - M's NaCl reaches +32 kcal/mol, near the ionic limit; at 20 Å, +19.0 against the ionic curve's +18.7.
   - Charge equilibration over disconnected atoms keeps the ions apart at any distance. The usual QEq failure leaves
     fractional charges; here they are nearly whole.
-  - The error is already 4–10 kcal/mol at 10 Å.
+  - Where the reference is clean, the error is +19 kcal/mol at 20 Å (M's NaCl) and +27 at 50 Å. At 10 Å the
+    reference is not a fair yardstick (§4).
 - **The triplet** (the two atoms' spins parallel, which can only dissociate to neutral atoms):
   - the reference: +19.4 at R_e, 0 beyond 10 Å;
   - M and L: about −10 at every R from 7 Å to 1000 Å, with the spin on Na 1.14 rather than 1;
   - S keeps +0.64 e in the triplet.
   - Open-shell fragments are not separable either, by 10 kcal/mol.
 - **Near R_e,** M is within 4–7 % and L within 1–3 % of the reference.
+
+### 2.3b Job 17P's PolarMACE with charges only (read 1 Dec, after task 0 trained it)
+
+- **Rotation-invariant**, to 10⁻¹³ (seeds 0 and 1). The model with atomic dipoles is not (§2.2), as §4 of the
+  pre-registration predicted.
+- **Its controls separate.**
+- **W8 + H2O and W16 + H2O keep 0.012–0.040** at 1000 Å, all electrostatic.
 
 ### 2.4 Rotation invariance (K17R.0)
 
@@ -140,11 +151,29 @@ All five verdicts read as predicted, with two qualifications.
 
 ## 4. Caveats
 
-- **One unconverged reference state.** At LiF 10 Å the ionic start did not converge, ending 3.2 kcal/mol below the
-  neutral atoms with q = 0.29. It is not in the registered reading (only converged states are), but a lower
-  partly-transferred singlet may exist near the crossing.
-  - `dft --check` adds two starts at 10, 20 and 50 Å, level-shifted from the beginning: the ions, and halfway between
-    atoms and ions. It tests that the reference's limit is the lowest state.
+- **The reference near the crossing (checked 1 Dec, `dft --check`, not registered).**
+  - *Why:* at LiF 10 Å the ionic start had ended unconverged, 3.2 kcal/mol below the neutral atoms.
+  - *What ran:* two more singlet starts at 10, 20 and 50 Å, level-shifted from the beginning: the ions, and halfway
+    between atoms and ions.
+
+  | | 10 Å | 20 Å | 50 Å |
+  |---|---|---|---|
+  | NaCl, registered (neutral atoms) | −0.005 | +0.0004 | +0.00002 |
+  | NaCl, the lowest check | **−4.14, q +0.50** (halfway) | +0.0004, q 0 | +0.00002, q 0 |
+  | LiF, registered | +0.011 | +0.0001 | +0.000001 |
+  | LiF, the lowest check | +0.011, q 0 | **−0.18, q +0.07** (ions) | +0.0004, q 0 |
+
+  - **K17R.4 stands as registered.** At 50 Å no start finds anything below the neutral atoms.
+  - **Nearer, ωB97M-V has states with a fraction of an electron moved, below the neutral atoms:**
+    - at NaCl 10 Å, just beyond the crossing, half an electron and 4.1 kcal/mol;
+    - at LiF 20 Å, 0.07 e and 0.18 kcal/mol.
+  - This is the functional's delocalisation error: an approximate functional's energy is convex in the charge moved,
+    where the exact one is linear. Its full long-range exchange shrinks it with distance but does not remove it at
+    10–20 Å.
+  - **For the comparison:**
+    - beyond 20 Å the reference is clean or nearly so, and MACE-POLAR-1's 19–37 kcal/mol errors there are its own;
+    - at 10 Å the reference itself is uncertain by about 4 kcal/mol (NaCl), so the models' errors there are not read
+      as theirs.
 - **The ion pairs are at the edge of OMol25's data:** bare atoms, stretched ionic bonds. The failure is the
   architecture's, but its size reflects what was never trained.
 - **One orientation for the reference.** The models' plateau does not depend on orientation (S), so that does not
@@ -152,7 +181,7 @@ All five verdicts read as predicted, with two qualifications.
 
 ## 5. Next
 
-1. **The reference check** (`run_e4_job17r_check.sbatch`, CPU, about 20 min).
+1. *Done: the reference check* (§4).
 2. **Report the rotation-invariance issue upstream** (graph_longrange's real-space dipoles; mace-torch's PolarMACE).
    Vadic's call.
 3. **Phase A:** T0, the label-free consistency tests, for every arm; job 19's registration includes it.

@@ -5,7 +5,7 @@
 
 - *Read on the MACE-POLAR-1 foundation models and on the job 17P models trained by then: PolarMACE with atomic dipoles
   seed 1, MACE-LES with dipoles seeds 0 and 1, plus job 18's MACE-LES and MACE.*
-- *The other three PolarMACE models of job 17P are added when task 0 has trained them (a rerun takes minutes).*
+- *The other three PolarMACE models of job 17P are added in §5 (read 1 Dec, with job 17R's runs).*
 - *rms over the 12 pairs of each size; "pooled" over both sizes (24 pairs). kcal/mol. MB-pol's pooled rms at 30 Å is
   0.0230.*
 
@@ -64,7 +64,25 @@ All four read as predicted. K17Q.1 reads one seed of one configuration so far.
 
 ## 4. Next
 
-1. **Job 17Q again when task 0 is done:** the other three PolarMACE models. Minutes.
+1. *Done (§5):* the other three PolarMACE models.
 2. **Separability across chemistry (proposed):** MACE-POLAR-1 on pairs of chemically different neutral molecules and
    on an ion pair (NaCl) pulled apart in vacuum, out to 1000 Å. No labels needed. One ωB97M-V dissociation curve (PySCF)
    checks the reference's own limit.
+
+## 5. Job 17P's other PolarMACE models (read 1 Dec, with job 17R's runs)
+
+| model | rms at 1000 Å, 8+8 / 16+16 | pooled | over its own at 30 Å | net charge on A at 1000 Å (e), 8 / 16 |
+|---|---|---|---|---|
+| PolarMACE, atomic dipoles, s0 | 0.017 / 0.053 | 0.039 | 1.10 | 0.003 / 0.011 |
+| PolarMACE, atomic dipoles, s1 (§2) | 0.068 / 0.345 | 0.249 | 1.23 | 0.009 / 0.033 |
+| PolarMACE, charges only, s0 | 0.189 / 0.983 | **0.708** | 1.25 | 0.019 / 0.050 |
+| PolarMACE, charges only, s1 | 0.019 / 0.099 | 0.071 | 1.43 | 0.010 / 0.030 |
+
+- **K17Q.1, now on both seeds as registered ("every seed there is"): fails for both.**
+- **K17Q.2 holds for both seeds:**
+  - the local part is zero beyond 6 Å;
+  - the electrostatic part is all of the interaction;
+  - the charge moved at 1000 Å is within 7 % of its value at 30 Å for seed 0 (within 15 % for seed 1).
+- **PolarMACE with charges only (beside) is not separable either.**
+  - Seed 0 keeps 0.71 kcal/mol at 1000 Å, the largest of every model read: 31 times MB-pol's interaction at 30 Å.
+  - The two seeds differ tenfold, as their polarisabilities did (`e4-job17p-results.md`).
