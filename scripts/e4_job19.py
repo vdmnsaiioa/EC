@@ -306,29 +306,316 @@ def run_dryrun(a):
     return info
 
 
+# ---------------------------------------------------------------- stage 1: the labels (v0.0.49) -------------------
+# Before job 19 is registered, only the sets no test reads: what every arm trains on, and what our model is matched on.
+# The test set (job 18's test clusters to 32 molecules, their polarisability, job 17's pairs, the far probes' test
+# split and trimers) is labelled after the registration.
+PROBES = "data/e4/probes_mbpol.npz"
+LABEL_DIR = "results/e4_job19/labels"
+DIMER_OO = (6.0, 8.0, 10.0, 12.0, 15.0, 20.0)          # A, the O-O distance of the matching dimers
+VDW = {"O": 1.52, "H": 1.20}                            # A, Bondi: the electrostatic-potential points' shells
+ESP_SCALES = (1.4, 1.6, 1.8, 2.0)
+ESP_DENSITY = 5.0                                       # points per A^2
+
+
+def label_items(which, clusters=CLUSTERS, probes=PROBES):
+    """[(key, positions in A (O H H a molecule), what)] in a fixed order; what is a subset of E (energy), F (forces),
+    mu (dipole), alpha (polarisability by finite fields).
+      train  job 18's 2020 clusters of 1-6 molecules (training and validation): E, F, mu
+      match  the monomer and a turned copy; two monomers at DIMER_OO, parallel and turned (E); job 18's 60 calibration
+             clusters (E, mu, alpha); the far probes' training split and its cores (E, F, mu)"""
+    d = np.load(clusters, allow_pickle=False)
+    P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
+    if which == "train":
+        return [(f"train/{k}", p, ("E", "F", "mu")) for k, p in enumerate(P)]
+    if which != "match":
+        raise ValueError(f"no set {which!r} before the registration")
+    mono = next(p for p in P if len(p) == 3)
+    c = mono.mean(axis=0)
+    th = 1.1                                            # a fixed turn about (1, 2, 3), so the copy is not parallel
+    k = np.array([1.0, 2.0, 3.0]) / np.sqrt(14.0)
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    Rm = np.eye(3) + np.sin(th) * K + (1 - np.cos(th)) * K @ K
+    turned = (mono - c) @ Rm.T + c
+    items = [("monomer", mono, ("E", "F", "mu")), ("monomer_turned", turned, ("E",))]
+    for name, B in (("parallel", mono), ("turned", turned)):
+        for r in DIMER_OO:
+            shift = np.array([r, 0.0, 0.0]) + mono[0] - B[0]          # O-O along x
+            items.append((f"dimer/{name}/{r:g}", np.concatenate([mono, B + shift]), ("E",)))
+    items += [(f"calibration/{k}", P[k], ("E", "mu", "alpha")) for k in np.asarray(d["calibration_index"], int)]
+    q = np.load(probes, allow_pickle=False)
+    Pp = unragged(np.asarray(q["train_positions"]), np.asarray(q["train_offsets"]))
+    cores = {}
+    for i, pp in enumerate(Pp):
+        items.append((f"probe/{i}", pp, ("E", "F", "mu")))
+        cores.setdefault(int(q["train_core_id"][i]), pp[:-3])
+    items += [(f"core/{cid}", cp, ("E", "F", "mu")) for cid, cp in sorted(cores.items())]
+    return items
+
+
+def gradient(mf, a):
+    """(the energy's gradient, hartree/bohr; whether it includes the grids' response).  The response is asked for and
+    dropped only if the backend has none."""
+    if a.grid_response:
+        try:
+            g = mf.nuc_grad_method()
+            g.grid_response = True
+            return host(g.kernel()), True
+        except Exception:                               # noqa: BLE001 -- not available on this backend
+            pass
+    return host(mf.nuc_grad_method().kernel()), False
+
+
+def label_one(pos, what, a):
+    mol = molecule(pos, a.basis, a.max_memory)
+    mf = scf(mol, a)
+    out = {"energy": float(mf.e_tot)}
+    if "mu" in what:
+        out["dipole"] = dipole_au(mf)
+    if "F" in what:
+        G, out["grid_response"] = gradient(mf, a)
+        out["forces"] = -G
+    if "alpha" in what:
+        out["alpha"] = polarisability(mol, a)
+    return out
+
+
+def mk_points(pos):
+    """Merz-Kollman points (A): shells at 1.4-2.0 times each atom's van der Waals radius, Fibonacci-spaced, those
+    inside another atom's shell of the same scale left out."""
+    sym = np.tile(["O", "H", "H"], len(pos) // 3)
+    out = []
+    for s in ESP_SCALES:
+        for i, (z, c) in enumerate(zip(sym, pos)):
+            r = s * VDW[z]
+            n = max(int(4 * np.pi * r * r * ESP_DENSITY), 8)
+            j = np.arange(n) + 0.5
+            phi, cz = np.pi * (1 + 5 ** 0.5) * j, 1 - 2 * j / n
+            sp = np.stack([np.sqrt(1 - cz ** 2) * np.cos(phi), np.sqrt(1 - cz ** 2) * np.sin(phi), cz], 1) * r + c
+            keep = np.ones(n, bool)
+            for k, (zk, ck) in enumerate(zip(sym, pos)):
+                if k != i:
+                    keep &= np.linalg.norm(sp - ck, axis=1) >= s * VDW[zk] - 1e-9
+            out.append(sp[keep])
+    return np.concatenate(out)
+
+
+def vv10_atomic(mol, dm, xc, level=4, nodes=48, u0=0.5):
+    """VV10's own dispersion, atom by atom (exact for the functional at long range).  VV10's local polarisability is
+    n / (omega_0^2 + u^2), omega_0^2 = C |grad n / n|^4 + 4 pi n / 3 (Vydrov and Van Voorhis 2010), so an atom's
+    alpha_a(iu) is its integral over the atom's Becke cell, and two atoms' C6 = (3/pi) int alpha_a alpha_b du.  Returns
+    (u nodes, their weights for int_0^inf du, alpha (natm, nodes) au, C6 between atoms (natm, natm) au)."""
+    from pyscf.dft import gen_grid, libxc, numint
+    (b, C), _ = libxc.nlc_coeff(xc)[0]
+    g = gen_grid.Grids(mol)
+    g.level = level
+    tab = g.gen_atomic_grids(mol, g.atom_grid, g.radi_method, g.level, g.prune)
+    coords, weights = gen_grid.get_partition(mol, tab, g.radii_adjust, g.atomic_radii, g.becke_scheme, concat=False)
+    t, w = np.polynomial.legendre.leggauss(nodes)
+    t, w = (t + 1) / 2, w / 2
+    u, wu = u0 * t / (1 - t), u0 * w / (1 - t) ** 2
+    A = np.zeros((mol.natm, nodes))
+    for i, (c, wt) in enumerate(zip(coords, weights)):
+        rho = numint.eval_rho(mol, numint.eval_ao(mol, c, deriv=1), dm, xctype="GGA")
+        n = rho[0]
+        ok = n > 1e-12
+        w0sq = C * (np.sum(rho[1:4, ok] ** 2, axis=0) / n[ok] ** 2) ** 2 + 4 * np.pi * n[ok] / 3
+        A[i] = ((wt[ok] * n[ok])[:, None] / (w0sq[:, None] + u[None, :] ** 2)).sum(axis=0)
+    C6 = 3 / np.pi * np.einsum("k,ak,bk->ab", wu, A, A)
+    return u, wu, A, C6
+
+
+def monomer_properties(pos, a):
+    """the monomer at the reference, everything our model's pins are fitted to (PySCF on the CPU: the electrostatic
+    potential and VV10's integrals need the density on a grid): energy, dipole, second moments about the centre of mass,
+    polarisability (finite fields), the electrostatic potential at Merz-Kollman points, VV10's atomic polarisabilities
+    at imaginary frequencies and C6."""
+    from pyscf import df, gto
+    b = argparse.Namespace(**{**vars(a), "backend": "cpu"})
+    mol = molecule(pos, a.basis, a.max_memory)
+    mf = scf(mol, b)
+    dm = np.asarray(mf.make_rdm1())
+    m = mol.atom_mass_list()
+    R = mol.atom_coords()                                   # bohr
+    com = (m[:, None] * R).sum(0) / m.sum()
+    with mol.with_common_orig(com):
+        rr = mol.intor_symmetric("int1e_rr", comp=9).reshape(3, 3, mol.nao, mol.nao)
+    Z = mol.atom_charges()
+    second = -np.einsum("xyij,ji->xy", rr, dm) + np.einsum("a,ax,ay->xy", Z, R - com, R - com)
+    pts = mk_points(pos)
+    pb = pts / BOHR
+    v_el = -np.einsum("ijp,ij->p", df.incore.aux_e2(mol, gto.fakemol_for_charges(pb)), dm)
+    v_nuc = (Z[None, :] / np.linalg.norm(pb[:, None, :] - R[None, :, :], axis=-1)).sum(1)
+    u, wu, A, C6 = vv10_atomic(mol, dm, a.xc)
+    return {"positions": np.asarray(pos, float), "energy_cpu": float(mf.e_tot), "dipole": dipole_au(mf),
+            "second_moments": second, "com_bohr": com, "alpha": polarisability(mol, b),
+            "esp_points": pts, "esp": v_el + v_nuc, "vv10_u": u, "vv10_wu": wu, "vv10_alpha": A, "vv10_c6": C6,
+            "vv10_c6_molecule": np.array(C6.sum())}
+
+
+def run_label(a):
+    """one set's labels, in chunks: <out_dir>/<set>/chunk_<k>.npz, each written when done, one already there skipped
+    (a run that stops is finished by running it again).  A calculation that fails is recorded (NaN, its error) and the
+    rest go on."""
+    try:
+        from pyscf import lib
+        lib.num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1)))
+    except Exception:                                   # noqa: BLE001
+        pass
+    items = label_items(a.set, a.clusters, a.probes)
+    out = os.path.join(a.out_dir, a.set)
+    os.makedirs(out, exist_ok=True)
+    t0 = time.time()
+    print(f"job 19 labels, {a.set}: {len(items)} structures; {a.xc}/{a.basis}, grid {a.grid}, VV10 grid {a.nlc_level}, "
+          f"backend {a.backend}", flush=True)
+    if a.set == "match" and not os.path.exists(os.path.join(out, "monomer.npz")):
+        mp = monomer_properties(items[0][1], a)
+        np.savez(os.path.join(out, "monomer.npz"), **mp)
+        al = np.trace(mp["alpha"]) / 3 * AU_TO_A3
+        print(f"  the monomer (CPU): dipole {np.linalg.norm(mp['dipole']) * 2.541746473:.4f} D, alpha {al:.4f} A^3, "
+              f"{len(mp['esp'])} potential points, VV10 C6 {float(mp['vv10_c6_molecule']):.2f} au  "
+              f"[{time.time() - t0:.0f} s]", flush=True)
+    if a.grid_response:                                 # does the backend's gradient take the grids' response?
+        key, pos, _ = next(x for x in items if "F" in x[2] and len(x[1]) >= 6)
+        mf = scf(molecule(pos, a.basis, a.max_memory), a)
+        g0 = host(mf.nuc_grad_method().kernel())
+        g1, on = gradient(mf, a)
+        diff = float(np.abs(g1 - g0).max())
+        if not on or diff == 0.0:
+            a.grid_response = False
+        print(f"  the grids' response ({key}): " + (f"changes the forces by up to {diff:.2e} hartree/bohr, kept"
+              if a.grid_response else "not available on this backend, forces without it"), flush=True)
+    chunks = [items[i:i + a.chunk] for i in range(0, len(items), a.chunk)]
+    failed = 0
+    for ci, chunk in enumerate(chunks):
+        path = os.path.join(out, f"chunk_{ci:04d}.npz")
+        if os.path.exists(path):
+            continue
+        rec = {"keys": [], "energy": [], "dipole": [], "alpha": [], "forces": [], "offsets": [0], "grid_response": [],
+               "error": [], "seconds": []}
+        for key, pos, what in chunk:
+            t1 = time.time()
+            try:
+                r = label_one(pos, what, a)
+                err = ""
+            except Exception as e:                      # noqa: BLE001 -- recorded, the rest go on
+                r, err = {}, f"{type(e).__name__}: {str(e)[:300]}"
+                failed += 1
+                print(f"  {key}: FAILED {err}", flush=True)
+            rec["keys"].append(key)
+            rec["energy"].append(r.get("energy", np.nan))
+            rec["dipole"].append(r.get("dipole", np.full(3, np.nan)))
+            rec["alpha"].append(r.get("alpha", np.full((3, 3), np.nan)))
+            f = r.get("forces", np.full((len(pos), 3), np.nan) if "F" in what else np.zeros((0, 3)))
+            rec["forces"].append(np.asarray(f, float))
+            rec["offsets"].append(rec["offsets"][-1] + len(f))
+            rec["grid_response"].append(bool(r.get("grid_response", False)))
+            rec["error"].append(err)
+            rec["seconds"].append(time.time() - t1)
+        arrays = {k: np.asarray(v) for k, v in rec.items() if k != "forces"}
+        arrays["forces"] = np.concatenate(rec["forces"]) if rec["forces"] else np.zeros((0, 3))
+        np.savez(path + ".tmp.npz", **arrays)
+        os.replace(path + ".tmp.npz", path)
+        print(f"  chunk {ci + 1} of {len(chunks)} ({chunk[0][0]} ...): {np.mean(rec['seconds']):.1f} s a structure  "
+              f"[{time.time() - t0:.0f} s]", flush=True)
+    summary = label_summary(a.set, a.out_dir, a.clusters)
+    print(summary, flush=True)
+    print(f"done: {len(items)} structures, {failed} failed in this run  [{time.time() - t0:.0f} s]", flush=True)
+
+
+def load_labels(which, out_dir=LABEL_DIR):
+    """{key: {"energy", "dipole", "alpha", "forces", "grid_response", "error"}} from a set's chunks."""
+    out = {}
+    folder = os.path.join(out_dir, which)
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not (f.startswith("chunk_") and f.endswith(".npz")) or f.endswith(".tmp.npz"):
+            continue
+        d = np.load(os.path.join(folder, f), allow_pickle=False)
+        off = np.asarray(d["offsets"])
+        for i, key in enumerate(d["keys"]):
+            out[str(key)] = {"energy": float(d["energy"][i]), "dipole": np.asarray(d["dipole"][i]),
+                             "alpha": np.asarray(d["alpha"][i]), "forces": np.asarray(d["forces"][off[i]:off[i + 1]]),
+                             "grid_response": bool(d["grid_response"][i]), "error": str(d["error"][i])}
+    return out
+
+
+def label_summary(which, out_dir=LABEL_DIR, clusters=CLUSTERS):
+    """a short check of a set's labels: how many, how many failed, and for the training clusters the interaction per
+    molecule by size against MB-pol's (job 18's labels), both relative to their own monomer."""
+    L = load_labels(which, out_dir)
+    bad = [k for k, v in L.items() if not np.isfinite(v["energy"])]
+    lines = [f"  {which}: {len(L)} labelled, {len(bad)} failed" + (f" ({', '.join(bad[:5])} ...)" if bad else "")]
+    gr = [v["grid_response"] for v in L.values() if len(v["forces"])]
+    if gr:
+        lines.append(f"  forces with the grids' response: {sum(gr)} of {len(gr)}")
+    if which == "train" and L:
+        d = np.load(clusters, allow_pickle=False)
+        P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
+        n = np.array([len(p) // 3 for p in P])
+        E = np.array([L.get(f"train/{k}", {"energy": np.nan})["energy"] for k in range(len(P))])
+        Em = np.asarray(d["train_energy"], float)
+        mono = np.flatnonzero((n == 1) & np.isfinite(E))
+        if len(mono):
+            e1, m1 = np.median(E[mono]), np.median(Em[n == 1])
+            lines.append(f"  monomers: {len(mono)}, energy spread {np.ptp(E[mono]) * HARTREE_KCAL:.2e} kcal/mol "
+                         "(the grid's turn dependence)")
+            for size in sorted(set(n[n > 1].tolist())):
+                s = (n == size) & np.isfinite(E)
+                if s.any():
+                    ed = (E[s] - size * e1) / size * HARTREE_KCAL
+                    em = (Em[s] - size * m1) / size * HARTREE_KCAL
+                    rd = np.sqrt(np.mean((ed - em) ** 2))
+                    lines.append(f"  {size} molecules ({int(s.sum())}): interaction per molecule {ed.mean():+.3f} "
+                                 f"kcal/mol (MB-pol {em.mean():+.3f}), rms difference {rd:.3f}")
+    if which == "match":
+        al = [v["alpha"] for k, v in L.items() if k.startswith("calibration/") and np.all(np.isfinite(v["alpha"]))]
+        if al:
+            lines.append(f"  calibration clusters: {len(al)} polarisabilities, mean isotropic "
+                         f"{np.mean([np.trace(x) / 3 for x in al]) * AU_TO_A3:.3f} A^3 a cluster")
+        mono = L.get("monomer", {}).get("energy")
+        if mono is not None:
+            for name in ("parallel", "turned"):
+                ds = [(r, L.get(f"dimer/{name}/{r:g}", {}).get("energy")) for r in DIMER_OO]
+                ref = mono + (L.get("monomer_turned", {}).get("energy", mono) if name == "turned" else mono)
+                lines.append(f"  two monomers, {name}: " + ", ".join(
+                    f"{r:g} A {(e - ref) * HARTREE_KCAL:+.4f}" for r, e in ds if e is not None) + " kcal/mol")
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def common(p, max_memory):
+        p.add_argument("--backend", choices=("cpu", "gpu"), default="cpu")
+        p.add_argument("--xc", default="wb97m_v")
+        p.add_argument("--basis", default="def2-tzvppd")
+        p.add_argument("--auxbasis", default="def2-universal-jkfit")
+        p.add_argument("--direct", action="store_true", help="direct SCF instead of density fitting")
+        p.add_argument("--grid", type=int, default=3)
+        p.add_argument("--nlc_level", type=int, default=1, help="VV10's grid level (PySCF 2.15's default: 3)")
+        p.add_argument("--conv_tol", type=float, default=1e-9)
+        p.add_argument("--clusters", default=CLUSTERS)
+        p.add_argument("--max_memory", type=int, default=max_memory, help="MB for PySCF's host memory")
     d = sub.add_parser("dryrun")
-    d.add_argument("--backend", choices=("cpu", "gpu"), default="cpu")
-    d.add_argument("--xc", default="wb97m_v")
-    d.add_argument("--basis", default="def2-tzvppd")
-    d.add_argument("--auxbasis", default="def2-universal-jkfit")
-    d.add_argument("--direct", action="store_true", help="direct SCF instead of density fitting")
-    d.add_argument("--grid", type=int, default=3)
-    d.add_argument("--nlc_level", type=int, default=1, help="VV10's grid level (PySCF 2.15's default: 3)")
-    d.add_argument("--conv_tol", type=float, default=1e-9)
+    common(d, 600000)
     d.add_argument("--sizes", default="16,32,64")
     d.add_argument("--only", default=None, help="comma-separated calculation names")
-    d.add_argument("--clusters", default=CLUSTERS)
     d.add_argument("--pairs", default=PAIRS)
     d.add_argument("--pair_size", type=int, default=16, help="molecules a cluster of job 17's pair")
     d.add_argument("--pair_gap", type=float, default=12.0, help="A, one of job 17's gaps")
-    d.add_argument("--max_memory", type=int, default=600000, help="MB for PySCF's host memory")
     d.add_argument("--out_dir", default=OUT_DIR)
     d.add_argument("--tag", default="")
+    lb = sub.add_parser("label", help="stage 1: the training or matching set's labels")
+    common(lb, 60000)
+    lb.add_argument("--set", choices=("train", "match"), required=True)
+    lb.add_argument("--probes", default=PROBES)
+    lb.add_argument("--chunk", type=int, default=40)
+    lb.add_argument("--no_grid_response", dest="grid_response", action="store_false",
+                    help="forces without the grids' response (with it by default, where the backend has it)")
+    lb.add_argument("--out_dir", default=LABEL_DIR)
     a = ap.parse_args()
-    return run_dryrun(a)
+    return run_dryrun(a) if a.cmd == "dryrun" else run_label(a)
 
 
 if __name__ == "__main__":

@@ -165,3 +165,41 @@ The CPU run went to a 24-core node (x178; 448 GB to PySCF; commit c8c14288, v0.0
 3. **The pre-registration of job 19:** its readings (the far field of the pairs, size extrapolation, the clusters'
    polarisability, the probes) and predictions. It is registered after the dry run and before any reference label of
    the test set exists.
+
+## 6. Stage 1, the labels (1 Dec)
+
+**The 64-molecule clusters are out.** The GPU dry run was stopped inside the 64-molecule cluster, which needs about
+1.3 TB of density-fitting tensors. Size extrapolation reads 6, 16 and 32 molecules.
+
+**Labelled before the registration: only what no test reads** (`scripts/e4_job19.py label`,
+`run_e4_job19_label.sbatch`, two A100 tasks).
+
+| set | structures | labels |
+|---|---|---|
+| train | job 18's 2020 clusters of 1–6 molecules (training and validation) | energy, forces, dipole |
+| match | the monomer, and a turned copy | energy (the copy: the grid's turn dependence) |
+| | two monomers at O–O 6, 8, 10, 12, 15 and 20 Å, parallel and turned | energy |
+| | job 18's 60 calibration clusters | energy, dipole, polarisability (finite fields) |
+| | the far probes' training split (384) and its 48 cores | energy, forces, dipole |
+
+- **The monomer's properties,** computed on the CPU, which our model's pins are fitted to:
+  - its dipole, second moments and polarisability;
+  - the electrostatic potential at Merz–Kollman points (1.4–2.0 × van der Waals radii);
+  - VV10's atomic polarisabilities at imaginary frequencies and C₆.
+- **VV10's dispersion by atom.** VV10's local polarisability is n/(ω₀² + u²). Each atom's α(iu) is its integral over the
+  atom's Becke cell, and C₆ follows from the Casimir–Polder integral, exact for the functional at long range. Checked:
+  the frequency quadrature equals the double integral to 4 × 10⁻¹² relative, and the grid converges to 10⁻⁶.
+- **Forces include the grids' response where the backend has it.** The run checks once, on the first cluster, and
+  says which.
+- **Labelled after the registration: the test set.**
+  - job 18's test clusters of 6, 16 and 32 molecules, and their polarisability;
+  - job 17's pairs;
+  - the far probes' test split and the far trimers.
+
+**Next, while the labels run:**
+1. Our model's pins from the monomer.
+2. The files in job 18's formats (clusters, probes, extxyz with dipoles).
+3. The pre-registration, with T0 (`programme-plan.md`) and the arms of jobs 17P–17R:
+   - MACE-POLAR-1 as it is and fine-tuned;
+   - a PolarMACE with polarisability labels, if mace-torch can train one;
+   - five seeds for the learned arms.

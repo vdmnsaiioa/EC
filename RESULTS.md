@@ -3267,3 +3267,26 @@ architecture, proposed as Phase A's T0.
 **Added:** `e4_job17r.py dft --check`, more singlet starts for the ion pairs at 10, 20 and 50 Å. At LiF 10 Å the ionic
 start ended unconverged 3.2 kcal/mol below the atoms. `run_e4_job17r_check.sbatch` tests that the reference's limit is
 its lowest state.
+
+## 1 Dec — job 19, stage 1: the training and matching labels (`notes/e4-job19-plan.md` §6)
+
+**The 64-molecule clusters are dropped.** Job 19's GPU dry run (29 Nov) was stopped inside the 64-molecule cluster: its
+density-fitting tensors are about 1.3 TB. Size extrapolation reads 6, 16 and 32 molecules.
+
+**Added: `scripts/e4_job19.py label --set train|match`.** It computes ωB97M-V/def2-TZVPPD labels for what no test
+reads, before the registration.
+- **train:** job 18's 2020 clusters, with energy, forces and dipole.
+- **match:**
+  - the monomer, with its potential, polarisability and VV10's atomic dispersion;
+  - two monomers at 6–20 Å;
+  - the 60 calibration clusters' polarisability;
+  - the far probes' training split and its cores.
+- Labels are written in chunks and resumable.
+
+**Checked here (def2-SVP, CPU):**
+- Two monomers' interaction at 20 Å is the dipole–dipole term to 3 %.
+- VV10's C₆ by frequency quadrature equals the double integral to 10⁻¹².
+- Grid level 1 turns a lone molecule's energy by 0.01 kcal/mol; the real run reports it at level 3.
+- `tests/test_job19_label.py`: the structures, the chunks and their resumption, and VV10's C₆.
+
+`run_e4_job19_label.sbatch` runs the two sets on two A100s.
