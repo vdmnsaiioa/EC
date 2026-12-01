@@ -216,3 +216,18 @@ def test_job17p_harness(small, tmp_path):
     _, R0 = M.induced_response(params, rung, batch(pin(p[:3])))
     assert np.abs(np.asarray(R0)).max() == 0.0                        # energy_single's response of a lone molecule
     assert ours["failed"] == [] and cut["failed"] == []
+    # 1 Dec: the permanent dipole counts the M-sites' charges -- the structure neutral, its dipole the same wherever it
+    # is, a molecule's about a water molecule's -- and the harness's dipole is that plus the induced one
+    assert rung.msites
+    for k in (0, len(R["positions"]) - 1):
+        p = np.asarray(R["positions"][k])
+        b = batch(pin(p))
+        q = np.asarray(M.energy_single(params, rung, b)[1]["q"])
+        on = np.asarray(b["vs_mask"], bool)
+        assert abs(q[np.asarray(b["mask"], bool)].sum() + np.asarray(b["vs_q"])[on].sum()) < 1e-9
+        perm = J.permanent_dipole(b, q, p, True)
+        np.testing.assert_allclose(J.permanent_dipole(b, q, p + np.array([40.0, -25.0, 13.0]), True), perm, atol=1e-9)
+        np.testing.assert_allclose(mu[k], perm + np.asarray(ours["induced"][k]), atol=1e-9)
+        if k == 0:
+            assert 0.2 < np.linalg.norm(perm) < 0.8                    # e A; water's is about 0.39
+        assert np.linalg.norm(J.permanent_dipole(b, q, p, False) - perm) > 1.0   # without the sites: wrong

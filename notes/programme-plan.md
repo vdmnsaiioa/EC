@@ -49,6 +49,12 @@ share.
 
 **Before A: job 17P** (`e4-job17p-preregistration.md`, registered 29 Nov). PolarMACE on MB-pol, against job 17's far
 field and the clusters' polarisability, a few GPU-days. It reads the pivot's question before any DFT is labelled.
+- *Read 1 Dec (`e4-job17p-results.md`): **no pivot, Phase A as planned.***
+  - *PolarMACE fails the far field (a distance-independent offset, job 17Q) and the polarisability.*
+  - *Its response differs 4–43× between seeds trained on the same data, and its dipole is not its energy's field
+    derivative.*
+  - *It extrapolates compact clusters best of every arm.*
+  - *Ours: the far field to 1 %, the polarisability to 5 %, inside MB-pol's form.*
 
 **The pivot.** If after A a learned-response model (PolarMACE) passes what ours passes, the method's own novelty is
 thin. The paper is then the theory (why each class fails where it fails) and the diagnostics. B and C are re-scoped.

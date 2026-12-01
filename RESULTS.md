@@ -3208,3 +3208,32 @@ The reference must itself separate, ion pairs included, or the model would only 
   cluster and one molecule keep 0.8–1.7 kcal/mol.
 - The reference's NH3–HF (def2-TZVPPD) falls to 1.1 × 10⁻⁵ kcal/mol at 100 Å, a dipole–dipole tail, with no charge
   moved. It took 21 s a calculation on two threads.
+
+## 1 Dec — job 17P read (`notes/e4-job17p-results.md`): PolarMACE does not match ours; Phase A as planned
+
+`run_e4_job17p.sbatch` trained six new models (PolarMACE with and without atomic dipoles, MACE-LES with a dipole loss;
+two seeds each) and read every arm on job 17's far field, the response set and job 18's test clusters. Five of the six
+registered readings read as predicted.
+
+- **K17P.1 and K17P.5 hold:** ours reads 0.9–1.1 % on the pairs from 9 Å and the polarisability to 4.4–5.3 % in every
+  group, slightly high throughout.
+- **K17P.2 fails:** MACE-LES with dipoles leaves 8–11 % of the far field, not the predicted ≥ 15 %. Dipole labels teach
+  its latent charges each cluster's own induced polarisation.
+- **K17P.3, K17P.4 and K17P.6 fail:** the better PolarMACE (atomic dipoles) reads 0.44 at 9 Å rising to 5.5 at 30 Å.
+  Its polarisability is off by 0.68 (monomer) to 2.8 (64 molecules). Its clusters carry 0.014 e.
+- **Beside:**
+  - **PolarMACE's response is not fixed by its data.** Its two seeds give the monomer 0.18 and 0.73 Å³ (truth 1.41),
+    and the 64-molecule clusters 0.18 and 7.8 per molecule.
+  - **Its dipole is not its energy's field derivative.** The polarisabilities from its energy and from its dipole
+    differ by 1.25–2.6×.
+  - **It extrapolates compact clusters best of every arm:** 0.035–0.089 kcal/mol per molecule at 256. With charges only,
+    PolarMACE drifts to 2.7–3.2.
+  - **Job 18's calibrated arm reads a negative monomer polarisability (−0.40 Å³),** confirming the 30 Nov bug.
+  - **The dagger misses exactly MB-pol's induced share** (0.28).
+- **Fixed:** the harness's permanent dipole left out the M-sites' charges, so our pinned-charge arms read dipoles 49–278
+  times off, depending on the origin. `permanent_dipole` now counts them. The test checks the structure is neutral and
+  its dipole origin-independent. The polarisabilities were unaffected. `run_e4_job17p_dipoles.sbatch` reads the six runs
+  again.
+
+**Reading:** learned long-range models are excellent where the environment screens and wrong, not even reproducible,
+where it does not. Ours is right on both, inside MB-pol's form; job 19 removes that circularity.

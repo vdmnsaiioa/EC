@@ -264,6 +264,21 @@ def load_run(run, clusters):
     return params, rung_open, C, name, seed
 
 
+def permanent_dipole(b, q, P, msites):
+    """the model's permanent charges' dipole (e A) of an open structure with atoms at P (n, 3) A: the atoms' charges q
+    and, for a rung with M-sites, each site's charge at the site.  1 Dec (v0.0.49): the sites were left out, so a rung
+    with M-sites read the dipole of a structure carrying +1.2 e a molecule, depending on the origin (relative errors of
+    49-278 in the first read)."""
+    mask = np.asarray(b["mask"], bool)
+    perm = (np.asarray(q)[mask][:, None] * P).sum(axis=0)
+    if msites:
+        on = np.asarray(b["vs_mask"], bool)
+        Pp = np.zeros((len(mask), 3))
+        Pp[mask] = P
+        perm = perm + (np.asarray(b["vs_q"])[on][:, None] * (np.asarray(b["vs_w"]) @ Pp)[on]).sum(axis=0)
+    return perm
+
+
 def run_harness(a):
     """one of job 18's runs on the response set: its charges' dipole plus the read-out's induced dipole at zero field
     (e A), and the read-out's response to a uniform field (A^3)."""
@@ -299,8 +314,7 @@ def run_harness(a):
                 Mi, Ri = np.zeros(3), np.zeros((3, 3))
             ax = aux(b)
             if "q" in ax:
-                q = np.asarray(ax["q"])[np.asarray(b["mask"], bool)]
-                perm = (q[:, None] * np.asarray(R["positions"][k])).sum(axis=0)
+                perm = permanent_dipole(b, ax["q"], np.asarray(R["positions"][k]), bool(rung_open.msites))
             else:
                 perm = np.full(3, np.nan)
         except Exception as e:                          # noqa: BLE001 -- out of memory, say: recorded, the rest go on
