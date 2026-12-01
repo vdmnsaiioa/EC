@@ -723,6 +723,13 @@ code is still open: CP2K, GPAW, VASP or QE.
        labels. Every PolarMACE, MACE-POLAR-1 S / M / L included, keeps an interaction between two neutral clusters at
        1000 Å (M 0.0045, L 0.010, S 0.056, ours trained from scratch 0.25 kcal/mol), through charge moved between them.
        MACE-LES separates, as 1/R without dipoles. All four readings as predicted.*
+     - *Job 17R registered 1 Dec (`e4-job17r-preregistration.md`): separability across chemistry, no labels for the
+       models. Pairs of identical and of different molecules, water clusters with one molecule, NaCl and LiF pulled
+       apart, for MACE-POLAR-1; each molecule alone turned eight ways (PolarMACE with atomic dipoles is not
+       rotation-invariant in vacuum, toys show). ωB97M-V checks that the reference itself separates.*
+       - *K17R.2 (the different pairs separable) and K17R.3 (the ions dissociate to neutral atoms) predicted to fail;
+         K17R.1 (identical pairs) and K17R.4 (the reference) to hold; K17R.0 (rotation invariance) to fail if M's
+         multipoles are l = 1.*
      - *Job 19 planned 28 Nov (`e4-job19-plan.md`, v0.0.48; Vadic's go: the fair comparison before the hybrid arm).*
        - *Jobs 17 and 18 pin MB-pol's charges and C₆ against MB-pol, whose long range lies in our model's form. Job 19's
          truth is ωB97M-V/def2-TZVPPD on gas-phase clusters (PySCF): our model's pins and response come from the monomer,

@@ -3166,3 +3166,45 @@ minutes. All four registered readings read as predicted.
 **Reading:** size consistency fails in the PolarMACE family, the published foundation models included: the classic
 failure of charge equilibration. It is small for water–water with the foundation models. Chemically different fragments
 and ion pairs come next.
+
+## 1 Dec — job 17R pre-registered: separability across chemistry (`notes/e4-job17r-preregistration.md`)
+
+**Why.** Job 17Q tested only water against water. PolarMACE's charge equilibration over disconnected fragments predicts
+more:
+- two identical molecules exchange nothing;
+- two different ones exchange a charge set by their chemistry;
+- an ion pair pulled apart keeps fractional charges, where the truth is two neutral atoms.
+
+The reference must itself separate, ion pairs included, or the model would only be learning it.
+
+**Found while building it.** PolarMACE with atomic dipoles is not rotation-invariant for open structures.
+- graph_longrange's real-space path builds each dipole from charges displaced along the fixed x, y and z axes (0.02 Å
+  for the energy, 0.1 Å for the field features).
+- A toy with atomic dipoles spreads one water molecule's energy over 6 × 10⁻³ kcal/mol across eight orientations, all of
+  it electrostatic. A toy with charges only is invariant to 10⁻¹⁵.
+- Job 17P's PolarMACE with atomic dipoles is affected.
+
+**Registered (on MACE-POLAR-1 M; S and L beside):**
+- K17R.0: each molecule's energy the same in 8 orientations (10⁻⁶ kcal/mol). Predicted to hold if M's multipoles and
+  field features are l = 0; if l = 1, to fail with a spread of at least 10⁻⁴.
+- K17R.1: the identical-molecule controls (H2O, benzene, CH4 pairs) separable to 10⁻⁴ at 1000 Å. Predicted to hold.
+- K17R.2: the eight different pairs separable, their pooled rms at 1000 Å at most 10⁻³. Predicted to fail, about 65 %.
+- K17R.3: NaCl and LiF dissociate to neutral atoms, less than 0.1 e on the metal at 1000 Å. Predicted to fail,
+  about 60 %.
+- K17R.4: the reference (ωB97M-V/def2-TZVPPD) separable: three of the pairs at 100 Å, the ion pairs' lower singlet at
+  50 Å. Predicted to hold.
+
+**What is added:**
+- `scripts/e4_job17r.py`:
+  - the structures (G2 geometries written out; job 17's clusters);
+  - the reference (`dft`), resumable, with an SCF restart for the stretched ion pairs;
+  - the reader (`read`).
+- `baselines/mace/separability_chem.py`: the models' run, with the rotation test.
+- `tests/test_job17r.py`: the structures and both branches of every reading.
+- `run_e4_job17r.sbatch` (not in the repository). It also runs job 17Q on job 17P's PolarMACE models not yet read.
+
+**Checked here:**
+- On the toy with atomic dipoles, two identical water molecules separate (10⁻⁷ kcal/mol at 1000 Å), while a water
+  cluster and one molecule keep 0.8–1.7 kcal/mol.
+- The reference's NH3–HF (def2-TZVPPD) falls to 1.1 × 10⁻⁵ kcal/mol at 100 Å, a dipole–dipole tail, with no charge
+  moved. It took 21 s a calculation on two threads.

@@ -894,6 +894,15 @@ v0.0.47: the first run's harness runs ran out of the GPU's memory reading the te
 `train` now saves a run's parameters as soon as it is trained (a run read again does not train again) and reads the test
 clusters in batches of at most `--pairs` atom pairs.
 
+**Job 17R** (`notes/e4-job17r-preregistration.md`): separability across chemistry. Pairs of identical and of
+different molecules, water clusters with one molecule, NaCl and LiF pulled apart to 1000 Å, and each molecule alone
+turned eight ways, for MACE-POLAR-1 and job 17P's PolarMACE models (`baselines/mace/separability_chem.py`); the
+reference's own limit, ωB97M-V in PySCF (`scripts/e4_job17r.py dft`).
+
+```sh
+sbatch run_e4_job17r.sbatch                 # one RTX 3090 and its 8 cores, about an hour; then e4_job17r.py read
+```
+
 **Job 17Q** (`notes/e4-job17q-preregistration.md`): separability. Two neutral clusters' interaction must vanish as
 they separate, whatever the truth. Job 17's pairs out to 1000 Å, for the MACE-POLAR-1 foundation models and job 17P's
 models (`baselines/mace/separability.py`; no labels).
