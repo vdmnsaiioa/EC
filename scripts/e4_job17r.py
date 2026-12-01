@@ -58,6 +58,7 @@ DFT_PAIRS = (("H2O", "CH3COCH3"), ("NH3", "HF"), ("H2O", "C6H6"))
 DFT_GAPS = (5.0, 10.0, 30.0, 100.0)
 DFT_ION_R = (4.0, 7.0, 10.0, 20.0, 50.0)                    # after R_e
 IONIC_GUESS_UP_TO = 10.0                                    # A: beyond, the ionic state is far above the atoms
+CHECK_R = (10.0, 20.0, 50.0)                                # dft --check: more singlet starts (not registered)
 PART_NAMES = {"interaction_energy": "local", "electrostatic_energy": "electrostatic", "electron_energy": "electron"}
 FOUNDATION_TAGS = ("polar-1-m", "polar-1-s", "polar-1-l")
 BAND = 1e-3                                                 # kcal/mol: "separable" at 1000 A (job 17Q's band)
@@ -205,7 +206,7 @@ def _mol(symbols, pos, a, charge=0, spin=0):
                  unit="Angstrom", charge=charge, spin=spin, verbose=0, max_memory=a.max_memory)
 
 
-def _scf(mol, a, dm0=None, unrestricted=False):
+def _scf(mol, a, dm0=None, unrestricted=False, shift_first=False):
     """the reference functional, density fitted (job 19's settings); RKS for a closed shell unless unrestricted.  If
     DIIS does not converge (the stretched ion pairs), again from where it stopped with a level shift and damping, then
     once more without them; mf.attempts says how many it took."""
@@ -220,6 +221,11 @@ def _scf(mol, a, dm0=None, unrestricted=False):
         mf.max_cycle = 150
         return mf
     mf = new()
+    if shift_first:                                          # the checks (dft --check): shifted from the start
+        mf.level_shift, mf.damp, mf.diis_start_cycle, mf.max_cycle = 0.5, 0.5, 30, 100
+        mf.kernel(dm0=dm0)
+        dm0 = mf.make_rdm1()
+        mf = new()
     mf.kernel(dm0=dm0)
     mf.attempts = 1
     if not mf.converged:
@@ -345,9 +351,16 @@ def run_dft(a):
                 guesses["singlet, ions"] = (0, (lambda p, n: np.array([_blockdiag(p, n)] * 2))(
                     _dm_pair(atom(sM, 1, 0))[0], _dm_pair(atom(sX, -1, 0))[0]))
             guesses["triplet"] = (2, np.array([_blockdiag(mA, xA), _blockdiag(mB, xB)]))
+            if a.check and R in CHECK_R:                     # 1 Dec, after the run: is there a lower singlet?
+                ionic = (lambda p, n: np.array([_blockdiag(p, n)] * 2))(
+                    _dm_pair(atom(sM, 1, 0))[0], _dm_pair(atom(sX, -1, 0))[0])
+                if R > IONIC_GUESS_UP_TO:
+                    guesses["check: ions"] = (0, ionic)
+                guesses["check: halfway"] = (0, 0.5 * (guesses["singlet, neutral atoms (broken symmetry)"][1] + ionic))
             for label, (spin, dm0) in guesses.items():
                 def build():
-                    mf = _scf(_mol([sM, sX], pos, a, spin=spin), a, dm0=dm0, unrestricted=True)
+                    mf = _scf(_mol([sM, sX], pos, a, spin=spin), a, dm0=dm0, unrestricted=True,
+                              shift_first=label.startswith("check"))
                     q, s = populations(mf, [0])
                     return mf, {"q_metal": q, "spin_metal": s}
                 e = energy(f"{ion}|{R:g}|{label}", build)
@@ -362,6 +375,10 @@ def run_dft(a):
                      + ("" if other["converged"] else ", not converged") + "]")
                   + f"; triplet {t['E_int_kcal']:+10.4f} (q {t['q_metal']:+.4f})"
                   + ("" if t["converged"] else ", not converged"), flush=True)
+            for k in [k for k in C if k.startswith(f"{ion}|{R:g}|check")]:
+                e = C[k]
+                print(f"      {k.split('|')[2]}: {e['E_int_kcal']:+.4f} kcal/mol, q {e['q_metal']:+.4f}, spin "
+                      f"{e['spin_metal']:+.3f}" + ("" if e["converged"] else ", not converged"), flush=True)
     save()
     print(f"written {dest}", flush=True)
 
@@ -482,6 +499,16 @@ def read(a):
         low, _ = lowest_singlet(dft, ion, max(DFT_ION_R))
         if low is not None:
             ion_far[ion] = {"E_int_kcal": low["E_int_kcal"], "q_metal": low["q_metal"]}
+    checks = {}
+    for ion in IONS:
+        for R_ in CHECK_R:
+            got = [v for k, v in dft.items() if k.startswith(f"{ion}|{R_:g}|check") and v.get("converged")
+                   and "E_int_kcal" in v]
+            if got:
+                low, _ = lowest_singlet(dft, ion, R_)
+                best = min(got, key=lambda e: e["E"])
+                checks[f"{ion} {R_:g} A"] = {"registered": None if low is None else low["E_int_kcal"],
+                                             "lowest check": best["E_int_kcal"], "its q": best["q_metal"]}
     if pairs_100 or ion_far:
         ok_p = all(abs(v) <= BAND for v in pairs_100.values())
         ok_i = all(abs(v["q_metal"]) <= 0.02 and abs(v["E_int_kcal"]) <= 0.05 for v in ion_far.values())
@@ -490,6 +517,8 @@ def read(a):
                        "pairs_100": pairs_100, "ions_50": ion_far, "holds": ok_p and ok_i,
                        "complete": len(pairs_100) == len(DFT_PAIRS) and len(ion_far) == len(IONS),
                        "predicted": "holds"}
+        if checks:
+            V["K17R.4"]["beside: dft --check's lowest converged singlet against the registered"] = checks
 
     if dft:
         print("\nthe reference (wB97M-V/def2-TZVPPD), orientation 0, against M's (and S's, L's) at the same frame:")
@@ -551,6 +580,9 @@ def main():
     d.add_argument("--conv_tol", type=float, default=1e-10)
     d.add_argument("--max_memory", type=int, default=32000, help="MB")
     d.add_argument("--only", default=None, help="comma-separated: H2O-CH3COCH3, NH3-HF, H2O-C6H6, NaCl, LiF")
+    d.add_argument("--check", action="store_true",
+                   help="the ion pairs at 10, 20, 50 A: more singlet starts (the ions; halfway between atoms and "
+                        "ions), level-shifted from the start; not part of the registered reading")
     d.add_argument("--out_dir", default=OUT_DIR)
     r = sub.add_parser("read")
     r.add_argument("--out_dir", default=OUT_DIR)

@@ -736,6 +736,13 @@ code is still open: CP2K, GPAW, VASP or QE.
        - *K17R.2 (the different pairs separable) and K17R.3 (the ions dissociate to neutral atoms) predicted to fail;
          K17R.1 (identical pairs) and K17R.4 (the reference) to hold; K17R.0 (rotation invariance) to fail if M's
          multipoles are l = 1.*
+       - *Read 1 Dec (`e4-job17r-results.md`): all five as predicted.*
+         - *MACE-POLAR-1 M keeps 0.0073 kcal/mol between different molecules at 1000 Å (S 0.043, L 0.0043);
+           identical ones separate.*
+         - *NaCl and LiF dissociate to ions: +0.86–0.94 e on the metal and +25–37 kcal/mol at 1000 Å (M, L), where
+           ωB97M-V crosses to neutral atoms between 7 and 10 Å.*
+         - *M and L are rotation-variant by up to 0.008 kcal/mol a molecule.*
+         - *The reference separates.*
      - *Job 19 planned 28 Nov (`e4-job19-plan.md`, v0.0.48; Vadic's go: the fair comparison before the hybrid arm).*
        - *Jobs 17 and 18 pin MB-pol's charges and C₆ against MB-pol, whose long range lies in our model's form. Job 19's
          truth is ωB97M-V/def2-TZVPPD on gas-phase clusters (PySCF): our model's pins and response come from the monomer,

@@ -3237,3 +3237,33 @@ registered readings read as predicted.
 
 **Reading:** learned long-range models are excellent where the environment screens and wrong, not even reproducible,
 where it does not. Ours is right on both, inside MB-pol's form; job 19 removes that circularity.
+
+## 1 Dec — job 17R read (`notes/e4-job17r-results.md`): MACE-POLAR-1 dissociates salts to ions
+
+`run_e4_job17r.sbatch` read MACE-POLAR-1 S, M and L, and job 17P's PolarMACE with atomic dipoles, in minutes. The
+reference, ωB97M-V/def2-TZVPPD, took 65 min on 8 cores. All five registered readings read as predicted.
+
+- **K17R.0 fails:** a lone molecule's energy depends on its orientation in M, by up to 6.7 × 10⁻³ kcal/mol (NH3); L by
+  up to 8.3 × 10⁻³. S is invariant to 10⁻⁷. In M the spread is half electrostatic, half electron, not all electrostatic
+  as predicted.
+- **K17R.1 holds:** identical molecules separate (≤ 4 × 10⁻⁷ at 1000 Å).
+- **K17R.2 fails:** the eight different pairs keep 0.0073 kcal/mol pooled at 1000 Å in M (S 0.043, L 0.0043).
+  - In S the charge moved is the same in every orientation: it is set by the two molecules alone.
+  - At 30 Å the plateau already outweighs the reference's interaction, e.g. NH3–HF −0.0034 against +0.00047.
+- **K17R.3 fails, harder than predicted:** NaCl and LiF keep +0.94 and +0.86 e on the metal at 1000 Å (M), nearly
+  whole ions.
+  - M's NaCl lies +32 kcal/mol above the neutral atoms, on the ionic curve; it is wrong by +4 at 10 Å and +19 at 20 Å.
+  - The triplet is off by about −10 at every distance.
+- **K17R.4 holds:** the reference separates.
+  - The pairs fall to 10⁻⁶–10⁻⁵ at 100 Å.
+  - NaCl and LiF cross from ions to neutral atoms between 7 and 10 Å, as IP − EA puts it.
+- **Beside:** job 17Q on job 17P's PolarMACE with atomic dipoles, seed 0: 0.039 at 1000 Å, 1.10 × its 30 Å value.
+  K17Q.1 fails and K17Q.2 holds for both seeds. Its lone water is rotation-variant by 0.010–0.014.
+
+**Reading:** global charge equilibration makes MACE-POLAR-1 size-inconsistent for any two different fragments. It
+breaks the dissociation of ionic molecules by tens of kcal/mol, at every model size. These are label-free tests of the
+architecture, proposed as Phase A's T0.
+
+**Added:** `e4_job17r.py dft --check`, more singlet starts for the ion pairs at 10, 20 and 50 Å. At LiF 10 Å the ionic
+start ended unconverged 3.2 kcal/mol below the atoms. `run_e4_job17r_check.sbatch` tests that the reference's limit is
+its lowest state.

@@ -56,6 +56,14 @@ field and the clusters' polarisability, a few GPU-days. It reads the pivot's que
   - *It extrapolates compact clusters best of every arm.*
   - *Ours: the far field to 1 %, the polarisability to 5 %, inside MB-pol's form.*
 
+**Label-free consistency, jobs 17Q–17R (1 Dec).** Every PolarMACE, MACE-POLAR-1 included, fails three tests that need
+no reference:
+- two different neutral molecules keep an interaction at 1000 Å;
+- NaCl and LiF dissociate to ions, 25–37 kcal/mol above the neutral atoms that ωB97M-V gives;
+- a lone molecule's energy depends on its orientation, with atomic dipoles in vacuum.
+
+They are proposed as Phase A's T0, for every arm. Ours passes by construction.
+
 **The pivot.** If after A a learned-response model (PolarMACE) passes what ours passes, the method's own novelty is
 thin. The paper is then the theory (why each class fails where it fails) and the diagnostics. B and C are re-scoped.
 
