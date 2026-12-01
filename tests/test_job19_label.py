@@ -46,7 +46,9 @@ def test_items(tmp_path):
     t = m["monomer_turned"][0]
     D = lambda x: np.sort(np.linalg.norm(x[:, None] - x[None], axis=-1).ravel())
     assert np.allclose(D(t), D(MONO)) and not np.allclose(t, MONO)
-    assert m["calibration/2"][1] == ("E", "mu", "alpha")
+    assert not any(k.startswith("calibration/") for k in m)                # deferred to their own set
+    cal = J.label_items("calibration", c, q)
+    assert [k for k, _, _ in cal] == ["calibration/2"] and cal[0][2] == ("E", "mu", "alpha")
     assert {k for k in m if k.startswith(("probe/", "core/"))} == {"probe/0", "probe/1", "core/3"}
     assert len(m["core/3"][0]) == 6
     with pytest.raises(ValueError):
@@ -68,11 +70,15 @@ def test_label_run_and_vv10(tmp_path):
                         chunk=2, grid_response=True, out_dir=str(tmp_path / "labels"), shard="0/1")
     for sh in ("1/2", "0/2"):                                              # two shards fill one folder
         J.run_label(SimpleNamespace(**{**vars(a), "shard": sh}))
-    assert sorted(os.listdir(os.path.join(a.out_dir, "train"))) == ["chunk_0000.npz", "chunk_0001.npz"]
+    assert sorted(os.listdir(os.path.join(a.out_dir, "train"))) == ["chunk_0000.npz", "chunk_0001.npz",
+                                                                     "manifest.json"]
     L = J.load_labels("train", a.out_dir)
     assert set(L) == {"train/0", "train/1", "train/2"}
     assert all(np.isfinite(v["energy"]) and v["forces"].shape == (3 * (1 + (k == "train/2")), 3) for k, v in L.items())
     assert abs(L["train/0"]["forces"].sum(axis=0)).max() < 1e-3            # no net force on a lone molecule
+    assert all(v["grid_response"] for v in L.values() if len(v["forces"]))  # asked for here
+    with pytest.raises(SystemExit):                                         # another chunk size: refused
+        J.run_label(SimpleNamespace(**{**vars(a), "chunk": 3}))
     mt = os.path.getmtime(os.path.join(a.out_dir, "train", "chunk_0000.npz"))
     J.run_label(a)                                                          # done chunks are not redone
     assert os.path.getmtime(os.path.join(a.out_dir, "train", "chunk_0000.npz")) == mt

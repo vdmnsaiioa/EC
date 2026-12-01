@@ -179,7 +179,6 @@ The CPU run went to a 24-core node (x178; 448 GB to PySCF; commit c8c14288, v0.0
 | train | job 18's 2020 clusters of 1–6 molecules (training and validation) | energy, forces, dipole |
 | match | the monomer, and a turned copy | energy (the copy: the grid's turn dependence) |
 | | two monomers at O–O 6, 8, 10, 12, 15 and 20 Å, parallel and turned | energy |
-| | job 18's 60 calibration clusters | energy, dipole, polarisability (finite fields) |
 | | the far probes' training split (384) and its 48 cores | energy, forces, dipole |
 
 - **The monomer's properties,** computed on the CPU, which our model's pins are fitted to:
@@ -189,11 +188,19 @@ The CPU run went to a 24-core node (x178; 448 GB to PySCF; commit c8c14288, v0.0
 - **VV10's dispersion by atom.** VV10's local polarisability is n/(ω₀² + u²). Each atom's α(iu) is its integral over the
   atom's Becke cell, and C₆ follows from the Casimir–Polder integral, exact for the functional at long range. Checked:
   the frequency quadrature equals the double integral to 4 × 10⁻¹² relative, and the grid converges to 10⁻⁶.
-- **Forces include the grids' response where the backend has it.** The run checks once, on the first cluster, and
-  says which.
-- **On CPUs instead, if the A100's queue is long** (`run_e4_job19_label_cpu.sbatch`). epyc96el9 is given only in whole
-  nodes, so it runs three 96-core nodes, each with four independent 24-thread processes. Each process takes every n-th
-  chunk (`--shard i/n`): the training set in eight shards, the matching set in four, about 3–3.6 h.
+- **Forces without the grids' response** (1 Dec, revised for a minimal allocation).
+  - At grid level 3 the response moves the forces by about 5 × 10⁻⁶ hartree/bohr, forty times below a learned model's
+    force error (10–20 meV/Å).
+  - The run measures it once, on the first cluster, for the record. `--grid_response` turns it on.
+- **Deferred: the 60 calibration clusters' polarisability** (`--set calibration`). Their energy and dipole are in
+  `train`. The polarisabilities are labelled only if job 19 registers the arm calibrated on them, about 90 core-hours
+  saved otherwise.
+- **A folder resumes only the list it was made for:** `manifest.json` records the structures and the chunk size.
+- **On CPUs, the minimal allocation** (`run_e4_job19_label_cpu24.sbatch`): twelve whole 24-core nodes, one shard each
+  (`--shard i/n`, every n-th chunk).
+  - The training set in eight shards (about 2.8 h each), the matching set in four (about 1.5 h).
+  - About 28 node-hours, or 690 core-hours, in all.
+  - A 96-core variant (`run_e4_job19_label_cpu.sbatch`) and the A100 one remain.
 - **Labelled after the registration: the test set.**
   - job 18's test clusters of 6, 16 and 32 molecules, and their polarisability;
   - job 17's pairs;

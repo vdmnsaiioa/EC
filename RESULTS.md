@@ -3311,3 +3311,15 @@ atoms and ions.
 - **K17Q.2 holds for both.**
 - **Beside:** with charges only, PolarMACE keeps 0.71 (s0) and 0.071 (s1), the largest plateau of every model read. It
   is rotation-invariant, to 10⁻¹³, as predicted.
+
+## 1 Dec — job 19's labelling cut to a minimal allocation
+
+Vadic's instruction: minimal allocations from here on, since his scheduling priority is very low. Nothing the job reads
+changes.
+- **Forces without the grids' response.** At grid level 3 it moves the forces by about 5 × 10⁻⁶ hartree/bohr, forty
+  times below a learned model's force error. It is measured once a set, for the record; `--grid_response` restores it.
+- **The 60 calibration clusters' polarisability is deferred** (`label --set calibration`). It is needed only if job 19
+  registers the arm calibrated on it; their energies and dipoles are in the training set.
+- **A set's folder resumes only the list and chunk size it was made for** (`manifest.json`).
+- **The labels run on CPUs** (`run_e4_job19_label_cpu24.sbatch`): twelve 24-core nodes, one shard each, about 28
+  node-hours (690 core-hours), against about 35–40 with the grids' response and the polarisabilities.

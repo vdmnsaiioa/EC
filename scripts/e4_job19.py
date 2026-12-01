@@ -322,12 +322,16 @@ def label_items(which, clusters=CLUSTERS, probes=PROBES):
     """[(key, positions in A (O H H a molecule), what)] in a fixed order; what is a subset of E (energy), F (forces),
     mu (dipole), alpha (polarisability by finite fields).
       train  job 18's 2020 clusters of 1-6 molecules (training and validation): E, F, mu
-      match  the monomer and a turned copy; two monomers at DIMER_OO, parallel and turned (E); job 18's 60 calibration
-             clusters (E, mu, alpha); the far probes' training split and its cores (E, F, mu)"""
+      match  the monomer and a turned copy; two monomers at DIMER_OO, parallel and turned (E); the far probes'
+             training split and its cores (E, F, mu)
+      calibration  job 18's 60 calibration clusters' polarisability (E, mu, alpha): only if job 19 registers the arm
+             calibrated on it (their energy and dipole are in train)"""
     d = np.load(clusters, allow_pickle=False)
     P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
     if which == "train":
         return [(f"train/{k}", p, ("E", "F", "mu")) for k, p in enumerate(P)]
+    if which == "calibration":
+        return [(f"calibration/{k}", P[k], ("E", "mu", "alpha")) for k in np.asarray(d["calibration_index"], int)]
     if which != "match":
         raise ValueError(f"no set {which!r} before the registration")
     mono = next(p for p in P if len(p) == 3)
@@ -342,7 +346,6 @@ def label_items(which, clusters=CLUSTERS, probes=PROBES):
         for r in DIMER_OO:
             shift = np.array([r, 0.0, 0.0]) + mono[0] - B[0]          # O-O along x
             items.append((f"dimer/{name}/{r:g}", np.concatenate([mono, B + shift]), ("E",)))
-    items += [(f"calibration/{k}", P[k], ("E", "mu", "alpha")) for k in np.asarray(d["calibration_index"], int)]
     q = np.load(probes, allow_pickle=False)
     Pp = unragged(np.asarray(q["train_positions"]), np.asarray(q["train_offsets"]))
     cores = {}
@@ -476,17 +479,34 @@ def run_label(a):
         print(f"  the monomer (CPU): dipole {np.linalg.norm(mp['dipole']) * 2.541746473:.4f} D, alpha {al:.4f} A^3, "
               f"{len(mp['esp'])} potential points, VV10 C6 {float(mp['vv10_c6_molecule']):.2f} au  "
               f"[{time.time() - t0:.0f} s]", flush=True)
-    if a.grid_response:                                 # does the backend's gradient take the grids' response?
-        key, pos, _ = next(x for x in items if "F" in x[2] and len(x[1]) >= 6)
-        mf = scf(molecule(pos, a.basis, a.max_memory), a)
+    first = next((x for x in items if "F" in x[2] and len(x[1]) >= 6), None)
+    if first is not None and shard == 0 and not any(f.startswith("chunk_") for f in os.listdir(out)):
+        # the grids' response, measured once on the first cluster for the record, used only with --grid_response:
+        # at grid 3 it moves the forces by about 5e-6 hartree/bohr, forty times below a learned model's force error
+        mf = scf(molecule(first[1], a.basis, a.max_memory), a)
         g0 = host(mf.nuc_grad_method().kernel())
+        want, a.grid_response = a.grid_response, True
         g1, on = gradient(mf, a)
         diff = float(np.abs(g1 - g0).max())
-        if not on or diff == 0.0:
-            a.grid_response = False
-        print(f"  the grids' response ({key}): " + (f"changes the forces by up to {diff:.2e} hartree/bohr, kept"
-              if a.grid_response else "not available on this backend, forces without it"), flush=True)
+        a.grid_response = want and on and diff > 0.0
+        print(f"  the grids' response ({first[0]}): " + (f"moves the forces by up to {diff:.2e} hartree/bohr"
+              if on and diff > 0 else "not available on this backend")
+              + ("; used" if a.grid_response else "; not used"), flush=True)
     chunks = [items[i:i + a.chunk] for i in range(0, len(items), a.chunk)]
+    manifest = {"set": a.set, "chunk": a.chunk, "keys": [k for k, _, _ in items],
+                "what": [list(w) for _, _, w in items]}
+    mpath = os.path.join(out, "manifest.json")
+    if os.path.exists(mpath):
+        with open(mpath) as fh:
+            old = json.load(fh)
+        if old != manifest:
+            raise SystemExit(f"{out} holds labels of a different list or chunk size ({old.get('chunk')} a chunk, "
+                             f"{len(old.get('keys', []))} structures): move it aside, or run with "
+                             f"--chunk {old.get('chunk')}")
+    else:
+        with open(mpath + f".{os.getpid()}", "w") as fh:
+            json.dump(manifest, fh)
+        os.replace(mpath + f".{os.getpid()}", mpath)
     failed = 0
     for ci, chunk in enumerate(chunks):
         path = os.path.join(out, f"chunk_{ci:04d}.npz")
@@ -570,7 +590,7 @@ def label_summary(which, out_dir=LABEL_DIR, clusters=CLUSTERS):
                     rd = np.sqrt(np.mean((ed - em) ** 2))
                     lines.append(f"  {size} molecules ({int(s.sum())}): interaction per molecule {ed.mean():+.3f} "
                                  f"kcal/mol (MB-pol {em.mean():+.3f}), rms difference {rd:.3f}")
-    if which == "match":
+    if which in ("match", "calibration"):
         al = [v["alpha"] for k, v in L.items() if k.startswith("calibration/") and np.all(np.isfinite(v["alpha"]))]
         if al:
             lines.append(f"  calibration clusters: {len(al)} polarisabilities, mean isotropic "
@@ -611,13 +631,13 @@ def main():
     d.add_argument("--tag", default="")
     lb = sub.add_parser("label", help="stage 1: the training or matching set's labels")
     common(lb, 60000)
-    lb.add_argument("--set", choices=("train", "match"), required=True)
+    lb.add_argument("--set", choices=("train", "match", "calibration"), required=True)
     lb.add_argument("--probes", default=PROBES)
     lb.add_argument("--chunk", type=int, default=40)
     lb.add_argument("--shard", default="0/1", help="i/n: this process takes chunks i, i + n, ...; shards share one "
                                                       "folder and any sharding resumes any other")
-    lb.add_argument("--no_grid_response", dest="grid_response", action="store_false",
-                    help="forces without the grids' response (with it by default, where the backend has it)")
+    lb.add_argument("--grid_response", action="store_true",
+                    help="forces with the grids' response (measured once either way; off by default: 1 Dec)")
     lb.add_argument("--out_dir", default=LABEL_DIR)
     a = ap.parse_args()
     return run_dryrun(a) if a.cmd == "dryrun" else run_label(a)
