@@ -191,6 +191,9 @@ The CPU run went to a 24-core node (x178; 448 GB to PySCF; commit c8c14288, v0.0
   the frequency quadrature equals the double integral to 4 × 10⁻¹² relative, and the grid converges to 10⁻⁶.
 - **Forces include the grids' response where the backend has it.** The run checks once, on the first cluster, and
   says which.
+- **On CPUs instead, if the A100's queue is long** (`run_e4_job19_label_cpu.sbatch`): six independent 24-thread tasks,
+  each taking every n-th chunk (`--shard i/n`): the training set in four, the matching set in two, about 5.5–7.5 h
+  each.
 - **Labelled after the registration: the test set.**
   - job 18's test clusters of 6, 16 and 32 molecules, and their polarisability;
   - job 17's pairs;

@@ -21,7 +21,8 @@ def _inputs(tmp_path):
     off = np.concatenate([[0], np.cumsum([len(p) for p in P])])
     c = str(tmp_path / "clusters.npz")
     np.savez(c, meta=np.array(json.dumps({"hash": "t"})), train_positions=np.concatenate(P), train_offsets=off,
-             train_energy=np.array([-0.01, -0.01, -0.03]), calibration_index=np.array([2]), train_valid=np.zeros(3, bool))
+             train_energy=np.array([-0.01, -0.01, -0.03]), calibration_index=np.array([2]),
+             train_valid=np.zeros(3, bool))
     core = np.concatenate([MONO, MONO + [2.9, 0.2, 0.0]])
     pr = [np.concatenate([core, MONO + [0, 0, 10.0]]), np.concatenate([core, MONO + [0, 11.0, 0]])]
     poff = np.concatenate([[0], np.cumsum([len(p) for p in pr])])
@@ -64,8 +65,10 @@ def test_label_run_and_vv10(tmp_path):
     c, q = _inputs(tmp_path)
     a = SimpleNamespace(set="train", backend="cpu", xc="wb97m_v", basis="sto-3g", auxbasis="def2-universal-jkfit",
                         direct=False, grid=1, nlc_level=1, conv_tol=1e-9, max_memory=2000, clusters=c, probes=q,
-                        chunk=2, grid_response=True, out_dir=str(tmp_path / "labels"))
-    J.run_label(a)
+                        chunk=2, grid_response=True, out_dir=str(tmp_path / "labels"), shard="0/1")
+    for sh in ("1/2", "0/2"):                                              # two shards fill one folder
+        J.run_label(SimpleNamespace(**{**vars(a), "shard": sh}))
+    assert sorted(os.listdir(os.path.join(a.out_dir, "train"))) == ["chunk_0000.npz", "chunk_0001.npz"]
     L = J.load_labels("train", a.out_dir)
     assert set(L) == {"train/0", "train/1", "train/2"}
     assert all(np.isfinite(v["energy"]) and v["forces"].shape == (3 * (1 + (k == "train/2")), 3) for k, v in L.items())

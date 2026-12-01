@@ -466,9 +466,10 @@ def run_label(a):
     out = os.path.join(a.out_dir, a.set)
     os.makedirs(out, exist_ok=True)
     t0 = time.time()
+    shard, n_shards = (int(x) for x in getattr(a, "shard", "0/1").split("/"))
     print(f"job 19 labels, {a.set}: {len(items)} structures; {a.xc}/{a.basis}, grid {a.grid}, VV10 grid {a.nlc_level}, "
-          f"backend {a.backend}", flush=True)
-    if a.set == "match" and not os.path.exists(os.path.join(out, "monomer.npz")):
+          f"backend {a.backend}" + (f"; shard {shard} of {n_shards}" if n_shards > 1 else ""), flush=True)
+    if a.set == "match" and shard == 0 and not os.path.exists(os.path.join(out, "monomer.npz")):
         mp = monomer_properties(items[0][1], a)
         np.savez(os.path.join(out, "monomer.npz"), **mp)
         al = np.trace(mp["alpha"]) / 3 * AU_TO_A3
@@ -489,7 +490,7 @@ def run_label(a):
     failed = 0
     for ci, chunk in enumerate(chunks):
         path = os.path.join(out, f"chunk_{ci:04d}.npz")
-        if os.path.exists(path):
+        if ci % n_shards != shard or os.path.exists(path):
             continue
         rec = {"keys": [], "energy": [], "dipole": [], "alpha": [], "forces": [], "offsets": [0], "grid_response": [],
                "error": [], "seconds": []}
@@ -519,8 +520,10 @@ def run_label(a):
         print(f"  chunk {ci + 1} of {len(chunks)} ({chunk[0][0]} ...): {np.mean(rec['seconds']):.1f} s a structure  "
               f"[{time.time() - t0:.0f} s]", flush=True)
     summary = label_summary(a.set, a.out_dir, a.clusters)
-    print(summary, flush=True)
-    print(f"done: {len(items)} structures, {failed} failed in this run  [{time.time() - t0:.0f} s]", flush=True)
+    print(("  (every shard's chunks so far)\n" if n_shards > 1 else "") + summary, flush=True)
+    mine = sum(len(c) for ci, c in enumerate(chunks) if ci % n_shards == shard)
+    print(f"done: {mine} structures" + (f" (shard {shard} of {n_shards})" if n_shards > 1 else "")
+          + f", {failed} failed in this run  [{time.time() - t0:.0f} s]", flush=True)
 
 
 def load_labels(which, out_dir=LABEL_DIR):
@@ -611,6 +614,8 @@ def main():
     lb.add_argument("--set", choices=("train", "match"), required=True)
     lb.add_argument("--probes", default=PROBES)
     lb.add_argument("--chunk", type=int, default=40)
+    lb.add_argument("--shard", default="0/1", help="i/n: this process takes chunks i, i + n, ...; shards share one "
+                                                      "folder and any sharding resumes any other")
     lb.add_argument("--no_grid_response", dest="grid_response", action="store_false",
                     help="forces without the grids' response (with it by default, where the backend has it)")
     lb.add_argument("--out_dir", default=LABEL_DIR)

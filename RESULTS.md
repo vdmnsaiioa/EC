@@ -3289,4 +3289,6 @@ reads, before the registration.
 - Grid level 1 turns a lone molecule's energy by 0.01 kcal/mol; the real run reports it at level 3.
 - `tests/test_job19_label.py`: the structures, the chunks and their resumption, and VV10's C₆.
 
-`run_e4_job19_label.sbatch` runs the two sets on two A100s.
+`run_e4_job19_label.sbatch` runs the two sets on two A100s. If the A100 queue is long,
+`run_e4_job19_label_cpu.sbatch` runs six independent 24-thread tasks (`--shard i/n`, every n-th chunk), about 5.5–7.5
+h each.
