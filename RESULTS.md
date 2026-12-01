@@ -3143,3 +3143,26 @@ Job 17Q asks whether the plateau is the architecture, on MACE-POLAR-1, with a te
 
 **Checked here:** on an untrained toy PolarMACE the interaction is constant to 1000 Å. It is all electrostatic, with a
 constant 0.28 e on each cluster. A toy MACE-LES's decays as 1/R.
+
+## 1 Dec — job 17Q read (`notes/e4-job17q-results.md`): every PolarMACE keeps an interaction that does not vanish
+
+`run_e4_job17q.sbatch` ran on the MACE-POLAR-1 foundation models and the job 17P models trained by then, in five
+minutes. All four registered readings read as predicted.
+
+- **K17Q.1 fails:** job 17P's PolarMACE with atomic dipoles (seed 1) keeps 0.249 kcal/mol at 1000 Å, 1.23 times its
+  value at 30 Å and 11 times MB-pol's interaction there.
+- **K17Q.2 holds:** the local part is zero beyond 6 Å; the rest is long-range, with 0.009 / 0.033 e moved between the
+  8- / 16-molecule clusters, growing slowly with the distance.
+- **K17Q.3 fails:** MACE-POLAR-1 M keeps 0.0045 kcal/mol at 1000 Å, a fifth of MB-pol's interaction at 30 Å. L keeps
+  0.010 and S 0.056.
+  - M and L move only about 0.001 e, a nearly neutral molecule learned from their data. Their electron-energy term partly
+    cancels the electrostatic one.
+- **K17Q.4 holds:** MACE-LES with dipoles falls as R⁻³ to 10⁻⁵ kcal/mol.
+- **Beside:**
+  - The plateau grows with the fragments, ×1.8–5.1 from 8 + 8 to 16 + 16 molecules.
+  - Job 18's MACE-LES (no dipoles) falls as 1/R from its free net charges (0.03–0.07 e).
+  - MACE is exactly zero beyond its 6 Å graph.
+
+**Reading:** size consistency fails in the PolarMACE family, the published foundation models included: the classic
+failure of charge equilibration. It is small for water–water with the foundation models. Chemically different fragments
+and ion pairs come next.

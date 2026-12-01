@@ -719,6 +719,10 @@ code is still open: CP2K, GPAW, VASP or QE.
          probes with MB-pol's dipoles, read on job 17's far field and the clusters' polarisability.*
        - *K17P.3 (PolarMACE within 5 % on the pairs) and K17P.4 (its polarisability within 10 %) predicted to fail,
          K17P.3 with low confidence. Both holding makes the programme's pivot likely.*
+     - *Job 17Q registered and read 1 Dec (`e4-job17q-preregistration.md`, `e4-job17q-results.md`): separability, no
+       labels. Every PolarMACE, MACE-POLAR-1 S / M / L included, keeps an interaction between two neutral clusters at
+       1000 Å (M 0.0045, L 0.010, S 0.056, ours trained from scratch 0.25 kcal/mol), through charge moved between them.
+       MACE-LES separates, as 1/R without dipoles. All four readings as predicted.*
      - *Job 19 planned 28 Nov (`e4-job19-plan.md`, v0.0.48; Vadic's go: the fair comparison before the hybrid arm).*
        - *Jobs 17 and 18 pin MB-pol's charges and C₆ against MB-pol, whose long range lies in our model's form. Job 19's
          truth is ωB97M-V/def2-TZVPPD on gas-phase clusters (PySCF): our model's pins and response come from the monomer,
