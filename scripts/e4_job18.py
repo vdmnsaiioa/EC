@@ -298,7 +298,9 @@ def make(truth, a):
 def load_clusters(path=OUT):
     d = np.load(path, allow_pickle=False)
     meta = json.loads(str(d["meta"]))
-    out = {"meta": meta, "hash": meta["hash"], "site_q": np.asarray(d["site_q"]), "site_gamma": float(d["site_gamma"])}
+    from sseft.water import dispersion_table
+    out = {"meta": meta, "hash": meta["hash"], "site_q": np.asarray(d["site_q"]), "site_gamma": float(d["site_gamma"]),
+           "dispersion": dispersion_table(d)}           # v0.0.50: job 19's VV10 pins; None, MB-pol's
     P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
     Fo = unragged(np.asarray(d["train_forces"]), np.asarray(d["train_offsets"]))
     valid = np.asarray(d["train_valid"], bool)
@@ -323,7 +325,7 @@ def calibration_block(rung_open, C, cfg_cal, K, omega0):
     from sseft import model as M, structure as S, water as W
     from sseft.units import ang_to_bohr
     structs = W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in C["calibration"]["positions"]],
-                                     C["site_q"], C["site_gamma"], K, omega0)
+                                     C["site_q"], C["site_gamma"], K, omega0, dispersion=C.get("dispersion"))
     a_ref = ang_to_bohr(ang_to_bohr(ang_to_bohr(float(cfg_cal.get("alpha_ref_angstrom3", 1.4075)))))
     m_ref = ang_to_bohr(float(cfg_cal.get("mu_ref_eangstrom", 0.15)))
     nf = len(structs)
@@ -383,9 +385,10 @@ def run_train(a):
     C = load_clusters(j18.get("clusters", OUT))
     K, om = int(cfg["model"]["K"]), float(cfg["model"]["omega0"])
     pin = lambda P: W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in P], C["site_q"],
-                                           C["site_gamma"], K, om)
+                                           C["site_gamma"], K, om, dispersion=C.get("dispersion"))
     train = W.pin_rigid_site_model([W.water_structure(p, energy=e, forces=f, pinned_q=False)    # hartree, hartree/bohr
-                                    for p, e, f in C["train"]], C["site_q"], C["site_gamma"], K, om)
+                                    for p, e, f in C["train"]], C["site_q"], C["site_gamma"], K, om,
+                                   dispersion=C.get("dispersion"))
     test = pin(C["test"]["positions"])
     scale = T.energy_scale(train)
     probes = E4.load_probes(cfg["data"]["probes"], K, om)

@@ -605,6 +605,205 @@ def label_summary(which, out_dir=LABEL_DIR, clusters=CLUSTERS):
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------- stage 1: the pins and the files (v0.0.50) ----------
+EV_PER_HARTREE = 27.211386245988
+EV_ANG_PER_HARTREE_BOHR = EV_PER_HARTREE / BOHR
+MBPOL_SITES = (0.0, 0.5777, 0.4267)                    # MB-pol at E4's rigid geometry: q_O, q_H, gamma (water.py)
+DATA = "data/e4"
+
+
+def site_model(P_bohr, qO, qH, g):
+    """the rigid TTM-type site model: charges on O, H, H and the M-site at r_O + g/2 (r_H1 + r_H2 - 2 r_O); (sites
+    (4, 3) bohr, charges (4,))."""
+    rM = P_bohr[0] + 0.5 * g * (P_bohr[1] + P_bohr[2] - 2 * P_bohr[0])
+    return np.array([P_bohr[0], P_bohr[1], P_bohr[2], rM]), np.array([qO, qH, qH, -qO - 2 * qH])
+
+
+def quadrupole(sites, q, com):
+    """Buckingham's traceless quadrupole of point charges about com (au)."""
+    S = np.einsum("i,ia,ib->ab", q, sites - com, sites - com)
+    return 1.5 * S - 0.5 * np.trace(S) * np.eye(3)
+
+
+def fit_pins(mono):
+    """our model's pins from the reference's monomer (monomer_properties' record):
+      charges  MB-pol's form (TTM: none on O, q_H on each H, -2 q_H on the M-site), the dipole exact, gamma (the
+               M-site's place) minimising the electrostatic potential's rms error at the Merz-Kollman points.  Freeing
+               q_O lowers that error from 6.3 to 5.9 % with +0.9 e on O and -2.1 e on the M-site, and matching the
+               quadrupole exactly needs +1.2 e and -2.4 e: neither is kept (E4 job 19, 2 Dec);
+      dispersion  VV10's atomic polarisabilities at imaginary frequencies (O, and the two H's averaged), the table the
+               harness interpolates onto its own grid (sseft.water.table_dispersion_pins).
+    Returns {site_q (4,), site_gamma, disp_u, disp_alpha_O, disp_alpha_H} and a record of the fit."""
+    from scipy.optimize import minimize_scalar
+    P = np.asarray(mono["positions"], float) / BOHR
+    mu = np.asarray(mono["dipole"], float)
+    L = np.linalg.norm(P[1] + P[2] - 2 * P[0])
+    X, V = np.asarray(mono["esp_points"], float) / BOHR, np.asarray(mono["esp"], float)
+    qH_of = lambda g: np.linalg.norm(mu) / ((1 - g) * L)              # the dipole (q_O = 0) is q_H (1 - g) L
+
+    def esp(qO, qH, g):
+        R, q = site_model(P, qO, qH, g)
+        return (q[None, :] / np.linalg.norm(X[:, None] - R[None], axis=-1)).sum(1)
+    res = minimize_scalar(lambda g: np.mean((esp(0.0, qH_of(g), g) - V) ** 2), bounds=(0.05, 0.9), method="bounded",
+                          options={"xatol": 1e-8})
+    g = float(res.x)
+    qH = float(qH_of(g))
+    com = np.asarray(mono["com_bohr"], float)
+    S = np.asarray(mono["second_moments"], float)
+    Q_ref = 1.5 * S - 0.5 * np.trace(S) * np.eye(3)
+    ez = (P[1] + P[2] - 2 * P[0]) / L
+    ex = P[1] - P[0] - ((P[1] - P[0]) @ ez) * ez
+    ex /= np.linalg.norm(ex)
+    Rf = np.stack([ex, np.cross(ez, ex), ez])                         # the molecule's frame: x in plane, z bisector
+    rec = {"reference": {"dipole_au": float(np.linalg.norm(mu)),
+                         "quadrupole_frame_au": np.diag(Rf @ Q_ref @ Rf.T).tolist(),
+                         "esp_rms_kcal_per_e": float(np.sqrt(np.mean(V ** 2)) * HARTREE_KCAL), "esp_points": len(V)}}
+    for name, (qO, qh, gg) in (("fit", (0.0, qH, g)), ("mbpol", MBPOL_SITES)):
+        R, q = site_model(P, qO, qh, gg)
+        e = esp(qO, qh, gg) - V
+        rec[name] = {"q_O": qO, "q_H": qh, "q_M": -qO - 2 * qh, "gamma": gg,
+                     "dipole_au": float(np.linalg.norm((q[:, None] * R).sum(0))),
+                     "quadrupole_frame_au": np.diag(Rf @ quadrupole(R, q, com) @ Rf.T).tolist(),
+                     "esp_rms_kcal_per_e": float(np.sqrt(np.mean(e ** 2)) * HARTREE_KCAL),
+                     "esp_rel_rms": float(np.sqrt(np.mean(e ** 2)) / np.sqrt(np.mean(V ** 2)))}
+    A = np.asarray(mono["vv10_alpha"], float)
+    C6 = np.asarray(mono["vv10_c6"], float)
+    rec["dispersion"] = {"c6_OO_au": float(C6[0, 0]), "c6_OH_au": float(C6[0, 1]), "c6_HH_au": float(C6[1, 1]),
+                         "c6_molecule_au": float(C6.sum()),
+                         "h_asymmetry": float(np.abs(A[1] - A[2]).max() / A[1].max())}
+    pins = {"site_q": np.array([0.0, qH, qH, -2 * qH]), "site_gamma": np.array(g),
+            "disp_u": np.asarray(mono["vv10_u"], float), "disp_alpha_O": A[0], "disp_alpha_H": 0.5 * (A[1] + A[2])}
+    return pins, rec
+
+
+def _write_xyz(path, frames):
+    """open frames for MACE (e4_job17p.write_xyz's format): [(positions A, energy eV, forces eV/A, dipole e A,
+    tags)]."""
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        for pos, E, F, mu, tags in frames:
+            head = (f'Properties=species:S:1:pos:R:3:REF_forces:R:3 REF_dipole="{mu[0]:.10f} {mu[1]:.10f} {mu[2]:.10f}"'
+                    f' pbc="F F F" REF_energy={E:.12f}' + "".join(f" {k}={v}" for k, v in tags.items()))
+            fh.write(f"{len(pos)}\n{head}\n")
+            for s_, (x, y, z), f in zip(np.tile(["O", "H", "H"], len(pos) // 3), pos, F):
+                fh.write(f"{s_} {x:.10f} {y:.10f} {z:.10f} {f[0]:.10f} {f[1]:.10f} {f[2]:.10f}\n")
+    os.replace(tmp, path)
+
+
+def run_assemble(a):
+    """the labels into the files the training code reads, every energy relative to the reference's own monomer:
+      <data>/job19_clusters.npz  job 18's format: the training clusters' energy, forces and dipole; the test clusters'
+                                 positions (their labels after the registration); the pins
+      <data>/probes_wb97mv.npz   the probes' format: the training split labelled, the test split and trimers not yet
+      <data>/job19_{train,valid}.extxyz   for MACE: the training clusters and probes (with each core once), the
+                                 validation clusters; energy, forces, dipole (REF_dipole, e A)
+      results/e4_job19/pins.json  the fit's record"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e4_job17 as J17
+    t0 = time.time()
+    Lt, Lm = load_labels("train", a.labels), load_labels("match", a.labels)
+    E1 = Lm["monomer"]["energy"]
+    mono = np.load(os.path.join(a.labels, "match", "monomer.npz"), allow_pickle=False)
+    pins, rec = fit_pins(mono)
+    rec["monomer_energy_hartree"] = E1
+    d = np.load(a.clusters, allow_pickle=False)
+    meta18 = json.loads(str(d["meta"]))
+    P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
+    n = np.array([len(p) // 3 for p in P])
+    get = lambda L, key: L[key] if key in L else None
+    miss = [k for k in range(len(P)) if get(Lt, f"train/{k}") is None or not np.isfinite(Lt[f"train/{k}"]["energy"])]
+    if miss:
+        raise SystemExit(f"{len(miss)} training clusters have no label (train/{miss[0]} ...): finish the labels first")
+    E = np.array([Lt[f"train/{k}"]["energy"] for k in range(len(P))]) - n * E1
+    F = [Lt[f"train/{k}"]["forces"] for k in range(len(P))]
+    MU = np.array([Lt[f"train/{k}"]["dipole"] for k in range(len(P))]) * BOHR          # e A
+    nan = lambda *shape: np.full(shape, np.nan)
+    arrays = {k: np.asarray(d[k]) for k in ("train_positions", "train_offsets", "train_valid", "train_kind",
+                                            "train_source", "calibration_index", "test_positions", "test_offsets",
+                                            "test_size", "test_source")}
+    ncal, nte = len(arrays["calibration_index"]), len(arrays["test_size"])
+    arrays.update(train_energy=E, train_forces=np.concatenate(F), train_dipole=MU,
+                  calibration_M=nan(ncal, 3), calibration_R=nan(ncal, 3, 3), test_energy=nan(nte),
+                  test_pair_sum=nan(nte), **{f"test_{t}": nan(nte) for t in J17.TERMS}, **pins)
+    digest = J17.arrays_hash({k: v for k, v in arrays.items() if k.endswith(("positions", "energy"))})
+    meta = {**meta18, "hash": digest, "truth": f"{a.xc}/{a.basis} (E4 job 19, stage 1)", "job18_hash": meta18["hash"],
+            "energies": "relative to the reference's monomer", "calibration": "not labelled",
+            "test": "positions only, labelled after the registration"}
+    os.makedirs(a.data, exist_ok=True)
+    out_c = os.path.join(a.data, "job19_clusters.npz")
+    np.savez(out_c + ".tmp.npz", meta=np.array(json.dumps(meta)), **arrays)
+    os.replace(out_c + ".tmp.npz", out_c)
+    # the probes
+    q = np.load(a.probes, allow_pickle=False)
+    pm = {k: np.asarray(q[k]) for k in q.files}
+    off = np.asarray(q["train_offsets"], int)
+    ids = np.asarray(q["train_core_id"])
+    Ep, Ec, Fp, Fc = [], [], [], []
+    for i in range(len(off) - 1):
+        lab, core = get(Lm, f"probe/{i}"), get(Lm, f"core/{int(ids[i])}")
+        if lab is None or core is None:
+            raise SystemExit(f"probe/{i} or its core has no label: finish the labels first")
+        m_ = (off[i + 1] - off[i]) // 3
+        Ep.append(lab["energy"] - m_ * E1)
+        Ec.append(core["energy"] - (m_ - 1) * E1)
+        Fp.append(lab["forces"])
+        Fc.append(core["forces"])
+    pm.update(train_energy=np.array(Ep), train_E_core=np.array(Ec), train_forces=np.concatenate(Fp),
+              train_F_core=np.concatenate(Fc), test_energy=nan(len(pm["test_energy"])),
+              test_E_core=nan(len(pm["test_E_core"])), test_forces=nan(*pm["test_forces"].shape),
+              test_F_core=nan(*pm["test_F_core"].shape), test_pair_energy=nan(len(pm["test_pair_energy"])), **pins)
+    for k in ("trimer_pairs", "trimer_three_body"):
+        if k in pm:
+            pm[k] = nan(*pm[k].shape)
+    pmeta = json.loads(str(q["meta"]))
+    pm["meta"] = np.array(json.dumps({**pmeta, "truth": meta["truth"], "mbpol_meta_hash": pmeta.get("hash"),
+                                      "energies": "relative to the reference's monomer",
+                                      "test": "positions only, labelled after the registration"}))
+    out_p = os.path.join(a.data, "probes_wb97mv.npz")
+    np.savez(out_p + ".tmp.npz", **pm)
+    os.replace(out_p + ".tmp.npz", out_p)
+    # MACE's files: energies in eV relative to the monomer (E0s zero, as for jobs 17P and 18)
+    valid = np.asarray(d["train_valid"], bool)
+    kinds = np.asarray(d["train_kind"]).astype(str)
+    fr = lambda k: (P[k], E[k] * EV_PER_HARTREE, F[k] * EV_ANG_PER_HARTREE_BOHR, MU[k], {"n_mol": int(n[k]),
+                                                                                        "kind": kinds[k]})
+    train_frames = [fr(k) for k in range(len(P)) if not valid[k]]
+    seen = set()
+    for i in range(len(off) - 1):
+        pos = np.asarray(q["train_positions"][off[i]:off[i + 1]], float)
+        lab = Lm[f"probe/{i}"]
+        train_frames.append((pos, Ep[i] * EV_PER_HARTREE, lab["forces"] * EV_ANG_PER_HARTREE_BOHR,
+                             lab["dipole"] * BOHR, {"n_mol": len(pos) // 3, "kind": "probe"}))
+        if int(ids[i]) not in seen:
+            seen.add(int(ids[i]))
+            core = Lm[f"core/{int(ids[i])}"]
+            train_frames.append((pos[:-3], Ec[i] * EV_PER_HARTREE, core["forces"] * EV_ANG_PER_HARTREE_BOHR,
+                                 core["dipole"] * BOHR, {"n_mol": len(pos) // 3 - 1, "kind": "probe_core"}))
+    _write_xyz(os.path.join(a.data, "job19_train.extxyz"), train_frames)
+    _write_xyz(os.path.join(a.data, "job19_valid.extxyz"), [fr(k) for k in range(len(P)) if valid[k]])
+    rec.update(clusters=out_c, clusters_hash=digest, probes=out_p, train_frames=len(train_frames),
+               valid_frames=int(valid.sum()), seconds=time.time() - t0)
+    os.makedirs(os.path.dirname(a.record), exist_ok=True)
+    with open(a.record, "w") as fh:
+        json.dump(rec, fh, indent=1)
+    f, m_ = rec["fit"], rec["mbpol"]
+    r = rec["reference"]
+    print(f"job 19 assembled  [{time.time() - t0:.0f} s]\n"
+          f"  charges (fit, MB-pol's): q_H {f['q_H']:.4f} / {m_['q_H']:.4f} e, gamma {f['gamma']:.4f} / "
+          f"{m_['gamma']:.4f}; "
+          f"dipole {f['dipole_au']:.4f} / {m_['dipole_au']:.4f} au (reference {r['dipole_au']:.4f})\n"
+          f"  quadrupole xx yy zz (reference, fit, MB-pol's): {np.round(r['quadrupole_frame_au'], 3)}, "
+          f"{np.round(f['quadrupole_frame_au'], 3)}, {np.round(m_['quadrupole_frame_au'], 3)} au\n"
+          f"  potential at {r['esp_points']} points: rms error {100 * f['esp_rel_rms']:.1f} % (MB-pol's charges "
+          f"{100 * m_['esp_rel_rms']:.1f} %)\n"
+          f"  VV10 C6 (au): O-O {rec['dispersion']['c6_OO_au']:.3f}, O-H {rec['dispersion']['c6_OH_au']:.3f}, H-H "
+          f"{rec['dispersion']['c6_HH_au']:.3f}, the molecule {rec['dispersion']['c6_molecule_au']:.3f}\n"
+          f"  {out_c} (hash {digest}): {len(P)} clusters ({int(valid.sum())} validation), {nte} test positions\n"
+          f"  {out_p}: {len(Ep)} training probes on {len(seen)} cores\n"
+          f"  MACE: {len(train_frames)} training frames, {int(valid.sum())} validation frames\n"
+          f"  written {a.record}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -639,8 +838,16 @@ def main():
     lb.add_argument("--grid_response", action="store_true",
                     help="forces with the grids' response (measured once either way; off by default: 1 Dec)")
     lb.add_argument("--out_dir", default=LABEL_DIR)
+    asm = sub.add_parser("assemble", help="the pins and the training files from the labels (NumPy, SciPy)")
+    asm.add_argument("--labels", default=LABEL_DIR)
+    asm.add_argument("--clusters", default=CLUSTERS)
+    asm.add_argument("--probes", default=PROBES)
+    asm.add_argument("--data", default=DATA)
+    asm.add_argument("--record", default=os.path.join(OUT_DIR, "pins.json"))
+    asm.add_argument("--xc", default="wb97m_v")
+    asm.add_argument("--basis", default="def2-tzvppd")
     a = ap.parse_args()
-    return run_dryrun(a) if a.cmd == "dryrun" else run_label(a)
+    return {"dryrun": run_dryrun, "label": run_label, "assemble": run_assemble}[a.cmd](a)
 
 
 if __name__ == "__main__":

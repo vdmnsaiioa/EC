@@ -213,3 +213,54 @@ The CPU run went to a 24-core node (x178; 448 GB to PySCF; commit c8c14288, v0.0
    - MACE-POLAR-1 as it is and fine-tuned;
    - a PolarMACE with polarisability labels, if mace-torch can train one;
    - five seeds for the learned arms.
+
+## 7. Stage 1 read, and our model's pins (2 Dec)
+
+**The labels** (twelve 24-core nodes, `run_e4_job19_label_cpu24.sbatch`): 2020 training clusters and 446 matching
+structures, none failed.
+- **ωB97M-V against MB-pol on the training clusters:** the mean interaction per molecule differs by 0.000–0.014
+  kcal/mol at every size (2–6 molecules), the rms by 0.021–0.027 kcal/mol per molecule, about 2 % of the interaction.
+  The two truths agree in size. Job 19 tests the form of the long range: charge penetration, anisotropic and nonlinear
+  polarisation, VV10 dispersion.
+- **The reference's own noise:** a lone molecule's energy over 20 orientations spreads by 3.6 × 10⁻⁴ kcal/mol (the
+  grid). The grids' response moves the forces by 0.7–1.4 × 10⁻⁵ hartree/bohr.
+- **Two monomers at 6–20 Å** fall as R⁻³: 2.34 and 2.28 from 15 to 20 Å, against 2.37.
+
+**The monomer** (CPU):
+
+| | ωB97M-V | MB-pol | experiment |
+|---|---|---|---|
+| dipole (D) | 1.864 | 1.864 (its charges at E4's geometry) | 1.855 |
+| polarisability (Å³), mean; principal values | 1.451; 1.410, 1.443, 1.499 | 1.4075; 1.313, 1.414, 1.496 | about 1.47 |
+| quadrupole about the centre of mass, in-plane / out-of-plane / bisector (au) | 1.907 / −1.815 / −0.092 | (its charges) 1.875 / −1.671 / −0.204 | |
+| C₆ (au), the molecule | 42.81 (VV10) | 43.10 | 45.3 |
+
+**Our model's pins** (`e4_job19.py assemble`, `fit_pins`):
+- **Charges:** MB-pol's form (TTM: none on O, q_H on each H, −2 q_H on the M-site).
+  - The dipole is exact. γ (the M-site's place) minimises the potential's error at 1810 Merz–Kollman points.
+  - Result: q_H = +0.5577 e, γ = 0.4061, against MB-pol's +0.5777 and 0.4267. The potential's rms error is 6.3 % (MB-pol's charges: 6.5 %).
+  - The quadrupole is 5–11 % small in-plane and out-of-plane, as MB-pol's is.
+  - **Not kept:**
+    - freeing q_O: 5.9 %, with +0.9 e on O and −2.1 e on the M-site;
+    - matching the quadrupole exactly: +1.2 e and −2.4 e, 6.6 %.
+
+    Large opposite charges a few tenths of an ångström apart would rewrite the short-range Coulomb that E₀ learns
+    against.
+- **Dispersion:** VV10's atomic polarisabilities at imaginary frequencies, by Becke cell.
+  - C₆ O–O 14.68, O–H 5.17, H–H 1.86 au, against MB-pol's 17.22, 5.01, 1.46. The molecule's is 42.81 against 43.10.
+  - The harness's grid (K = 8) reproduces them to 10⁻⁴.
+- **The polarisability is not a pin.** Our model's dipole response is its read-out, matched on the far probes as in
+  jobs 17P and 18. The monomer's 1.451 Å³ and the clusters' polarisability are readings, as in K17P.5.
+
+The pins move by a few per cent from MB-pol's. What job 19 changes is the truth, not the model's inputs.
+
+**v0.0.50:**
+- `sseft.water.pin_rigid_site_model(..., dispersion=)` takes a table of atomic polarisabilities
+  (`table_dispersion_pins`). A data file that carries one (`disp_u`, `disp_alpha_O`, `disp_alpha_H`) passes it on at
+  every call site: job 18's clusters, the probes, job 17's and 17P's harnesses, `e4_structures`. Without one, MB-pol's
+  pins, as before.
+- `e4_job19.py assemble` writes:
+  - `data/e4/job19_clusters.npz` (job 18's format, the test clusters' positions only);
+  - `data/e4/probes_wb97mv.npz` (the training split labelled);
+  - MACE's `job19_{train,valid}.extxyz` (with dipoles);
+  - `results/e4_job19/pins.json`.

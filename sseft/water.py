@@ -320,14 +320,16 @@ def oh_equivalent_charges(site_q, gamma):
     return np.array([q[0] + (1.0 - gamma) * q[3], q[1] + 0.5 * gamma * q[3], q[2] + 0.5 * gamma * q[3]])
 
 
-def pin_rigid_site_model(structs, site_q, gamma, K=8, omega0=0.3, alpha=True):
+def pin_rigid_site_model(structs, site_q, gamma, K=8, omega0=0.3, alpha=True, dispersion=None):
     """pin a rigid water site model on water structures (O, H, H per molecule; open or periodic), as
     e4_structures(pins=True) does for E4's cells: the atoms' charges site_q[:3] (O, H, H), one virtual site per molecule
     at r_O + gamma/2 (r_H1 + r_H2 - 2 r_O) with charge site_q[3], and -- alpha=True -- MB-pol's dispersion pins
     (mbpol_dispersion_pins on the grid of K and omega0, the rung's).  Every molecule carries the rigid monomer's charges,
     E3's convention for rigid monomers (pin_site_model's rigid=True).  v0.0.31: also the atoms' pinned charges "q" (the
     channel of Rung.pin_q without a site model), the site model's with the virtual site's charge on the atoms
-    (oh_equivalent_charges), unless the structure already carries pinned atom charges."""
+    (oh_equivalent_charges), unless the structure already carries pinned atom charges.  v0.0.50: `dispersion`, a table
+    of atomic polarisabilities at imaginary frequencies (dispersion_table: E4 job 19's from VV10), replaces MB-pol's
+    dispersion pins; None keeps them."""
     site_q = np.asarray(site_q, float)
     q_oh = oh_equivalent_charges(site_q, gamma)
     for s in structs:
@@ -340,7 +342,8 @@ def pin_rigid_site_model(structs, site_q, gamma, K=8, omega0=0.3, alpha=True):
         if "q" not in s.pinned:
             pins["q"] = np.tile(q_oh, n)
         if alpha:
-            pins["alpha"] = mbpol_dispersion_pins(s.numbers, K, omega0)
+            pins["alpha"] = (mbpol_dispersion_pins(s.numbers, K, omega0) if dispersion is None
+                             else table_dispersion_pins(s.numbers, dispersion, K, omega0))
         s.pinned = {**s.pinned, **pins}
     return structs
 
@@ -348,6 +351,27 @@ def pin_rigid_site_model(structs, site_q, gamma, K=8, omega0=0.3, alpha=True):
 # MB-pol's long-range dispersion: beyond MBX's real-space cutoff it is c6_i c6_j / r^6 by particle-mesh Ewald, with
 # per-site c6 in (kcal/mol)^1/2 A^3 (MBX v1.4.0, src/bblock/sys_tools.cpp; C6_OO = c6_O^2 = 237.32 kcal/mol A^6)
 MBPOL_C6_LR = {8: 15.40523357222455098728, 1: 4.48258697649551357815}
+
+
+DISPERSION_KEYS = {8: "disp_alpha_O", 1: "disp_alpha_H"}
+
+
+def dispersion_table(d):
+    """{Z: (u (M,) hartree, alpha(iu) (M,) bohr^3)} from a data file's keys disp_u, disp_alpha_O, disp_alpha_H (E4 job
+    19: VV10's atomic polarisabilities of the reference's monomer), or None when the file has none (MB-pol's pins)."""
+    if "disp_u" not in getattr(d, "files", d):
+        return None
+    u = np.asarray(d["disp_u"], float)
+    return {z: (u, np.asarray(d[k], float)) for z, k in DISPERSION_KEYS.items()}
+
+
+def table_dispersion_pins(numbers, table, K=8, omega0=0.3):
+    """alpha_i(i w_k) (N, K) on the rung's Casimir-Polder grid, by a cubic spline of log alpha against log u through
+    the table (dispersion_table).  On E4 job 19's VV10 table the grid of K = 8 reproduces the table's C6 to 1e-4."""
+    from scipy.interpolate import CubicSpline
+    om = np.asarray(kn.casimir_polder_grid(K, omega0)[0])
+    at = {z: np.exp(CubicSpline(np.log(u), np.log(a))(np.log(om))) for z, (u, a) in table.items()}
+    return np.array([at[int(z)] for z in numbers])
 
 
 def mbpol_dispersion_pins(numbers, K=8, omega0=0.3, w_osc=0.5):
@@ -381,6 +405,7 @@ def e4_structures(path, pins=False, K=8, omega0=0.3):
     src = d["source"] if "source" in d.files else np.zeros(n_frames, int)
     t = d["time_ps"] if "time_ps" in d.files else np.zeros(n_frames)
     gamma, sq = float(d["site_gamma"]), d["site_q"]
+    disp = dispersion_table(d)
     out = []
     for f in range(n_frames):
         st = water_structure(pos[f], energy=float(d["energy"][f]), forces=np.asarray(d["forces"][f], float),
@@ -389,7 +414,7 @@ def e4_structures(path, pins=False, K=8, omega0=0.3):
         st.pbc = True
         out.append(st)
     if pins:
-        pin_rigid_site_model(out, sq, gamma, K, omega0)
+        pin_rigid_site_model(out, sq, gamma, K, omega0, dispersion=disp)
     return out
 
 

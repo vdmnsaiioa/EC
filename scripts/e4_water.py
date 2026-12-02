@@ -480,16 +480,19 @@ def load_probes(path, K=8, omega0=0.3):
                 st = W.water_structure(pos, energy=float(d[f"{split}_energy"][i]), forces=np.array(F, float),
                                        pinned_q=False, info=info)
             structs.append(st)
-        W.pin_rigid_site_model(structs, d["site_q"], float(d["site_gamma"]), K, omega0)
+        W.pin_rigid_site_model(structs, d["site_q"], float(d["site_gamma"]), K, omega0,
+                               dispersion=W.dispersion_table(d))
         out[split] = structs
     inter = d["test_energy"] - d["test_E_core"]
     out["test_ref"] = {"d": d["test_d"].astype(float), "interaction": inter, "nonadditive": inter - d["test_pair_energy"]}
     out["site_q"], out["site_gamma"] = d["site_q"].copy(), float(d["site_gamma"])
+    out["dispersion"] = W.dispersion_table(d)              # v0.0.50: job 19's VV10 pins; None, MB-pol's
     if "trimer_positions" in d.files:
         tri = [W.water_structure(pos, energy=None, pinned_q=False) for pos in d["trimer_positions"]]
         pairs = [W.water_structure(np.concatenate([pos[3 * i:3 * i + 3], pos[3 * j:3 * j + 3]]), pinned_q=False)
                  for pos in d["trimer_positions"] for i, j in ((0, 1), (0, 2), (1, 2))]
-        W.pin_rigid_site_model(tri + pairs, d["site_q"], float(d["site_gamma"]), K, omega0)
+        W.pin_rigid_site_model(tri + pairs, d["site_q"], float(d["site_gamma"]), K, omega0,
+                               dispersion=W.dispersion_table(d))
         out["trimers"] = {"structures": tri, "pairs": pairs, "three_body": d["trimer_three_body"].copy()}
     return out
 
@@ -1520,7 +1523,8 @@ def read_probes(params, rung_open, probes):
     (E3.probe_metrics), each sub-structure with MB-pol's pins."""
     cores, pairs, owner = E3.probe_parts(probes["test"])
     pin = lambda P: W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in P], probes["site_q"],
-                                           probes["site_gamma"], rung_open.K, rung_open.omega0)
+                                           probes["site_gamma"], rung_open.K, rung_open.omega0,
+                                           dispersion=probes.get("dispersion"))
     inter = T.predict_energies(params, rung_open, probes["test"]) - T.predict_energies(params, rung_open, pin(cores))
     nadd = inter - np.bincount(owner, weights=T.predict_energies(params, rung_open, pin(pairs)), minlength=len(inter))
     return E3.probe_metrics((inter, nadd), probes["test_ref"])

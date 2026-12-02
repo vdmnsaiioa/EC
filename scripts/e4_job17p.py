@@ -260,7 +260,8 @@ def load_run(run, clusters):
         * BOHR_PER_ANGSTROM
     _, rung_open = E4.rungs_for(name, cfg, cell)
     rung_open = E4.warm_started(name, rung_open, W.pin_rigid_site_model(
-        [W.water_structure(C["train"][0][0], pinned_q=False)], C["site_q"], C["site_gamma"], K, om))
+        [W.water_structure(C["train"][0][0], pinned_q=False)], C["site_q"], C["site_gamma"], K, om,
+        dispersion=C.get("dispersion")))
     return params, rung_open, C, name, seed
 
 
@@ -289,7 +290,7 @@ def run_harness(a):
     K, om = int(rung_open.K), float(rung_open.omega0)
     R = load_response(a.resp)
     structs = W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in R["positions"]], C["site_q"],
-                                     C["site_gamma"], K, om)
+                                     C["site_gamma"], K, om, dispersion=C.get("dispersion"))
     print(f"{a.run}: {name} seed {seed} (sseft {sseft.__version__}, JAX {jax.__version__}, {jax.devices()}); "
           f"{len(structs)} response structures", flush=True)
     h = DELTA / BOHR_PER_ANGSTROM ** 2                     # MB-pol's field step, e/A^2, in e/bohr^2

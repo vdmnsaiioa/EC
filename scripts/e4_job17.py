@@ -431,11 +431,12 @@ def run_harness(a):
     rung, rung_open = E4.rungs_for(name, cfg, src[0].cell)
     rung, rung_open = E4.warm_started(name, rung, src), E4.warm_started(name, rung_open, src)
     d = np.load(a.source, allow_pickle=False)
-    site_q, gamma = np.asarray(d["site_q"]), float(d["site_gamma"])
+    site_q, gamma, disp = np.asarray(d["site_q"]), float(d["site_gamma"]), W.dispersion_table(d)
     T = load_truth(a.truth)
     print(f"{a.run}: {name} seed {seed} (sseft {sseft.__version__}, JAX {jax.__version__}, {jax.devices()}); truth "
           f"{a.truth} (hash {T['hash']})", flush=True)
-    pin = lambda P: W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in P], site_q, gamma, K, om)
+    pin = lambda P: W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in P], site_q, gamma, K, om,
+                                           dispersion=disp)
     out = {"run": a.run, "rung": name, "seed": seed, "sseft": sseft.__version__, "truth_hash": T["hash"],
            "clusters": {}, "source_readings": {k: js.get("readings", {}).get(k)
                                                for k in ("probes", "far_trimers", "liquid")}}

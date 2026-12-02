@@ -3323,3 +3323,21 @@ changes.
 - **A set's folder resumes only the list and chunk size it was made for** (`manifest.json`).
 - **The labels run on CPUs** (`run_e4_job19_label_cpu24.sbatch`): twelve 24-core nodes, one shard each, about 28
   node-hours (690 core-hours), against about 35–40 with the grids' response and the polarisabilities.
+
+## 2 Dec — job 19, stage 1 read: the labels, and our model's pins from ωB97M-V (`notes/e4-job19-plan.md` §7)
+
+- **2020 training clusters and 446 matching structures labelled, none failed.**
+- **ωB97M-V and MB-pol agree on the training clusters' interaction to 0.02–0.03 kcal/mol per molecule rms** (about
+  2 %). The two truths differ in the form of the long range, not its size.
+- **The monomer:**
+  - dipole 1.864 D;
+  - polarisability 1.451 Å³, less anisotropic than MB-pol's (1.41–1.50 against 1.31–1.50);
+  - VV10's C₆ 42.8 au (MB-pol 43.1).
+- **Our model's pins, from the monomer alone:**
+  - MB-pol's site form with the dipole exact and the M-site placed by the potential: q_H +0.5577 e, γ 0.4061 (MB-pol
+    +0.5777, 0.4267), the potential within 6.3 %;
+  - dispersion from VV10's atomic polarisabilities: C₆ O–O 14.7, O–H 5.2, H–H 1.9 au.
+- **The polarisability stays a reading:** the read-out is matched on the far probes.
+- **v0.0.50:** the harness takes a dispersion table from a data file (`dispersion=`); `e4_job19.py assemble` writes
+  the training files. Tests: `tests/test_job19_assemble.py` (the fit recovers a known site model; the files read back
+  with the table's pins, C₆ to 0.2 %).
