@@ -77,7 +77,7 @@ mkdir -p "$OUT"
     --eval_interval=1 \
     --error_table=PerAtomRMSE \
     --default_dtype=float64 \
-    --device=cuda \
+    --device="${DEVICE:-cuda}" \
     --seed="$SEED" \
     --restart_latest \
     --save_cpu

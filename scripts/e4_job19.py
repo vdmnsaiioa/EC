@@ -89,9 +89,9 @@ def molecule(pos, basis, max_memory):
     return gto.M(atom=atoms, basis=basis, unit="Angstrom", verbose=0, max_memory=max_memory)
 
 
-def scf(mol, a, field=None):
+def scf(mol, a, field=None, dm0=None):
     """an RKS of the reference functional on mol, density fitted unless --direct, with a uniform field (au) added to the
-    one-electron Hamiltonian; returns the converged object."""
+    one-electron Hamiltonian, from the density dm0 if given; returns the converged object."""
     if a.backend == "gpu":
         from gpu4pyscf.dft import rks
         import cupy
@@ -114,7 +114,7 @@ def scf(mol, a, field=None):
             r = mol.intor_symmetric("int1e_r", comp=3)
         h = h0 + xp.asarray(np.einsum("x,xij->ij", np.asarray(field, float), r))
         mf.get_hcore = lambda *args, **kw: h
-    mf.kernel()
+    mf.kernel(dm0=dm0)
     if not mf.converged:
         raise RuntimeError("SCF not converged")
     return mf
@@ -318,22 +318,81 @@ ESP_SCALES = (1.4, 1.6, 1.8, 2.0)
 ESP_DENSITY = 5.0                                       # points per A^2
 
 
-def label_items(which, clusters=CLUSTERS, probes=PROBES):
+TEST19_SIZES = (6, 16, 32)                             # job 18's test clusters labelled (64: 1.3 TB of tensors)
+TEST19_POL = {6: 16, 16: 16, 32: 8}                    # how many of each size get their polarisability
+PAIR19_FROM = {8: 7.0, 16: 9.0}                        # job 17's pairs labelled from this gap (A); 16 + 16 from 9
+TEST_SETS = ("test_small", "test_medium", "test_large")
+
+
+def test_items(which, d, pairs=PAIRS, probes=PROBES):
+    """job 19's test set, after the registration (notes/e4-job19-preregistration.md), split by the memory a calculation
+    needs on the CPU (PySCF's dense density fitting):
+      test_small   (<= 8 molecules, a few GB) job 18's test clusters of 6 (E, mu, alpha1); job 17's single clusters of 8
+                   (E, mu); the far probes' test split: each probe, its core, the probe molecule with each core
+                   molecule; the far trimers and their pairs (E)
+      test_medium  (16 molecules, ~31 GB) the test clusters of 16 (E, mu, alpha1); job 17's single clusters of 16
+                   (E, mu) and its 8 + 8 pairs (E)
+      test_large   (32 molecules, ~240 GB) the test clusters of 32 (E, mu; alpha1 for the first 8); job 17's 16 + 16
+                   pairs from 9 A (E)
+    Keys: test/<k> (k into the clusters file's test arrays), pairA/<n>/<p>, pairB/<n>/<p> (B at its first gap: an
+    energy does not depend on where the cluster is), pair/<n>/<p>/<g>, tprobe/<i>, tcore/<core id>, tpair/<i>/<j>,
+    trimer/<t>, trimerpair/<t>/<ij>."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e4_job17 as J17
+    T = unragged(np.asarray(d["test_positions"]), np.asarray(d["test_offsets"]))
+    size = np.asarray(d["test_size"], int)
+    out = {s: [] for s in TEST_SETS}
+    for n in TEST19_SIZES:
+        idx = np.flatnonzero(size == n)
+        tier = {6: "test_small", 16: "test_medium", 32: "test_large"}[n]
+        out[tier] += [(f"test/{k}", T[k], ("E", "mu", "alpha1") if r < TEST19_POL[n] else ("E", "mu"))
+                      for r, k in enumerate(idx)]
+    Tp = J17.load_truth(pairs)
+    gaps = np.asarray(Tp["gaps"], float)
+    for n in sorted(Tp["clusters"]):
+        c = Tp["clusters"][n]
+        one = {8: "test_small", 16: "test_medium"}[n]
+        two = {8: "test_medium", 16: "test_large"}[n]
+        for p in range(len(c["A"])):
+            out[one] += [(f"pairA/{n}/{p}", c["A"][p], ("E", "mu")), (f"pairB/{n}/{p}", c["B"][p, 0], ("E", "mu"))]
+            out[two] += [(f"pair/{n}/{p}/{g}", np.concatenate([c["A"][p], c["B"][p, g]]), ("E",))
+                         for g in range(len(gaps)) if gaps[g] >= PAIR19_FROM[n] - 1e-9]
+    q = np.load(probes, allow_pickle=False)
+    Pp = unragged(np.asarray(q["test_positions"]), np.asarray(q["test_offsets"]))
+    ids = np.asarray(q["test_core_id"])
+    seen = set()
+    for i, pp in enumerate(Pp):
+        out["test_small"].append((f"tprobe/{i}", pp, ("E",)))
+        if int(ids[i]) not in seen:
+            seen.add(int(ids[i]))
+            out["test_small"].append((f"tcore/{int(ids[i])}", pp[:-3], ("E",)))
+        out["test_small"] += [(f"tpair/{i}/{j}", np.concatenate([pp[3 * j:3 * j + 3], pp[-3:]]), ("E",))
+                              for j in range(len(pp) // 3 - 1)]
+    for t, tp in enumerate(np.asarray(q["trimer_positions"]) if "trimer_positions" in q.files else []):
+        out["test_small"].append((f"trimer/{t}", tp, ("E",)))
+        out["test_small"] += [(f"trimerpair/{t}/{i}{j}", np.concatenate([tp[3 * i:3 * i + 3], tp[3 * j:3 * j + 3]]),
+                               ("E",)) for i, j in ((0, 1), (0, 2), (1, 2))]
+    return out[which]
+
+
+def label_items(which, clusters=CLUSTERS, probes=PROBES, pairs=PAIRS):
     """[(key, positions in A (O H H a molecule), what)] in a fixed order; what is a subset of E (energy), F (forces),
     mu (dipole), alpha (polarisability by finite fields).
       train  job 18's 2020 clusters of 1-6 molecules (training and validation): E, F, mu
       match  the monomer and a turned copy; two monomers at DIMER_OO, parallel and turned (E); the far probes'
              training split and its cores (E, F, mu)
-      calibration  job 18's 60 calibration clusters' polarisability (E, mu, alpha): only if job 19 registers the arm
-             calibrated on it (their energy and dipole are in train)"""
+      calibration  job 18's 60 calibration clusters' polarisability (E, mu, alpha1): for the arm calibrated on it
+      test_small, test_medium, test_large  the test set (test_items), after the registration"""
     d = np.load(clusters, allow_pickle=False)
     P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
     if which == "train":
         return [(f"train/{k}", p, ("E", "F", "mu")) for k, p in enumerate(P)]
     if which == "calibration":
-        return [(f"calibration/{k}", P[k], ("E", "mu", "alpha")) for k in np.asarray(d["calibration_index"], int)]
+        return [(f"calibration/{k}", P[k], ("E", "mu", "alpha1")) for k in np.asarray(d["calibration_index"], int)]
+    if which.startswith("test_"):
+        return test_items(which, d, pairs, probes)
     if which != "match":
-        raise ValueError(f"no set {which!r} before the registration")
+        raise ValueError(f"no set {which!r}")
     mono = next(p for p in P if len(p) == 3)
     c = mono.mean(axis=0)
     th = 1.1                                            # a fixed turn about (1, 2, 3), so the copy is not parallel
@@ -380,6 +439,14 @@ def label_one(pos, what, a):
         out["forces"] = -G
     if "alpha" in what:
         out["alpha"] = polarisability(mol, a)
+    if "alpha1" in what:                                # one-sided: three SCFs, each from the field-free density
+        mu0, dm = dipole_au(mf), mf.make_rdm1()
+        al = np.zeros((3, 3))
+        for j in range(3):
+            F = np.zeros(3)
+            F[j] = FIELD
+            al[:, j] = (dipole_au(scf(mol, a, F, dm0=dm)) - mu0) / FIELD
+        out["alpha"], out["dipole"] = al, mu0
     return out
 
 
@@ -465,7 +532,7 @@ def run_label(a):
         lib.num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1)))
     except Exception:                                   # noqa: BLE001
         pass
-    items = label_items(a.set, a.clusters, a.probes)
+    items = label_items(a.set, a.clusters, a.probes, getattr(a, "pairs", PAIRS))
     out = os.path.join(a.out_dir, a.set)
     os.makedirs(out, exist_ok=True)
     t0 = time.time()
@@ -722,12 +789,22 @@ def run_assemble(a):
                                             "train_source", "calibration_index", "test_positions", "test_offsets",
                                             "test_size", "test_source")}
     ncal, nte = len(arrays["calibration_index"]), len(arrays["test_size"])
+    # the calibration clusters' whole polarisability, once labelled (label --set calibration): R in A^3; their M (the
+    # induced dipole at zero field) is not defined for the reference, so the calibrated arm matches R alone
+    Lc = load_labels("calibration", a.labels)
+    calR = nan(ncal, 3, 3)
+    if Lc:
+        got = [Lc.get(f"calibration/{k}") for k in arrays["calibration_index"]]
+        if any(g is None or not np.all(np.isfinite(g["alpha"])) for g in got):
+            raise SystemExit("the calibration labels are incomplete: finish them, or move them aside")
+        calR = np.array([g["alpha"] for g in got]) * AU_TO_A3
     arrays.update(train_energy=E, train_forces=np.concatenate(F), train_dipole=MU,
-                  calibration_M=nan(ncal, 3), calibration_R=nan(ncal, 3, 3), test_energy=nan(nte),
+                  calibration_M=nan(ncal, 3), calibration_R=calR, test_energy=nan(nte),
                   test_pair_sum=nan(nte), **{f"test_{t}": nan(nte) for t in J17.TERMS}, **pins)
     digest = J17.arrays_hash({k: v for k, v in arrays.items() if k.endswith(("positions", "energy"))})
     meta = {**meta18, "hash": digest, "truth": f"{a.xc}/{a.basis} (E4 job 19, stage 1)", "job18_hash": meta18["hash"],
-            "energies": "relative to the reference's monomer", "calibration": "not labelled",
+            "energies": "relative to the reference's monomer",
+            "calibration": "the whole polarisability R alone (M undefined)" if Lc else "not labelled",
             "test": "positions only, labelled after the registration"}
     os.makedirs(a.data, exist_ok=True)
     out_c = os.path.join(a.data, "job19_clusters.npz")
@@ -830,8 +907,9 @@ def main():
     d.add_argument("--tag", default="")
     lb = sub.add_parser("label", help="stage 1: the training or matching set's labels")
     common(lb, 60000)
-    lb.add_argument("--set", choices=("train", "match", "calibration"), required=True)
+    lb.add_argument("--set", choices=("train", "match", "calibration") + TEST_SETS, required=True)
     lb.add_argument("--probes", default=PROBES)
+    lb.add_argument("--pairs", default=PAIRS)
     lb.add_argument("--chunk", type=int, default=40)
     lb.add_argument("--shard", default="0/1", help="i/n: this process takes chunks i, i + n, ...; shards share one "
                                                       "folder and any sharding resumes any other")

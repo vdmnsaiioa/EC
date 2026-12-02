@@ -753,6 +753,10 @@ code is still open: CP2K, GPAW, VASP or QE.
          loss; PolarMACE; our model; our learned charges. Read on job 17's cluster pairs and job 18's test clusters.*
        - *Stage 0, a dry run at the real sizes (PySCF on CPU and gpu4pyscf on an A100; PolarMACE's plumbing), before
          anything is registered.*
+       - *Registered 2 Dec (`e4-job19-preregistration.md`, v0.0.50), before any test label or training: T0 for every
+         arm; T1 on job 17's pairs (ours ≤ 0.10, the dagger ≥ 0.15, ours below the best learned arm); T2 on the
+         monomer and the test clusters of 6–32 (ours ≤ 0.10); the arm calibrated on small clusters' whole
+         polarisability. MACE-POLAR-1 M as released and fine-tuned joins the arms.*
      - *Job 16 registered 26 Nov (`e4-job16-preregistration.md`, v0.0.41; Vadic's go, with the cell test at 256 too).*
        - *Form II at L₀ = 128: M_inf, the dagger and E4's model, the same atoms as at 64 (K16.1: M_inf carries its
          training cell's long-range energy, the step reversed; K16.2–K16.3: E4's model follows the cell).*

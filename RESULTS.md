@@ -3341,3 +3341,24 @@ changes.
 - **v0.0.50:** the harness takes a dispersion table from a data file (`dispersion=`); `e4_job19.py assemble` writes
   the training files. Tests: `tests/test_job19_assemble.py` (the fit recovers a known site model; the files read back
   with the table's pins, C₆ to 0.2 %).
+
+## 2 Dec — job 19 pre-registered (`notes/e4-job19-preregistration.md`)
+
+- **The fair comparison's readings, before any test label or training:**
+  - T0 for every arm: separability at 1000 Å (≤ 10⁻³ kcal/mol) and rotation (≤ 10⁻⁶);
+  - T1, job 17's pairs from 9 Å: ours ≤ 0.10 (predicted to hold, about 60 %), the dagger ≥ 0.15, ours below the best
+    learned arm (about 75 %);
+  - T2, the polarisability of the monomer and the test clusters of 6, 16 and 32: ours ≤ 0.10 (about 65 %), the better
+    PolarMACE predicted to fail;
+  - the arm calibrated on small clusters' whole polarisability, on both (about 55 %).
+- **Arms:** five of ours (two seeds), five of the MACE family and MACE-POLAR-1 M as released and fine-tuned (three
+  seeds).
+- **v0.0.50, more:**
+  - `e4_job19.py label`: the test sets by memory tier and the calibration clusters, polarisabilities by one-sided finite
+    fields from the field-free density;
+  - `e4_job18.py`: the calibration on the model's whole response (job 18's bug fixed), undefined dipoles weighted zero,
+    `job18.test_sizes`;
+  - `e4_job17.py harness --pins --slabs none`;
+  - `baselines/mace/finetune_data.py`, `finetune.sh` (MACE-POLAR-1's fine-tuning); `train.sh` takes `DEVICE`.
+- **Tests:** the calibration's rows are the whole response (the interaction's plus each molecule's alone); the harness
+  with other pins; the test sets; the one-sided polarisability.

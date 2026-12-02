@@ -429,10 +429,15 @@ def run_harness(a):
     K, om = int(cfg["model"]["K"]), float(cfg["model"]["omega0"])
     src = W.e4_structures(a.source, pins=True, K=K, omega0=om)
     rung, rung_open = E4.rungs_for(name, cfg, src[0].cell)
-    rung, rung_open = E4.warm_started(name, rung, src), E4.warm_started(name, rung_open, src)
-    d = np.load(a.source, allow_pickle=False)
-    site_q, gamma, disp = np.asarray(d["site_q"]), float(d["site_gamma"]), W.dispersion_table(d)
     T = load_truth(a.truth)
+    # the pins: the source's (MB-pol's), or v0.0.50 --pins, a file with another truth's (E4 job 19: job19_clusters.npz),
+    # which then also warm-start the rung as its training did (a cluster pinned with them)
+    d = np.load(getattr(a, "pins", None) or a.source, allow_pickle=False)
+    site_q, gamma, disp = np.asarray(d["site_q"]), float(d["site_gamma"]), W.dispersion_table(d)
+    mono = T["clusters"][T["sizes"][0]]["A"][0][:3]
+    ws = src if not getattr(a, "pins", None) else W.pin_rigid_site_model(
+        [W.water_structure(mono, pinned_q=False)], site_q, gamma, K, om, dispersion=disp)
+    rung, rung_open = E4.warm_started(name, rung, ws), E4.warm_started(name, rung_open, ws)
     print(f"{a.run}: {name} seed {seed} (sseft {sseft.__version__}, JAX {jax.__version__}, {jax.devices()}); truth "
           f"{a.truth} (hash {T['hash']})", flush=True)
     pin = lambda P: W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in P], site_q, gamma, K, om,
@@ -453,6 +458,10 @@ def run_harness(a):
         print(f"  {n}-molecule clusters: relative rmse by gap "
               + ", ".join(f"{g:g} A {rel_rmse(inter[:, k], ref[:, k]):.3f}" for k, g in enumerate(T["gaps"]))
               + f"  [{time.time() - t0:.0f} s]", flush=True)
+    if str(a.slabs).lower() in ("", "none"):                    # v0.0.50: no slabs (a truth without them: job 19's)
+        out["slabs"] = None
+        _write_harness(a, out, t0)
+        return
     slabs = W.e4_structures(a.slabs, pins=True, K=K, omega0=om)
     E = np.zeros(len(slabs))
     groups = {}
@@ -467,6 +476,10 @@ def run_harness(a):
     print("  slabs: relative rmse of E(g) - E(widest) by gap "
           + ", ".join(f"{g:g} A {rel_rmse(dm[g], dt[g]):.3f}" for g in sorted(dm)) + f"  [{time.time() - t0:.0f} s]",
           flush=True)
+    _write_harness(a, out, t0)
+
+
+def _write_harness(a, out, t0):
     os.makedirs(a.out_dir, exist_ok=True)
     path = os.path.join(a.out_dir, harness_tag(a.run) + ".json")
     with open(path, "w") as fh:
@@ -881,8 +894,10 @@ def main():
     h = sub.add_parser("harness")
     h.add_argument("--run", required=True, help="a run's stem: <dir>/<rung>_seed<seed> (.json and .params.pkl)")
     h.add_argument("--source", default=SOURCE)
+    h.add_argument("--pins", default=None, help="a file with the pins to use (site_q, site_gamma, disp_*): another "
+                                                "truth's, e.g. data/e4/job19_clusters.npz (v0.0.50)")
     h.add_argument("--truth", default=TRUTH)
-    h.add_argument("--slabs", default=SLABS)
+    h.add_argument("--slabs", default=SLABS, help="the slabs' truth, or none (v0.0.50)")
     h.add_argument("--out_dir", default=OUT_DIR)
     h.add_argument("--chunk", type=int, default=32)
     r = sub.add_parser("read")

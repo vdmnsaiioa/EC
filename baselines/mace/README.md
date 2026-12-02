@@ -34,6 +34,10 @@ python baselines/mace/eval.py results/e4_baselines/<run>/<run>_stagetwo.model  #
 ```
 
 - `N0` is 64, 128 or 256 (the training size, i.e. L₀). The plan trains every rung with 4 seeds.
+- **MACE-POLAR-1 fine-tuned (v0.0.50, E4 job 19)**, in the mace-polar env: `finetune_data.py <polar-1-s|m|l> <files>`
+  writes the training files on the foundation's energy scale (each frame's interaction plus n times its own rigid
+  monomer), then `finetune.sh` fine-tunes every weight from it (`--foundation_model`, its elements and E0s kept).
+  `train.sh` and `finetune.sh` take `DEVICE=cpu`.
 - `SMOKE=1` runs 2 epochs and evaluates 2 frames per set. Use it to check the pipeline on `sm3090el9_devel`.
 - The training call and its hyper-parameters are `train.sh` (v0.0.40), which `train.sbatch` and job 15's
   `run_e4_job15_les.sbatch` both use.

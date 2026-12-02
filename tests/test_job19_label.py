@@ -33,7 +33,7 @@ def _inputs(tmp_path):
 
 def test_items(tmp_path):
     """the sets' structures: the training clusters in order; the matching set's monomer, dimers at their O-O distances,
-    calibration clusters and probes with one entry per core; no test set before the registration."""
+    calibration clusters and probes with one entry per core."""
     c, q = _inputs(tmp_path)
     tr = J.label_items("train", c, q)
     assert [k for k, _, _ in tr] == ["train/0", "train/1", "train/2"] and tr[0][2] == ("E", "F", "mu")
@@ -48,7 +48,7 @@ def test_items(tmp_path):
     assert np.allclose(D(t), D(MONO)) and not np.allclose(t, MONO)
     assert not any(k.startswith("calibration/") for k in m)                # deferred to their own set
     cal = J.label_items("calibration", c, q)
-    assert [k for k, _, _ in cal] == ["calibration/2"] and cal[0][2] == ("E", "mu", "alpha")
+    assert [k for k, _, _ in cal] == ["calibration/2"] and cal[0][2] == ("E", "mu", "alpha1")
     assert {k for k in m if k.startswith(("probe/", "core/"))} == {"probe/0", "probe/1", "core/3"}
     assert len(m["core/3"][0]) == 6
     with pytest.raises(ValueError):
@@ -103,3 +103,67 @@ def test_label_run_and_vv10(tmp_path):
                     for wj, oj in data] for wi, oi in data])
     np.testing.assert_allclose(C6, ex, rtol=1e-8)
     assert np.allclose(C6, C6.T) and 10 < C6.sum() < 80                    # water's C6 is about 45 au
+
+
+def _test_inputs(tmp_path, n_pairs=1):
+    """job 18's test clusters (sizes 6, 16, 32, 64; two molecules each here), job 17's pairs (8 and 16; 7 gaps), the
+    far probes' test split and trimers."""
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
+    import e4_job17 as J17
+    two = np.concatenate([MONO, MONO + [2.9, 0.2, 0.0]])
+    sizes = [6] * 18 + [16] * 17 + [32] * 9 + [64]
+    T = [two + 0.01 * k for k in range(len(sizes))]
+    c = str(tmp_path / "clusters_t.npz")
+    np.savez(c, meta=np.array(json.dumps({"hash": "t"})), train_positions=MONO, train_offsets=np.array([0, 3]),
+             calibration_index=np.array([0]), test_positions=np.concatenate(T),
+             test_offsets=np.concatenate([[0], np.cumsum([len(t) for t in T])]), test_size=np.array(sizes))
+    gaps = np.array([7.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0])
+    arr = {"meta": np.array(json.dumps({"sizes": [8, 16], "hash": "p"})), "gaps": gaps}
+    for n in (8, 16):
+        A = np.stack([np.concatenate([MONO + [3.0 * m, 0, 0] for m in range(n)])] * n_pairs)
+        B = np.stack([np.stack([A[0] + [0, 0, 20.0 + g] for g in range(len(gaps))])] * n_pairs)
+        arr.update({f"c{n}_A": A, f"c{n}_B": B, f"c{n}_R": np.zeros((n_pairs, len(gaps))),
+                    f"c{n}_u": np.tile([0, 0, 1.0], (n_pairs, 1)), f"c{n}_src": np.zeros((n_pairs, 4)),
+                    f"c{n}_E_A": np.zeros(n_pairs), f"c{n}_E_B": np.zeros(n_pairs),
+                    f"c{n}_E_AB": np.zeros((n_pairs, len(gaps))),
+                    **{f"c{n}_int_{t}": np.zeros((n_pairs, len(gaps))) for t in J17.TERMS}})
+    pp = str(tmp_path / "pairs.npz")
+    np.savez(pp, **arr)
+    core = np.concatenate([MONO, MONO + [2.9, 0.2, 0.0], MONO + [0, 3.0, 0]])
+    tp = [np.concatenate([core, MONO + [0, 0, 9.0]]), np.concatenate([core, MONO + [0, 0, 11.0]])]
+    q = str(tmp_path / "probes_t.npz")
+    np.savez(q, test_positions=np.concatenate(tp), test_offsets=np.array([0, 12, 24]), test_core_id=np.array([5, 5]),
+             trimer_positions=np.stack([np.concatenate([MONO, MONO + [7.0, 0, 0], MONO + [0, 7.5, 0]])]))
+    return c, q, pp
+
+
+def test_test_sets(tmp_path):
+    """the test set: every structure once, in the tier its size needs; the polarisability on 16, 16 and 8 of the
+    sizes 6, 16 and 32; job 17's 16 + 16 pairs from 9 A, its 8 + 8 from 7 A; nothing of 64 molecules."""
+    c, q, pp = _test_inputs(tmp_path)
+    S = {t: J.label_items(t, c, q, pp) for t in J.TEST_SETS}
+    keys = [k for t in S.values() for k, _, _ in t]
+    assert len(keys) == len(set(keys))
+    tests = {t: [(k, w) for k, _, w in S[t] if k.startswith("test/")] for t in S}
+    assert [len(tests[t]) for t in J.TEST_SETS] == [18, 17, 9]                # 64 left out
+    assert [sum("alpha1" in w for _, w in tests[t]) for t in J.TEST_SETS] == [16, 16, 8]
+    pairs = {t: [k for k, _, _ in S[t] if k.startswith("pair/")] for t in S}
+    assert len(pairs["test_medium"]) == 7 and len(pairs["test_large"]) == 6           # 8 + 8 from 7 A, 16 + 16 from 9
+    assert {k for k, _, _ in S["test_small"] if k.startswith(("pairA/", "pairB/"))} == {"pairA/8/0", "pairB/8/0"}
+    assert {k for k, _, _ in S["test_medium"] if k.startswith(("pairA/", "pairB/"))} == {"pairA/16/0", "pairB/16/0"}
+    assert all(w == ("E", "mu") for t in S.values() for k, _, w in t if k.startswith(("pairA/", "pairB/")))
+    small = {k: p for k, p, _ in S["test_small"]}
+    assert {k for k in small if k.startswith(("tprobe/", "tcore/"))} == {"tprobe/0", "tprobe/1", "tcore/5"}
+    assert sum(k.startswith("tpair/") for k in small) == 6 and len(small["tpair/1/2"]) == 6
+    assert sum(k.startswith("trimer") for k in small) == 4
+
+
+def test_one_sided_polarisability(tmp_path):
+    """alpha1 (three SCFs, each from the field-free density) agrees with the central differences to O(field)."""
+    pytest.importorskip("pyscf")
+    a = SimpleNamespace(backend="cpu", xc="wb97m_v", basis="sto-3g", auxbasis="def2-universal-jkfit", direct=False,
+                        grid=1, nlc_level=1, conv_tol=1e-10, max_memory=2000)
+    one = J.label_one(MONO, ("E", "mu", "alpha1"), a)
+    two = J.label_one(MONO, ("E", "alpha"), a)
+    np.testing.assert_allclose(one["alpha"], two["alpha"], atol=2e-3 * np.abs(two["alpha"]).max())
+    assert np.isfinite(one["dipole"]).all()

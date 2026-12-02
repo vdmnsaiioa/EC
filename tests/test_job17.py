@@ -207,6 +207,20 @@ def test_job17_harness_runs(small, tmp_path):
         assert set(d) == {9.0} and np.all(np.isfinite(d[9.0]))
         if name == "M_inf":
             assert np.abs(d[9.0]).max() < 1e-8
+    # v0.0.50 --pins: another truth's site charges (here 1.1 times the source's) and no slabs
+    pins = str(tmp_path / "pins.npz")
+    np.savez(pins, site_q=1.1 * np.asarray(SITE_Q), site_gamma=np.array(GAMMA))
+    stem = _run(tmp_path, "M_1pm", small.source)
+    J.run_harness(SimpleNamespace(run=stem, source=small.source, pins=pins, truth=small.out, slabs="none",
+                                  out_dir=str(out), chunk=4))
+    with open(out / "e4_jobX__M_1pm__seed0.json") as fh:
+        r = json.load(fh)
+    assert r["slabs"] is None
+    for n in T["sizes"]:
+        c, rc = T["clusters"][n], r["clusters"][str(n)]
+        inter = np.asarray(rc["E_AB"]) - np.asarray(rc["E_A"])[:, None] - np.asarray(rc["E_B"])[:, None]
+        ref = np.array([[_site_coulomb(c["A"][p], c["B"][p, g]) for g in range(5)] for p in range(2)])
+        assert inter == pytest.approx(1.21 * ref, rel=1e-8)
 
 
 def _far_file(path):

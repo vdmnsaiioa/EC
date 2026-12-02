@@ -281,3 +281,50 @@ def test_the_job18_readings(small, tmp_path):
     assert r1["monomer"] is None and np.allclose(np.asarray(r1["far_trimers"]["model"]) * J.KCAL, -1.2)
     text = J.report(evf)
     assert "its isolated monomer +0.4000 kcal/mol, subtracted" in text and "taken at zero" in text
+
+
+def test_calibration_block_whole_response_and_undefined_M():
+    """v0.0.50: the calibration's rows are the model's whole response (whole_induced_dipole and its field derivative,
+    each molecule's own polarisability in it) and an induced dipole the truth leaves undefined (NaN, E4 job 19's DFT
+    reference) is weighted zero, R still matched; read_calibration reads M on the clusters that have one."""
+    import jax
+    from sseft import model as M, structure as S, water as W
+    cfg = E4.merge(E4.load_config(None), {"model": {"features": 8}})
+    _, rung_open = E4.rungs_for("M_16C2pm_us_d20", cfg, np.eye(3) * 40.0)
+    mono = np.array([[0.0, 0.0, 0.0], [0.7572, 0.0, 0.5865], [-0.7572, 0.0, 0.5865]])
+    two = np.concatenate([mono, mono + [2.9, 0.3, 0.1]])
+    C = {"calibration": {"positions": [two, two + [0.0, 0.0, 0.2] * np.r_[0, 0, 0, 1, 1, 1][:, None]],
+                         "M": np.array([[np.nan] * 3, [0.1, 0.0, 0.05]]), "R": np.stack([np.eye(3) * 3.0] * 2)},
+         "site_q": np.array([0.0, 0.5577, 0.5577, -1.1154]), "site_gamma": 0.4061, "dispersion": None}
+    blk = J.calibration_block(rung_open, C, {"weight": 0.1, "alpha_ref_angstrom3": 1.451}, 8, 0.3)
+    w, t = blk["block"]["weights"], blk["block"]["targets"]
+    assert np.all(w[0][:3] == 0) and np.all(w[1][:3] > 0) and np.all(w[0][3:] > 0)
+    assert np.all(np.isfinite(t[0])) and np.all(t[0][:3] == 0)
+    params = M.init_params(jax.random.PRNGKey(5), rung_open, energy_scale=1e-3)
+    rng = np.random.default_rng(5)                         # a read-out that responds (its last layers start at zero)
+    ro = params["readout"]
+    ro["iso"][1]["b"] = ro["iso"][1]["b"] + 0.5
+    ro["iso"][1]["w"] = ro["iso"][1]["w"] + 0.1 * rng.normal(size=ro["iso"][1]["w"].shape)
+    ro["theta"][1]["w"] = ro["theta"][1]["w"] + 0.05 * rng.normal(size=ro["theta"][1]["w"].shape)
+    b = blk["block"]["batches"][0]
+    got = np.asarray(blk["block"]["fn"](params, b))
+    np.testing.assert_allclose(got[:3], np.asarray(M.whole_induced_dipole(params, rung_open, b)), atol=1e-12)
+    h = 1e-4
+    fd = np.stack([(np.asarray(M.whole_induced_dipole(params, rung_open, {**b, "E_ext": h * e}))
+                    - np.asarray(M.whole_induced_dipole(params, rung_open, {**b, "E_ext": -h * e}))) / (2 * h)
+                   for e in np.eye(3)], axis=1)
+    np.testing.assert_allclose(got[3:].reshape(3, 3), fd, rtol=1e-6, atol=1e-10)
+    # the whole is the interaction's response plus each molecule's alone (job 18's calibration matched the first only)
+    _, R_int = M.induced_response(params, rung_open, b)
+    alone = sum(np.asarray(jax.jacfwd(lambda e, s=s: M.whole_induced_dipole(params, rung_open, {**s, "E_ext": e}))(
+        np.zeros(3))) for s in [{k: v[0] for k, v in S.pad_batch([st], n_freq=rung_open.K).items()}
+                                for st in W.pin_rigid_site_model([W.water_structure(m, pinned_q=False) for m in
+                                                                  (two[:3], two[3:])], C["site_q"], C["site_gamma"],
+                                                                 8, 0.3)])
+    np.testing.assert_allclose(got[3:].reshape(3, 3), np.asarray(R_int) + alone, rtol=1e-8, atol=1e-12)
+    assert np.abs(alone).max() > 1e-3                                         # each molecule's own is not small
+    r = J.read_calibration(params, rung_open, blk)
+    assert r["M_rel_rms"] is not None and np.isfinite(r["M_rel_rms"]) and r["trace_ratio_mean"] > 0
+    C["calibration"]["R"] = C["calibration"]["R"] * np.nan                    # not labelled: refused
+    with pytest.raises(SystemExit):
+        J.calibration_block(rung_open, C, {"weight": 0.1}, 8, 0.3)

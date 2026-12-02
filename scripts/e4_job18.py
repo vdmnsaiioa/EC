@@ -319,11 +319,19 @@ def load_clusters(path=OUT):
 # ---------------------------------------------------------------- train (JAX, GPU) ----------------------------------
 def calibration_block(rung_open, C, cfg_cal, K, omega0):
     """job 2's calibration rows (scripts/e4_water.py liquid_block, rows "cells") on open clusters instead of liquid
-    cells: every calibration cluster's induced dipole M (3) and field response R (3, 3) against MB-pol's, weighted per
-    cluster relative to n alpha_ref (R) and sqrt(n) mu_ref (M), the block's weight shared over the clusters."""
+    cells: every calibration cluster's induced dipole M (3) and field response R (3, 3) against the truth's, weighted
+    per cluster relative to n alpha_ref (R) and sqrt(n) mu_ref (M), the block's weight shared over the clusters.
+    v0.0.50: the model's WHOLE response (sseft.model.whole_induced_dipole and its field derivative), as the truth's is.
+    induced_response, used before, is the interaction's response only: each molecule's own was missing, the bug that
+    broke job 18's calibrated arm (e4-job18-results.md, the correction).  An M the truth does not define (NaN: E4 job
+    19's DFT reference) is left out, its rows weighted zero."""
+    import jax
     import jax.numpy as jnp
     from sseft import model as M, structure as S, water as W
     from sseft.units import ang_to_bohr
+    if not np.all(np.isfinite(np.asarray(C["calibration"]["R"], float))):
+        raise SystemExit("the calibration clusters' polarisability is not labelled in this clusters file (E4 job 19: "
+                         "scripts/e4_job19.py label --set calibration, then assemble again)")
     structs = W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in C["calibration"]["positions"]],
                                      C["site_q"], C["site_gamma"], K, omega0, dispersion=C.get("dispersion"))
     a_ref = ang_to_bohr(ang_to_bohr(ang_to_bohr(float(cfg_cal.get("alpha_ref_angstrom3", 1.4075)))))
@@ -334,16 +342,19 @@ def calibration_block(rung_open, C, cfg_cal, K, omega0):
     for st, m0, r in zip(structs, C["calibration"]["M"], C["calibration"]["R"]):
         n = st.n_atoms // 3
         s_R, s_M = n * a_ref, math.sqrt(n) * m_ref
-        weights.append(float(cfg_cal["weight"]) / nf * np.concatenate([np.full(3, 1.0 / (3 * s_M ** 2)),
+        has_m = bool(np.all(np.isfinite(m0)))
+        w_m = 1.0 / (3 * s_M ** 2) if has_m else 0.0
+        weights.append(float(cfg_cal["weight"]) / nf * np.concatenate([np.full(3, w_m),
                                                                          np.full(9, 1.0 / (9 * s_R ** 2))]))
-        targets.append(np.concatenate([ang_to_bohr(np.asarray(m0)), ang_to_bohr(ang_to_bohr(ang_to_bohr(
-            np.asarray(r)))).reshape(-1)]))
+        targets.append(np.concatenate([ang_to_bohr(np.nan_to_num(np.asarray(m0, float))), ang_to_bohr(ang_to_bohr(
+            ang_to_bohr(np.asarray(r)))).reshape(-1)]))
 
     def fn(params, b):
-        Mi, R = M.induced_response(params, rung_open, b)
-        return jnp.concatenate([Mi, R.reshape(-1)])
-    tag = J17.arrays_hash({"M": C["calibration"]["M"], "R": C["calibration"]["R"],
-                           "w": np.array([float(cfg_cal["weight"])])})[:8]
+        g = lambda ext: M.whole_induced_dipole(params, rung_open, {**b, "E_ext": ext})
+        z = jnp.zeros(3, b["positions"].dtype)
+        return jnp.concatenate([g(z), jax.jacfwd(g)(z).reshape(-1)])
+    tag = J17.arrays_hash({"M": np.nan_to_num(np.asarray(C["calibration"]["M"], float)), "R": C["calibration"]["R"],
+                           "w": np.array([float(cfg_cal["weight"])]), "whole": np.array([1.0])})[:8]
     return {"block": {"fn": fn, "batches": batches, "targets": targets, "weights": weights}, "hash": "cl" + tag,
             "orders": cfg_cal.get("orders")}
 
@@ -355,9 +366,10 @@ def read_calibration(params, rung_open, block):
     got = np.array([np.asarray(f(params, b)) for b in block["block"]["batches"]])
     tgt = np.array(block["block"]["targets"])
     tr = lambda x: x[:, 3:].reshape(-1, 3, 3).trace(axis1=1, axis2=2)
-    m_rms = float(np.sqrt(np.mean(tgt[:, :3] ** 2)))
+    has_m = np.array([w[0] > 0 for w in block["block"]["weights"]])
+    m_rms = float(np.sqrt(np.mean(tgt[has_m, :3] ** 2))) if has_m.any() else 0.0
     return {"trace_ratio_mean": float(np.mean(tr(got) / tr(tgt))),
-            "M_rel_rms": float(np.sqrt(np.mean((got[:, :3] - tgt[:, :3]) ** 2))) / m_rms if m_rms > 0 else None}
+            "M_rel_rms": float(np.sqrt(np.mean((got[has_m, :3] - tgt[has_m, :3]) ** 2))) / m_rms if m_rms > 0 else None}
 
 
 def load_config(path):
@@ -389,7 +401,11 @@ def run_train(a):
     train = W.pin_rigid_site_model([W.water_structure(p, energy=e, forces=f, pinned_q=False)    # hartree, hartree/bohr
                                     for p, e, f in C["train"]], C["site_q"], C["site_gamma"], K, om,
                                    dispersion=C.get("dispersion"))
-    test = pin(C["test"]["positions"])
+    # v0.0.50 job18.test_sizes: the test sizes read (E4 job 19: those its reference labels); every size by default
+    tsz = ([int(n) for n in j18["test_sizes"]] if j18.get("test_sizes")
+           else sorted(set(np.asarray(C["test"]["size"]).tolist())))
+    t_idx = np.flatnonzero(np.isin(C["test"]["size"], tsz))
+    test = pin([C["test"]["positions"][i] for i in t_idx])
     scale = T.energy_scale(train)
     probes = E4.load_probes(cfg["data"]["probes"], K, om)
     src = j18.get("train_source", C["meta"]["train_source"])          # the cell only sizes the rung's periodic twin
@@ -449,13 +465,14 @@ def run_train(a):
                     json.dump({"info": {k: info[k] for k in ("time", "history", "training_options")},
                                "t_train": t_train}, fh)
             t1 = time.time()
-            E_test = predict_by_size(T, params, rung_open, test, C["test"]["size"], int(a.chunk_atoms),
-                                     int(getattr(a, "pairs", PAIRS)))
+            E_test = np.full(len(C["test"]["size"]), np.nan)
+            E_test[t_idx] = predict_by_size(T, params, rung_open, test, C["test"]["size"][t_idx], int(a.chunk_atoms),
+                                            int(getattr(a, "pairs", PAIRS)))
             rd = {"test_energy": E_test.tolist(), "test_seconds": time.time() - t1}
             err = (E_test - C["test"]["energy"]) * KCAL / C["test"]["size"]
             print(f"  {name} seed {seed}: the test clusters, error per molecule rms (mean) by size "
                   + ", ".join(f"{n} {np.sqrt(np.mean(err[C['test']['size'] == n] ** 2)):.4f} "
-                              f"({np.mean(err[C['test']['size'] == n]):+.4f})" for n in TEST_SIZES)
+                              f"({np.mean(err[C['test']['size'] == n]):+.4f})" for n in tsz)
                   + f" kcal/mol  [{rd['test_seconds']:.0f} s]", flush=True)
             rd["probes"] = E4.read_probes(params, rung_open, probes)
             if "trimers" in probes:

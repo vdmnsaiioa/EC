@@ -264,3 +264,19 @@ The pins move by a few per cent from MB-pol's. What job 19 changes is the truth,
   - `data/e4/probes_wb97mv.npz` (the training split labelled);
   - MACE's `job19_{train,valid}.extxyz` (with dipoles);
   - `results/e4_job19/pins.json`.
+
+## 8. Registered (2 Dec)
+
+`e4-job19-preregistration.md`, before any test label and any training. Vadic's go of 2 Dec on the open decisions:
+
+- **Arms:** ours (read-out on the probes), ours calibrated on the 60 clusters' whole polarisability (the bug fixed),
+  the dagger, learned charges, E₀; MACE, MACE-LES, MACE-LES with dipoles, both PolarMACEs; MACE-POLAR-1 M as released
+  and fine-tuned. Two seeds for ours, three for the learned arms.
+- **Registered:** T0 (separability at 1000 Å, rotation) for every arm; T1 on job 17's pairs from 9 Å (ours ≤ 0.10,
+  the dagger ≥ 0.15, ours below the best learned arm); T2 on the monomer and the test clusters of 6, 16 and 32 (ours ≤
+  0.10, the better PolarMACE predicted to fail); the calibrated arm on both. T8, the probes and the far trimers beside.
+- **Not done:** a PolarMACE trained on polarisabilities (mace-torch's loss cannot take them with energies; the
+  asymmetry is registered), MACE-LES patched (no patch exists yet).
+- **Where it runs, CPU first:** the test labels on 24-core nodes except the 32-molecule tier (A100, or 56 node-hours of
+  300 GB CPU nodes); our arms on 3090s (the L-BFGS stage's wall-clock limit would bind on CPUs); the MACE family after a
+  one-node timing job that also times MACE-POLAR-1's fine-tuning.
