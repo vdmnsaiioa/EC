@@ -1,0 +1,65 @@
+diff --git a/scripts/e4_job17.py b/scripts/e4_job17.py
+index 810bac2..229331b 100644
+--- a/scripts/e4_job17.py
++++ b/scripts/e4_job17.py
+@@ -413,8 +413,19 @@ def harness_tag(run):
+     return f"{os.path.basename(os.path.dirname(os.path.abspath(run)))}__{os.path.basename(run).replace('_seed', '__seed')}"
+ 
+ 
++def no_gpu_autotune():
++    """1 Dec (job 17P): XLA's GPU autotuner off, before JAX's backend starts.  With it on, each new cluster size's compile
++    tries Triton GEMM candidates through ptxas: the 64-molecule energy_single did not compile in 20 min, and the response
++    harness was OOM-killed past 48 GB (11381403_0).  Off, the response harness ran in 79 s at 2.3 GB, its outputs the
++    autotuned ones to 1e-15 (11382318)."""
++    flags = os.environ.get("XLA_FLAGS", "")
++    if "xla_gpu_autotune_level" not in flags:
++        os.environ["XLA_FLAGS"] = (flags + " --xla_gpu_autotune_level=0").strip()
++
++
+ def run_harness(a):
+     import pickle
++    no_gpu_autotune()
+     import jax
+     import e4_water as E4
+     import sseft
+diff --git a/scripts/e4_job17p.py b/scripts/e4_job17p.py
+index e053d7e..b3c98f3 100644
+--- a/scripts/e4_job17p.py
++++ b/scripts/e4_job17p.py
+@@ -283,6 +283,7 @@ def permanent_dipole(b, q, P, msites):
+ def run_harness(a):
+     """one of job 18's runs on the response set: its charges' dipole plus the read-out's induced dipole at zero field
+     (e A), and the read-out's response to a uniform field (A^3)."""
++    J17.no_gpu_autotune()
+     import jax
+     import sseft
+     from sseft import model as M, structure as S, water as W
+diff --git a/scripts/e4_job18.py b/scripts/e4_job18.py
+index 20dc596..1fd8038 100644
+--- a/scripts/e4_job18.py
++++ b/scripts/e4_job18.py
+@@ -553,6 +553,8 @@ def load_runs(roles=ROLES, C=None):
+     out = {}
+     for role, (d, rung) in roles.items():
+         for path in sorted(glob.glob(os.path.join(d, f"{rung}_seed*.json"))):
++            if path.endswith(".fit.json"):            # train's resume checkpoint (<stem>.fit.json), not a run's readings
++                continue
+             with open(path) as fh:
+                 r = json.load(fh)
+             if C is not None and r.get("clusters_hash") != C["hash"]:
+diff --git a/scripts/e4_job19.py b/scripts/e4_job19.py
+index f456fac..bac213a 100644
+--- a/scripts/e4_job19.py
++++ b/scripts/e4_job19.py
+@@ -1027,7 +1027,10 @@ def load_arms(a, T, tt, R):
+     arms, notes = {}, []
+     for role, (d, rung) in OURS.items():
+         for js in sorted(glob.glob(os.path.join(d, f"{rung}_seed*.json"))):
+-            seed = int(re.search(r"_seed(\d+)\.json$", js).group(1))
++            m = re.search(r"_seed(\d+)\.json$", js)
++            if m is None:           # <stem>.fit.json: train's resume checkpoint, not a run's readings
++                continue
++            seed = int(m.group(1))
+             r = {}
+             run = js[:-len(".json")]
+             hp = os.path.join(a.harness_dir, J17.harness_tag(run) + ".json")

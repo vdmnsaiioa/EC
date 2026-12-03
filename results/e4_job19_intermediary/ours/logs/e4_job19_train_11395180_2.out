@@ -1,0 +1,28 @@
+Node: s001.nifl.fysik.dtu.dk  Date: Thu Dec  3 04:58:52 PM CET 2026  Git commit: c4ee2b6b1f0235af2e34dc7e880cf4f5083e148c  Task 2
+NVIDIA GeForce RTX 3090, 24576 MiB
+== M_16C2pm_us_d20 seed 0 (results/e4_job19c): Thu Dec  3 04:58:52 PM CET 2026
+sseft 0.0.50, JAX 0.10.2, [CudaDevice(id=0)]; 1818 training clusters (hash 732fccdd2c58a77b), energy scale 0.4223 kcal/mol per atom; 48 test clusters; probes data/e4/probes_wb97mv.npz (hash 72b73e3aa6c7b53f)
+  read-out matched on 328 of 384 training probes (beyond r_c of their cores): objective 5.048e-04 -> 1.056e-05; 1.056e-05 -> 9.458e-06; 9.458e-06 -> 9.458e-06; 9.458e-06 -> 9.458e-06 (ridge 1e-01)  [418 s]
+  M_16C2pm_us_d20: far-field probes on the matched read-out, before training: interaction nan kcal/mol (nan %), non-additive nan (nan %); by d: 8 A nan / nan %, 10 A nan / nan %, 12 A nan / nan %, 15 A nan / nan %  [97 s]
+  M_16C2pm_us_d20: far trimers (T5) on the matched read-out: three-body rmse nan of rms nan kcal/mol, slope nan
+  read-out matched on 328 of 384 training probes (beyond r_c of their cores) and 60 liquid cells' response: objective 5.048e-04 -> 1.056e-05; 1.056e-05 -> 9.458e-06; 9.458e-06 -> 9.458e-06; 9.458e-06 -> 9.458e-06; 1.686e-04 -> 1.526e-05; 1.526e-05 -> 1.525e-05; 1.525e-05 -> 1.525e-05; 1.525e-05 -> 1.525e-05 (the liquid rows: 1.591e-04 -> 1.287e-06; 1.287e-06 -> 1.309e-06; 1.309e-06 -> 1.309e-06; 1.309e-06 -> 1.309e-06) (ridge 1e-01)  [600 s]
+  M_16C2pm_us_d20: far-field probes on the matched read-out, before training: interaction nan kcal/mol (nan %), non-additive nan (nan %); by d: 8 A nan / nan %, 10 A nan / nan %, 12 A nan / nan %, 15 A nan / nan %  [1 s]
+  M_16C2pm_us_d20: far trimers (T5) on the matched read-out: three-body rmse nan of rms nan kcal/mol, slope nan
+M_16C2pm_us_d20 seed 0: training on 1818 clusters, open, the read-out held (calibrated on the clusters' response)
+    step     0  loss 3.359e+02  (E 3.09e+00, F 2.69e+01)  [235 s]
+    step   300  loss 9.239e-01  (E 3.86e-03, F 5.38e-01)  [339 s]
+    step   600  loss 1.578e+00  (E 9.49e-03, F 6.28e-01)  [360 s]
+    step   900  loss 6.696e-01  (E 1.66e-03, F 5.04e-01)  [383 s]
+    step  1200  loss 2.021e-01  (E 9.41e-04, F 1.08e-01)  [405 s]
+    step  1500  loss 3.934e-01  (E 1.49e-03, F 2.45e-01)  [427 s]
+    step  1800  loss 2.558e-01  (E 1.09e-03, F 1.47e-01)  [449 s]
+    step  2100  loss 1.554e-01  (E 4.76e-04, F 1.08e-01)  [471 s]
+    step  2400  loss 1.423e-01  (E 5.74e-04, F 8.49e-02)  [493 s]
+    step  2700  loss 9.330e-02  (E 2.45e-04, F 6.88e-02)  [515 s]
+    step  2999  loss 1.521e-01  (E 5.11e-04, F 1.01e-01)  [537 s]
+    lbfgs    0  loss 2.007e-01
+    lbfgs  100  loss 1.990e-01
+    lbfgs  200  loss 1.951e-01
+    lbfgs  300  loss 1.922e-01
+    lbfgs  400  loss 1.858e-01
+    lbfgs  499  loss 1.784e-01

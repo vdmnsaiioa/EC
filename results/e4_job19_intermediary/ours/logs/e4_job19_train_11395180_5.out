@@ -1,0 +1,103 @@
+Node: s001.nifl.fysik.dtu.dk  Date: Thu Dec  3 05:04:42 PM CET 2026  Git commit: c4ee2b6b1f0235af2e34dc7e880cf4f5083e148c  Task 5
+NVIDIA GeForce RTX 3090, 24576 MiB
+== M_1w100 seed 0 (results/e4_job19): Thu Dec  3 05:04:42 PM CET 2026
+sseft 0.0.50, JAX 0.10.2, [CudaDevice(id=0)]; 1818 training clusters (hash 732fccdd2c58a77b), energy scale 0.4223 kcal/mol per atom; 48 test clusters; probes data/e4/probes_wb97mv.npz (hash 72b73e3aa6c7b53f)
+M_1w100 seed 0: training on 1818 clusters, open
+    step     0  loss 2.440e+01  (E 1.07e-01, F 1.37e+01)  [140 s]
+    step   300  loss 7.671e-01  (E 3.30e-03, F 4.37e-01)  [194 s]
+    step   600  loss 6.757e-01  (E 3.72e-03, F 3.03e-01)  [212 s]
+    step   900  loss 3.445e-01  (E 1.60e-03, F 1.84e-01)  [228 s]
+    step  1200  loss 2.226e-01  (E 1.49e-03, F 7.36e-02)  [245 s]
+    step  1500  loss 2.462e-01  (E 1.24e-03, F 1.22e-01)  [262 s]
+    step  1800  loss 2.190e-01  (E 7.81e-04, F 1.41e-01)  [278 s]
+    step  2100  loss 1.317e-01  (E 7.98e-04, F 5.19e-02)  [295 s]
+    step  2400  loss 7.145e-02  (E 3.53e-04, F 3.61e-02)  [311 s]
+    step  2700  loss 7.896e-02  (E 3.65e-04, F 4.25e-02)  [328 s]
+    step  2999  loss 9.578e-02  (E 4.69e-04, F 4.89e-02)  [345 s]
+    lbfgs    0  loss 1.035e-01
+    lbfgs  100  loss 9.645e-02
+    lbfgs  200  loss 8.811e-02
+    lbfgs  300  loss 7.889e-02
+    lbfgs  400  loss 7.203e-02
+    lbfgs  499  loss 6.737e-02
+  out of the GPU's memory at 32 molecules: 16 clusters a batch
+  out of the GPU's memory at 32 molecules: 8 clusters a batch
+  M_1w100 seed 0: the test clusters, error per molecule rms (mean) by size 6 nan (+nan), 16 nan (+nan), 32 nan (+nan) kcal/mol  [112 s]
+  M_1w100 seed 0: far probes non-additive left nan / nan / nan %, T5 slope nan, training energy rms 0.0204 kcal/mol per molecule  [2376 s in all; results/e4_job19/M_1w100_seed0.json]
+== M_1w100 seed 0 (results/e4_job19): run time 2401 s
+== M_inf seed 0 (results/e4_job19): Thu Dec  3 05:44:43 PM CET 2026
+sseft 0.0.50, JAX 0.10.2, [CudaDevice(id=0)]; 1818 training clusters (hash 732fccdd2c58a77b), energy scale 0.4223 kcal/mol per atom; 48 test clusters; probes data/e4/probes_wb97mv.npz (hash 72b73e3aa6c7b53f)
+M_inf seed 0: training on 1818 clusters, open
+    step     0  loss 2.591e+02  (E 2.47e+00, F 1.17e+01)  [118 s]
+    step   300  loss 3.026e+00  (E 2.25e-02, F 7.77e-01)  [162 s]
+    step   600  loss 7.633e-01  (E 3.48e-03, F 4.15e-01)  [178 s]
+    step   900  loss 7.281e-01  (E 3.85e-03, F 3.43e-01)  [194 s]
+    step  1200  loss 5.274e-01  (E 3.86e-03, F 1.41e-01)  [210 s]
+    step  1500  loss 3.790e-01  (E 1.76e-03, F 2.03e-01)  [226 s]
+    step  1800  loss 5.093e-01  (E 2.51e-03, F 2.59e-01)  [242 s]
+    step  2100  loss 2.603e-01  (E 1.57e-03, F 1.04e-01)  [258 s]
+    step  2400  loss 3.152e-01  (E 2.29e-03, F 8.64e-02)  [274 s]
+    step  2700  loss 2.773e-01  (E 1.70e-03, F 1.07e-01)  [290 s]
+    step  2999  loss 2.240e-01  (E 1.37e-03, F 8.67e-02)  [306 s]
+    lbfgs    0  loss 2.859e-01
+    lbfgs  100  loss 2.663e-01
+    lbfgs  200  loss 2.552e-01
+    lbfgs  300  loss 2.438e-01
+    lbfgs  400  loss 2.359e-01
+    lbfgs  499  loss 2.267e-01
+  out of the GPU's memory at 32 molecules: 16 clusters a batch
+  out of the GPU's memory at 32 molecules: 8 clusters a batch
+  M_inf seed 0: the test clusters, error per molecule rms (mean) by size 6 nan (+nan), 16 nan (+nan), 32 nan (+nan) kcal/mol  [111 s]
+  M_inf seed 0: far probes non-additive left nan / nan / nan %, T5 slope nan, training energy rms 0.0453 kcal/mol per molecule  [2627 s in all; results/e4_job19/M_inf_seed0.json]
+== M_inf seed 0 (results/e4_job19): run time 2644 s
+== M_1w100 seed 1 (results/e4_job19): Thu Dec  3 06:28:47 PM CET 2026
+sseft 0.0.50, JAX 0.10.2, [CudaDevice(id=0)]; 1818 training clusters (hash 732fccdd2c58a77b), energy scale 0.4223 kcal/mol per atom; 48 test clusters; probes data/e4/probes_wb97mv.npz (hash 72b73e3aa6c7b53f)
+M_1w100 seed 1: training on 1818 clusters, open
+    step     0  loss 3.380e+01  (E 2.17e-01, F 1.21e+01)  [137 s]
+    step   300  loss 8.995e-01  (E 6.18e-03, F 2.82e-01)  [193 s]
+    step   600  loss 2.690e-01  (E 1.24e-03, F 1.45e-01)  [209 s]
+    step   900  loss 2.864e-01  (E 1.29e-03, F 1.57e-01)  [226 s]
+    step  1200  loss 4.421e-01  (E 2.53e-03, F 1.90e-01)  [242 s]
+    step  1500  loss 2.589e-01  (E 1.49e-03, F 1.09e-01)  [259 s]
+    step  1800  loss 1.337e-01  (E 5.59e-04, F 7.78e-02)  [275 s]
+    step  2100  loss 9.783e-02  (E 4.39e-04, F 5.39e-02)  [292 s]
+    step  2400  loss 1.008e-01  (E 3.76e-04, F 6.33e-02)  [308 s]
+    step  2700  loss 8.711e-02  (E 3.84e-04, F 4.87e-02)  [325 s]
+    step  2999  loss 1.074e-01  (E 5.48e-04, F 5.26e-02)  [341 s]
+    lbfgs    0  loss 1.005e-01
+    lbfgs  100  loss 9.193e-02
+    lbfgs  200  loss 8.006e-02
+    lbfgs  300  loss 7.307e-02
+    lbfgs  400  loss 6.740e-02
+    lbfgs  499  loss 6.240e-02
+  out of the GPU's memory at 32 molecules: 16 clusters a batch
+  out of the GPU's memory at 32 molecules: 8 clusters a batch
+  M_1w100 seed 1: the test clusters, error per molecule rms (mean) by size 6 nan (+nan), 16 nan (+nan), 32 nan (+nan) kcal/mol  [111 s]
+  M_1w100 seed 1: far probes non-additive left nan / nan / nan %, T5 slope nan, training energy rms 0.0193 kcal/mol per molecule  [2283 s in all; results/e4_job19/M_1w100_seed1.json]
+== M_1w100 seed 1 (results/e4_job19): run time 2297 s
+== M_inf seed 1 (results/e4_job19): Thu Dec  3 07:07:04 PM CET 2026
+sseft 0.0.50, JAX 0.10.2, [CudaDevice(id=0)]; 1818 training clusters (hash 732fccdd2c58a77b), energy scale 0.4223 kcal/mol per atom; 48 test clusters; probes data/e4/probes_wb97mv.npz (hash 72b73e3aa6c7b53f)
+M_inf seed 1: training on 1818 clusters, open
+    step     0  loss 2.053e+02  (E 1.95e+00, F 1.05e+01)  [115 s]
+    step   300  loss 3.831e+00  (E 3.17e-02, F 6.59e-01)  [158 s]
+    step   600  loss 1.790e+00  (E 1.33e-02, F 4.64e-01)  [173 s]
+    step   900  loss 4.559e-01  (E 2.59e-03, F 1.97e-01)  [189 s]
+    step  1200  loss 5.705e-01  (E 3.87e-03, F 1.84e-01)  [205 s]
+    step  1500  loss 4.431e-01  (E 2.69e-03, F 1.74e-01)  [220 s]
+    step  1800  loss 3.248e-01  (E 1.50e-03, F 1.75e-01)  [236 s]
+    step  2100  loss 2.556e-01  (E 1.22e-03, F 1.33e-01)  [251 s]
+    step  2400  loss 3.210e-01  (E 1.79e-03, F 1.42e-01)  [266 s]
+    step  2700  loss 2.500e-01  (E 1.57e-03, F 9.33e-02)  [282 s]
+    step  2999  loss 3.014e-01  (E 1.89e-03, F 1.13e-01)  [297 s]
+    lbfgs    0  loss 2.877e-01
+    lbfgs  100  loss 2.793e-01
+    lbfgs  200  loss 2.709e-01
+    lbfgs  300  loss 2.585e-01
+    lbfgs  400  loss 2.490e-01
+    lbfgs  499  loss 2.394e-01
+  out of the GPU's memory at 32 molecules: 16 clusters a batch
+  out of the GPU's memory at 32 molecules: 8 clusters a batch
+  M_inf seed 1: the test clusters, error per molecule rms (mean) by size 6 nan (+nan), 16 nan (+nan), 32 nan (+nan) kcal/mol  [105 s]
+  M_inf seed 1: far probes non-additive left nan / nan / nan %, T5 slope nan, training energy rms 0.0468 kcal/mol per molecule  [2486 s in all; results/e4_job19/M_inf_seed1.json]
+== M_inf seed 1 (results/e4_job19): run time 2520 s
+Completed at Thu Dec  3 07:49:04 PM CET 2026

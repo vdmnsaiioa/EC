@@ -1,0 +1,25 @@
+Node: s001.nifl.fysik.dtu.dk  Date: Thu Dec  3 03:25:25 PM CET 2026  Git commit: 185fa4de44292a5e2f12004e036c5d9e0c3add2c  Task 1
+NVIDIA GeForce RTX 3090, 24576 MiB
+== M_16C2pm_us_d20 seed 1 (results/e4_job19): Thu Dec  3 03:25:25 PM CET 2026
+sseft 0.0.50, JAX 0.10.2, [CudaDevice(id=0)]; 1818 training clusters (hash 732fccdd2c58a77b), energy scale 0.4223 kcal/mol per atom; 48 test clusters; probes data/e4/probes_wb97mv.npz (hash 72b73e3aa6c7b53f)
+  read-out matched on 328 of 384 training probes (beyond r_c of their cores): objective 5.048e-04 -> 1.056e-05; 1.056e-05 -> 9.458e-06; 9.458e-06 -> 9.458e-06; 9.458e-06 -> 9.458e-06 (ridge 1e-01)  [407 s]
+  M_16C2pm_us_d20: far-field probes on the matched read-out, before training: interaction nan kcal/mol (nan %), non-additive nan (nan %); by d: 8 A nan / nan %, 10 A nan / nan %, 12 A nan / nan %, 15 A nan / nan %  [94 s]
+  M_16C2pm_us_d20: far trimers (T5) on the matched read-out: three-body rmse nan of rms nan kcal/mol, slope nan
+M_16C2pm_us_d20 seed 1: training on 1818 clusters, open, the read-out held
+    step     0  loss 2.388e+02  (E 2.14e+00, F 2.46e+01)  [225 s]
+    step   300  loss 8.784e-01  (E 5.59e-03, F 3.20e-01)  [330 s]
+    step   600  loss 1.170e+00  (E 7.64e-03, F 4.06e-01)  [351 s]
+    step   900  loss 6.263e-01  (E 2.96e-03, F 3.31e-01)  [373 s]
+    step  1200  loss 7.812e-01  (E 5.52e-03, F 2.29e-01)  [395 s]
+    step  1500  loss 3.512e-01  (E 9.58e-04, F 2.55e-01)  [417 s]
+    step  1800  loss 3.507e-01  (E 1.35e-03, F 2.16e-01)  [439 s]
+    step  2100  loss 2.155e-01  (E 9.86e-04, F 1.17e-01)  [461 s]
+    step  2400  loss 3.023e-01  (E 8.42e-04, F 2.18e-01)  [484 s]
+    step  2700  loss 1.286e-01  (E 5.27e-04, F 7.59e-02)  [506 s]
+    step  2999  loss 2.442e-01  (E 1.21e-03, F 1.23e-01)  [528 s]
+    lbfgs    0  loss 2.335e-01
+    lbfgs  100  loss 2.279e-01
+    lbfgs  200  loss 2.240e-01
+    lbfgs  300  loss 2.195e-01
+    lbfgs  400  loss 2.140e-01
+    lbfgs  499  loss 2.094e-01
