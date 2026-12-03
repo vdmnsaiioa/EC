@@ -19,3 +19,10 @@ M_16pm_us_d20 seed 1: training on 1818 clusters, open
     step  1800  loss 9.849e-02  (E 5.68e-04, F 4.17e-02)  [277 s]
     step  2100  loss 4.354e-02  (E 1.77e-04, F 2.58e-02)  [297 s]
     step  2400  loss 6.142e-02  (E 1.64e-04, F 4.51e-02)  [317 s]
+    step  2700  loss 4.388e-02  (E 1.82e-04, F 2.57e-02)  [337 s]
+    step  2999  loss 3.805e-02  (E 1.11e-04, F 2.69e-02)  [357 s]
+    lbfgs    0  loss 5.151e-02
+    lbfgs  100  loss 5.051e-02
+    lbfgs  200  loss 4.974e-02
+    lbfgs  300  loss 4.915e-02
+    lbfgs  400  loss 4.809e-02
