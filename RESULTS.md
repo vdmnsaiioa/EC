@@ -3374,3 +3374,14 @@ changes.
 - **v0.0.50:** `e4_job19.py assemble-test` and `read`; `baselines/mace/job19_read.py`; `run_e4_job19_read.sbatch`.
   Test: `tests/test_job19_read.py` (the files from made-up labels; the readings of a model exact on the pairs and 2 %
   off on the polarisability, and of one 30 % off).
+
+## 4 Dec — job 19: T0 built, and the test clusters by term (`notes/e4-job19-plan.md` §10)
+
+- **K19.0 can be read:** `e4_job19.py t0` (ours) and `job19_read.py --t0` (MACE): job 17's pairs at 1000 Å and the
+  monomer in 8 orientations; `read` reports K19.0a and K19.0b for every arm.
+- **The over-binding that grows with size, located:** `e4_job19.py decompose` splits our runs' test-cluster
+  interactions by term (E₀, Coulomb, dispersion, the response and its mutual part).
+- Niflheim's local fixes committed (the `*.fit.json` skip, the harness's autotuner switch), and job 18's label.
+- Tests: `tests/test_job19_t0.py` (the terms add up to energy_single's interaction; a mutual part; a lone molecule
+  invariant; two clusters 1000 Å apart below 10⁻⁵ kcal/mol), `tests/test_job19_read.py` (the readings of T0 and the
+  terms).

@@ -315,3 +315,19 @@ read. The MACE family trains on 3090s; MACE-POLAR-1 M is fine-tuned 60 epochs.
 - `e4_job19.py read`: T1, T8 and T2 for every arm there, and K19.1–K19.6 when their arms are read (K19.3 marked
   provisional until every learned arm is). T0 (K19.0) follows.
 - `run_e4_job19_read.sbatch`: all of it on CPUs (forward passes and field derivatives only).
+
+## 10. T0 and the over-binding's diagnosis (4 Dec, v0.0.50)
+
+- **T0 (K19.0), registered and now built.** `e4_job19.py t0 --run <run>` (ours) and `baselines/mace/job19_read.py
+  <model> --t0` (the MACE family): job 17's pairs with B moved to 1000 Å along its direction (job 17Q's construction),
+  the interaction's rms; E4's monomer turned into 8 random orientations (seed 19, the same for every arm), the spread of
+  its energy (ours: `whole_energy`, nothing subtracted). `read` gives K19.0a (≤ 10⁻³ kcal/mol) and K19.0b (≤ 10⁻⁶) arm
+  by arm.
+- **The test clusters by term (exploratory, `e4-job19-results.md` §6):** `e4_job19.py decompose --run <run>` splits
+  each test cluster's interaction into the model's terms (E₀, Coulomb, dispersion, the response and its mutual part,
+  E₀'s field term), each the whole cluster's less every molecule's alone. `read` prints them per molecule by size. It
+  locates the over-binding that grows with size: the response's first-order part, its mutual (cooperative) part, or
+  E₀'s cancellation.
+- `run_e4_job19_read.sbatch` runs both (tasks 0–3 add them when submitted again).
+- Niflheim's uncommitted fixes are in: `*.fit.json` skipped by the readers, the GPU autotuner off for the harnesses;
+  the calibrated runs' line says "of the truth's".

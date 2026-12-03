@@ -24,9 +24,10 @@ penetration, every multipole, non-linear polarisation and VV10 dispersion. None 
 
 ### Entry points
 
-- `scripts/e4_job19.py`: `dryrun`, `label`, `assemble`, `assemble-test`, `read` (T1, T8, T2, K19.x; T0/K19.0 to follow)
+- `scripts/e4_job19.py`: `dryrun`, `label`, `assemble`, `assemble-test`, `read` (T0, T1, T8, T2, K19.x), `t0` and
+  `decompose` (one of our runs: K19.0; the test clusters' interaction by term)
 - `baselines/mace/job19_read.py <model | polar-1-s/m/l>`: a MACE-family model's energies on the pairs and the test
-  clusters, plus dipole and polarisability on the response set
+  clusters, plus dipole and polarisability on the response set; `--t0`: K19.0
 - Ours: `e4_job17.py harness --pins data/e4/job19_clusters.npz --truth data/e4/job17_wb97mv.npz --slabs none` and
   `e4_job17p.py harness --clusters data/e4/job19_clusters.npz --resp data/e4/job19_response.npz`
 - Data: `data/e4/job19_clusters.npz`, `probes_wb97mv.npz`, `job17_wb97mv.npz`, `job19_test_truth.npz`,

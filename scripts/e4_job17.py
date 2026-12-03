@@ -413,8 +413,19 @@ def harness_tag(run):
     return f"{os.path.basename(os.path.dirname(os.path.abspath(run)))}__{os.path.basename(run).replace('_seed', '__seed')}"
 
 
+def no_gpu_autotune():
+    """1 Dec (job 17P): XLA's GPU autotuner off, before JAX's backend starts.  With it on, each new cluster size's compile
+    tries Triton GEMM candidates through ptxas: the 64-molecule energy_single did not compile in 20 min, and the response
+    harness was OOM-killed past 48 GB (11381403_0).  Off, the response harness ran in 79 s at 2.3 GB, its outputs the
+    autotuned ones to 1e-15 (11382318)."""
+    flags = os.environ.get("XLA_FLAGS", "")
+    if "xla_gpu_autotune_level" not in flags:
+        os.environ["XLA_FLAGS"] = (flags + " --xla_gpu_autotune_level=0").strip()
+
+
 def run_harness(a):
     import pickle
+    no_gpu_autotune()
     import jax
     import e4_water as E4
     import sseft

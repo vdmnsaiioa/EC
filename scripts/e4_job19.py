@@ -893,6 +893,148 @@ OURS = {"ours": ("results/e4_job19", "M_16C2pm_us_d20"), "calibrated": ("results
         "E0": ("results/e4_job19", "M_inf")}
 LEARNED = ("maceles", "lesdip", "polarmace", "polarmace1", "polar-1-m", "polar-1-m_ft", "learned")
 T1_FROM = 9.0                                          # A: the registered gaps (9-30)
+MACE_T0 = "results/e4_job19_mace/t0/*.npz"             # baselines/mace/job19_read.py --t0
+T0_GAP = 1000.0                                        # A: K19.0a, job 17's pairs moved apart (job 17Q's construction)
+T0_SEP, T0_ROT = 1e-3, 1e-6                            # kcal/mol: K19.0a's band (pooled rms), K19.0b's (spread)
+TERMS19 = ("E_coul", "E_disp", "E_disp8", "E_A", "E_G", "E_bf", "E_field")     # sseft.model's terms, in its aux
+KCAL = HARTREE_KCAL
+
+
+def rotated_monomers(pos, n=8, seed=19):
+    """K19.0b's structures: the monomer turned about its centroid into n random orientations, the same for every arm."""
+    rng = np.random.default_rng(seed)
+    pos = np.asarray(pos, float)
+    c = pos.mean(axis=0)
+    out = []
+    for _ in range(n):
+        q, r = np.linalg.qr(rng.normal(size=(3, 3)))
+        q = q * np.sign(np.diag(r))[None, :]
+        if np.linalg.det(q) < 0:
+            q[:, 0] *= -1
+        out.append((pos - c) @ q.T + c)
+    return out
+
+
+def t0_frames(pairs=None, gap=T0_GAP):
+    """{n: (A (P, 3n, 3), B moved to `gap` along its pair's direction (P, 3n, 3))}: job 17's pairs as job 17Q moved
+    them (baselines/mace/separability.py's frames)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "baselines", "mace"))
+    from separability import frames
+    return {n: (A, Bs[:, -1]) for n, (A, Bs, _, _) in frames(pairs or PAIRS19, [gap]).items()}
+
+
+def t0_ours(params, rung, pin, F, mono):
+    """K19.0 for one of our runs: ({n: the interaction of each pair at T0_GAP (P,)}, the lone molecule's whole energy
+    in each orientation (8,)), kcal/mol."""
+    import jax
+    from sseft import model as M, structure as S, train as T_
+    inter = {}
+    for n, (A, B) in F.items():
+        EA = T_.predict_energies(params, rung, pin(A), chunk=4)
+        EB = T_.predict_energies(params, rung, pin(B), chunk=4)
+        EAB = T_.predict_energies(params, rung, pin([np.concatenate([x, y]) for x, y in zip(A, B)]), chunk=4)
+        inter[n] = (EAB - EA - EB) * KCAL
+    whole = jax.jit(lambda b: M.whole_energy(params, rung, b))
+    rot = [float(whole({k: v[0] for k, v in S.pad_batch([st], n_freq=rung.K).items()}))
+           for st in pin(rotated_monomers(mono))]
+    return inter, np.array(rot) * KCAL
+
+
+def decompose_terms(params, rung, structs):
+    """[{term: hartree}]: each structure's interaction energy split into the model's terms (TERMS19 there), each the
+    whole structure's less every molecule's alone, as energy_single takes the total; "e0" the rest (E_0, the atoms'
+    references cancelling); and, for a rung with a mutual response, "E_bf_first": the response at first order
+    (bf_mutual 0, the same parameters), so that E_bf - E_bf_first is the induced dipoles' mutual (cooperative) part."""
+    import jax
+    import jax.numpy as jnp
+    from dataclasses import replace
+    from sseft import model as M, structure as S
+
+    def split(rg, b):
+        E_all, aux = M._total_energy(params, rg, b, b["mask"], subtract_atoms=False)
+
+        def one(fm):
+            E, ax = M._total_energy(params, rg, b, fm, subtract_atoms=False)
+            return E, {k: ax[k] for k in TERMS19 if k in ax}
+        E_f, ax_f = jax.vmap(one)(b["frag_mask"])
+        valid = jnp.any(b["frag_mask"], axis=1)
+        out = {"total": E_all - jnp.sum(jnp.where(valid, E_f, 0.0))}
+        for k in TERMS19:
+            if k in aux:
+                out[k] = aux[k] - jnp.sum(jnp.where(valid, ax_f[k], 0.0))
+        if "pin_eself" in b:
+            out["E_self"] = jnp.sum(b["pin_eself"] * b["mask"])
+            out["total"] = out["total"] + out["E_self"]
+        return out
+    f = jax.jit(lambda b: split(rung, b))
+    g = jax.jit(lambda b: split(replace(rung, bf_mutual=0), b)) if rung.bf_mutual != 0 else None
+    res = []
+    for st in structs:
+        b = {k: v[0] for k, v in S.pad_batch([st], n_freq=rung.K).items()}
+        o = {k: float(v) for k, v in f(b).items()}
+        o["e0"] = o["total"] - sum(o[k] for k in o if k != "total")
+        if g is not None:
+            o["E_bf_first"] = float(g(b)["E_bf"])
+        res.append(o)
+    return res
+
+
+def _load_ours(a):
+    """(params, rung, pin, C, name, seed) of one of our runs (scripts/e4_job17p.py's load_run), the reference's pins."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e4_job17 as J17
+    import e4_job17p as J17P
+    J17.no_gpu_autotune()
+    from sseft import water as W
+    params, rung, C, name, seed = J17P.load_run(a.run, a.clusters)
+    pin = lambda P: W.pin_rigid_site_model([W.water_structure(p, pinned_q=False) for p in P], C["site_q"],
+                                           C["site_gamma"], int(rung.K), float(rung.omega0),
+                                           dispersion=C.get("dispersion"))
+    return params, rung, pin, C, name, seed
+
+
+def run_t0(a):
+    """K19.0 for one of our runs: job 17's pairs at T0_GAP and the lone molecule in 8 orientations, written to
+    <out_dir>/t0__<run tag>.json."""
+    import e4_job17 as J17
+    t0 = time.time()
+    params, rung, pin, C, name, seed = _load_ours(a)
+    inter, rot = t0_ours(params, rung, pin, t0_frames(a.pairs, a.gap), np.load(a.truth)["monomer_positions"])
+    allv = np.concatenate(list(inter.values()))
+    out = {"run": a.run, "rung": name, "seed": seed, "gap": a.gap, "interaction": {str(n): v.tolist() for n, v in
+                                                                                   inter.items()},
+           "sep_rms": float(np.sqrt(np.mean(allv ** 2))), "rotation_energies": rot.tolist(),
+           "rot_spread": float(np.ptp(rot)), "seconds": time.time() - t0}
+    os.makedirs(a.out_dir, exist_ok=True)
+    path = os.path.join(a.out_dir, "t0__" + J17.harness_tag(a.run) + ".json")
+    with open(path, "w") as fh:
+        json.dump(out, fh)
+    print(f"{a.run}: {name} seed {seed}: at {a.gap:g} A the pairs' interaction rms {out['sep_rms']:.2e} kcal/mol; "
+          f"the lone molecule's energy over 8 orientations spreads {out['rot_spread']:.2e}  [{out['seconds']:.0f} s; "
+          f"{path}]", flush=True)
+
+
+def run_decompose(a):
+    """the test clusters' interaction energy of one of our runs, term by term (decompose_terms), written to
+    <out_dir>/decomp__<run tag>.json: what grows with the cluster (exploratory, notes/e4-job19-results)."""
+    import e4_job17 as J17
+    t0 = time.time()
+    params, rung, pin, C, name, seed = _load_ours(a)
+    d = np.load(a.clusters18, allow_pickle=False)
+    T = unragged(np.asarray(d["test_positions"]), np.asarray(d["test_offsets"]))
+    size = np.asarray(d["test_size"], int)
+    idx = np.flatnonzero(np.isin(size, TEST19_SIZES))
+    terms = decompose_terms(params, rung, pin([T[k] for k in idx]))
+    out = {"run": a.run, "rung": name, "seed": seed, "test_index": idx.tolist(), "test_size": size[idx].tolist(),
+           "terms": terms, "units": "hartree", "seconds": time.time() - t0}
+    os.makedirs(a.out_dir, exist_ok=True)
+    path = os.path.join(a.out_dir, "decomp__" + J17.harness_tag(a.run) + ".json")
+    with open(path, "w") as fh:
+        json.dump(out, fh)
+    print(f"{a.run}: {name} seed {seed}: {len(idx)} test clusters decomposed  [{out['seconds']:.0f} s; {path}]",
+          flush=True)
+
+
 
 
 def run_assemble_test(a):
@@ -1027,7 +1169,10 @@ def load_arms(a, T, tt, R):
     arms, notes = {}, []
     for role, (d, rung) in OURS.items():
         for js in sorted(glob.glob(os.path.join(d, f"{rung}_seed*.json"))):
-            seed = int(re.search(r"_seed(\d+)\.json$", js).group(1))
+            m = re.search(r"_seed(\d+)\.json$", js)
+            if m is None:           # <stem>.fit.json: train's resume checkpoint, not a run's readings
+                continue
+            seed = int(m.group(1))
             r = {}
             run = js[:-len(".json")]
             hp = os.path.join(a.harness_dir, J17.harness_tag(run) + ".json")
@@ -1045,6 +1190,15 @@ def load_arms(a, T, tt, R):
             if os.path.exists(rp):
                 h = json.load(open(rp))
                 r["t2"] = J17P.response_errors(np.array(h["response"]), np.array(h["dipole"]), truth_R)
+            tp = os.path.join(a.harness_dir, "t0__" + J17.harness_tag(run) + ".json")
+            if os.path.exists(tp):
+                h = json.load(open(tp))
+                r["t0"] = {"sep": h["sep_rms"], "rot": h["rot_spread"]}
+            dp = os.path.join(a.harness_dir, "decomp__" + J17.harness_tag(run) + ".json")
+            if os.path.exists(dp):
+                h = json.load(open(dp))
+                if h["test_index"] == np.asarray(tt["test_index"]).tolist():
+                    r["decomp"] = h["terms"]
             arms.setdefault(role, {})[seed] = r
     for pattern in a.mace:
         for path in sorted(glob.glob(pattern)):
@@ -1066,6 +1220,15 @@ def load_arms(a, T, tt, R):
             if (group, seed) in {(g, s) for g in arms for s in arms[g]}:
                 notes.append(f"{path}: {group} seed {seed} again, this one kept")
             arms.setdefault(group, {})[seed] = r
+    for pattern in getattr(a, "mace_t0", None) or []:
+        for path in sorted(glob.glob(pattern)):
+            z = np.load(path, allow_pickle=False)
+            tag = str(z["tag"])
+            m = re.match(r"^(.*)_job19_s(\d+)", tag)
+            group, seed = (m.group(1), int(m.group(2))) if m else (tag, 0)
+            allv = np.concatenate([np.asarray(z[k]) for k in z.files if k.endswith("_inter")])
+            arms.setdefault(group, {}).setdefault(seed, {})["t0"] = {"sep": float(np.sqrt(np.mean(allv ** 2))),
+                                                                     "rot": float(np.ptp(z["rot_E"]))}
     return arms, notes
 
 
@@ -1166,7 +1329,43 @@ def run_read(a):
         w2 = max(inf(_mean(arms["calibrated"], lambda r: (r["t2"].get(gn) or {}).get("alpha_rel_rms")))
                  for gn in groups)
         K["K19.6"] = ("holds" if max(w1, w2) <= 0.10 else "fails", f"T1 worst {w1:.3f}, T2 worst {w2:.3f}")
-    print("\nThe registered readings (K19.0, T0: its own runs)")
+    # T0
+    if any("t0" in r for by in arms.values() for r in by.values()):
+        print(f"\nT0, label-free: job 17's pairs at {T0_GAP:g} A, the interaction's rms (band {T0_SEP:g}); a lone "
+              f"molecule in 8 orientations, its energy's spread (band {T0_ROT:g}); kcal/mol, seed by seed")
+        for k, by in arms.items():
+            if any("t0" in r for r in by.values()):
+                print(f"  {k:14s} " + "; ".join(f"s{s} {r['t0']['sep']:.1e} / {r['t0']['rot']:.1e}"
+                                               for s, r in sorted(by.items()) if "t0" in r))
+        sep = {k: all(r["t0"]["sep"] <= T0_SEP for r in by.values() if "t0" in r)
+               for k, by in arms.items() if any("t0" in r for r in by.values())}
+        rot = {k: all(r["t0"]["rot"] <= T0_ROT for r in by.values() if "t0" in r)
+               for k, by in arms.items() if any("t0" in r for r in by.values())}
+        K["K19.0a"] = ("read", "holds for " + (", ".join(k for k, v in sep.items() if v) or "none") + "; fails for "
+                       + (", ".join(k for k, v in sep.items() if not v) or "none"))
+        K["K19.0b"] = ("read", "holds for " + (", ".join(k for k, v in rot.items() if v) or "none") + "; fails for "
+                       + (", ".join(k for k, v in rot.items() if not v) or "none"))
+    # the decomposition (exploratory)
+    if any("decomp" in r for by in arms.values() for r in by.values()):
+        print("\nThe test clusters' interaction by term, per molecule (kcal/mol), seed mean: total (its error), E_0, "
+              "Coulomb, dispersion, the response (its mutual part), E_0's field term")
+        ref = np.asarray(tt["test_energy"]) * KCAL
+        for k, by in arms.items():
+            ds = [r["decomp"] for r in by.values() if "decomp" in r]
+            if not ds:
+                continue
+            for n in TEST19_SIZES:
+                sel = np.flatnonzero(ts == n)
+                pm = lambda key: float(np.mean([np.mean([d[i].get(key, 0.0) for i in sel]) for d in ds])) * KCAL / n
+                err = float(np.mean([np.mean([d[i]["total"] * KCAL - ref[i] for i in sel]) for d in ds])) / n
+                disp = pm("E_disp") + pm("E_disp8")
+                mut = (pm("E_bf") - pm("E_bf_first")) if any("E_bf_first" in d[0] for d in ds) else 0.0
+                print(f"  {k:12s} {n:3d}: total {pm('total'):+.3f} ({err:+.3f}), E_0 {pm('e0'):+.3f}, Coulomb "
+                      f"{pm('E_coul'):+.3f}, dispersion {disp:+.3f}, response {pm('E_bf'):+.3f} (mutual {mut:+.3f}), "
+                      f"field {pm('E_field'):+.3f}")
+    print("\nThe registered readings")
+    for k in ("K19.0a", "K19.0b"):
+        print(f"  {k}: " + (K[k][1] if k in K else "pending (T0 not read)"))
     for k in ("K19.1", "K19.2", "K19.3", "K19.4", "K19.5", "K19.6"):
         print(f"  {k}: " + (f"{K[k][0]}: {K[k][1]}" if k in K else "pending (its arms are not all read)"))
     out["K"] = K
@@ -1233,10 +1432,20 @@ def main():
     rd.add_argument("--resp", default=RESP19)
     rd.add_argument("--harness_dir", default=HARNESS_DIR)
     rd.add_argument("--mace", nargs="*", default=[MACE_READ], help="globs of baselines/mace/job19_read.py's files")
+    rd.add_argument("--mace_t0", nargs="*", default=[MACE_T0], help="globs of job19_read.py --t0's files")
     rd.add_argument("--out", default=os.path.join(OUT_DIR, "readings.json"))
+    for nm, hp_ in (("t0", "K19.0 for one of our runs (JAX)"), ("decompose", "the test clusters by term (JAX)")):
+        x = sub.add_parser(nm, help=hp_)
+        x.add_argument("--run", required=True, help="results/<dir>/<rung>_seed<s> (its .json and .params.pkl)")
+        x.add_argument("--clusters", default=os.path.join(DATA, "job19_clusters.npz"), help="the pins (job 19's)")
+        x.add_argument("--clusters18", default=CLUSTERS, help="the test clusters' positions (job 18's)")
+        x.add_argument("--pairs", default=PAIRS19)
+        x.add_argument("--truth", default=TEST_TRUTH, help="the monomer's positions")
+        x.add_argument("--gap", type=float, default=T0_GAP)
+        x.add_argument("--out_dir", default=HARNESS_DIR)
     a = ap.parse_args()
     return {"dryrun": run_dryrun, "label": run_label, "assemble": run_assemble, "assemble-test": run_assemble_test,
-            "read": run_read}[a.cmd](a)
+            "read": run_read, "t0": run_t0, "decompose": run_decompose}[a.cmd](a)
 
 
 if __name__ == "__main__":

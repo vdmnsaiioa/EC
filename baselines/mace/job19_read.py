@@ -12,6 +12,9 @@ compares).  For each model:
     its energy, beside), MACE-LES's latent charges' dipole and no response, MACE's neither.
 Every frame is open and neutral (charge 0, spin 1).  Writes <out_dir>/<tag>.npz, the tag the model's file name without
 .model (or the foundation's name).  ~10-30 min a model on 24 CPU cores, minutes on a GPU.
+
+--t0 (K19.0, label-free) instead: job 17's pairs with B moved to 1000 A along its direction (job 17Q's construction),
+their interaction (n<n>_inter, kcal/mol), and the monomer in 8 orientations (rot_E, kcal/mol); <t0_dir>/<tag>.npz.
 """
 import argparse
 import os
@@ -24,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "scripts"))
-from separability import FOUNDATION, atoms_of, model_call     # noqa: E402
+from separability import FOUNDATION, KCAL_PER_EV, atoms_of, model_call     # noqa: E402
 from response import frame_response                           # noqa: E402
 import e4_job17 as J17                                         # noqa: E402  (NumPy only)
 import e4_job17p as J17P                                       # noqa: E402  (NumPy only)
@@ -40,6 +43,9 @@ def main():
     ap.add_argument("--out_dir", default=os.path.dirname(J19.MACE_READ))
     ap.add_argument("--device", default=None)
     ap.add_argument("--max_pairs", type=int, default=None, help="only the first pairs of each size (a smoke test)")
+    ap.add_argument("--t0", action="store_true", help="K19.0 only (separability at 1000 A, rotation)")
+    ap.add_argument("--t0_dir", default=os.path.dirname(J19.MACE_T0))
+    ap.add_argument("--truth", default=J19.TEST_TRUTH, help="the monomer's positions (--t0)")
     a = ap.parse_args()
     import torch
     from mace.calculators import MACECalculator
@@ -57,6 +63,21 @@ def main():
     E = lambda pos: model_call(calc, atoms_of(np.asarray(pos)))[0]
     t0 = time.time()
     out = {"tag": np.array(tag), "model": np.array(os.path.abspath(path)), "kind": np.array(kind)}
+    if a.t0:
+        for n, (A, B) in J19.t0_frames(a.pairs).items():
+            P = len(A) if a.max_pairs is None else min(a.max_pairs, len(A))
+            out[f"n{n}_inter"] = np.array([(E(np.concatenate([A[p], B[p]])) - E(A[p]) - E(B[p])) * KCAL_PER_EV
+                                           for p in range(P)])
+        mono = np.load(a.truth)["monomer_positions"]
+        out["rot_E"] = np.array([E(m) * KCAL_PER_EV for m in J19.rotated_monomers(mono)])
+        allv = np.concatenate([v for k, v in out.items() if k.endswith("_inter")])
+        os.makedirs(a.t0_dir, exist_ok=True)
+        dest = os.path.join(a.t0_dir, f"{tag}.npz")
+        np.savez(dest, seconds=np.array(time.time() - t0), **out)
+        print(f"  at {J19.T0_GAP:g} A the pairs' interaction rms {np.sqrt(np.mean(allv ** 2)):.2e} kcal/mol; the lone "
+              f"molecule over 8 orientations spreads {np.ptp(out['rot_E']):.2e}  [{time.time() - t0:.0f} s; {dest}]",
+              flush=True)
+        return
     T = J17.load_truth(a.pairs)
     for n, c in T["clusters"].items():
         A, B = c["A"], c["B"]

@@ -283,6 +283,7 @@ def permanent_dipole(b, q, P, msites):
 def run_harness(a):
     """one of job 18's runs on the response set: its charges' dipole plus the read-out's induced dipole at zero field
     (e A), and the read-out's response to a uniform field (A^3)."""
+    J17.no_gpu_autotune()
     import jax
     import sseft
     from sseft import model as M, structure as S, water as W

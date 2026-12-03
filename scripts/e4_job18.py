@@ -525,7 +525,7 @@ def E3_line(rd):
         s += f", T5 slope {rd['far_trimers']['slope']:.4f}"
     if rd.get("calibration"):
         c = rd["calibration"]
-        s += (f", the calibration clusters' response {c['trace_ratio_mean']:.4f} of MB-pol's (trace)"
+        s += (f", the calibration clusters' response {c['trace_ratio_mean']:.4f} of the truth's (trace)"
               + (f", dipole {100 * c['M_rel_rms']:.1f} %" if c["M_rel_rms"] is not None else ""))
     return s + f", training energy rms {rd['train_energy_rmse_per_molecule']:.4f} kcal/mol per molecule"
 
@@ -553,6 +553,8 @@ def load_runs(roles=ROLES, C=None):
     out = {}
     for role, (d, rung) in roles.items():
         for path in sorted(glob.glob(os.path.join(d, f"{rung}_seed*.json"))):
+            if path.endswith(".fit.json"):            # train's resume checkpoint (<stem>.fit.json), not a run's readings
+                continue
             with open(path) as fh:
                 r = json.load(fh)
             if C is not None and r.get("clusters_hash") != C["hash"]:
@@ -700,7 +702,7 @@ def report(ev):
                 line += (f"; its isolated monomer {r['monomer']:+.4f} kcal/mol, subtracted" if r["monomer"] is not None
                          else "; its isolated monomers taken at zero (run_e4_job17m.sbatch reads them)")
             if r.get("calibration"):
-                line += f"; calibration response {f(r['calibration']['trace_ratio_mean'], 4)} of MB-pol's"
+                line += f"; calibration response {f(r['calibration']['trace_ratio_mean'], 4)} of the truth's"
             L.append(line)
     return "\n".join(L)
 

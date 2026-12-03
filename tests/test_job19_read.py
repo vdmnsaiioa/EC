@@ -98,6 +98,12 @@ def test_assemble_test_and_read(tmp_path):
         json.dump({"truth_hash": T["hash"], "clusters": cl}, open(hd / (J17.harness_tag(str(stem)) + ".json"), "w"))
         json.dump({"response": (1.02 * R["response"]).tolist(), "dipole": R["dipole"].tolist()},
                   open(hd / ("response__" + J17.harness_tag(str(stem)) + ".json"), "w"))
+        json.dump({"sep_rms": 1e-7, "rot_spread": 1e-11},                   # v0.0.50: T0 and the decomposition
+                  open(hd / ("t0__" + J17.harness_tag(str(stem)) + ".json"), "w"))
+        terms = [{"total": float(e), "e0": float(e) - 0.002, "E_coul": 0.001, "E_disp": 0.0, "E_bf": 0.001,
+                  "E_bf_first": 0.0005} for e in E_test[idx]]
+        json.dump({"test_index": idx.tolist(), "terms": terms},
+                  open(hd / ("decomp__" + J17.harness_tag(str(stem)) + ".json"), "w"))
     md = tmp_path / "mace"
     md.mkdir()
     ev = J.EV_PER_HARTREE
@@ -107,12 +113,16 @@ def test_assemble_test_and_read(tmp_path):
              **{f"n{n}_E_AB": np.nan_to_num(c_["E_AB"]) * 1.3 * ev for n, c_ in T["clusters"].items()},
              test_index=idx, test_E=np.asarray(tt["test_energy"]) * ev, test_E_alone=np.zeros(len(idx)),
              resp_dipole=R["dipole"], resp_alpha=np.zeros_like(R["response"]))
+    (tmp_path / "t0").mkdir()
+    np.savez(tmp_path / "t0" / "polar-1-m.npz", tag=np.array("polar-1-m"), n8_inter=np.array([0.004]),
+             n16_inter=np.array([0.005]), rot_E=np.array([0.0, 0.006]))
     old = J.OURS
     J.OURS = {"ours": (str(tmp_path / "e4_job19"), "M_16C2pm_us_d20")}
     try:
         r = SimpleNamespace(pairs19=str(data / "job17_wb97mv.npz"), truth=str(data / "job19_test_truth.npz"),
                             resp=str(data / "job19_response.npz"), harness_dir=str(tmp_path / "harness"),
-                            mace=[str(md / "*.npz")], out=str(tmp_path / "readings.json"))
+                            mace=[str(md / "*.npz")], mace_t0=[str(tmp_path / "t0" / "*.npz")],
+                            out=str(tmp_path / "readings.json"))
         J.run_read(r)
     finally:
         J.OURS = old
@@ -127,3 +137,6 @@ def test_assemble_test_and_read(tmp_path):
     assert les["t2"]["test2"]["alpha_rel_rms"] == pytest.approx(1.0)
     assert out["K"]["K19.1"][0] == "holds" and out["K"]["K19.4"][0] == "holds"
     assert out["K"]["K19.3"][0] == "holds" and "provisional" in out["K"]["K19.3"][1]
+    assert out["K"]["K19.0a"][1] == "holds for ours; fails for polar-1-m"
+    assert out["K"]["K19.0b"][1] == "holds for ours; fails for polar-1-m"
+    assert len(o["decomp"]) == len(idx)
