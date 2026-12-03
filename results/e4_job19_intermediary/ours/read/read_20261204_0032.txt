@@ -1,0 +1,42 @@
+E4 job 19, read against wb97m_v/def2-tzvppd (E4 job 19) (pairs hash 29039148f4120578); arms: ours (2), calibrated (2), dagger (2), learned (2), E0 (2), polar-1-l (1), polar-1-m (1), polar-1-s (1)
+
+T1, job 17's pairs: relative rmse of the interaction by gap (A), seed mean [seeds]
+  the reference's rms (kcal/mol): 7 0.3955, 9 0.2900, 12 0.1704, 16 0.0956, 20 0.0592, 25 0.0357, 30 0.0232
+  ours           7 0.075, 9 0.065, 12 0.061, 16 0.058, 20 0.057, 25 0.056, 30 0.056  [2]
+  calibrated     7 0.058, 9 0.044, 12 0.041, 16 0.039, 20 0.039, 25 0.038, 30 0.038  [2]
+  dagger         7 0.288, 9 0.285, 12 0.284, 16 0.285, 20 0.287, 25 0.288, 30 0.290  [2]
+  learned        7 0.245, 9 0.275, 12 0.267, 16 0.265, 20 0.265, 25 0.266, 30 0.267  [2]
+  E0             7 1.000, 9 1.000, 12 1.000, 16 1.000, 20 1.000, 25 1.000, 30 1.000  [2]
+  polar-1-l      7 0.069, 9 0.088, 12 0.102, 16 0.141, 20 0.197, 25 0.296, 30 0.432  [1]
+  polar-1-m      7 0.080, 9 0.076, 12 0.076, 16 0.094, 20 0.122, 25 0.170, 30 0.235  [1]
+  polar-1-s      7 0.182, 9 0.245, 12 0.301, 16 0.476, 20 0.756, 25 1.275, 30 2.009  [1]
+
+T8, the test clusters: error per molecule rms (mean), kcal/mol, seed mean; the reference's interaction per molecule 6 -2.914, 16 -4.469, 32 -5.641
+  ours           6 0.0706 (+0.0122), 16 0.2624 (-0.2412), 32 0.4654 (-0.4566)
+  calibrated     6 0.0644 (+0.0133), 16 0.1235 (-0.0793), 32 0.1480 (-0.1409)
+  dagger         6 0.0480 (+0.0263), 16 0.0515 (+0.0242), 32 0.1638 (+0.1378)
+  learned        6 0.0574 (+0.0272), 16 0.0677 (+0.0265), 32 0.1928 (+0.1730)
+  E0             6 0.0804 (+0.0271), 16 0.1139 (+0.0591), 32 0.2684 (+0.2384)
+  polar-1-l      6 0.0229 (-0.0162), 16 0.0236 (-0.0202), 32 0.0165 (-0.0144)
+  polar-1-m      6 0.0338 (-0.0304), 16 0.0272 (-0.0244), 32 0.0098 (-0.0062)
+  polar-1-s      6 0.0422 (-0.0011), 16 0.0569 (-0.0319), 32 0.0250 (-0.0176)
+
+T2, the polarisability: relative rms error of the isotropic polarisability by group, seed mean (per molecule, model / reference, A^3)
+  ours           monomer1 0.097 (1.591/1.451), test6 0.050 (1.477/1.457), test16 0.058 (1.516/1.447), test32 0.103 (1.581/1.441)
+  calibrated     monomer1 0.010 (1.466/1.451), test6 0.004 (1.458/1.457), test16 0.005 (1.453/1.447), test32 0.010 (1.455/1.441)
+  dagger         monomer1 1.000 (0.000/1.451), test6 1.000 (0.000/1.457), test16 1.000 (0.000/1.447), test32 1.000 (0.000/1.441)
+  learned        monomer1 1.000 (0.000/1.451), test6 1.000 (0.000/1.457), test16 1.000 (0.000/1.447), test32 1.000 (0.000/1.441)
+  E0             monomer1 1.000 (0.000/1.451), test6 1.000 (0.000/1.457), test16 1.000 (0.000/1.447), test32 1.000 (0.000/1.441)
+  polar-1-l      monomer1 0.696 (0.441/1.451), test6 0.438 (0.818/1.457), test16 0.358 (0.930/1.447), test32 0.283 (1.033/1.441)
+  polar-1-m      monomer1 0.721 (0.406/1.451), test6 0.448 (0.804/1.457), test16 0.411 (0.853/1.447), test32 0.357 (0.926/1.441)
+  polar-1-s      monomer1 1.004 (-0.006/1.451), test6 1.030 (-0.044/1.457), test16 1.040 (-0.058/1.447), test32 1.055 (-0.079/1.441)
+
+The registered readings (K19.0, T0: its own runs)
+  K19.1: holds: worst 0.065 over both seeds, gaps 9-30
+  K19.2: holds: lowest 0.284
+  K19.3: holds: ours 0.065, 0.061, 0.058, 0.057, 0.056, 0.056 against the best learned 0.076, 0.076, 0.094, 0.122, 0.170, 0.235; not yet read: maceles, lesdip, polarmace, polarmace1, polar-1-m_ft (provisional)
+  K19.4: fails: worst 0.103 over groups and seeds
+  K19.5: pending (its arms are not all read)
+  K19.6: holds: T1 worst 0.044, T2 worst 0.010
+
+written results/e4_job19/readings.json

@@ -1,0 +1,14 @@
+Node: x114.nifl.fysik.dtu.dk  Date: Fri Dec  4 12:30:30 AM CET 2026  Git commit: c4ee2b6b1f0235af2e34dc7e880cf4f5083e148c  Task 2
+== results/e4_job19/M_16pm_us_d20_seed1: pairs: Fri Dec  4 12:30:34 AM CET 2026
+results/e4_job19/M_16pm_us_d20_seed1: M_16pm_us_d20 seed 1 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.288, 9 A 0.282, 12 A 0.279, 16 A 0.276, 20 A 0.275, 25 A 0.275, 30 A 0.275  [14 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.288, 12 A 0.288, 16 A 0.291, 20 A 0.293, 25 A 0.296, 30 A 0.298  [43 s]
+written results/e4_job19_harness/e4_job19__M_16pm_us_d20__seed1.json  [43 s]
+== results/e4_job19/M_16pm_us_d20_seed1: pairs: run time 62 s
+== results/e4_job19/M_16pm_us_d20_seed1: response: Fri Dec  4 12:31:36 AM CET 2026
+results/e4_job19/M_16pm_us_d20_seed1: M_16pm_us_d20 seed 1 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [6 s]
+  41 of 41 (32 molecules)  [11 s]
+written results/e4_job19_harness/response__e4_job19__M_16pm_us_d20__seed1.json  [11 s]
+== results/e4_job19/M_16pm_us_d20_seed1: response: run time 13 s
+Completed at Fri Dec  4 12:31:49 AM CET 2026

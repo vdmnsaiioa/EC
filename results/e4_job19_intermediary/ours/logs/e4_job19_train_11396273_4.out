@@ -26,3 +26,10 @@ M_16pm_us_d20 seed 1: training on 1818 clusters, open
     lbfgs  200  loss 4.974e-02
     lbfgs  300  loss 4.915e-02
     lbfgs  400  loss 4.809e-02
+    lbfgs  499  loss 4.699e-02
+  out of the GPU's memory at 32 molecules: 16 clusters a batch
+  out of the GPU's memory at 32 molecules: 8 clusters a batch
+  M_16pm_us_d20 seed 1: the test clusters, error per molecule rms (mean) by size 6 nan (+nan), 16 nan (+nan), 32 nan (+nan) kcal/mol  [62 s]
+  M_16pm_us_d20 seed 1: far probes non-additive left nan / nan / nan %, T5 slope nan, training energy rms 0.0171 kcal/mol per molecule  [3411 s in all; results/e4_job19/M_16pm_us_d20_seed1.json]
+== M_16pm_us_d20 seed 1 (results/e4_job19): run time 3419 s
+Completed at Fri Dec  4 12:02:15 AM CET 2026

@@ -1,12 +1,12 @@
-# E4 job 19: intermediary results (updated 3 Dec 2026, 23:55 CET)
+# E4 job 19: intermediary results (updated 4 Dec 2026, 00:35 CET)
 
-A snapshot taken while training is still running. `scripts/e4_job19.py read` has been run once (23:50), on every arm
-read by then: our arms except the dagger's seed 1, and MACE-POLAR-1 S/M/L as released. No trained MACE-family model is
+A snapshot taken while training is still running. `scripts/e4_job19.py read` was last run on 4 Dec 00:32, on every arm
+read by then: all ten runs of our arms, and MACE-POLAR-1 S/M/L as released. No trained MACE-family model is
 read yet, so K19.3 is provisional and K19.5 pending; T0 is not implemented yet. The model weights (`*.params.pkl`,
 `*_stagetwo.model`) stay on Niflheim and hp (the laptop) and are not in git; this patch holds only readings, logs and
 summaries.
 
-## The readings (`ours/read/`: `readings.json`, and `read_20261203_2350.txt`, the printed output)
+## The readings (`ours/read/`: `readings.json`, and `read_20261204_0032.txt`, the printed output; `read_20261203_2350.txt` is the first read, without the dagger's seed 1)
 
 **T1**, job 17's pairs: relative rmse of the interaction, seed mean.
 
@@ -14,7 +14,7 @@ summaries.
 |---|---|---|---|---|---|---|
 | ours | 0.065 | 0.061 | 0.058 | 0.057 | 0.056 | 0.056 |
 | ours calibrated | 0.044 | 0.041 | 0.039 | 0.039 | 0.038 | 0.038 |
-| the dagger (1 seed) | 0.285 | 0.284 | 0.285 | 0.287 | 0.288 | 0.290 |
+| the dagger | 0.285 | 0.284 | 0.285 | 0.287 | 0.288 | 0.290 |
 | learned charges | 0.275 | 0.267 | 0.265 | 0.265 | 0.266 | 0.267 |
 | E₀ | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
 | MACE-POLAR-1 M, as released | 0.076 | 0.076 | 0.094 | 0.122 | 0.170 | 0.235 |
@@ -28,7 +28,7 @@ summaries.
 |---|---|---|---|
 | ours | 0.071 (+0.012) | 0.262 (−0.241) | 0.465 (−0.457) |
 | ours calibrated | 0.064 (+0.013) | 0.124 (−0.079) | 0.148 (−0.141) |
-| the dagger (1 seed) | 0.050 (+0.028) | 0.052 (+0.020) | 0.162 (+0.136) |
+| the dagger | 0.048 (+0.026) | 0.052 (+0.024) | 0.164 (+0.138) |
 | learned charges | 0.057 (+0.027) | 0.068 (+0.027) | 0.193 (+0.173) |
 | E₀ | 0.080 (+0.027) | 0.114 (+0.059) | 0.268 (+0.238) |
 | MACE-POLAR-1 M | 0.034 (−0.030) | 0.027 (−0.024) | 0.010 (−0.006) |
@@ -52,7 +52,7 @@ The dagger, learned charges and E₀ have no response: 1.000 by construction.
 | | result | |
 |---|---|---|
 | K19.1 | holds | ours' worst T1 0.065 over both seeds, 9–30 Å (≤ 0.10) |
-| K19.2 | holds | the dagger's lowest 0.284 (≥ 0.15); one seed so far |
+| K19.2 | holds | the dagger's lowest 0.284 (≥ 0.15), both seeds (they agree to the third decimal in T1) |
 | K19.3 | holds, provisional | ours below the best learned arm read (MACE-POLAR-1 M as released); the trained MACE family not read yet |
 | K19.4 | **fails** | ours' worst T2 0.103 over groups and seeds (≤ 0.10), at the 32-molecule clusters |
 | K19.5 | pending | its arms are not all read |
@@ -61,7 +61,8 @@ The dagger, learned charges and E₀ have no response: 1.000 by construction.
 - **Ours over-binds more with size** (T8 mean +0.01 → −0.46 kcal/mol per molecule from 6 to 32 molecules); at 32 it
   is behind the dagger, learned charges and E₀. MACE-POLAR-1 stays within 0.06 at every size.
 - The harness outputs behind T1 and T2 are in `ours/harness/` (read job 11396364: task 1 on x176, 7 min, 10.9 GB;
-  task 2 on x147, 4 min, 9.4 GB; both xeon24el9 CPUs, `JAX_PLATFORMS=cpu`).
+  task 2 on x147, 4 min, 9.4 GB; both xeon24el9 CPUs, `JAX_PLATFORMS=cpu`); the dagger's seed 1 in 11396416 (x114,
+  1 min 19 s, 9.0 GB). 11396418, the same task on `xeon24el9_test`, found it done and wrote nothing.
 
 ## Our arms (Niflheim, `sm3090el9_devel` RTX 3090s)
 
@@ -69,7 +70,7 @@ The dagger, learned charges and E₀ have no response: 1.000 by construction.
 |---|---|---|---|
 | ours | M_16C2pm_us_d20 (`results/e4_job19`) | trained (4075 s) and read; training E rms 0.0310 | trained (4267 s) and read; 0.0315 |
 | ours calibrated | M_16C2pm_us_d20 (`results/e4_job19c`) | trained (4195 s) and read; 0.0298; calibration clusters' response 0.9999 (trace) | trained (4330 s) and read; 0.0295; 0.9999 |
-| the dagger | M_16pm_us_d20 | trained (3081 s) and read; 0.0173 | **training** (job 11396273_4, L-BFGS at 23:52); not read |
+| the dagger | M_16pm_us_d20 | trained (3081 s) and read; 0.0173 | trained (11396273_4, autotuner off; 3419 s with its training-time readings) and read; 0.0171 |
 | learned charges | M_1w100 | trained and read; 0.0204 | trained and read; 0.0193 |
 | E₀ alone | M_inf | trained and read; 0.0453 | trained and read; 0.0468 |
 
@@ -115,9 +116,10 @@ Finished, the final (stage-two) model's RMSE from MACE's error table:
 | mace_job19_s0 | devel 3090 | 1 h 03 min | 0.4 | 3.8 | 0.7 | 5.8 |
 | mace_job19_s1 | devel 3090 | 1 h 03 min | 0.4 | 3.8 | 0.7 | 5.9 |
 | mace_job19_s2 | devel 3090 | 1 h 03 min | 0.4 | 3.9 | 0.7 | 5.9 |
+| lesdip_job19_s2 | devel 3090 | 2 h 08 min | 0.3 | 5.4 | 0.2 | 4.3 |
 
-Running at the snapshot: polarmace s2 (hp, epoch 157), lesdip s2 (epoch 241), maceles s0 and s2, polarmace1 s0–s2
-(devel), polar-1-m_ft s0–s2 (CPUs, epoch ~34 of 60). Waiting for a devel GPU: maceles s1.
+Running at the snapshot: polarmace s2 (hp, epoch 241), maceles s0–s2 and polarmace1 s0–s2 (devel), polar-1-m_ft s0–s2
+(CPUs, epoch ~38 of 60). Finished: mace and lesdip (all three seeds each), polarmace s0–s1.
 
 Files: `mace/logs/<run>_run-<seed>.log` (MACE's log of each finished run), `mace/logs/hp_queue.log` (hp's queue), and
 `mace/read/polar-1-{s,m,l}.npz` (`baselines/mace/job19_read.py` on MACE-POLAR-1 as released, run 3 Dec 16:11–16:27).
