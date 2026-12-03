@@ -97,6 +97,14 @@ stands in, since stage 1 found the two truths within 2 % in the interaction's si
   `baselines/mace/finetune_data.py`), so only the interactions are learned; the PolarMACE arms' loss; learning rate
   10⁻⁴ in both stages; single-head, no replay of its own data. **Its size (M unless the timing rules it out, then S)
   and its epochs are fixed by the timing job (§7) before any test label is read,** and recorded in the results.
+  > **Settled 3 Dec, from the timing job (`run_e4_job19_timing.sbatch`), before any test value is read:**
+  > - **M, fine-tuned 60 epochs, stage two from 40** (the arms' last third), learning rate 10⁻⁴, batches of 16, three
+  >   seeds, on RTX 3090s. Two epochs already took M's validation error from its zero-shot level to 0.20 and then 0.13
+  >   meV/atom (forces 1.13, 1.04 meV/Å), so 60 is ample.
+  > - **The MACE family on 3090s, not CPUs.** On a 24-core node an epoch takes 6.8 min (polarmace1), 5.0 min
+  >   (MACE-POLAR-1 S) and 10.5 min (M): 300 epochs would be about 34 h a training, ~20 times a 3090's 17–20 s.
+  > - **Zero-shot, on the first 200 training clusters' interactions:** M 0.017 kcal/mol per molecule rms (mean −0.0005),
+  >   S 0.034 (mean +0.009). Training data, not a reading.
 - **MACE-POLAR-1 S and L as released** are read beside (§6), not in the registered readings.
 - **Our arms' settings are job 18's** (`configs/e4_job19.yaml`: job 18's with the reference's files, the read-out on
   the probes alone as job 18p's): 3000 Adam steps, 500 L-BFGS steps, energy 100 per atom against forces 1 (rigid), the

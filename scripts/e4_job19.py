@@ -881,6 +881,301 @@ def run_assemble(a):
           f"  written {a.record}", flush=True)
 
 
+# ---------------------------------------------------------------- the test set's files and the readings (v0.0.50) --
+PAIRS19 = "data/e4/job17_wb97mv.npz"                   # job 17's pairs, the reference's labels, job 17's format
+TEST_TRUTH = "data/e4/job19_test_truth.npz"            # the test clusters, probes and trimers, the reference's labels
+RESP19 = "data/e4/job19_response.npz"                  # the response set (job 17P's format): monomer, test clusters
+RESP19_XYZ = "data/e4/job19_response.extxyz"
+HARNESS_DIR = "results/e4_job19_harness"               # our runs on the pairs (e4_job17.py harness) and the response
+MACE_READ = "results/e4_job19_mace/read/*.npz"         # baselines/mace/job19_read.py
+OURS = {"ours": ("results/e4_job19", "M_16C2pm_us_d20"), "calibrated": ("results/e4_job19c", "M_16C2pm_us_d20"),
+        "dagger": ("results/e4_job19", "M_16pm_us_d20"), "learned": ("results/e4_job19", "M_1w100"),
+        "E0": ("results/e4_job19", "M_inf")}
+LEARNED = ("maceles", "lesdip", "polarmace", "polarmace1", "polar-1-m", "polar-1-m_ft", "learned")
+T1_FROM = 9.0                                          # A: the registered gaps (9-30)
+
+
+def run_assemble_test(a):
+    """the test labels (after the registration) into the readings' files; energies relative to the reference's monomer
+    (hartree), dipoles in e A, polarisabilities in A^3:
+      <data>/job17_wb97mv.npz       job 17's pairs in job 17's truth format (e4_job17.load_truth): E_A, E_B, E_AB, the
+                                    16 + 16 pairs below 9 A NaN (not labelled); the single clusters' dipoles (mu_A,
+                                    mu_B); the decomposition (int_<term>) NaN, the reference has none
+      <data>/job19_test_truth.npz   job 18's test clusters of 6, 16, 32 (test_index into job 18's test arrays):
+                                    interaction, dipole, polarisability (NaN where not labelled); the far probes' test
+                                    split and the far trimers as labelled (probe_keys, probe_n, probe_energy); the
+                                    monomer
+      <data>/job19_response.npz, .extxyz   the response set (job 17P's format): the monomer and the test clusters with
+                                    a polarisability, for e4_job17p.py harness and baselines/mace/job19_read.py
+    Prints counts only: the values are the readings' (read)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e4_job17 as J17
+    import e4_job17p as J17P
+    t0 = time.time()
+    Lm = load_labels("match", a.labels)
+    E1 = Lm["monomer"]["energy"]
+    L, order = {}, {}
+    for s in TEST_SETS:
+        items = label_items(s, a.clusters, a.probes, a.pairs)
+        got = load_labels(s, a.labels)
+        miss = [k for k, _, _ in items if k not in got or got[k]["error"] or not np.isfinite(got[k]["energy"])]
+        if miss:
+            raise SystemExit(f"{s}: {len(miss)} structures without a label ({miss[0]} ...): finish the labels first")
+        for k, pos, _ in items:
+            L[k] = {**got[k], "n": len(pos) // 3}
+        order[s] = [k for k, _, _ in items]
+    rel = lambda k: L[k]["energy"] - L[k]["n"] * E1
+    os.makedirs(a.data, exist_ok=True)
+    # 1. job 17's pairs
+    d = np.load(a.pairs, allow_pickle=False)
+    meta17 = json.loads(str(d["meta"]))
+    sizes = [int(n) for n in meta17["sizes"]]
+    arr, lines = {"gaps": np.asarray(d["gaps"], float)}, []
+    for n in sizes:
+        P, G = np.asarray(d[f"c{n}_B"]).shape[:2]
+        for k in ("A", "B", "R", "u", "src"):
+            arr[f"c{n}_{k}"] = np.asarray(d[f"c{n}_{k}"])
+        EAB = np.array([[rel(f"pair/{n}/{p}/{g}") if f"pair/{n}/{p}/{g}" in L else np.nan for g in range(G)]
+                        for p in range(P)])
+        arr.update({f"c{n}_E_A": np.array([rel(f"pairA/{n}/{p}") for p in range(P)]),
+                    f"c{n}_E_B": np.array([rel(f"pairB/{n}/{p}") for p in range(P)]), f"c{n}_E_AB": EAB,
+                    f"c{n}_mu_A": np.array([L[f"pairA/{n}/{p}"]["dipole"] for p in range(P)]) * BOHR,
+                    f"c{n}_mu_B": np.array([L[f"pairB/{n}/{p}"]["dipole"] for p in range(P)]) * BOHR,
+                    **{f"c{n}_int_{t}": np.full((P, G), np.nan) for t in J17.TERMS}})
+        lines.append(f"{n} + {n}: {P} pairs at {int(np.all(np.isfinite(EAB), axis=0).sum())} of {G} gaps")
+    meta = {"sizes": sizes, "hash": J17.arrays_hash(arr), "truth": f"{a.xc}/{a.basis} (E4 job 19)",
+            "positions_from": a.pairs, "mbpol_hash": meta17.get("hash"),
+            "energies": "hartree, relative to the reference's monomer", "unlabelled": "NaN (16 + 16 below 9 A)"}
+    out_p = os.path.join(a.data, "job17_wb97mv.npz")
+    np.savez(out_p + ".tmp.npz", meta=np.array(json.dumps(meta)), **arr)
+    os.replace(out_p + ".tmp.npz", out_p)
+    # 2. the test clusters, the probes and trimers, the monomer
+    d18 = np.load(a.clusters, allow_pickle=False)
+    T = unragged(np.asarray(d18["test_positions"]), np.asarray(d18["test_offsets"]))
+    size = np.asarray(d18["test_size"], int)
+    idx = np.flatnonzero(np.isin(size, TEST19_SIZES))
+    t_mu = np.array([L[f"test/{k}"]["dipole"] for k in idx]) * BOHR
+    t_al = np.array([L[f"test/{k}"]["alpha"] for k in idx]) * AU_TO_A3
+    pk = [k for k in order["test_small"] if k.startswith(("tprobe/", "tcore/", "tpair/", "trimer/", "trimerpair/"))]
+    mono = np.load(os.path.join(a.labels, "match", "monomer.npz"), allow_pickle=False)
+    m_pos, m_mu, m_al = (np.asarray(mono["positions"], float), np.asarray(mono["dipole"]) * BOHR,
+                         np.asarray(mono["alpha"]) * AU_TO_A3)
+    tmeta = {"truth": meta["truth"], "energies": meta["energies"], "clusters": a.clusters, "pairs_hash": meta["hash"]}
+    out_t = os.path.join(a.data, "job19_test_truth.npz")
+    np.savez(out_t + ".tmp.npz", meta=np.array(json.dumps(tmeta)), test_index=idx, test_size=size[idx],
+             test_energy=np.array([rel(f"test/{k}") for k in idx]), test_dipole=t_mu, test_alpha=t_al,
+             probe_keys=np.array(pk), probe_n=np.array([L[k]["n"] for k in pk]),
+             probe_energy=np.array([rel(k) for k in pk]), monomer_positions=m_pos, monomer_dipole=m_mu,
+             monomer_alpha=m_al)
+    os.replace(out_t + ".tmp.npz", out_t)
+    # 3. the response set: the monomer, then the test clusters with a polarisability
+    has = np.all(np.isfinite(t_al), axis=(1, 2))
+    R = [("monomer", m_pos, m_mu, m_al)] + [("test", T[k], t_mu[i], t_al[i]) for i, k in enumerate(idx) if has[i]]
+    out_r = os.path.join(a.data, "job19_response.npz")
+    np.savez(out_r + ".tmp.npz", kind=np.array([r[0] for r in R]), size=np.array([len(r[1]) // 3 for r in R]),
+             positions=np.concatenate([r[1] for r in R]), offsets=np.cumsum([0] + [len(r[1]) for r in R]),
+             dipole=np.array([r[2] for r in R]), induced=np.full((len(R), 3), np.nan),
+             response=np.array([r[3] for r in R]))
+    os.replace(out_r + ".tmp.npz", out_r)
+    J17P.write_xyz(os.path.join(a.data, "job19_response.extxyz"),
+                   [(r[1], None, None, r[2], {"kind": r[0], "n_mol": len(r[1]) // 3}) for r in R])
+    print(f"job 19's test files  [{time.time() - t0:.0f} s]\n"
+          f"  {out_p} (hash {meta['hash']}): " + "; ".join(lines) + "\n"
+          f"  {out_t}: {len(idx)} test clusters ("
+          + ", ".join(f"{int((size[idx] == n).sum())} of {n}" for n in TEST19_SIZES)
+          + f"), {int(has.sum())} with a polarisability; {len(pk)} probe and trimer structures\n"
+          f"  {out_r} and .extxyz: the monomer and {int(has.sum())} clusters", flush=True)
+
+
+def _rel(model, ref):
+    model, ref = np.asarray(model, float).ravel(), np.asarray(ref, float).ravel()
+    ok = np.isfinite(model) & np.isfinite(ref)
+    if not ok.any():
+        return float("nan")
+    return float(np.sqrt(np.mean((model[ok] - ref[ok]) ** 2)) / np.sqrt(np.mean(ref[ok] ** 2)))
+
+
+def _t1(inter, T, gaps):
+    """{gap: relative rmse over both sizes' pairs} of {n: (P, G) kcal/mol} against the truth's."""
+    out = {}
+    for g, gap in enumerate(gaps):
+        m, r = [], []
+        for n, c in T["clusters"].items():
+            if n in inter:
+                ref = (c["E_AB"][:, g] - c["E_A"] - c["E_B"]) * HARTREE_KCAL
+                m.append(np.asarray(inter[n])[:, g]); r.append(ref)
+        out[float(gap)] = _rel(np.concatenate(m), np.concatenate(r)) if m else float("nan")
+    return out
+
+
+def load_arms(a, T, tt, R):
+    """{arm: {seed: {"t1": {gap: rel}, "t8": {n: (rms, mean)}, "t2": {group: {...}}}}} from what is there."""
+    import glob
+    import re
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e4_job17 as J17
+    import e4_job17p as J17P
+    gaps = np.asarray(T["gaps"], float)
+    truth_R = {"kind": R["kind"], "size": R["size"], "response": R["response"], "dipole": R["dipole"]}
+    ref_t = np.asarray(tt["test_energy"]) * HARTREE_KCAL
+    tsz = np.asarray(tt["test_size"])
+
+    def t8(model_kcal):
+        e = (np.asarray(model_kcal) - ref_t) / tsz
+        return {int(n): (float(np.sqrt(np.mean(e[tsz == n] ** 2))), float(np.mean(e[tsz == n])))
+                for n in TEST19_SIZES if np.all(np.isfinite(e[tsz == n]))}
+    arms, notes = {}, []
+    for role, (d, rung) in OURS.items():
+        for js in sorted(glob.glob(os.path.join(d, f"{rung}_seed*.json"))):
+            seed = int(re.search(r"_seed(\d+)\.json$", js).group(1))
+            r = {}
+            run = js[:-len(".json")]
+            hp = os.path.join(a.harness_dir, J17.harness_tag(run) + ".json")
+            if os.path.exists(hp):
+                h = json.load(open(hp))
+                if h["truth_hash"] != T["hash"]:
+                    notes.append(f"{hp}: another truth (hash {h['truth_hash']}), not read")
+                else:
+                    r["t1"] = _t1({int(n): (np.array(c["E_AB"]) - np.array(c["E_A"])[:, None]
+                                            - np.array(c["E_B"])[:, None]) * HARTREE_KCAL
+                                   for n, c in h["clusters"].items()}, T, gaps)
+            E = np.asarray(json.load(open(js))["readings"]["test_energy"], float)
+            r["t8"] = t8(E[np.asarray(tt["test_index"])] * HARTREE_KCAL)
+            rp = os.path.join(a.harness_dir, "response__" + J17.harness_tag(run) + ".json")
+            if os.path.exists(rp):
+                h = json.load(open(rp))
+                r["t2"] = J17P.response_errors(np.array(h["response"]), np.array(h["dipole"]), truth_R)
+            arms.setdefault(role, {})[seed] = r
+    for pattern in a.mace:
+        for path in sorted(glob.glob(pattern)):
+            z = np.load(path, allow_pickle=False)
+            tag = str(z["tag"])
+            m = re.match(r"^(.*)_job19_s(\d+)", tag)
+            group, seed = (m.group(1), int(m.group(2))) if m else (tag, 0)
+            kc = HARTREE_KCAL / EV_PER_HARTREE
+            inter = {n: (z[f"n{n}_E_AB"] - z[f"n{n}_E_A"][:, None] - z[f"n{n}_E_B"][:, None]) * kc
+                     for n, c in T["clusters"].items()
+                     if f"n{n}_E_AB" in z.files and z[f"n{n}_E_AB"].shape == c["E_AB"].shape}
+            r = {"t1": _t1(inter, T, gaps)}
+            if np.array_equal(np.asarray(z["test_index"]), np.asarray(tt["test_index"])):
+                r["t8"] = t8((z["test_E"] - z["test_E_alone"]) * kc)
+            if "resp_alpha" in z.files and len(z["resp_alpha"]) == len(R["kind"]):
+                al = np.asarray(z["resp_alpha"])
+                r["t2"] = J17P.response_errors(al if str(z["kind"]) in ("PolarMACE",) else np.zeros_like(al),
+                                               np.asarray(z["resp_dipole"]), truth_R)
+            if (group, seed) in {(g, s) for g in arms for s in arms[g]}:
+                notes.append(f"{path}: {group} seed {seed} again, this one kept")
+            arms.setdefault(group, {})[seed] = r
+    return arms, notes
+
+
+def _mean(by, f):
+    v = [f(r) for r in by.values()]
+    v = [x for x in v if x is not None and np.isfinite(x)]
+    return float(np.mean(v)) if v else None
+
+
+def run_read(a):
+    """the registered readings K19.1-K19.6 (T0's K19.0 from its own runs) and T1, T2, T8 for every arm there."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e4_job17 as J17
+    import e4_job17p as J17P
+    T = J17.load_truth(a.pairs19)
+    tt = np.load(a.truth, allow_pickle=False)
+    R = J17P.load_response(a.resp)
+    arms, notes = load_arms(a, T, tt, R)
+    groups = list(J17P.response_errors(R["response"], R["dipole"], R).keys())     # monomer1, test6, test16, test32
+    fmt = lambda v, f=".3f": format(v, f) if v is not None else "-"
+    gaps = [float(g) for g in T["gaps"]]
+    far = [g for g in gaps if g >= T1_FROM - 1e-9]
+    out = {"arms": {k: {str(s): v for s, v in by.items()} for k, by in arms.items()}, "notes": notes}
+    print(f"E4 job 19, read against {T['meta'].get('truth')} (pairs hash {T['hash']}); arms: "
+          + ", ".join(f"{k} ({len(v)})" for k, v in arms.items()))
+    for n in notes:
+        print("  note:", n)
+    # T1
+    ref = {g: np.sqrt(np.nanmean(np.concatenate([((c["E_AB"][:, i] - c["E_A"] - c["E_B"]) * HARTREE_KCAL) ** 2
+                                                 for c in T["clusters"].values()]))) for i, g in enumerate(gaps)}
+    print("\nT1, job 17's pairs: relative rmse of the interaction by gap (A), seed mean [seeds]")
+    print("  the reference's rms (kcal/mol): " + ", ".join(f"{g:g} {ref[g]:.4f}" for g in gaps))
+    for k, by in arms.items():
+        if any("t1" in r for r in by.values()):
+            cells = [f"{g:g} {fmt(_mean(by, lambda r: r.get('t1', {}).get(g)))}" for g in gaps]
+            print(f"  {k:14s} " + ", ".join(cells) + f"  [{len(by)}]")
+    # T8
+    te, ts = np.asarray(tt["test_energy"]), np.asarray(tt["test_size"])
+    print("\nT8, the test clusters: error per molecule rms (mean), kcal/mol, seed mean; the reference's interaction "
+          "per molecule " + ", ".join(f"{n} {np.mean(te[ts == n]) / n * HARTREE_KCAL:+.3f}" for n in TEST19_SIZES))
+    for k, by in arms.items():
+        cells = []
+        for n in TEST19_SIZES:
+            rm = _mean(by, lambda r: r.get("t8", {}).get(n, (None, None))[0])
+            mn = _mean(by, lambda r: r.get("t8", {}).get(n, (None, None))[1])
+            cells.append(f"{n} {rm:.4f} ({mn:+.4f})" if rm is not None else f"{n} -")
+        print(f"  {k:14s} " + ", ".join(cells))
+    # T2
+    print("\nT2, the polarisability: relative rms error of the isotropic polarisability by group, seed mean "
+          "(per molecule, model / reference, A^3)")
+    for k, by in arms.items():
+        if any("t2" in r for r in by.values()):
+            cells = []
+            for gname in groups:
+                e = _mean(by, lambda r: (r.get("t2", {}).get(gname) or {}).get("alpha_rel_rms"))
+                am = _mean(by, lambda r: (r.get("t2", {}).get(gname) or {}).get("alpha_model"))
+                at = _mean(by, lambda r: (r.get("t2", {}).get(gname) or {}).get("alpha_truth"))
+                cells.append(f"{gname} {e:.3f} ({am:.3f}/{at:.3f})" if e is not None and am is not None
+                             else f"{gname} -")
+            print(f"  {k:14s} " + ", ".join(cells))
+    # the registered readings
+    K = {}
+    t1 = lambda k, s=None: ({g: arms[k][s]["t1"].get(g) for g in far} if s is not None else
+                            {g: _mean(arms[k], lambda r: r.get("t1", {}).get(g)) for g in far})
+    have = lambda k: k in arms and all("t1" in r for r in arms[k].values())
+    if have("ours") and len(arms["ours"]) >= 2:
+        worst = max(max(v for v in t1("ours", s).values()) for s in arms["ours"])
+        K["K19.1"] = ("holds" if worst <= 0.10 else "fails",
+                      f"worst {worst:.3f} over both seeds, gaps {far[0]:g}-{far[-1]:g}")
+    if have("dagger"):
+        low = min(t1("dagger").values())
+        K["K19.2"] = ("holds" if low >= 0.15 else "fails", f"lowest {low:.3f}")
+    learned = [k for k in LEARNED if have(k)]
+    if have("ours") and learned:
+        best = {g: min(t1(k)[g] for k in learned) for g in far}
+        o = t1("ours")
+        ok = all(o[g] < best[g] for g in far)
+        miss = [k for k in LEARNED if k not in learned]
+        K["K19.3"] = ("holds" if ok else "fails",
+                      "ours " + ", ".join(f"{o[g]:.3f}" for g in far) + " against the best learned "
+                      + ", ".join(f"{best[g]:.3f}" for g in far)
+                      + (f"; not yet read: {', '.join(miss)} (provisional)" if miss else ""))
+    inf = lambda v: np.inf if v is None else v                              # an unread group never passes
+    t2w = lambda r: max(inf((r.get("t2", {}).get(gn) or {}).get("alpha_rel_rms")) for gn in groups)
+    if "ours" in arms and all("t2" in r for r in arms["ours"].values()) and len(arms["ours"]) >= 2:
+        worst = max(t2w(r) for r in arms["ours"].values())
+        K["K19.4"] = ("holds" if worst <= 0.10 else "fails", f"worst {worst:.3f} over groups and seeds")
+    pm = [k for k in ("polarmace", "polarmace1") if have(k)]
+    if pm:
+        better = min(pm, key=lambda k: np.mean(list(t1(k).values())))
+        if all("t2" in r for r in arms[better].values()):
+            e = max(inf(_mean(arms[better], lambda r: (r["t2"].get(gn) or {}).get("alpha_rel_rms")))
+                    for gn in groups)
+            K["K19.5"] = ("holds" if e <= 0.10 else "fails", f"{better}, worst group {e:.3f}"
+                          + ("" if len(pm) == 2 else " (one PolarMACE read: provisional)"))
+    if have("calibrated") and all("t2" in r for r in arms["calibrated"].values()):
+        w1 = max(t1("calibrated").values())
+        w2 = max(inf(_mean(arms["calibrated"], lambda r: (r["t2"].get(gn) or {}).get("alpha_rel_rms")))
+                 for gn in groups)
+        K["K19.6"] = ("holds" if max(w1, w2) <= 0.10 else "fails", f"T1 worst {w1:.3f}, T2 worst {w2:.3f}")
+    print("\nThe registered readings (K19.0, T0: its own runs)")
+    for k in ("K19.1", "K19.2", "K19.3", "K19.4", "K19.5", "K19.6"):
+        print(f"  {k}: " + (f"{K[k][0]}: {K[k][1]}" if k in K else "pending (its arms are not all read)"))
+    out["K"] = K
+    if a.out:
+        with open(a.out, "w") as fh:
+            json.dump(out, fh, indent=1, default=float)
+        print(f"\nwritten {a.out}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -924,8 +1219,24 @@ def main():
     asm.add_argument("--record", default=os.path.join(OUT_DIR, "pins.json"))
     asm.add_argument("--xc", default="wb97m_v")
     asm.add_argument("--basis", default="def2-tzvppd")
+    at = sub.add_parser("assemble-test", help="the test labels into the readings' files (NumPy), counts only")
+    at.add_argument("--labels", default=LABEL_DIR)
+    at.add_argument("--clusters", default=CLUSTERS)
+    at.add_argument("--probes", default=PROBES)
+    at.add_argument("--pairs", default=PAIRS)
+    at.add_argument("--data", default=DATA)
+    at.add_argument("--xc", default="wb97m_v")
+    at.add_argument("--basis", default="def2-tzvppd")
+    rd = sub.add_parser("read", help="the readings (NumPy)")
+    rd.add_argument("--pairs19", default=PAIRS19)
+    rd.add_argument("--truth", default=TEST_TRUTH)
+    rd.add_argument("--resp", default=RESP19)
+    rd.add_argument("--harness_dir", default=HARNESS_DIR)
+    rd.add_argument("--mace", nargs="*", default=[MACE_READ], help="globs of baselines/mace/job19_read.py's files")
+    rd.add_argument("--out", default=os.path.join(OUT_DIR, "readings.json"))
     a = ap.parse_args()
-    return {"dryrun": run_dryrun, "label": run_label, "assemble": run_assemble}[a.cmd](a)
+    return {"dryrun": run_dryrun, "label": run_label, "assemble": run_assemble, "assemble-test": run_assemble_test,
+            "read": run_read}[a.cmd](a)
 
 
 if __name__ == "__main__":

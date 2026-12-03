@@ -3362,3 +3362,15 @@ changes.
   - `baselines/mace/finetune_data.py`, `finetune.sh` (MACE-POLAR-1's fine-tuning); `train.sh` takes `DEVICE`.
 - **Tests:** the calibration's rows are the whole response (the interaction's plus each molecule's alone); the harness
   with other pins; the test sets; the one-sided polarisability.
+
+## 3 Dec — job 19's test labels, and the readings' tools (`notes/e4-job19-plan.md` §9)
+
+- **Every test and calibration label is in,** on 24-core CPU nodes, none failed: about 100 node-hours (the 32-molecule
+  tier 56 of them).
+- **The calibration clusters' polarisability per molecule moves the other way from MB-pol's:** ωB97M-V +0.3 to +0.7 %
+  over its monomer at 3–6 molecules, MB-pol −1.2 to −1.6 %.
+- **Settled before any test value was read** (pre-registration §3): MACE-POLAR-1 M fine-tuned 60 epochs; the MACE
+  family on 3090s (a CPU epoch is ~20 times a 3090's).
+- **v0.0.50:** `e4_job19.py assemble-test` and `read`; `baselines/mace/job19_read.py`; `run_e4_job19_read.sbatch`.
+  Test: `tests/test_job19_read.py` (the files from made-up labels; the readings of a model exact on the pairs and 2 %
+  off on the polarisability, and of one 30 % off).

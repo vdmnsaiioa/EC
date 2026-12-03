@@ -280,3 +280,38 @@ The pins move by a few per cent from MB-pol's. What job 19 changes is the truth,
 - **Where it runs, CPU first:** the test labels on 24-core nodes except the 32-molecule tier (A100, or 56 node-hours of
   300 GB CPU nodes); our arms on 3090s (the L-BFGS stage's wall-clock limit would bind on CPUs); the MACE family after a
   one-node timing job that also times MACE-POLAR-1's fine-tuning.
+
+## 9. The test labels, and the readings' tools (3 Dec)
+
+**Every label is in** (24-core CPU nodes; no A100): 522 test_small, 124 test_medium, 88 test_large, 60 calibration, none
+failed.
+
+| set | tasks | time a task | peak memory | requested | node-hours |
+|---|---|---|---|---|---|
+| test_small | 2 | 2.5–2.6 h | 4.8 GB | 12 GB | 5 |
+| calibration | 1 | 2.7 h | 3.8 GB | 12 GB | 3 |
+| test_medium | 6 | 4.3–7.6 h | 26–38 GB | 40 GB | 37 |
+| test_large | 13 | 3.0–6.9 h | 198–289 GB | 300 GB | 56 |
+
+About 100 node-hours against the ~80 estimated: test_medium took twice the estimate (the finite-field
+polarisabilities), test_large as estimated.
+
+**The calibration clusters' polarisability** (3–6 molecules, the calibrated arm's training data, not a test reading):
+per molecule ωB97M-V 1.456–1.461 Å³, 0.3–0.7 % above its monomer (1.451); MB-pol 1.385–1.391, 1.2–1.6 % below its
+own (1.4075). The two truths move in opposite directions in a cluster. A damped point-dipole response, ours as
+MB-pol's, depolarises; the reference does not.
+
+**MACE's timing** (`run_e4_job19_timing.sbatch`): recorded in the pre-registration, §3, before any test value was
+read. The MACE family trains on 3090s; MACE-POLAR-1 M is fine-tuned 60 epochs.
+
+**v0.0.50, the readings' tools:**
+- `e4_job19.py assemble-test` (NumPy, counts only): `data/e4/job17_wb97mv.npz` (job 17's pairs, job 17's format),
+  `job19_test_truth.npz` (the test clusters, probes and trimers, the monomer), `job19_response.npz` and `.extxyz`
+  (the monomer and the 40 test clusters with a polarisability).
+- `baselines/mace/job19_read.py <model | polar-1-s/m/l>`: a MACE-family model's energies on the pairs and the test
+  clusters (each molecule alone too) and its dipole and polarisability on the response set.
+- Ours: `e4_job17.py harness --pins data/e4/job19_clusters.npz --truth data/e4/job17_wb97mv.npz --slabs none` and
+  `e4_job17p.py harness --clusters data/e4/job19_clusters.npz --resp data/e4/job19_response.npz`.
+- `e4_job19.py read`: T1, T8 and T2 for every arm there, and K19.1–K19.6 when their arms are read (K19.3 marked
+  provisional until every learned arm is). T0 (K19.0) follows.
+- `run_e4_job19_read.sbatch`: all of it on CPUs (forward passes and field derivatives only).
