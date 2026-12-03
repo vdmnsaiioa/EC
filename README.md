@@ -944,6 +944,84 @@ sbatch run_e4_job19_dry_gpu.sbatch          # gpu4pyscf, one A100 (a100el9), to 
 sbatch run_e4_job19_dry_mace.sbatch         # PolarMACE and MACE-LES with dipoles, 3 epochs, the plumbing
 ```
 
+**Job 19, the MACE family on the laptop GPU** (3 Dec, v0.0.50; `notes/e4-job19-preregistration.md` §3, §7, §8). Vadic
+decided on 3 Dec that the MACE family's 18 trainings run on his laptop's GPU, not on Niflheim's RTX 3090s, where his
+scheduling priority is low. Our arms (`configs/e4_job19.yaml`, `e4_job19c.yaml`) **stay on Niflheim's 3090s**: their
+L-BFGS stage stops at 180 min of wall clock, so all of them must train on the same kind of GPU. The MACE family stops
+after a fixed number of epochs, not a time limit, so a different GPU changes how long a run takes, not what it is
+trained to. The registration names the 3090s, so the GPU actually used is recorded with the results (below).
+
+- **The runs.** Their settings are registered (§3), and none is tuned or changed here. Every run uses float64, EMA and
+  batches of 16, and three seeds (0, 1, 2).
+
+  | tag (`NAME=<tag>_job19_s<seed>`) | script | `MODEL` and options | dipole loss | epochs (stage two from) |
+  |---|---|---|---|---|
+  | `polarmace` | `train.sh` | `PolarMACE`, mace-torch's defaults | `DIPOLE=1000 SWA_DIPOLE=100` | 300 (200) |
+  | `polarmace1` | `train.sh` | `PolarMACE`, `POLAR=` job 17P's string: multipoles to l = 1, field features to l = 1, two recursion steps | `DIPOLE=1000 SWA_DIPOLE=100` | 300 (200) |
+  | `polar-1-m_ft` | `finetune.sh` | `FOUNDATION=polar-1-m`, learning rate 10⁻⁴ | its defaults, 1000 and 100 | 60 (40) |
+  | `lesdip` | `train.sh` | `MACELES_DIPOLE` (`les.yaml`) | `DIPOLE=1000 SWA_DIPOLE=100` | 300 (200) |
+  | `maceles` | `train.sh` | `MACELES` (`les.yaml`) | none | 300 (200) |
+  | `mace` | `train.sh` | `MACE` | none | 300 (200) |
+
+  - **The order** puts the pivot signal's arms (§8) first, from the top of the table down.
+  - **The training data:** `data/e4/job19_train.extxyz` (the 1818 clusters, the far probes' 384 training probes and
+    their cores, with energies, forces and dipoles). **The validation data:** `job19_valid.extxyz` (the 202 clusters).
+  - **The names matter:** `scripts/e4_job19.py read` takes each arm and seed from `^(.*)_job19_s(\d+)` in the read
+    file's tag.
+- **Copy from Niflheim first.** `data/e4/` and the `run_*.sbatch` files are not in git.
+  - The data: `job19_train.extxyz` and `job19_valid.extxyz` (training); `job17_wb97mv.npz`, `job19_clusters.npz` and
+    `job19_response.npz` (the reads).
+  - The batch scripts: `run_e4_job19_mace.sbatch`, plus `run_e4_job17p.sbatch` for polarmace1's `POLAR` string. These
+    hold each arm's exact variables. Compare them with the table and follow them where they differ, but run their
+    commands directly, without Slurm.
+- **The environment** is Niflheim's `mace-polar`: the `mace-les` env of `baselines/mace/README.md` (torch 2.5.1 cu121,
+  mace-torch 0.3.18 at the pinned commit, les 0.2.0), plus graph_longrange 0.4.4. Rebuild it from that env's
+  `pip freeze` on Niflheim, on Linux or WSL2 with an NVIDIA GPU.
+  - Check the GPU with `nvidia-smi` and `torch.cuda.get_device_name(), torch.cuda.get_device_capability()`.
+  - torch 2.5.1 cu121 does not run on RTX 50-series GPUs (sm_120). If the GPU is one of those, **stop and ask Vadic**:
+    a newer torch changes the registered software.
+- **Time an epoch before committing.** Run 2 epochs of polarmace1, the slowest arm, into a scratch directory
+  (`EPOCHS=2 SWA=1`, `OUT=scratch/laptop_smoke`), and read its seconds per epoch and its GPU memory.
+  - On a 3090 an epoch takes 17–20 s (polarmace, lesdip), so 300 epochs take about 1.5–2 h. In job 17P polarmace1 took
+    about 1.6 times as long as polarmace.
+  - Tell Vadic the projected total before starting. **If a run does not fit in memory, stop and ask.** The batch, the
+    epochs, the weights and the dtype are registered, so do not change them to make a run fit.
+- **Running.** Run one training at a time, inside tmux, with the laptop on mains power and sleep turned off. An
+  interrupted run resumes from its latest checkpoint when the same command is run again (`--restart_latest`).
+
+```sh
+conda activate mace-polar && export PYTHONNOUSERSITE=1
+mkdir -p results/e4_job19_mace logs
+# one train.sh arm (here lesdip); N0 is required by train.sh but unused when TRAIN and VALID are set
+for SEED in 0 1 2; do NAME=lesdip_job19_s$SEED
+  MODEL=MACELES_DIPOLE DIPOLE=1000 SWA_DIPOLE=100 NAME=$NAME OUT=results/e4_job19_mace/$NAME N0=0 SEED=$SEED \
+  EPOCHS=300 SWA=200 BATCH=16 TRAIN=data/e4/job19_train.extxyz VALID=data/e4/job19_valid.extxyz \
+  bash baselines/mace/train.sh > logs/$NAME.log 2>&1
+done
+# MACE-POLAR-1 M fine-tuned: the files on its energy scale first (downloads the foundation to ~/.cache/mace once)
+python baselines/mace/finetune_data.py polar-1-m data/e4/job19_train.extxyz data/e4/job19_valid.extxyz
+for SEED in 0 1 2; do NAME=polar-1-m_ft_job19_s$SEED
+  FOUNDATION=polar-1-m NAME=$NAME OUT=results/e4_job19_mace/$NAME SEED=$SEED EPOCHS=60 SWA=40 \
+  TRAIN=data/e4/job19_train_polar-1-m.extxyz VALID=data/e4/job19_valid_polar-1-m.extxyz \
+  bash baselines/mace/finetune.sh > logs/$NAME.log 2>&1
+done
+# the reads: model-only, minutes each on the GPU, into results/e4_job19_mace/read/<tag>.npz
+python baselines/mace/job19_read.py results/e4_job19_mace/<NAME>/<NAME>_stagetwo.model   # every trained run
+python baselines/mace/job19_read.py polar-1-m                                            # as released (registered)
+python baselines/mace/job19_read.py polar-1-s; python baselines/mace/job19_read.py polar-1-l   # read beside
+```
+
+- **Read `<NAME>_stagetwo.model`, the final model.** `<NAME>.model` is only stage one's best checkpoint.
+- **Record the hardware.** Write `results/e4_job19_mace/HARDWARE.md` with the GPU, the driver, the CUDA, torch and
+  mace-torch versions, and each run's seconds per epoch and wall time.
+- **Send the results back** by rsync to `~/EC/results/e4_job19_mace/` on Niflheim: models, logs, `read/` and
+  `HARDWARE.md`. `scripts/e4_job19.py read` (`run_e4_job19_read.sbatch`, CPUs) reads them there with our arms. Vadic
+  commits and pushes.
+- **Not here:**
+  - our arms;
+  - any change to a registered setting;
+  - `git push`.
+
 **Job 16.5** (`notes/e4-job16.5-preregistration.md`, v0.0.44): MACE-LES trained on cells of 128 molecules, job 16's L₀
 test for the external baseline.
 
