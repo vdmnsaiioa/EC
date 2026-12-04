@@ -390,7 +390,7 @@ def held_matched(held, cfg, cell, probes, scale, train, block=None):
                          f"{held['dir']} ({path})")
     with open(path, "rb") as fh:
         got = pickle.load(fh)
-    if got["rung"] not in (repr(ref_open) + tag, E4.rung_key(ref_open) + tag) or got["scale"] != scale:
+    if E4.strip_key(got["rung"]) != E4.rung_key(ref_open) + tag or got["scale"] != scale:
         raise SystemExit(f"readout_from: {path} was matched for another rung, settings or energy scale than {ref} here")
     print(f"  read-out held from {ref} ({path}): objective "
           + "; ".join(f"{b:.3e} -> {c:.3e}" for b, c in got["match"]["objective"]), flush=True)

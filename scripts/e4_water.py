@@ -1296,7 +1296,7 @@ def matched(name, rung_open, probes, scale, cfg, out_dir, liquid=None, finite_k=
     if os.path.exists(path):
         with open(path, "rb") as fh:
             got = pickle.load(fh)
-        if got["rung"] in (key, rung_key(rung_open) + tag) and got["scale"] == scale:    # v0.0.51: the later fields
+        if strip_key(got["rung"]) == rung_key(rung_open) + tag and got["scale"] == scale:    # v0.0.51: the later fields
             print(f"  read-out matched before ({path}): objective "
                   + "; ".join(f"{b:.3e} -> {c:.3e}" for b, c in got["match"]["objective"]), flush=True)
             return got["readout"], got["match"]
@@ -1334,10 +1334,15 @@ LATER_FIELDS = (("q_unit", 1.0), ("alpha_ref0", 1.0), ("q_scale", 1.0), ("q_ref_
 def rung_key(rung):
     """a rung's repr without the fields added since v0.0.29 when they are at their defaults: the key matched() wrote
     for the same rung before them."""
-    key = repr(rung)
+    return strip_key(repr(rung))
+
+
+def strip_key(key):
+    """a cache key (a rung's repr, perhaps with a tag) without any of LATER_FIELDS that is at its default.  Applied to
+    both the key written and the key built, so that a cache written between the field groups (E4 job 19's, v0.0.50:
+    q_unit... in it, bf_near_* not yet) matches the same rung built now."""
     for f, default in LATER_FIELDS:
-        if getattr(rung, f) == default:
-            key = key.replace(f", {f}={default!r}", "")
+        key = key.replace(f", {f}={default!r}", "")
     return key
 
 
@@ -1369,7 +1374,7 @@ def held_readout(held, cfg, cell_bohr, probes, scale, response=None, resp_k=None
         raise FileNotFoundError(f"held_from: no read-out matched for {ref} in {held['dir']} with these settings ({path})")
     with open(path, "rb") as fh:
         got = pickle.load(fh)
-    if got["rung"] not in (repr(ref_open) + tag, rung_key(ref_open) + tag) or got["scale"] != scale:
+    if strip_key(got["rung"]) != rung_key(ref_open) + tag or got["scale"] != scale:
         raise ValueError(f"{path} was matched for another rung, settings or energy scale than {ref} here")
     print(f"  read-out held from {ref} ({path}"
           + (f", matched with the training cells of {int(size)} molecules" if size is not None else "") + "): objective "
