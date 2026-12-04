@@ -1,0 +1,255 @@
+Node: s004.nifl.fysik.dtu.dk  Date: Fri Dec  4 01:58:58 PM CET 2026  Git commit: 4881f781c20e961cdeab02dc745a158a14359632
+NVIDIA GeForce RTX 3090, 595.112.07, 24576 MiB
+== lesdip_job19_s0_stagetwo: Fri Dec  4 01:58:58 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+lesdip_job19_s0_stagetwo: results/e4_job19_mace/lesdip_job19_s0/lesdip_job19_s0_stagetwo.model (MACELES) on cuda
+  8 + 8: 12 pairs at 7 gaps  [10 s]
+  16 + 16: 12 pairs at 7 gaps  [12 s]
+  48 test clusters  [26 s]
+  41 response structures  [27 s]
+written results/e4_job19_mace/read/lesdip_job19_s0_stagetwo.npz  [27 s]
+== lesdip_job19_s0_stagetwo: run time 121 s
+== lesdip_job19_s0_stagetwo: T0: Fri Dec  4 02:00:59 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+lesdip_job19_s0_stagetwo: results/e4_job19_mace/lesdip_job19_s0/lesdip_job19_s0_stagetwo.model (MACELES) on cuda
+  at 1000 A the pairs' interaction rms 7.57e-06 kcal/mol; the lone molecule over 8 orientations spreads 6.14e-14  [6 s; results/e4_job19_mace/t0/lesdip_job19_s0_stagetwo.npz]
+== lesdip_job19_s0_stagetwo: T0: run time 13 s
+== lesdip_job19_s1_stagetwo: Fri Dec  4 02:01:12 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+lesdip_job19_s1_stagetwo: results/e4_job19_mace/lesdip_job19_s1/lesdip_job19_s1_stagetwo.model (MACELES) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [8 s]
+  48 test clusters  [22 s]
+  41 response structures  [23 s]
+written results/e4_job19_mace/read/lesdip_job19_s1_stagetwo.npz  [23 s]
+== lesdip_job19_s1_stagetwo: run time 30 s
+== lesdip_job19_s1_stagetwo: T0: Fri Dec  4 02:01:42 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+lesdip_job19_s1_stagetwo: results/e4_job19_mace/lesdip_job19_s1/lesdip_job19_s1_stagetwo.model (MACELES) on cuda
+  at 1000 A the pairs' interaction rms 4.57e-06 kcal/mol; the lone molecule over 8 orientations spreads 5.12e-14  [6 s; results/e4_job19_mace/t0/lesdip_job19_s1_stagetwo.npz]
+== lesdip_job19_s1_stagetwo: T0: run time 13 s
+== lesdip_job19_s2_stagetwo: Fri Dec  4 02:01:55 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+lesdip_job19_s2_stagetwo: results/e4_job19_mace/lesdip_job19_s2/lesdip_job19_s2_stagetwo.model (MACELES) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [8 s]
+  48 test clusters  [22 s]
+  41 response structures  [23 s]
+written results/e4_job19_mace/read/lesdip_job19_s2_stagetwo.npz  [23 s]
+== lesdip_job19_s2_stagetwo: run time 29 s
+== lesdip_job19_s2_stagetwo: T0: Fri Dec  4 02:02:24 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+lesdip_job19_s2_stagetwo: results/e4_job19_mace/lesdip_job19_s2/lesdip_job19_s2_stagetwo.model (MACELES) on cuda
+  at 1000 A the pairs' interaction rms 1.32e-05 kcal/mol; the lone molecule over 8 orientations spreads 3.07e-14  [6 s; results/e4_job19_mace/t0/lesdip_job19_s2_stagetwo.npz]
+== lesdip_job19_s2_stagetwo: T0: run time 12 s
+== mace_job19_s0_stagetwo: Fri Dec  4 02:02:36 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+mace_job19_s0_stagetwo: results/e4_job19_mace/mace_job19_s0/mace_job19_s0_stagetwo.model (ScaleShiftMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [7 s]
+  48 test clusters  [19 s]
+  41 response structures  [19 s]
+written results/e4_job19_mace/read/mace_job19_s0_stagetwo.npz  [19 s]
+== mace_job19_s0_stagetwo: run time 26 s
+== mace_job19_s0_stagetwo: T0: Fri Dec  4 02:03:02 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+mace_job19_s0_stagetwo: results/e4_job19_mace/mace_job19_s0/mace_job19_s0_stagetwo.model (ScaleShiftMACE) on cuda
+  at 1000 A the pairs' interaction rms 3.28e-14 kcal/mol; the lone molecule over 8 orientations spreads 9.10e-15  [6 s; results/e4_job19_mace/t0/mace_job19_s0_stagetwo.npz]
+== mace_job19_s0_stagetwo: T0: run time 12 s
+== mace_job19_s1_stagetwo: Fri Dec  4 02:03:14 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+mace_job19_s1_stagetwo: results/e4_job19_mace/mace_job19_s1/mace_job19_s1_stagetwo.model (ScaleShiftMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [7 s]
+  48 test clusters  [19 s]
+  41 response structures  [19 s]
+written results/e4_job19_mace/read/mace_job19_s1_stagetwo.npz  [19 s]
+== mace_job19_s1_stagetwo: run time 25 s
+== mace_job19_s1_stagetwo: T0: Fri Dec  4 02:03:39 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+mace_job19_s1_stagetwo: results/e4_job19_mace/mace_job19_s1/mace_job19_s1_stagetwo.model (ScaleShiftMACE) on cuda
+  at 1000 A the pairs' interaction rms 3.83e-14 kcal/mol; the lone molecule over 8 orientations spreads 9.84e-15  [6 s; results/e4_job19_mace/t0/mace_job19_s1_stagetwo.npz]
+== mace_job19_s1_stagetwo: T0: run time 13 s
+== mace_job19_s2_stagetwo: Fri Dec  4 02:03:52 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+mace_job19_s2_stagetwo: results/e4_job19_mace/mace_job19_s2/mace_job19_s2_stagetwo.model (ScaleShiftMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [7 s]
+  48 test clusters  [19 s]
+  41 response structures  [19 s]
+written results/e4_job19_mace/read/mace_job19_s2_stagetwo.npz  [19 s]
+== mace_job19_s2_stagetwo: run time 25 s
+== mace_job19_s2_stagetwo: T0: Fri Dec  4 02:04:17 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+mace_job19_s2_stagetwo: results/e4_job19_mace/mace_job19_s2/mace_job19_s2_stagetwo.model (ScaleShiftMACE) on cuda
+  at 1000 A the pairs' interaction rms 4.08e-14 kcal/mol; the lone molecule over 8 orientations spreads 1.01e-14  [6 s; results/e4_job19_mace/t0/mace_job19_s2_stagetwo.npz]
+== mace_job19_s2_stagetwo: T0: run time 11 s
+== maceles_job19_s0_stagetwo: Fri Dec  4 02:04:28 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_job19_s0_stagetwo: results/e4_job19_mace/maceles_job19_s0/maceles_job19_s0_stagetwo.model (MACELES) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [8 s]
+  48 test clusters  [22 s]
+  41 response structures  [23 s]
+written results/e4_job19_mace/read/maceles_job19_s0_stagetwo.npz  [23 s]
+== maceles_job19_s0_stagetwo: run time 29 s
+== maceles_job19_s0_stagetwo: T0: Fri Dec  4 02:04:57 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_job19_s0_stagetwo: results/e4_job19_mace/maceles_job19_s0/maceles_job19_s0_stagetwo.model (MACELES) on cuda
+  at 1000 A the pairs' interaction rms 3.48e-05 kcal/mol; the lone molecule over 8 orientations spreads 2.05e-14  [6 s; results/e4_job19_mace/t0/maceles_job19_s0_stagetwo.npz]
+== maceles_job19_s0_stagetwo: T0: run time 13 s
+== maceles_job19_s1_stagetwo: Fri Dec  4 02:05:10 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_job19_s1_stagetwo: results/e4_job19_mace/maceles_job19_s1/maceles_job19_s1_stagetwo.model (MACELES) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [8 s]
+  48 test clusters  [22 s]
+  41 response structures  [23 s]
+written results/e4_job19_mace/read/maceles_job19_s1_stagetwo.npz  [23 s]
+== maceles_job19_s1_stagetwo: run time 29 s
+== maceles_job19_s1_stagetwo: T0: Fri Dec  4 02:05:39 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_job19_s1_stagetwo: results/e4_job19_mace/maceles_job19_s1/maceles_job19_s1_stagetwo.model (MACELES) on cuda
+  at 1000 A the pairs' interaction rms 4.75e-05 kcal/mol; the lone molecule over 8 orientations spreads 3.07e-14  [6 s; results/e4_job19_mace/t0/maceles_job19_s1_stagetwo.npz]
+== maceles_job19_s1_stagetwo: T0: run time 12 s
+== maceles_job19_s2_stagetwo: Fri Dec  4 02:05:51 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_job19_s2_stagetwo: results/e4_job19_mace/maceles_job19_s2/maceles_job19_s2_stagetwo.model (MACELES) on cuda
+  8 + 8: 12 pairs at 7 gaps  [6 s]
+  16 + 16: 12 pairs at 7 gaps  [8 s]
+  48 test clusters  [22 s]
+  41 response structures  [23 s]
+written results/e4_job19_mace/read/maceles_job19_s2_stagetwo.npz  [23 s]
+== maceles_job19_s2_stagetwo: run time 28 s
+== maceles_job19_s2_stagetwo: T0: Fri Dec  4 02:06:19 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_job19_s2_stagetwo: results/e4_job19_mace/maceles_job19_s2/maceles_job19_s2_stagetwo.model (MACELES) on cuda
+  at 1000 A the pairs' interaction rms 1.55e-04 kcal/mol; the lone molecule over 8 orientations spreads 2.05e-14  [6 s; results/e4_job19_mace/t0/maceles_job19_s2_stagetwo.npz]
+== maceles_job19_s2_stagetwo: T0: run time 13 s
+== polarmace1_job19_s0_stagetwo: Fri Dec  4 02:06:32 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace1_job19_s0_stagetwo: results/e4_job19_mace/polarmace1_job19_s0/polarmace1_job19_s0_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [9 s]
+  16 + 16: 12 pairs at 7 gaps  [14 s]
+  48 test clusters  [47 s]
+  41 response structures  [57 s]
+written results/e4_job19_mace/read/polarmace1_job19_s0_stagetwo.npz  [57 s]
+== polarmace1_job19_s0_stagetwo: run time 63 s
+== polarmace1_job19_s0_stagetwo: T0: Fri Dec  4 02:07:35 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace1_job19_s0_stagetwo: results/e4_job19_mace/polarmace1_job19_s0/polarmace1_job19_s0_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 2.06e-02 kcal/mol; the lone molecule over 8 orientations spreads 1.79e-02  [9 s; results/e4_job19_mace/t0/polarmace1_job19_s0_stagetwo.npz]
+== polarmace1_job19_s0_stagetwo: T0: run time 16 s
+== polarmace1_job19_s1_stagetwo: Fri Dec  4 02:07:51 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace1_job19_s1_stagetwo: results/e4_job19_mace/polarmace1_job19_s1/polarmace1_job19_s1_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [9 s]
+  16 + 16: 12 pairs at 7 gaps  [14 s]
+  48 test clusters  [47 s]
+  41 response structures  [56 s]
+written results/e4_job19_mace/read/polarmace1_job19_s1_stagetwo.npz  [56 s]
+== polarmace1_job19_s1_stagetwo: run time 63 s
+== polarmace1_job19_s1_stagetwo: T0: Fri Dec  4 02:08:54 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace1_job19_s1_stagetwo: results/e4_job19_mace/polarmace1_job19_s1/polarmace1_job19_s1_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 5.43e-02 kcal/mol; the lone molecule over 8 orientations spreads 1.48e-02  [8 s; results/e4_job19_mace/t0/polarmace1_job19_s1_stagetwo.npz]
+== polarmace1_job19_s1_stagetwo: T0: run time 15 s
+== polarmace1_job19_s2_stagetwo: Fri Dec  4 02:09:09 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace1_job19_s2_stagetwo: results/e4_job19_mace/polarmace1_job19_s2/polarmace1_job19_s2_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [9 s]
+  16 + 16: 12 pairs at 7 gaps  [14 s]
+  48 test clusters  [47 s]
+  41 response structures  [56 s]
+written results/e4_job19_mace/read/polarmace1_job19_s2_stagetwo.npz  [56 s]
+== polarmace1_job19_s2_stagetwo: run time 63 s
+== polarmace1_job19_s2_stagetwo: T0: Fri Dec  4 02:10:12 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace1_job19_s2_stagetwo: results/e4_job19_mace/polarmace1_job19_s2/polarmace1_job19_s2_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 5.34e-02 kcal/mol; the lone molecule over 8 orientations spreads 1.19e-02  [8 s; results/e4_job19_mace/t0/polarmace1_job19_s2_stagetwo.npz]
+== polarmace1_job19_s2_stagetwo: T0: run time 16 s
+== polarmace_job19_s0_stagetwo: Fri Dec  4 02:10:28 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace_job19_s0_stagetwo: results/e4_job19_mace/polarmace_job19_s0/polarmace_job19_s0_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [8 s]
+  16 + 16: 12 pairs at 7 gaps  [11 s]
+  48 test clusters  [34 s]
+  41 response structures  [39 s]
+written results/e4_job19_mace/read/polarmace_job19_s0_stagetwo.npz  [39 s]
+== polarmace_job19_s0_stagetwo: run time 44 s
+== polarmace_job19_s0_stagetwo: T0: Fri Dec  4 02:11:12 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace_job19_s0_stagetwo: results/e4_job19_mace/polarmace_job19_s0/polarmace_job19_s0_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 4.43e-02 kcal/mol; the lone molecule over 8 orientations spreads 6.14e-14  [8 s; results/e4_job19_mace/t0/polarmace_job19_s0_stagetwo.npz]
+== polarmace_job19_s0_stagetwo: T0: run time 36 s
+== polarmace_job19_s1_stagetwo: Fri Dec  4 02:11:48 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace_job19_s1_stagetwo: results/e4_job19_mace/polarmace_job19_s1/polarmace_job19_s1_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [9 s]
+  16 + 16: 12 pairs at 7 gaps  [12 s]
+  48 test clusters  [37 s]
+  41 response structures  [41 s]
+written results/e4_job19_mace/read/polarmace_job19_s1_stagetwo.npz  [41 s]
+== polarmace_job19_s1_stagetwo: run time 59 s
+== polarmace_job19_s1_stagetwo: T0: Fri Dec  4 02:12:47 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace_job19_s1_stagetwo: results/e4_job19_mace/polarmace_job19_s1/polarmace_job19_s1_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 5.90e-01 kcal/mol; the lone molecule over 8 orientations spreads 4.10e-14  [8 s; results/e4_job19_mace/t0/polarmace_job19_s1_stagetwo.npz]
+== polarmace_job19_s1_stagetwo: T0: run time 15 s
+== polarmace_job19_s2_stagetwo: Fri Dec  4 02:13:02 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace_job19_s2_stagetwo: results/e4_job19_mace/polarmace_job19_s2/polarmace_job19_s2_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [8 s]
+  16 + 16: 12 pairs at 7 gaps  [11 s]
+  48 test clusters  [35 s]
+  41 response structures  [39 s]
+written results/e4_job19_mace/read/polarmace_job19_s2_stagetwo.npz  [39 s]
+== polarmace_job19_s2_stagetwo: run time 46 s
+== polarmace_job19_s2_stagetwo: T0: Fri Dec  4 02:13:48 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polarmace_job19_s2_stagetwo: results/e4_job19_mace/polarmace_job19_s2/polarmace_job19_s2_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 1.24e-01 kcal/mol; the lone molecule over 8 orientations spreads 3.07e-14  [8 s; results/e4_job19_mace/t0/polarmace_job19_s2_stagetwo.npz]
+== polarmace_job19_s2_stagetwo: T0: run time 15 s
+== polar-1-m_ft_job19_s0_stagetwo: Fri Dec  4 02:14:03 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-m_ft_job19_s0_stagetwo: results/e4_job19_mace/polar-1-m_ft_job19_s0/polar-1-m_ft_job19_s0_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [11 s]
+  16 + 16: 12 pairs at 7 gaps  [20 s]
+  48 test clusters  [61 s]
+  41 response structures  [73 s]
+written results/e4_job19_mace/read/polar-1-m_ft_job19_s0_stagetwo.npz  [73 s]
+== polar-1-m_ft_job19_s0_stagetwo: run time 81 s
+== polar-1-m_ft_job19_s0_stagetwo: T0: Fri Dec  4 02:15:24 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-m_ft_job19_s0_stagetwo: results/e4_job19_mace/polar-1-m_ft_job19_s0/polar-1-m_ft_job19_s0_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 1.42e-02 kcal/mol; the lone molecule over 8 orientations spreads 6.52e-03  [10 s; results/e4_job19_mace/t0/polar-1-m_ft_job19_s0_stagetwo.npz]
+== polar-1-m_ft_job19_s0_stagetwo: T0: run time 18 s
+== polar-1-m_ft_job19_s1_stagetwo: Fri Dec  4 02:15:42 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-m_ft_job19_s1_stagetwo: results/e4_job19_mace/polar-1-m_ft_job19_s1/polar-1-m_ft_job19_s1_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [11 s]
+  16 + 16: 12 pairs at 7 gaps  [21 s]
+  48 test clusters  [61 s]
+  41 response structures  [74 s]
+written results/e4_job19_mace/read/polar-1-m_ft_job19_s1_stagetwo.npz  [74 s]
+== polar-1-m_ft_job19_s1_stagetwo: run time 82 s
+== polar-1-m_ft_job19_s1_stagetwo: T0: Fri Dec  4 02:17:04 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-m_ft_job19_s1_stagetwo: results/e4_job19_mace/polar-1-m_ft_job19_s1/polar-1-m_ft_job19_s1_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 1.37e-02 kcal/mol; the lone molecule over 8 orientations spreads 6.54e-03  [10 s; results/e4_job19_mace/t0/polar-1-m_ft_job19_s1_stagetwo.npz]
+== polar-1-m_ft_job19_s1_stagetwo: T0: run time 18 s
+== polar-1-m_ft_job19_s2_stagetwo: Fri Dec  4 02:17:22 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-m_ft_job19_s2_stagetwo: results/e4_job19_mace/polar-1-m_ft_job19_s2/polar-1-m_ft_job19_s2_stagetwo.model (PolarMACE) on cuda
+  8 + 8: 12 pairs at 7 gaps  [11 s]
+  16 + 16: 12 pairs at 7 gaps  [21 s]
+  48 test clusters  [61 s]
+  41 response structures  [74 s]
+written results/e4_job19_mace/read/polar-1-m_ft_job19_s2_stagetwo.npz  [74 s]
+== polar-1-m_ft_job19_s2_stagetwo: run time 82 s
+== polar-1-m_ft_job19_s2_stagetwo: T0: Fri Dec  4 02:18:44 PM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-m_ft_job19_s2_stagetwo: results/e4_job19_mace/polar-1-m_ft_job19_s2/polar-1-m_ft_job19_s2_stagetwo.model (PolarMACE) on cuda
+  at 1000 A the pairs' interaction rms 1.39e-02 kcal/mol; the lone molecule over 8 orientations spreads 6.56e-03  [10 s; results/e4_job19_mace/t0/polar-1-m_ft_job19_s2_stagetwo.npz]
+== polar-1-m_ft_job19_s2_stagetwo: T0: run time 18 s
+Completed at Fri Dec  4 02:19:02 PM CET 2026
