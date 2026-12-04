@@ -74,3 +74,44 @@ def test_decompose_and_t0():
     inter, rot = J.t0_ours(params, rung, pin, {4: (A[None], B[None])}, MONO)
     assert abs(inter[4]).max() < 1e-5 and len(rot) == 8
     assert np.ptp(rot) < 1e-8 * max(1.0, np.abs(rot).max())
+
+
+def test_near_far():
+    """the first-order response molecule by molecule: all the sources within R is all of them; none within R (bar its
+    own) is the molecule alone; the molecules' interactions add up to decompose_terms' first-order response."""
+    params, rung, pin = _model()
+    rng = np.random.default_rng(2)
+    C = [_cluster(4, rng)]
+    nf = J.near_far(params, rung, pin(C), radii=(0.1, 100.0))[0]
+    np.testing.assert_allclose(nf["near100"], nf["all"], rtol=1e-12, atol=1e-15)
+    np.testing.assert_allclose(nf["near0.1"], nf["alone"], rtol=1e-12, atol=1e-15)
+    assert np.abs(nf["all"] - nf["alone"]).max() > 1e-8 and list(nf["coordination"]) == [1, 2, 2, 1]
+    t = J.decompose_terms(params, rung, pin(C))[0]
+    np.testing.assert_allclose(np.sum(nf["all"] - nf["alone"]), t["E_bf_first"], rtol=1e-6, atol=1e-12)
+
+
+def test_read_diag(tmp_path, capsys):
+    """read-diag: the training clusters' response and E_0's share cancelling it (against the dagger's), the test
+    clusters near and far, by coordination."""
+    import json
+    from types import SimpleNamespace
+    K = J.KCAL
+    tr = [{"E_bf": -0.002 * n, "e0": 0.0019 * n, "E_field": 0.0, "total": -0.0001 * n} for n in (2, 3, 3)]
+    trd = [{"e0": 0.0, "E_field": 0.0, "total": -0.0001 * n} for n in (2, 3, 3)]
+    nf = [{"all": [-0.003, -0.004], "alone": [0.0, 0.0], "near6": [-0.0025, -0.003], "near12": [-0.003, -0.004],
+           "coordination": [1, 1]}]
+    base = {"rung": "M_16C2pm_us_d20", "seed": 0, "radii": [6.0, 12.0], "test_size": [6], "near_far": nf,
+            "train_size": [2, 3, 3], "train_terms": tr}
+    json.dump(base, open(tmp_path / "diag__e4_job19__M_16C2pm_us_d20__seed0.json", "w"))
+    json.dump({**base, "rung": "M_16pm_us_d20", "near_far": [], "train_terms": trd},
+              open(tmp_path / "diag__e4_job19__M_16pm_us_d20__seed0.json", "w"))
+    old = J.TEST19_SIZES
+    J.TEST19_SIZES = (6,)
+    try:
+        J.run_read_diag(SimpleNamespace(harness_dir=str(tmp_path)))
+    finally:
+        J.TEST19_SIZES = old
+    out = capsys.readouterr().out
+    assert f"2: {-0.002 * K:+.3f} (0.000)" in out                       # the training clusters' response per molecule
+    assert "2: 0.950, 3: 0.950" in out                                   # 0.0019 / 0.002 cancelled
+    assert f"within 6 A {(-0.0055 / 2) * K:+.3f}" in out and "1: " in out

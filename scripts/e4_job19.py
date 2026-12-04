@@ -979,6 +979,119 @@ def decompose_terms(params, rung, structs):
     return res
 
 
+NEAR_RADII = (6.0, 12.0)                               # A, O-O: E_0's field term's reach (r_cut), E_0's own (2 r_cut)
+
+
+def near_far(params, rung, structs, radii=NEAR_RADII):
+    """[{key: (n_mol,)}] for each structure: each molecule's first-order response energy (the read-out with bf_mutual 0:
+    the sum of its atoms' eps_bf, hartree) with every other molecule's sources ("all"), with only those whose O lies
+    within R of its own O ("near<R>"), and alone ("alone"); and its coordination (other O within 3.3 A).  The response
+    of a molecule reads only the other fragments' sources, so masking the far ones' charges isolates what the far field
+    adds to it: all - near<R> is the near-far cross term and the far field's own part."""
+    import jax
+    from dataclasses import replace
+    from sseft import model as M, structure as S
+    first = replace(rung, bf_mutual=0)
+    f = jax.jit(lambda b: M._total_energy(params, first, b, b["mask"], subtract_atoms=False)[1]["eps_bf"])
+    out = []
+    for st in structs:
+        b = {k: v[0] for k, v in S.pad_batch([st], n_freq=rung.K).items()}
+        fm = np.asarray(b["frag_mask"], bool)                           # (F, N)
+        vfm = np.asarray(b["vs_frag_mask"], bool)                       # (F, V)
+        Z = np.asarray(b["numbers"])
+        real = [k for k in range(fm.shape[0]) if fm[k].any()]
+        O = np.array([np.asarray(b["positions"])[np.flatnonzero(fm[k] & (Z == 8))[0]] for k in real]) * BOHR
+        D = np.linalg.norm(O[:, None] - O[None], axis=-1)
+        qa, qv = np.asarray(b["pin_q_site"]), np.asarray(b["vs_q"])
+
+        def eps_with(keep):                                             # keep: (n_mol,) bool, the sources kept
+            kf = np.zeros(fm.shape[0], bool)
+            kf[real] = keep
+            e = np.asarray(f({**b, "pin_q_site": qa * (kf @ fm), "vs_q": qv * (kf @ vfm)}))
+            return np.array([e[fm[k]].sum() for k in real])
+        allv = eps_with(np.ones(len(real), bool))
+        rec = {"all": allv, "coordination": (D < 3.3).sum(axis=1) - 1,
+               "alone": np.array([eps_with(np.arange(len(real)) == m)[m] for m in range(len(real))])}
+        for R in radii:
+            rec[f"near{R:g}"] = np.array([eps_with(D[m] <= R)[m] for m in range(len(real))])
+        out.append(rec)
+    return out
+
+
+def run_diagnose(a):
+    """the over-binding's two checks (notes/e4-job19-results, section 7), one of our runs, CPU: (1) its test clusters,
+    molecule by molecule: the first-order response with every source, with only the sources within 6 and 12 A, alone
+    (near_far; a run with a response); (2) its training clusters by term (decompose_terms): the range of the response
+    E_0 learned to cancel (the dagger's run: E_0 without one to cancel).  Writes <out_dir>/diag__<run tag>.json."""
+    import e4_job17 as J17
+    t0 = time.time()
+    params, rung, pin, C, name, seed = _load_ours(a)
+    d = np.load(a.clusters18, allow_pickle=False)
+    T = unragged(np.asarray(d["test_positions"]), np.asarray(d["test_offsets"]))
+    size = np.asarray(d["test_size"], int)
+    idx = np.flatnonzero(np.isin(size, TEST19_SIZES))
+    nf = near_far(params, rung, pin([T[k] for k in idx])) if rung.band_fields >= 0 else []
+    print(f"  near and far: {len(nf)} test clusters  [{time.time() - t0:.0f} s]", flush=True)
+    c = np.load(a.clusters, allow_pickle=False)
+    P = unragged(np.asarray(c["train_positions"]), np.asarray(c["train_offsets"]))
+    tr = decompose_terms(params, rung, pin(P))
+    print(f"  {len(P)} training clusters by term  [{time.time() - t0:.0f} s]", flush=True)
+    out = {"run": a.run, "rung": name, "seed": seed, "radii": list(NEAR_RADII), "test_index": idx.tolist(),
+           "test_size": size[idx].tolist(), "near_far": [{k: np.asarray(v).tolist() for k, v in r.items()} for r in nf],
+           "train_size": [len(p) // 3 for p in P], "train_valid": np.asarray(c["train_valid"]).tolist(),
+           "train_terms": tr, "units": "hartree", "seconds": time.time() - t0}
+    os.makedirs(a.out_dir, exist_ok=True)
+    path = os.path.join(a.out_dir, "diag__" + J17.harness_tag(a.run) + ".json")
+    with open(path, "w") as fh:
+        json.dump(out, fh)
+    print(f"{a.run}: {name} seed {seed}: written {path}  [{out['seconds']:.0f} s]", flush=True)
+
+
+def run_read_diag(a):
+    """the over-binding's checks, read (NumPy): per molecule, kcal/mol.  (1) the training clusters' response and E_0's
+    cancellation of it (against the dagger's E_0) by size, beside the test clusters'; (2) the test clusters' first-order
+    response split into the near (6, 12 A) and far sources, and by coordination."""
+    import glob
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import e4_job17 as J17
+    paths = [p for p in sorted(glob.glob(os.path.join(a.harness_dir, "diag__*.json"))) if "M_16pm_us_d20" not in p]
+    if not paths:
+        raise SystemExit(f"no diag__*.json in {a.harness_dir}: run e4_job19.py diagnose first")
+    for p in paths:
+        r = json.load(open(p))
+        dp = os.path.join(a.harness_dir, f"diag__e4_job19__M_16pm_us_d20__seed{r['seed']}.json")
+        dag = json.load(open(dp)) if os.path.exists(dp) else {}
+        print(f"\n{os.path.basename(p)}: {r['rung']} seed {r['seed']}")
+        n = np.array(r["train_size"])
+        resp = np.array([t.get("E_bf", 0.0) for t in r["train_terms"]]) * KCAL / n
+        sr = np.array([t["e0"] + t.get("E_field", 0.0) for t in r["train_terms"]]) * KCAL / n
+        print("  (1) the training clusters' response per molecule, mean (sd) [most negative]: " + ", ".join(
+            f"{m}: {resp[n == m].mean():+.3f} ({resp[n == m].std():.3f}) [{resp[n == m].min():+.3f}]"
+            for m in sorted(set(n.tolist())) if m > 1))
+        if dag and len(dag.get("train_terms", [])) == len(n):
+            srd = np.array([t["e0"] + t.get("E_field", 0.0) for t in dag["train_terms"]]) * KCAL / n
+            share = [f"{m}: {(srd - sr)[n == m].mean() / resp[n == m].mean():.3f}" for m in sorted(set(n.tolist()))
+                     if m > 1]
+            print("      the share of the response cancelled by E_0's extra short range over the dagger's: "
+                  + ", ".join(share))
+        ts = np.array(r["test_size"])
+        nf = r["near_far"]
+        print("  (2) the test clusters, first-order response per molecule (the interaction: less each alone):")
+        for m in TEST19_SIZES:
+            sel = [i for i in range(len(ts)) if ts[i] == m]
+            get = lambda key: np.concatenate([np.array(nf[i][key]) - np.array(nf[i]["alone"]) for i in sel]) * KCAL
+            allv = get("all")
+            cells = [f"all {allv.mean():+.3f} (sd {allv.std():.3f})"]
+            for R in r["radii"]:
+                near = get(f"near{R:g}")
+                cells.append(f"within {R:g} A {near.mean():+.3f}, beyond {(allv - near).mean():+.3f}")
+            print(f"      {m:2d}: " + "; ".join(cells))
+        allm = np.concatenate([(np.array(x["all"]) - np.array(x["alone"])) * KCAL for x in nf])
+        co = np.concatenate([np.array(x["coordination"]) for x in nf])
+        print("      by coordination (every test molecule): " + ", ".join(
+            f"{c}: {allm[co == c].mean():+.3f} ({int((co == c).sum())})" for c in sorted(set(co.tolist()))))
+
+
 def _load_ours(a):
     """(params, rung, pin, C, name, seed) of one of our runs (scripts/e4_job17p.py's load_run), the reference's pins."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1434,7 +1547,10 @@ def main():
     rd.add_argument("--mace", nargs="*", default=[MACE_READ], help="globs of baselines/mace/job19_read.py's files")
     rd.add_argument("--mace_t0", nargs="*", default=[MACE_T0], help="globs of job19_read.py --t0's files")
     rd.add_argument("--out", default=os.path.join(OUT_DIR, "readings.json"))
-    for nm, hp_ in (("t0", "K19.0 for one of our runs (JAX)"), ("decompose", "the test clusters by term (JAX)")):
+    rdg = sub.add_parser("read-diag", help="the over-binding's checks, read (NumPy)")
+    rdg.add_argument("--harness_dir", default=HARNESS_DIR)
+    for nm, hp_ in (("t0", "K19.0 for one of our runs (JAX)"), ("decompose", "the test clusters by term (JAX)"),
+                    ("diagnose", "the over-binding's checks for one of our runs (JAX)")):
         x = sub.add_parser(nm, help=hp_)
         x.add_argument("--run", required=True, help="results/<dir>/<rung>_seed<s> (its .json and .params.pkl)")
         x.add_argument("--clusters", default=os.path.join(DATA, "job19_clusters.npz"), help="the pins (job 19's)")
@@ -1445,7 +1561,8 @@ def main():
         x.add_argument("--out_dir", default=HARNESS_DIR)
     a = ap.parse_args()
     return {"dryrun": run_dryrun, "label": run_label, "assemble": run_assemble, "assemble-test": run_assemble_test,
-            "read": run_read, "t0": run_t0, "decompose": run_decompose}[a.cmd](a)
+            "read": run_read, "t0": run_t0, "decompose": run_decompose, "diagnose": run_diagnose,
+            "read-diag": run_read_diag}[a.cmd](a)
 
 
 if __name__ == "__main__":

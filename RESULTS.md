@@ -3385,3 +3385,14 @@ changes.
 - Tests: `tests/test_job19_t0.py` (the terms add up to energy_single's interaction; a mutual part; a lone molecule
   invariant; two clusters 1000 Å apart below 10⁻⁵ kcal/mol), `tests/test_job19_read.py` (the readings of T0 and the
   terms).
+
+## 4 Dec — job 19's over-binding: two checks (exploratory)
+
+- **The response molecule by molecule** (`e4_job19.py diagnose`): each test molecule's first-order response with every
+  source, with only those within 6 Å (E₀'s field term's reach) and 12 Å (E₀'s own), and alone; and its coordination.
+  It tells the near field's excess (coordination) from what the far field adds.
+- **The training clusters by term:** the range of the response E₀ learned to cancel, and the share it cancels there
+  against the dagger's E₀.
+- `read-diag` prints both; `run_e4_job19_diag.sbatch` (CPU, three runs, minutes each). Tests:
+  `tests/test_job19_t0.py` (the split's limits: every source is all, none is alone; it adds up to `decompose`'s
+  first-order response).
