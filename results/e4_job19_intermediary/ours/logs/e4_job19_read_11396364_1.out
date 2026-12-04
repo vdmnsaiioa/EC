@@ -1,0 +1,50 @@
+Node: x176.nifl.fysik.dtu.dk  Date: Thu Dec  3 11:42:09 PM CET 2026  Git commit: c4ee2b6b1f0235af2e34dc7e880cf4f5083e148c  Task 1
+== results/e4_job19/M_16C2pm_us_d20_seed0: pairs: Thu Dec  3 11:42:09 PM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.075, 9 A 0.066, 12 A 0.060, 16 A 0.055, 20 A 0.053, 25 A 0.051, 30 A 0.050  [25 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.064, 12 A 0.062, 16 A 0.061, 20 A 0.060, 25 A 0.059, 30 A 0.059  [80 s]
+written results/e4_job19_harness/e4_job19__M_16C2pm_us_d20__seed0.json  [80 s]
+== results/e4_job19/M_16C2pm_us_d20_seed0: pairs: run time 105 s
+== results/e4_job19/M_16C2pm_us_d20_seed0: response: Thu Dec  3 11:43:54 PM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [15 s]
+  41 of 41 (32 molecules)  [26 s]
+written results/e4_job19_harness/response__e4_job19__M_16C2pm_us_d20__seed0.json  [26 s]
+== results/e4_job19/M_16C2pm_us_d20_seed0: response: run time 29 s
+== results/e4_job19/M_16C2pm_us_d20_seed1: pairs: Thu Dec  3 11:44:23 PM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.075, 9 A 0.066, 12 A 0.060, 16 A 0.055, 20 A 0.053, 25 A 0.051, 30 A 0.050  [16 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.064, 12 A 0.062, 16 A 0.061, 20 A 0.060, 25 A 0.059, 30 A 0.059  [65 s]
+written results/e4_job19_harness/e4_job19__M_16C2pm_us_d20__seed1.json  [65 s]
+== results/e4_job19/M_16C2pm_us_d20_seed1: pairs: run time 67 s
+== results/e4_job19/M_16C2pm_us_d20_seed1: response: Thu Dec  3 11:45:30 PM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [16 s]
+  41 of 41 (32 molecules)  [26 s]
+written results/e4_job19_harness/response__e4_job19__M_16C2pm_us_d20__seed1.json  [26 s]
+== results/e4_job19/M_16C2pm_us_d20_seed1: response: run time 29 s
+== results/e4_job19c/M_16C2pm_us_d20_seed0: pairs: Thu Dec  3 11:45:59 PM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.058, 9 A 0.050, 12 A 0.044, 16 A 0.040, 20 A 0.038, 25 A 0.037, 30 A 0.036  [16 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.040, 12 A 0.039, 16 A 0.039, 20 A 0.039, 25 A 0.039, 30 A 0.039  [67 s]
+written results/e4_job19_harness/e4_job19c__M_16C2pm_us_d20__seed0.json  [67 s]
+== results/e4_job19c/M_16C2pm_us_d20_seed0: pairs: run time 68 s
+== results/e4_job19c/M_16C2pm_us_d20_seed0: response: Thu Dec  3 11:47:07 PM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [15 s]
+  41 of 41 (32 molecules)  [26 s]
+written results/e4_job19_harness/response__e4_job19c__M_16C2pm_us_d20__seed0.json  [26 s]
+== results/e4_job19c/M_16C2pm_us_d20_seed0: response: run time 29 s
+== results/e4_job19c/M_16C2pm_us_d20_seed1: pairs: Thu Dec  3 11:47:36 PM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.058, 9 A 0.050, 12 A 0.044, 16 A 0.040, 20 A 0.038, 25 A 0.037, 30 A 0.036  [16 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.040, 12 A 0.039, 16 A 0.039, 20 A 0.039, 25 A 0.039, 30 A 0.039  [67 s]
+written results/e4_job19_harness/e4_job19c__M_16C2pm_us_d20__seed1.json  [67 s]
+== results/e4_job19c/M_16C2pm_us_d20_seed1: pairs: run time 68 s
+== results/e4_job19c/M_16C2pm_us_d20_seed1: response: Thu Dec  3 11:48:44 PM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1 (sseft 0.0.50, JAX 0.10.2, [CpuDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [15 s]
+  41 of 41 (32 molecules)  [26 s]
+written results/e4_job19_harness/response__e4_job19c__M_16C2pm_us_d20__seed1.json  [26 s]
+== results/e4_job19c/M_16C2pm_us_d20_seed1: response: run time 29 s
+Completed at Thu Dec  3 11:49:13 PM CET 2026

@@ -1,0 +1,11 @@
+== queue start 2026-12-03 17:49:15  host Zodd  commit e4b39cd  arms: polarmace polarmace1 lesdip maceles mace  seeds: 0 1 2
+polarmace_job19_s0: start 2026-12-03 17:49:15
+== queue restarted 2026-12-03 19:14:32 without lesdip (Niflheim devel, job 11396044); waiting for pid 38583 (polarmace_job19_s0)
+polarmace_job19_s0: end 2026-12-03 20:12:53 (approximate, seen by the restarted queue; logs/polarmace_job19_s0.log has the exact times)
+== queue start 2026-12-03 20:12:53  host Zodd  commit e4b39cd  arms: polarmace polarmace1 maceles mace  seeds: 0 1 2
+polarmace_job19_s0: done already, skipped
+polarmace_job19_s1: start 2026-12-03 20:12:53
+polarmace_job19_s1: end 2026-12-03 22:36:34  wall 8621 s  exit 0
+polarmace_job19_s2: start 2026-12-03 22:36:34
+== queue restarted 2026-12-03 22:45:33: mace s0-s2 and maceles s2 moved to Niflheim devel (job 11396260); waiting for pid 60180 (polarmace_job19_s2)
+== queue reduced 2026-12-03 23:32:31: polarmace1 s0-s2 and maceles s0-s1 moved to Niflheim devel (job 11396356); waiting for pid 60180 (polarmace_job19_s2), the laptop's last training
