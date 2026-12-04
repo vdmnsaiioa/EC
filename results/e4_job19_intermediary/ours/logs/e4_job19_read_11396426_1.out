@@ -1,0 +1,26 @@
+Node: x167.nifl.fysik.dtu.dk  Date: Fri Dec  4 01:26:37 AM CET 2026  Git commit: 4881f781c20e961cdeab02dc745a158a14359632  Task 1
+== results/e4_job19/M_16C2pm_us_d20_seed0: T0: Fri Dec  4 01:26:37 AM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0: at 1000 A the pairs' interaction rms 1.23e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [66 s; results/e4_job19_harness/t0__e4_job19__M_16C2pm_us_d20__seed0.json]
+== results/e4_job19/M_16C2pm_us_d20_seed0: T0: run time 82 s
+== results/e4_job19/M_16C2pm_us_d20_seed0: by term: Fri Dec  4 01:27:59 AM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0: 48 test clusters decomposed  [38 s; results/e4_job19_harness/decomp__e4_job19__M_16C2pm_us_d20__seed0.json]
+== results/e4_job19/M_16C2pm_us_d20_seed0: by term: run time 38 s
+== results/e4_job19/M_16C2pm_us_d20_seed1: T0: Fri Dec  4 01:28:38 AM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1: at 1000 A the pairs' interaction rms 1.23e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [28 s; results/e4_job19_harness/t0__e4_job19__M_16C2pm_us_d20__seed1.json]
+== results/e4_job19/M_16C2pm_us_d20_seed1: T0: run time 28 s
+== results/e4_job19/M_16C2pm_us_d20_seed1: by term: Fri Dec  4 01:29:06 AM CET 2026
+results/e4_job19/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1: 48 test clusters decomposed  [37 s; results/e4_job19_harness/decomp__e4_job19__M_16C2pm_us_d20__seed1.json]
+== results/e4_job19/M_16C2pm_us_d20_seed1: by term: run time 38 s
+== results/e4_job19c/M_16C2pm_us_d20_seed0: T0: Fri Dec  4 01:29:44 AM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0: at 1000 A the pairs' interaction rms 1.21e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [27 s; results/e4_job19_harness/t0__e4_job19c__M_16C2pm_us_d20__seed0.json]
+== results/e4_job19c/M_16C2pm_us_d20_seed0: T0: run time 28 s
+== results/e4_job19c/M_16C2pm_us_d20_seed0: by term: Fri Dec  4 01:30:12 AM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed0: M_16C2pm_us_d20 seed 0: 48 test clusters decomposed  [37 s; results/e4_job19_harness/decomp__e4_job19c__M_16C2pm_us_d20__seed0.json]
+== results/e4_job19c/M_16C2pm_us_d20_seed0: by term: run time 38 s
+== results/e4_job19c/M_16C2pm_us_d20_seed1: T0: Fri Dec  4 01:30:50 AM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1: at 1000 A the pairs' interaction rms 1.21e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.09e-13  [28 s; results/e4_job19_harness/t0__e4_job19c__M_16C2pm_us_d20__seed1.json]
+== results/e4_job19c/M_16C2pm_us_d20_seed1: T0: run time 28 s
+== results/e4_job19c/M_16C2pm_us_d20_seed1: by term: Fri Dec  4 01:31:18 AM CET 2026
+results/e4_job19c/M_16C2pm_us_d20_seed1: M_16C2pm_us_d20 seed 1: 48 test clusters decomposed  [37 s; results/e4_job19_harness/decomp__e4_job19c__M_16C2pm_us_d20__seed1.json]
+== results/e4_job19c/M_16C2pm_us_d20_seed1: by term: run time 38 s
+Completed at Fri Dec  4 01:31:56 AM CET 2026

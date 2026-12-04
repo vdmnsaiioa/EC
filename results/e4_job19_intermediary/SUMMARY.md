@@ -1,10 +1,12 @@
-# E4 job 19: intermediary results (updated 4 Dec 2026, 00:35 CET)
+# E4 job 19: intermediary results (updated 4 Dec 2026, 13:50 CET)
 
-A snapshot taken while training is still running. `scripts/e4_job19.py read` was last run on 4 Dec 00:32, on every arm
-read by then: all ten runs of our arms, and MACE-POLAR-1 S/M/L as released. No trained MACE-family model is
-read yet, so K19.3 is provisional and K19.5 pending; T0 is not implemented yet. The model weights (`*.params.pkl`,
-`*_stagetwo.model`) stay on Niflheim and hp (the laptop) and are not in git; this patch holds only readings, logs and
-summaries.
+**All training is done**: the ten runs of our arms and the MACE family's 18 (the last, polar-1-m_ft s2, at 04:08).
+The trained MACE family is not read yet: `run_e4_job19_read.sh` task 3 (job 11398517, submitted 13:46, pending for
+CPUs). `scripts/e4_job19.py read` was last run on 4 Dec 00:32, on all ten runs of our arms and MACE-POLAR-1 S/M/L as
+released, so the readings below are those; K19.3 is provisional and K19.5 pending until task 3 is read. T0 and the
+test clusters by term (v0.0.50) have been computed for those arms (01:22–01:34, `ours/harness/t0__*`, `decomp__*`,
+`mace/t0/`) but not yet passed through `read`. The model weights (`*.params.pkl`, `*_stagetwo.model`) stay on Niflheim
+and hp (the laptop) and are not in git; this patch holds only readings, logs and summaries.
 
 ## The readings (`ours/read/`: `readings.json`, and `read_20261204_0032.txt`, the printed output; `read_20261203_2350.txt` is the first read, without the dagger's seed 1)
 
@@ -81,8 +83,8 @@ training-time readings), `ours/e4_job19/pins.json`, `ours/e4_job19/readings_rele
 - **The training logs print `nan`** for the test clusters, the far probes' non-additivity and the T5 slope. The test
   clusters' `nan` is only the labels' absence at training time: `e4_job19.py read` gives T8 from the same energies
   (above). Whether the far probes' and T5's `nan` are expected has not been checked.
-- **"of MB-pol's" in the calibrated runs' line is a label hard-coded in `scripts/e4_job18.py` (lines 528, 705)** from
-  job 18. Job 19's calibration labels are ωB97M-V; confirm the 0.9999 is against those.
+- **"of MB-pol's" in the calibrated runs' line** (the training logs) was a label hard-coded in `scripts/e4_job18.py`
+  from job 18; v0.0.50 changed it to "of the truth's". Job 19's calibration labels are ωB97M-V.
 - **Out-of-memory history.** Job 11395180 (tasks 0–4) trained and saved every run, then was killed at 16 GB while
   reading in the same process (an XLA slow-operation alarm first in each). Tasks 0–1 were read again in 11395915
   (24 GB). Tasks 2–4 hung the same way in 11396256 (cancelled) and were read in 11396273 with
@@ -91,15 +93,20 @@ training-time readings), `ours/e4_job19/pins.json`, `ours/e4_job19/readings_rele
 - **Code.** Tasks 0–1 trained at 185fa4d, tasks 2–5 at c4ee2b6 (185fa4d rebased onto 5b16e5c; `scripts/e4_job18.py`
   is the same in both), each with the uncommitted changes in `code_state_niflheim_uncommitted.diff`. The read used the
   same: on GitHub's e4b39cd, `load_arms()` in `scripts/e4_job19.py` stops on the `*.fit.json` checkpoints (its regex
-  returns None); the uncommitted change skips them.
+  returns None); the uncommitted change skips them. **Those changes are committed since v0.0.50 (bbfa5e2)**, so the
+  diff is history now.
+- **T0 and the test clusters by term** (v0.0.50, read job 11396426 at 4881f78, 01:22–01:34 on x167): `t0__*.json` and
+  `decomp__*.json` in `ours/harness/` for all ten runs, `mace/t0/polar-1-{s,m,l}.npz` for MACE-POLAR-1 as released;
+  logs in `ours/logs/e4_job19_read_11396426_*.out`. Not yet in a `read`.
 
 ## The MACE family
 
-18 trainings, the registered settings unchanged (300 epochs, stage two from 200, batches of 16, EMA, float64; the
-fine-tuning 60 epochs from 40). Where each runs:
+18 trainings, **all finished** (the last at 4 Dec 04:08), the registered settings unchanged (300 epochs, stage two from
+200, batches of 16, EMA, float64; the fine-tuning 60 epochs from 40). None timed out or was restarted. Where each ran:
 
 - **hp** (RTX 4070 Laptop, 8 GB, driver 595.99.02, torch 2.5.1+cu121, mace-torch 0.3.18; the env rebuilt from
-  Niflheim's `mace-polar` freeze): polarmace s0–s2.
+  Niflheim's `mace-polar` freeze): polarmace s0–s2. Copied to Niflheim's `results/e4_job19_mace/` on 4 Dec 13:45
+  (without `checkpoints/`; the `_stagetwo.model` md5 sums match) for the read.
 - **Niflheim's devel RTX 3090s**: lesdip s0–s2 (11396044), mace s0–s2 and maceles s2 (11396260), polarmace1 s0–s2 and
   maceles s0–s1 (11396356; moved from hp's queue at 23:32, as s004's reservation node is draining for maintenance).
 - **Niflheim's xeon24el9 CPUs**: polar-1-m_ft s0–s2 (11395968); it did not fit in hp's 8 GB at batch 16 in float64,
@@ -117,15 +124,28 @@ Finished, the final (stage-two) model's RMSE from MACE's error table:
 | mace_job19_s1 | devel 3090 | 1 h 03 min | 0.4 | 3.8 | 0.7 | 5.9 |
 | mace_job19_s2 | devel 3090 | 1 h 03 min | 0.4 | 3.9 | 0.7 | 5.9 |
 | lesdip_job19_s2 | devel 3090 | 2 h 08 min | 0.3 | 5.4 | 0.2 | 4.3 |
+| polarmace_job19_s2 | hp | 2 h 24 min | 0.1 | 2.2 | 0.2 | 2.7 |
+| maceles_job19_s0 | devel 3090 | 2 h 11 min | 0.2 | 2.0 | 0.3 | 2.5 |
+| maceles_job19_s1 | devel 3090 | 2 h 10 min | 0.2 | 2.0 | 0.3 | 2.5 |
+| maceles_job19_s2 | devel 3090 | 2 h 08 min | 0.2 | 2.0 | 0.3 | 2.5 |
+| polarmace1_job19_s0 | devel 3090 | 2 h 47 min | 0.1 | 1.7 | 0.1 | 1.0 |
+| polarmace1_job19_s1 | devel 3090 | 2 h 51 min | 0.1 | 1.7 | 0.1 | 1.1 |
+| polarmace1_job19_s2 | devel 3090 | 2 h 52 min | 0.1 | 1.7 | 0.1 | 1.0 |
+| polar-1-m_ft_job19_s0 | xeon24el9, 24 cores | 10 h 04 min | 0.1 | 1.2 | 0.1 | 0.8 |
+| polar-1-m_ft_job19_s1 | xeon24el9, 24 cores | 9 h 59 min | 0.1 | 1.2 | 0.1 | 0.8 |
+| polar-1-m_ft_job19_s2 | xeon24el9, 24 cores | 9 h 58 min | 0.1 | 1.2 | 0.1 | 0.8 |
 
-Running at the snapshot: polarmace s2 (hp, epoch 241), maceles s0–s2 and polarmace1 s0–s2 (devel), polar-1-m_ft s0–s2
-(CPUs, epoch ~38 of 60). Finished: mace and lesdip (all three seeds each), polarmace s0–s1.
+These are training and validation errors on job 19's own split, not the registered readings: those come from task 3
+and `read`.
 
-Files: `mace/logs/<run>_run-<seed>.log` (MACE's log of each finished run), `mace/logs/hp_queue.log` (hp's queue), and
-`mace/read/polar-1-{s,m,l}.npz` (`baselines/mace/job19_read.py` on MACE-POLAR-1 as released, run 3 Dec 16:11–16:27).
-The trained models have not been read yet (`run_e4_job19_read.sh` task 3).
+Files: `mace/logs/<run>_run-<seed>.log` (MACE's log of each run, all 18), `mace/logs/hp_queue.log` (hp's queue),
+`mace/slurm/` (the Niflheim runs' Slurm logs, with the commit, node, GPU and run time), `mace/read/polar-1-{s,m,l}.npz`
+(`baselines/mace/job19_read.py` on MACE-POLAR-1 as released, run 3 Dec 16:11–16:27) and `mace/t0/` (its T0, 4 Dec
+01:22–01:26). The trained models have not been read yet: `run_e4_job19_read.sh` task 3, job 11398517 (24 cores,
+24 GB, 6 h; ~1.5–3 h expected from task 0's 2–14 min a model).
 
-- hp's runs used the GitHub clone at e4b39cd; Niflheim's MACE runs used c4ee2b6. `baselines/mace/train.sh`,
+- hp's runs used the GitHub clone at e4b39cd; Niflheim's MACE runs all used c4ee2b6 (their Slurm logs). The training
+  files are also unchanged from c4ee2b6 to 646e529 (v0.0.50). `baselines/mace/train.sh`,
   `train_dipole.py`, `les.yaml`, `finetune.sh` and `finetune_data.py` are byte-identical in both.
 - hp's GPU utilisation went from ~46 % to ~70–100 % after the power profile was switched from power-saver to
   performance (polarmace1: 45 → 33 s an epoch in the 2-epoch timing).

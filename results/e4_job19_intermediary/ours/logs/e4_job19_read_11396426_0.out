@@ -1,0 +1,20 @@
+Node: x167.nifl.fysik.dtu.dk  Date: Fri Dec  4 01:22:54 AM CET 2026  Git commit: 4881f781c20e961cdeab02dc745a158a14359632  Task 0
+== polar-1-m: read already
+== polar-1-m: T0: Fri Dec  4 01:22:57 AM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-m: /home/energy/s234633/.cache/mace/MACEPOLAR1Mmodel (PolarMACE) on cpu
+  at 1000 A the pairs' interaction rms 4.53e-03 kcal/mol; the lone molecule over 8 orientations spreads 6.04e-03  [38 s; results/e4_job19_mace/t0/polar-1-m.npz]
+== polar-1-m: T0: run time 117 s
+== polar-1-s: read already
+== polar-1-s: T0: Fri Dec  4 01:24:54 AM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-s: /home/energy/s234633/.cache/mace/MACEPOLAR1Smodel (PolarMACE) on cpu
+  at 1000 A the pairs' interaction rms 5.63e-02 kcal/mol; the lone molecule over 8 orientations spreads 1.43e-07  [12 s; results/e4_job19_mace/t0/polar-1-s.npz]
+== polar-1-s: T0: run time 20 s
+== polar-1-l: read already
+== polar-1-l: T0: Fri Dec  4 01:25:14 AM CET 2026
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+polar-1-l: /home/energy/s234633/.cache/mace/MACEPOLAR1Lmodel (PolarMACE) on cpu
+  at 1000 A the pairs' interaction rms 1.04e-02 kcal/mol; the lone molecule over 8 orientations spreads 5.71e-03  [72 s; results/e4_job19_mace/t0/polar-1-l.npz]
+== polar-1-l: T0: run time 80 s
+Completed at Fri Dec  4 01:26:34 AM CET 2026

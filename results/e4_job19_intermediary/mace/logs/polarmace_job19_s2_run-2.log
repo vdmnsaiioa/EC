@@ -1,0 +1,413 @@
+2026-12-03 22:36:36.008 INFO: ===========VERIFYING SETTINGS===========
+2026-12-03 22:36:36.009 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-03 22:36:36.009 INFO: MACE version: 0.3.18
+2026-12-03 22:36:36.123 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-03 22:36:36.142 INFO: ===========LOADING INPUT DATA===========
+2026-12-03 22:36:36.142 INFO: Using heads: ['Default']
+2026-12-03 22:36:36.142 INFO: Using the key specifications to parse data:
+2026-12-03 22:36:36.142 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'REF_dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-03 22:36:36.142 INFO: =============    Processing head Default     ===========
+2026-12-03 22:36:36.370 INFO: Training set 1/1 [energy: 2250, stress: 0, virials: 0, dipole components: 2250, head: 2250, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2250, charges: 0, magmom: 0, magforces: 0]
+2026-12-03 22:36:36.370 INFO: Total Training set [energy: 2250, stress: 0, virials: 0, dipole components: 2250, head: 2250, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2250, charges: 0, magmom: 0, magforces: 0]
+2026-12-03 22:36:36.397 INFO: Validation set 1/1 [energy: 202, stress: 0, virials: 0, dipole components: 202, head: 202, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 202, charges: 0, magmom: 0, magforces: 0]
+2026-12-03 22:36:36.397 INFO: Total Validation set [energy: 202, stress: 0, virials: 0, dipole components: 202, head: 202, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 202, charges: 0, magmom: 0, magforces: 0]
+2026-12-03 22:36:36.397 INFO: Total number of configurations: train=2250, valid=202, tests=[],
+2026-12-03 22:36:36.399 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-03 22:36:36.399 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-03 22:36:36.399 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-03 22:36:36.399 INFO: Processing datasets for head 'Default'
+2026-12-03 22:36:37.091 INFO: Combining 1 list datasets for head 'Default'
+2026-12-03 22:36:37.147 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-03 22:36:37.147 INFO: Combined validation datasets for Default
+2026-12-03 22:36:37.147 INFO: Head 'Default' training dataset size: 2250
+2026-12-03 22:36:37.147 INFO: Computing average number of neighbors
+2026-12-03 22:36:37.570 INFO: Average number of neighbors: 8.657621765191486
+2026-12-03 22:36:37.570 INFO: During training the following quantities will be reported: energy, forces, dipoles
+2026-12-03 22:36:37.570 INFO: ===========MODEL DETAILS===========
+2026-12-03 22:36:37.887 INFO: Building model
+2026-12-03 22:36:37.887 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-03 22:36:37.887 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-03 22:36:37.888 INFO: 8 radial and 5 basis functions
+2026-12-03 22:36:37.888 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-03 22:36:37.888 INFO: Distance transform for radial basis functions: None
+2026-12-03 22:36:37.888 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-03 22:36:39.060 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-03 22:36:39.061 INFO: Using ADAM as parameter optimizer
+2026-12-03 22:36:39.061 INFO: Batch size: 16
+2026-12-03 22:36:39.061 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-03 22:36:39.061 INFO: Number of gradient updates: 42187
+2026-12-03 22:36:39.061 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-03 22:36:39.061 INFO: WeightedEnergyForcesDipoleLoss(energy_weight=10.000, forces_weight=1000.000, dipole_weight=1000.000)
+2026-12-03 22:36:39.061 INFO: === Layer's learning rates ===
+2026-12-03 22:36:39.062 INFO: Param group 0: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 1: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 2: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 3: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 4: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 5: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 6: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 7: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 8: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Param group 9: lr = 0.01
+2026-12-03 22:36:39.062 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesDipoleLoss(energy_weight=1000.000, forces_weight=100.000, dipole_weight=100.000), with energy weight : 1000.0, forces weight : 100.0, dipole weight : 100.0 and learning rate : 0.001
+2026-12-03 22:36:39.140 WARNING: Cannot find checkpoint with tag 'polarmace_job19_s2_run-2' in 'results/e4_job19_mace/polarmace_job19_s2/checkpoints'
+2026-12-03 22:36:39.140 INFO: Using gradient clipping with tolerance=10.000
+2026-12-03 22:36:39.141 INFO: 
+2026-12-03 22:36:39.141 INFO: ===========TRAINING===========
+2026-12-03 22:36:39.141 INFO: Started training, reporting errors on validation set
+2026-12-03 22:36:39.141 INFO: Loss metrics on validation set
+2026-12-03 22:36:44.605 INFO: Initial: head: Default, loss=3519.97915452, RMSE_E_per_atom= 6081.52 meV, RMSE_F= 7351.83 meV / A
+2026-12-03 22:37:18.882 INFO: Epoch 0: head: Default, loss=0.02984786, RMSE_E_per_atom=   12.38 meV, RMSE_F=   19.76 meV / A
+2026-12-03 22:37:47.394 INFO: Epoch 1: head: Default, loss=0.01501939, RMSE_E_per_atom=    5.73 meV, RMSE_F=   11.17 meV / A
+2026-12-03 22:38:15.908 INFO: Epoch 2: head: Default, loss=0.00863209, RMSE_E_per_atom=    8.10 meV, RMSE_F=    8.18 meV / A
+2026-12-03 22:38:44.397 INFO: Epoch 3: head: Default, loss=0.00610908, RMSE_E_per_atom=    7.25 meV, RMSE_F=    6.46 meV / A
+2026-12-03 22:39:12.740 INFO: Epoch 4: head: Default, loss=0.00507023, RMSE_E_per_atom=    5.82 meV, RMSE_F=    5.78 meV / A
+2026-12-03 22:39:41.263 INFO: Epoch 5: head: Default, loss=0.00407959, RMSE_E_per_atom=    4.89 meV, RMSE_F=    5.14 meV / A
+2026-12-03 22:40:09.762 INFO: Epoch 6: head: Default, loss=0.00366944, RMSE_E_per_atom=    4.04 meV, RMSE_F=    4.81 meV / A
+2026-12-03 22:40:38.247 INFO: Epoch 7: head: Default, loss=0.00331526, RMSE_E_per_atom=    4.32 meV, RMSE_F=    4.64 meV / A
+2026-12-03 22:41:06.820 INFO: Epoch 8: head: Default, loss=0.00324535, RMSE_E_per_atom=    3.58 meV, RMSE_F=    4.50 meV / A
+2026-12-03 22:41:35.457 INFO: Epoch 9: head: Default, loss=0.00283838, RMSE_E_per_atom=    3.55 meV, RMSE_F=    4.33 meV / A
+2026-12-03 22:42:03.969 INFO: Epoch 10: head: Default, loss=0.00259527, RMSE_E_per_atom=    2.84 meV, RMSE_F=    4.23 meV / A
+2026-12-03 22:42:32.543 INFO: Epoch 11: head: Default, loss=0.00241851, RMSE_E_per_atom=    2.87 meV, RMSE_F=    4.15 meV / A
+2026-12-03 22:43:01.165 INFO: Epoch 12: head: Default, loss=0.00229413, RMSE_E_per_atom=    3.32 meV, RMSE_F=    4.05 meV / A
+2026-12-03 22:43:29.717 INFO: Epoch 13: head: Default, loss=0.00222477, RMSE_E_per_atom=    2.97 meV, RMSE_F=    4.04 meV / A
+2026-12-03 22:43:58.309 INFO: Epoch 14: head: Default, loss=0.00211252, RMSE_E_per_atom=    2.66 meV, RMSE_F=    3.98 meV / A
+2026-12-03 22:44:26.878 INFO: Epoch 15: head: Default, loss=0.00205363, RMSE_E_per_atom=    2.78 meV, RMSE_F=    3.92 meV / A
+2026-12-03 22:44:55.611 INFO: Epoch 16: head: Default, loss=0.00184745, RMSE_E_per_atom=    2.23 meV, RMSE_F=    3.85 meV / A
+2026-12-03 22:45:24.457 INFO: Epoch 17: head: Default, loss=0.00172577, RMSE_E_per_atom=    2.25 meV, RMSE_F=    3.80 meV / A
+2026-12-03 22:45:53.269 INFO: Epoch 18: head: Default, loss=0.00198610, RMSE_E_per_atom=    2.86 meV, RMSE_F=    3.82 meV / A
+2026-12-03 22:46:21.959 INFO: Epoch 19: head: Default, loss=0.00180692, RMSE_E_per_atom=    2.42 meV, RMSE_F=    3.74 meV / A
+2026-12-03 22:46:50.700 INFO: Epoch 20: head: Default, loss=0.00164420, RMSE_E_per_atom=    2.50 meV, RMSE_F=    3.70 meV / A
+2026-12-03 22:47:19.325 INFO: Epoch 21: head: Default, loss=0.00161400, RMSE_E_per_atom=    2.30 meV, RMSE_F=    3.66 meV / A
+2026-12-03 22:47:47.973 INFO: Epoch 22: head: Default, loss=0.00153111, RMSE_E_per_atom=    1.63 meV, RMSE_F=    3.63 meV / A
+2026-12-03 22:48:16.610 INFO: Epoch 23: head: Default, loss=0.00151413, RMSE_E_per_atom=    1.95 meV, RMSE_F=    3.60 meV / A
+2026-12-03 22:48:45.256 INFO: Epoch 24: head: Default, loss=0.00145830, RMSE_E_per_atom=    1.79 meV, RMSE_F=    3.55 meV / A
+2026-12-03 22:49:13.910 INFO: Epoch 25: head: Default, loss=0.00147976, RMSE_E_per_atom=    1.70 meV, RMSE_F=    3.53 meV / A
+2026-12-03 22:49:42.580 INFO: Epoch 26: head: Default, loss=0.00142031, RMSE_E_per_atom=    1.86 meV, RMSE_F=    3.51 meV / A
+2026-12-03 22:50:11.246 INFO: Epoch 27: head: Default, loss=0.00135355, RMSE_E_per_atom=    1.66 meV, RMSE_F=    3.49 meV / A
+2026-12-03 22:50:42.949 INFO: Epoch 28: head: Default, loss=0.00133930, RMSE_E_per_atom=    1.59 meV, RMSE_F=    3.45 meV / A
+2026-12-03 22:51:11.700 INFO: Epoch 29: head: Default, loss=0.00128865, RMSE_E_per_atom=    1.51 meV, RMSE_F=    3.43 meV / A
+2026-12-03 22:51:40.609 INFO: Epoch 30: head: Default, loss=0.00133039, RMSE_E_per_atom=    1.57 meV, RMSE_F=    3.39 meV / A
+2026-12-03 22:52:09.069 INFO: Epoch 31: head: Default, loss=0.00129870, RMSE_E_per_atom=    1.58 meV, RMSE_F=    3.39 meV / A
+2026-12-03 22:52:37.539 INFO: Epoch 32: head: Default, loss=0.00125030, RMSE_E_per_atom=    1.46 meV, RMSE_F=    3.37 meV / A
+2026-12-03 22:53:05.949 INFO: Epoch 33: head: Default, loss=0.00121984, RMSE_E_per_atom=    1.22 meV, RMSE_F=    3.35 meV / A
+2026-12-03 22:53:34.478 INFO: Epoch 34: head: Default, loss=0.00119939, RMSE_E_per_atom=    1.23 meV, RMSE_F=    3.33 meV / A
+2026-12-03 22:54:03.220 INFO: Epoch 35: head: Default, loss=0.00121775, RMSE_E_per_atom=    1.24 meV, RMSE_F=    3.32 meV / A
+2026-12-03 22:54:31.730 INFO: Epoch 36: head: Default, loss=0.00119752, RMSE_E_per_atom=    1.20 meV, RMSE_F=    3.30 meV / A
+2026-12-03 22:55:00.346 INFO: Epoch 37: head: Default, loss=0.00117037, RMSE_E_per_atom=    1.04 meV, RMSE_F=    3.28 meV / A
+2026-12-03 22:55:28.798 INFO: Epoch 38: head: Default, loss=0.00114954, RMSE_E_per_atom=    0.94 meV, RMSE_F=    3.26 meV / A
+2026-12-03 22:55:57.287 INFO: Epoch 39: head: Default, loss=0.00114735, RMSE_E_per_atom=    0.96 meV, RMSE_F=    3.24 meV / A
+2026-12-03 22:56:25.747 INFO: Epoch 40: head: Default, loss=0.00122997, RMSE_E_per_atom=    1.59 meV, RMSE_F=    3.25 meV / A
+2026-12-03 22:56:54.139 INFO: Epoch 41: head: Default, loss=0.00116662, RMSE_E_per_atom=    1.24 meV, RMSE_F=    3.25 meV / A
+2026-12-03 22:57:22.966 INFO: Epoch 42: head: Default, loss=0.00112776, RMSE_E_per_atom=    1.06 meV, RMSE_F=    3.23 meV / A
+2026-12-03 22:57:52.768 INFO: Epoch 43: head: Default, loss=0.00110927, RMSE_E_per_atom=    0.99 meV, RMSE_F=    3.22 meV / A
+2026-12-03 22:58:21.328 INFO: Epoch 44: head: Default, loss=0.00110090, RMSE_E_per_atom=    0.79 meV, RMSE_F=    3.21 meV / A
+2026-12-03 22:58:49.869 INFO: Epoch 45: head: Default, loss=0.00111787, RMSE_E_per_atom=    1.07 meV, RMSE_F=    3.21 meV / A
+2026-12-03 22:59:18.459 INFO: Epoch 46: head: Default, loss=0.00109722, RMSE_E_per_atom=    0.88 meV, RMSE_F=    3.19 meV / A
+2026-12-03 22:59:47.175 INFO: Epoch 47: head: Default, loss=0.00107872, RMSE_E_per_atom=    0.93 meV, RMSE_F=    3.18 meV / A
+2026-12-03 23:00:15.877 INFO: Epoch 48: head: Default, loss=0.00106618, RMSE_E_per_atom=    0.93 meV, RMSE_F=    3.16 meV / A
+2026-12-03 23:00:44.488 INFO: Epoch 49: head: Default, loss=0.00105264, RMSE_E_per_atom=    0.84 meV, RMSE_F=    3.13 meV / A
+2026-12-03 23:01:13.219 INFO: Epoch 50: head: Default, loss=0.00104375, RMSE_E_per_atom=    0.68 meV, RMSE_F=    3.13 meV / A
+2026-12-03 23:01:41.806 INFO: Epoch 51: head: Default, loss=0.00104070, RMSE_E_per_atom=    0.87 meV, RMSE_F=    3.11 meV / A
+2026-12-03 23:02:10.342 INFO: Epoch 52: head: Default, loss=0.00103747, RMSE_E_per_atom=    0.77 meV, RMSE_F=    3.12 meV / A
+2026-12-03 23:02:38.963 INFO: Epoch 53: head: Default, loss=0.00103558, RMSE_E_per_atom=    0.84 meV, RMSE_F=    3.12 meV / A
+2026-12-03 23:03:07.590 INFO: Epoch 54: head: Default, loss=0.00102576, RMSE_E_per_atom=    0.80 meV, RMSE_F=    3.10 meV / A
+2026-12-03 23:03:36.341 INFO: Epoch 55: head: Default, loss=0.00102211, RMSE_E_per_atom=    0.75 meV, RMSE_F=    3.08 meV / A
+2026-12-03 23:04:04.972 INFO: Epoch 56: head: Default, loss=0.00101751, RMSE_E_per_atom=    0.76 meV, RMSE_F=    3.08 meV / A
+2026-12-03 23:04:33.577 INFO: Epoch 57: head: Default, loss=0.00100479, RMSE_E_per_atom=    0.66 meV, RMSE_F=    3.07 meV / A
+2026-12-03 23:05:02.071 INFO: Epoch 58: head: Default, loss=0.00099821, RMSE_E_per_atom=    0.66 meV, RMSE_F=    3.06 meV / A
+2026-12-03 23:05:30.674 INFO: Epoch 59: head: Default, loss=0.00099876, RMSE_E_per_atom=    0.78 meV, RMSE_F=    3.05 meV / A
+2026-12-03 23:05:59.241 INFO: Epoch 60: head: Default, loss=0.00100885, RMSE_E_per_atom=    0.75 meV, RMSE_F=    3.05 meV / A
+2026-12-03 23:06:27.826 INFO: Epoch 61: head: Default, loss=0.00101005, RMSE_E_per_atom=    0.93 meV, RMSE_F=    3.04 meV / A
+2026-12-03 23:06:56.531 INFO: Epoch 62: head: Default, loss=0.00099298, RMSE_E_per_atom=    0.83 meV, RMSE_F=    3.03 meV / A
+2026-12-03 23:07:25.337 INFO: Epoch 63: head: Default, loss=0.00098460, RMSE_E_per_atom=    0.83 meV, RMSE_F=    3.03 meV / A
+2026-12-03 23:07:54.051 INFO: Epoch 64: head: Default, loss=0.00097692, RMSE_E_per_atom=    0.62 meV, RMSE_F=    3.03 meV / A
+2026-12-03 23:08:22.755 INFO: Epoch 65: head: Default, loss=0.00097028, RMSE_E_per_atom=    0.49 meV, RMSE_F=    3.02 meV / A
+2026-12-03 23:08:51.404 INFO: Epoch 66: head: Default, loss=0.00096826, RMSE_E_per_atom=    0.61 meV, RMSE_F=    3.01 meV / A
+2026-12-03 23:09:20.068 INFO: Epoch 67: head: Default, loss=0.00097248, RMSE_E_per_atom=    0.56 meV, RMSE_F=    3.00 meV / A
+2026-12-03 23:09:48.680 INFO: Epoch 68: head: Default, loss=0.00096007, RMSE_E_per_atom=    0.67 meV, RMSE_F=    2.99 meV / A
+2026-12-03 23:10:17.411 INFO: Epoch 69: head: Default, loss=0.00095338, RMSE_E_per_atom=    0.58 meV, RMSE_F=    2.99 meV / A
+2026-12-03 23:10:46.202 INFO: Epoch 70: head: Default, loss=0.00094796, RMSE_E_per_atom=    0.55 meV, RMSE_F=    2.98 meV / A
+2026-12-03 23:11:14.988 INFO: Epoch 71: head: Default, loss=0.00096997, RMSE_E_per_atom=    0.82 meV, RMSE_F=    2.99 meV / A
+2026-12-03 23:11:43.771 INFO: Epoch 72: head: Default, loss=0.00095968, RMSE_E_per_atom=    0.80 meV, RMSE_F=    2.98 meV / A
+2026-12-03 23:12:12.558 INFO: Epoch 73: head: Default, loss=0.00095047, RMSE_E_per_atom=    0.60 meV, RMSE_F=    2.97 meV / A
+2026-12-03 23:12:41.263 INFO: Epoch 74: head: Default, loss=0.00093764, RMSE_E_per_atom=    0.60 meV, RMSE_F=    2.96 meV / A
+2026-12-03 23:13:09.979 INFO: Epoch 75: head: Default, loss=0.00093750, RMSE_E_per_atom=    0.67 meV, RMSE_F=    2.96 meV / A
+2026-12-03 23:13:38.579 INFO: Epoch 76: head: Default, loss=0.00093455, RMSE_E_per_atom=    0.61 meV, RMSE_F=    2.96 meV / A
+2026-12-03 23:14:07.178 INFO: Epoch 77: head: Default, loss=0.00093064, RMSE_E_per_atom=    0.54 meV, RMSE_F=    2.96 meV / A
+2026-12-03 23:14:35.812 INFO: Epoch 78: head: Default, loss=0.00092898, RMSE_E_per_atom=    0.47 meV, RMSE_F=    2.95 meV / A
+2026-12-03 23:15:04.443 INFO: Epoch 79: head: Default, loss=0.00092971, RMSE_E_per_atom=    0.63 meV, RMSE_F=    2.94 meV / A
+2026-12-03 23:15:32.967 INFO: Epoch 80: head: Default, loss=0.00092917, RMSE_E_per_atom=    0.55 meV, RMSE_F=    2.94 meV / A
+2026-12-03 23:16:01.491 INFO: Epoch 81: head: Default, loss=0.00092108, RMSE_E_per_atom=    0.51 meV, RMSE_F=    2.93 meV / A
+2026-12-03 23:16:30.110 INFO: Epoch 82: head: Default, loss=0.00091724, RMSE_E_per_atom=    0.51 meV, RMSE_F=    2.92 meV / A
+2026-12-03 23:16:58.664 INFO: Epoch 83: head: Default, loss=0.00091317, RMSE_E_per_atom=    0.49 meV, RMSE_F=    2.92 meV / A
+2026-12-03 23:17:27.258 INFO: Epoch 84: head: Default, loss=0.00090791, RMSE_E_per_atom=    0.60 meV, RMSE_F=    2.92 meV / A
+2026-12-03 23:17:55.843 INFO: Epoch 85: head: Default, loss=0.00090835, RMSE_E_per_atom=    0.46 meV, RMSE_F=    2.91 meV / A
+2026-12-03 23:18:24.401 INFO: Epoch 86: head: Default, loss=0.00090353, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.91 meV / A
+2026-12-03 23:18:53.012 INFO: Epoch 87: head: Default, loss=0.00090192, RMSE_E_per_atom=    0.51 meV, RMSE_F=    2.90 meV / A
+2026-12-03 23:19:21.571 INFO: Epoch 88: head: Default, loss=0.00090086, RMSE_E_per_atom=    0.42 meV, RMSE_F=    2.90 meV / A
+2026-12-03 23:19:50.094 INFO: Epoch 89: head: Default, loss=0.00090000, RMSE_E_per_atom=    0.55 meV, RMSE_F=    2.90 meV / A
+2026-12-03 23:20:18.696 INFO: Epoch 90: head: Default, loss=0.00089821, RMSE_E_per_atom=    0.47 meV, RMSE_F=    2.90 meV / A
+2026-12-03 23:20:47.283 INFO: Epoch 91: head: Default, loss=0.00089699, RMSE_E_per_atom=    0.46 meV, RMSE_F=    2.90 meV / A
+2026-12-03 23:21:16.061 INFO: Epoch 92: head: Default, loss=0.00089859, RMSE_E_per_atom=    0.63 meV, RMSE_F=    2.90 meV / A
+2026-12-03 23:21:44.695 INFO: Epoch 93: head: Default, loss=0.00089743, RMSE_E_per_atom=    0.55 meV, RMSE_F=    2.90 meV / A
+2026-12-03 23:22:13.248 INFO: Epoch 94: head: Default, loss=0.00089597, RMSE_E_per_atom=    0.51 meV, RMSE_F=    2.89 meV / A
+2026-12-03 23:22:41.801 INFO: Epoch 95: head: Default, loss=0.00088965, RMSE_E_per_atom=    0.58 meV, RMSE_F=    2.88 meV / A
+2026-12-03 23:23:10.354 INFO: Epoch 96: head: Default, loss=0.00088613, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.87 meV / A
+2026-12-03 23:23:38.919 INFO: Epoch 97: head: Default, loss=0.00088946, RMSE_E_per_atom=    0.49 meV, RMSE_F=    2.87 meV / A
+2026-12-03 23:24:07.498 INFO: Epoch 98: head: Default, loss=0.00088477, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:24:36.183 INFO: Epoch 99: head: Default, loss=0.00088173, RMSE_E_per_atom=    0.45 meV, RMSE_F=    2.87 meV / A
+2026-12-03 23:25:04.779 INFO: Epoch 100: head: Default, loss=0.00087696, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:25:33.459 INFO: Epoch 101: head: Default, loss=0.00087936, RMSE_E_per_atom=    0.53 meV, RMSE_F=    2.87 meV / A
+2026-12-03 23:26:02.152 INFO: Epoch 102: head: Default, loss=0.00087689, RMSE_E_per_atom=    0.36 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:26:30.750 INFO: Epoch 103: head: Default, loss=0.00088701, RMSE_E_per_atom=    0.60 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:26:59.190 INFO: Epoch 104: head: Default, loss=0.00088232, RMSE_E_per_atom=    0.59 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:27:27.824 INFO: Epoch 105: head: Default, loss=0.00087857, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:27:56.359 INFO: Epoch 106: head: Default, loss=0.00087905, RMSE_E_per_atom=    0.54 meV, RMSE_F=    2.87 meV / A
+2026-12-03 23:28:24.800 INFO: Epoch 107: head: Default, loss=0.00087479, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.87 meV / A
+2026-12-03 23:28:53.325 INFO: Epoch 108: head: Default, loss=0.00087294, RMSE_E_per_atom=    0.49 meV, RMSE_F=    2.85 meV / A
+2026-12-03 23:29:21.848 INFO: Epoch 109: head: Default, loss=0.00087490, RMSE_E_per_atom=    0.35 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:29:50.433 INFO: Epoch 110: head: Default, loss=0.00087014, RMSE_E_per_atom=    0.46 meV, RMSE_F=    2.86 meV / A
+2026-12-03 23:30:19.164 INFO: Epoch 111: head: Default, loss=0.00086921, RMSE_E_per_atom=    0.37 meV, RMSE_F=    2.85 meV / A
+2026-12-03 23:30:47.867 INFO: Epoch 112: head: Default, loss=0.00087037, RMSE_E_per_atom=    0.45 meV, RMSE_F=    2.85 meV / A
+2026-12-03 23:31:16.411 INFO: Epoch 113: head: Default, loss=0.00086575, RMSE_E_per_atom=    0.43 meV, RMSE_F=    2.84 meV / A
+2026-12-03 23:31:45.017 INFO: Epoch 114: head: Default, loss=0.00086611, RMSE_E_per_atom=    0.64 meV, RMSE_F=    2.83 meV / A
+2026-12-03 23:32:13.675 INFO: Epoch 115: head: Default, loss=0.00086781, RMSE_E_per_atom=    0.58 meV, RMSE_F=    2.83 meV / A
+2026-12-03 23:32:42.445 INFO: Epoch 116: head: Default, loss=0.00086876, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.85 meV / A
+2026-12-03 23:33:11.152 INFO: Epoch 117: head: Default, loss=0.00086352, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.83 meV / A
+2026-12-03 23:33:39.714 INFO: Epoch 118: head: Default, loss=0.00086196, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.83 meV / A
+2026-12-03 23:34:08.266 INFO: Epoch 119: head: Default, loss=0.00085543, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.83 meV / A
+2026-12-03 23:34:36.905 INFO: Epoch 120: head: Default, loss=0.00085709, RMSE_E_per_atom=    0.56 meV, RMSE_F=    2.82 meV / A
+2026-12-03 23:35:05.609 INFO: Epoch 121: head: Default, loss=0.00085598, RMSE_E_per_atom=    0.45 meV, RMSE_F=    2.82 meV / A
+2026-12-03 23:35:34.162 INFO: Epoch 122: head: Default, loss=0.00085841, RMSE_E_per_atom=    0.56 meV, RMSE_F=    2.83 meV / A
+2026-12-03 23:36:02.797 INFO: Epoch 123: head: Default, loss=0.00085779, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.82 meV / A
+2026-12-03 23:36:31.316 INFO: Epoch 124: head: Default, loss=0.00085175, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.81 meV / A
+2026-12-03 23:36:59.927 INFO: Epoch 125: head: Default, loss=0.00084889, RMSE_E_per_atom=    0.45 meV, RMSE_F=    2.81 meV / A
+2026-12-03 23:37:28.587 INFO: Epoch 126: head: Default, loss=0.00084596, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.80 meV / A
+2026-12-03 23:37:57.284 INFO: Epoch 127: head: Default, loss=0.00084881, RMSE_E_per_atom=    0.45 meV, RMSE_F=    2.81 meV / A
+2026-12-03 23:38:25.897 INFO: Epoch 128: head: Default, loss=0.00084418, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.80 meV / A
+2026-12-03 23:38:54.627 INFO: Epoch 129: head: Default, loss=0.00084181, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.79 meV / A
+2026-12-03 23:39:23.242 INFO: Epoch 130: head: Default, loss=0.00084040, RMSE_E_per_atom=    0.37 meV, RMSE_F=    2.78 meV / A
+2026-12-03 23:39:51.918 INFO: Epoch 131: head: Default, loss=0.00083733, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.78 meV / A
+2026-12-03 23:40:20.739 INFO: Epoch 132: head: Default, loss=0.00083879, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.78 meV / A
+2026-12-03 23:40:49.263 INFO: Epoch 133: head: Default, loss=0.00083774, RMSE_E_per_atom=    0.50 meV, RMSE_F=    2.78 meV / A
+2026-12-03 23:41:17.791 INFO: Epoch 134: head: Default, loss=0.00084216, RMSE_E_per_atom=    0.42 meV, RMSE_F=    2.79 meV / A
+2026-12-03 23:41:46.390 INFO: Epoch 135: head: Default, loss=0.00084217, RMSE_E_per_atom=    0.45 meV, RMSE_F=    2.79 meV / A
+2026-12-03 23:42:15.084 INFO: Epoch 136: head: Default, loss=0.00083776, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.79 meV / A
+2026-12-03 23:42:43.808 INFO: Epoch 137: head: Default, loss=0.00084435, RMSE_E_per_atom=    0.44 meV, RMSE_F=    2.79 meV / A
+2026-12-03 23:43:12.523 INFO: Epoch 138: head: Default, loss=0.00084163, RMSE_E_per_atom=    0.51 meV, RMSE_F=    2.79 meV / A
+2026-12-03 23:43:40.964 INFO: Epoch 139: head: Default, loss=0.00083909, RMSE_E_per_atom=    0.52 meV, RMSE_F=    2.79 meV / A
+2026-12-03 23:44:09.487 INFO: Epoch 140: head: Default, loss=0.00083870, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.78 meV / A
+2026-12-03 23:44:37.915 INFO: Epoch 141: head: Default, loss=0.00083469, RMSE_E_per_atom=    0.48 meV, RMSE_F=    2.78 meV / A
+2026-12-03 23:45:06.437 INFO: Epoch 142: head: Default, loss=0.00083432, RMSE_E_per_atom=    0.50 meV, RMSE_F=    2.78 meV / A
+2026-12-03 23:45:34.941 INFO: Epoch 143: head: Default, loss=0.00082972, RMSE_E_per_atom=    0.46 meV, RMSE_F=    2.77 meV / A
+2026-12-03 23:46:03.641 INFO: Epoch 144: head: Default, loss=0.00082731, RMSE_E_per_atom=    0.39 meV, RMSE_F=    2.76 meV / A
+2026-12-03 23:46:32.189 INFO: Epoch 145: head: Default, loss=0.00082680, RMSE_E_per_atom=    0.43 meV, RMSE_F=    2.76 meV / A
+2026-12-03 23:47:00.638 INFO: Epoch 146: head: Default, loss=0.00082575, RMSE_E_per_atom=    0.50 meV, RMSE_F=    2.76 meV / A
+2026-12-03 23:47:29.175 INFO: Epoch 147: head: Default, loss=0.00082078, RMSE_E_per_atom=    0.44 meV, RMSE_F=    2.75 meV / A
+2026-12-03 23:47:57.713 INFO: Epoch 148: head: Default, loss=0.00082538, RMSE_E_per_atom=    0.54 meV, RMSE_F=    2.75 meV / A
+2026-12-03 23:48:26.223 INFO: Epoch 149: head: Default, loss=0.00082710, RMSE_E_per_atom=    0.35 meV, RMSE_F=    2.76 meV / A
+2026-12-03 23:48:54.723 INFO: Epoch 150: head: Default, loss=0.00082285, RMSE_E_per_atom=    0.43 meV, RMSE_F=    2.76 meV / A
+2026-12-03 23:49:23.222 INFO: Epoch 151: head: Default, loss=0.00082078, RMSE_E_per_atom=    0.39 meV, RMSE_F=    2.75 meV / A
+2026-12-03 23:49:51.708 INFO: Epoch 152: head: Default, loss=0.00081871, RMSE_E_per_atom=    0.32 meV, RMSE_F=    2.75 meV / A
+2026-12-03 23:50:20.479 INFO: Epoch 153: head: Default, loss=0.00081748, RMSE_E_per_atom=    0.35 meV, RMSE_F=    2.75 meV / A
+2026-12-03 23:50:49.018 INFO: Epoch 154: head: Default, loss=0.00081544, RMSE_E_per_atom=    0.31 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:51:17.492 INFO: Epoch 155: head: Default, loss=0.00081577, RMSE_E_per_atom=    0.34 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:51:46.054 INFO: Epoch 156: head: Default, loss=0.00081390, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:52:14.767 INFO: Epoch 157: head: Default, loss=0.00081344, RMSE_E_per_atom=    0.36 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:52:43.379 INFO: Epoch 158: head: Default, loss=0.00081315, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.73 meV / A
+2026-12-03 23:53:12.083 INFO: Epoch 159: head: Default, loss=0.00081363, RMSE_E_per_atom=    0.35 meV, RMSE_F=    2.73 meV / A
+2026-12-03 23:53:40.895 INFO: Epoch 160: head: Default, loss=0.00081416, RMSE_E_per_atom=    0.36 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:54:09.647 INFO: Epoch 161: head: Default, loss=0.00081399, RMSE_E_per_atom=    0.38 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:54:38.290 INFO: Epoch 162: head: Default, loss=0.00081308, RMSE_E_per_atom=    0.44 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:55:06.919 INFO: Epoch 163: head: Default, loss=0.00081179, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:55:35.548 INFO: Epoch 164: head: Default, loss=0.00081376, RMSE_E_per_atom=    0.47 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:56:04.236 INFO: Epoch 165: head: Default, loss=0.00081059, RMSE_E_per_atom=    0.35 meV, RMSE_F=    2.74 meV / A
+2026-12-03 23:56:32.990 INFO: Epoch 166: head: Default, loss=0.00081089, RMSE_E_per_atom=    0.43 meV, RMSE_F=    2.73 meV / A
+2026-12-03 23:57:01.583 INFO: Epoch 167: head: Default, loss=0.00080697, RMSE_E_per_atom=    0.38 meV, RMSE_F=    2.72 meV / A
+2026-12-03 23:57:30.133 INFO: Epoch 168: head: Default, loss=0.00080574, RMSE_E_per_atom=    0.38 meV, RMSE_F=    2.72 meV / A
+2026-12-03 23:57:58.625 INFO: Epoch 169: head: Default, loss=0.00080428, RMSE_E_per_atom=    0.36 meV, RMSE_F=    2.72 meV / A
+2026-12-03 23:58:27.146 INFO: Epoch 170: head: Default, loss=0.00080893, RMSE_E_per_atom=    0.38 meV, RMSE_F=    2.73 meV / A
+2026-12-03 23:58:55.645 INFO: Epoch 171: head: Default, loss=0.00080696, RMSE_E_per_atom=    0.36 meV, RMSE_F=    2.72 meV / A
+2026-12-03 23:59:24.235 INFO: Epoch 172: head: Default, loss=0.00080679, RMSE_E_per_atom=    0.34 meV, RMSE_F=    2.73 meV / A
+2026-12-03 23:59:52.846 INFO: Epoch 173: head: Default, loss=0.00080807, RMSE_E_per_atom=    0.33 meV, RMSE_F=    2.72 meV / A
+2026-12-04 00:00:21.401 INFO: Epoch 174: head: Default, loss=0.00080477, RMSE_E_per_atom=    0.39 meV, RMSE_F=    2.72 meV / A
+2026-12-04 00:00:49.795 INFO: Epoch 175: head: Default, loss=0.00080224, RMSE_E_per_atom=    0.43 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:01:18.278 INFO: Epoch 176: head: Default, loss=0.00080027, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:01:46.770 INFO: Epoch 177: head: Default, loss=0.00079830, RMSE_E_per_atom=    0.34 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:02:15.340 INFO: Epoch 178: head: Default, loss=0.00079933, RMSE_E_per_atom=    0.37 meV, RMSE_F=    2.70 meV / A
+2026-12-04 00:02:43.929 INFO: Epoch 179: head: Default, loss=0.00079824, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.70 meV / A
+2026-12-04 00:03:12.582 INFO: Epoch 180: head: Default, loss=0.00079840, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:03:41.081 INFO: Epoch 181: head: Default, loss=0.00079691, RMSE_E_per_atom=    0.34 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:04:09.575 INFO: Epoch 182: head: Default, loss=0.00080138, RMSE_E_per_atom=    0.36 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:04:38.073 INFO: Epoch 183: head: Default, loss=0.00080011, RMSE_E_per_atom=    0.43 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:05:06.505 INFO: Epoch 184: head: Default, loss=0.00079760, RMSE_E_per_atom=    0.32 meV, RMSE_F=    2.71 meV / A
+2026-12-04 00:05:34.930 INFO: Epoch 185: head: Default, loss=0.00079529, RMSE_E_per_atom=    0.39 meV, RMSE_F=    2.70 meV / A
+2026-12-04 00:06:03.450 INFO: Epoch 186: head: Default, loss=0.00079531, RMSE_E_per_atom=    0.33 meV, RMSE_F=    2.70 meV / A
+2026-12-04 00:06:31.979 INFO: Epoch 187: head: Default, loss=0.00079329, RMSE_E_per_atom=    0.37 meV, RMSE_F=    2.69 meV / A
+2026-12-04 00:07:00.565 INFO: Epoch 188: head: Default, loss=0.00079442, RMSE_E_per_atom=    0.36 meV, RMSE_F=    2.69 meV / A
+2026-12-04 00:07:29.027 INFO: Epoch 189: head: Default, loss=0.00079495, RMSE_E_per_atom=    0.46 meV, RMSE_F=    2.70 meV / A
+2026-12-04 00:07:57.479 INFO: Epoch 190: head: Default, loss=0.00079656, RMSE_E_per_atom=    0.42 meV, RMSE_F=    2.69 meV / A
+2026-12-04 00:08:25.995 INFO: Epoch 191: head: Default, loss=0.00079416, RMSE_E_per_atom=    0.34 meV, RMSE_F=    2.69 meV / A
+2026-12-04 00:08:54.512 INFO: Epoch 192: head: Default, loss=0.00079016, RMSE_E_per_atom=    0.32 meV, RMSE_F=    2.69 meV / A
+2026-12-04 00:09:23.086 INFO: Epoch 193: head: Default, loss=0.00079327, RMSE_E_per_atom=    0.30 meV, RMSE_F=    2.69 meV / A
+2026-12-04 00:09:51.635 INFO: Epoch 194: head: Default, loss=0.00078890, RMSE_E_per_atom=    0.32 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:10:20.101 INFO: Epoch 195: head: Default, loss=0.00079191, RMSE_E_per_atom=    0.43 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:10:48.634 INFO: Epoch 196: head: Default, loss=0.00078983, RMSE_E_per_atom=    0.41 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:11:17.095 INFO: Epoch 197: head: Default, loss=0.00079224, RMSE_E_per_atom=    0.40 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:11:45.545 INFO: Epoch 198: head: Default, loss=0.00079042, RMSE_E_per_atom=    0.32 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:12:14.005 INFO: Epoch 199: head: Default, loss=0.00078711, RMSE_E_per_atom=    0.33 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:12:14.030 INFO: Changing loss based on Stage Two Weights
+2026-12-04 00:12:42.543 INFO: Epoch 200: head: Default, loss=0.00008208, RMSE_E_per_atom=    0.22 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:13:11.083 INFO: Epoch 201: head: Default, loss=0.00008176, RMSE_E_per_atom=    0.20 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:13:39.623 INFO: Epoch 202: head: Default, loss=0.00008153, RMSE_E_per_atom=    0.20 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:14:08.123 INFO: Epoch 203: head: Default, loss=0.00008122, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:14:36.668 INFO: Epoch 204: head: Default, loss=0.00008117, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:15:05.102 INFO: Epoch 205: head: Default, loss=0.00008108, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.68 meV / A
+2026-12-04 00:15:33.601 INFO: Epoch 206: head: Default, loss=0.00008089, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:16:02.171 INFO: Epoch 207: head: Default, loss=0.00008084, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:16:30.711 INFO: Epoch 208: head: Default, loss=0.00008078, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:16:59.300 INFO: Epoch 209: head: Default, loss=0.00008082, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:17:27.821 INFO: Epoch 210: head: Default, loss=0.00008068, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:17:56.316 INFO: Epoch 211: head: Default, loss=0.00008064, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:18:24.761 INFO: Epoch 212: head: Default, loss=0.00008070, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:18:53.396 INFO: Epoch 213: head: Default, loss=0.00008065, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:19:21.891 INFO: Epoch 214: head: Default, loss=0.00008059, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:19:50.427 INFO: Epoch 215: head: Default, loss=0.00008065, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:20:18.969 INFO: Epoch 216: head: Default, loss=0.00008060, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:20:47.469 INFO: Epoch 217: head: Default, loss=0.00008063, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:21:15.959 INFO: Epoch 218: head: Default, loss=0.00008052, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:21:44.469 INFO: Epoch 219: head: Default, loss=0.00008059, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:22:12.944 INFO: Epoch 220: head: Default, loss=0.00008060, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:22:41.431 INFO: Epoch 221: head: Default, loss=0.00008055, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:23:09.917 INFO: Epoch 222: head: Default, loss=0.00008059, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:23:38.420 INFO: Epoch 223: head: Default, loss=0.00008052, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:24:06.948 INFO: Epoch 224: head: Default, loss=0.00008051, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:24:35.422 INFO: Epoch 225: head: Default, loss=0.00008055, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:25:04.165 INFO: Epoch 226: head: Default, loss=0.00008053, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:25:32.756 INFO: Epoch 227: head: Default, loss=0.00008051, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:26:01.313 INFO: Epoch 228: head: Default, loss=0.00008056, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:26:29.754 INFO: Epoch 229: head: Default, loss=0.00008050, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:26:58.210 INFO: Epoch 230: head: Default, loss=0.00008055, RMSE_E_per_atom=    0.19 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:27:26.713 INFO: Epoch 231: head: Default, loss=0.00008052, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:27:55.186 INFO: Epoch 232: head: Default, loss=0.00008051, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:28:23.640 INFO: Epoch 233: head: Default, loss=0.00008051, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:28:52.162 INFO: Epoch 234: head: Default, loss=0.00008045, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:29:20.807 INFO: Epoch 235: head: Default, loss=0.00008049, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:29:49.312 INFO: Epoch 236: head: Default, loss=0.00008045, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:30:17.784 INFO: Epoch 237: head: Default, loss=0.00008043, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:30:46.266 INFO: Epoch 238: head: Default, loss=0.00008043, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:31:14.765 INFO: Epoch 239: head: Default, loss=0.00008048, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:31:43.290 INFO: Epoch 240: head: Default, loss=0.00008044, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:32:11.913 INFO: Epoch 241: head: Default, loss=0.00008048, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:32:40.670 INFO: Epoch 242: head: Default, loss=0.00008046, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:33:09.325 INFO: Epoch 243: head: Default, loss=0.00008042, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:33:38.058 INFO: Epoch 244: head: Default, loss=0.00008047, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:34:06.583 INFO: Epoch 245: head: Default, loss=0.00008043, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:34:35.190 INFO: Epoch 246: head: Default, loss=0.00008044, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:35:03.885 INFO: Epoch 247: head: Default, loss=0.00008048, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:35:32.488 INFO: Epoch 248: head: Default, loss=0.00008047, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:36:01.112 INFO: Epoch 249: head: Default, loss=0.00008045, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:36:29.560 INFO: Epoch 250: head: Default, loss=0.00008040, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:36:58.080 INFO: Epoch 251: head: Default, loss=0.00008043, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:37:26.543 INFO: Epoch 252: head: Default, loss=0.00008042, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:37:55.022 INFO: Epoch 253: head: Default, loss=0.00008039, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:38:23.601 INFO: Epoch 254: head: Default, loss=0.00008038, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:38:52.179 INFO: Epoch 255: head: Default, loss=0.00008038, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:39:20.755 INFO: Epoch 256: head: Default, loss=0.00008040, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:39:49.370 INFO: Epoch 257: head: Default, loss=0.00008039, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:40:17.784 INFO: Epoch 258: head: Default, loss=0.00008040, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:40:46.253 INFO: Epoch 259: head: Default, loss=0.00008043, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:41:14.723 INFO: Epoch 260: head: Default, loss=0.00008044, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:41:43.236 INFO: Epoch 261: head: Default, loss=0.00008033, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:42:11.797 INFO: Epoch 262: head: Default, loss=0.00008032, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:42:40.227 INFO: Epoch 263: head: Default, loss=0.00008039, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:43:08.709 INFO: Epoch 264: head: Default, loss=0.00008035, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:43:37.220 INFO: Epoch 265: head: Default, loss=0.00008043, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:44:05.706 INFO: Epoch 266: head: Default, loss=0.00008032, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:44:34.162 INFO: Epoch 267: head: Default, loss=0.00008036, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:45:02.667 INFO: Epoch 268: head: Default, loss=0.00008030, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:45:31.189 INFO: Epoch 269: head: Default, loss=0.00008039, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:45:59.677 INFO: Epoch 270: head: Default, loss=0.00008036, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:46:28.119 INFO: Epoch 271: head: Default, loss=0.00008034, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:46:56.555 INFO: Epoch 272: head: Default, loss=0.00008037, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:47:25.005 INFO: Epoch 273: head: Default, loss=0.00008025, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:47:53.484 INFO: Epoch 274: head: Default, loss=0.00008033, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:48:21.946 INFO: Epoch 275: head: Default, loss=0.00008042, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:48:50.443 INFO: Epoch 276: head: Default, loss=0.00008032, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:49:18.900 INFO: Epoch 277: head: Default, loss=0.00008026, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:49:47.361 INFO: Epoch 278: head: Default, loss=0.00008025, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:50:15.873 INFO: Epoch 279: head: Default, loss=0.00008033, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:50:44.322 INFO: Epoch 280: head: Default, loss=0.00008027, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:51:12.838 INFO: Epoch 281: head: Default, loss=0.00008023, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:51:41.371 INFO: Epoch 282: head: Default, loss=0.00008028, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:52:09.849 INFO: Epoch 283: head: Default, loss=0.00008032, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:52:38.271 INFO: Epoch 284: head: Default, loss=0.00008029, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:53:06.727 INFO: Epoch 285: head: Default, loss=0.00008027, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:53:35.265 INFO: Epoch 286: head: Default, loss=0.00008028, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:54:03.709 INFO: Epoch 287: head: Default, loss=0.00008022, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:54:32.066 INFO: Epoch 288: head: Default, loss=0.00008023, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:55:00.421 INFO: Epoch 289: head: Default, loss=0.00008028, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:55:28.688 INFO: Epoch 290: head: Default, loss=0.00008022, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.66 meV / A
+2026-12-04 00:55:57.057 INFO: Epoch 291: head: Default, loss=0.00008021, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:56:25.379 INFO: Epoch 292: head: Default, loss=0.00008023, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:56:53.673 INFO: Epoch 293: head: Default, loss=0.00008028, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:57:22.052 INFO: Epoch 294: head: Default, loss=0.00008030, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:57:50.450 INFO: Epoch 295: head: Default, loss=0.00008020, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.66 meV / A
+2026-12-04 00:58:18.842 INFO: Epoch 296: head: Default, loss=0.00008017, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.66 meV / A
+2026-12-04 00:58:47.181 INFO: Epoch 297: head: Default, loss=0.00008026, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:59:15.576 INFO: Epoch 298: head: Default, loss=0.00008017, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.67 meV / A
+2026-12-04 00:59:44.016 INFO: Epoch 299: head: Default, loss=0.00008018, RMSE_E_per_atom=    0.18 meV, RMSE_F=    2.66 meV / A
+2026-12-04 00:59:44.016 INFO: Training complete
+2026-12-04 00:59:44.016 INFO: 
+2026-12-04 00:59:44.016 INFO: ===========RESULTS===========
+2026-12-04 00:59:44.016 INFO: Loading checkpoint: results/e4_job19_mace/polarmace_job19_s2/checkpoints/polarmace_job19_s2_run-2_epoch-199.pt
+2026-12-04 00:59:44.039 INFO: Loaded Stage one model from epoch 199 for evaluation
+2026-12-04 00:59:44.040 INFO: Saving model to results/e4_job19_mace/polarmace_job19_s2/checkpoints/polarmace_job19_s2_run-2.model
+2026-12-04 00:59:44.197 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-04 00:59:44.197 INFO: Compiling model, saving metadata to results/e4_job19_mace/polarmace_job19_s2/polarmace_job19_s2_compiled.model
+2026-12-04 00:59:44.646 WARNING: Compiling the model failed, so polarmace_job19_s2_compiled.model was not written: function definitions aren't supported:
+  File "/home/vadim/miniforge3/envs/mace-polar/lib/python3.11/site-packages/mace/modules/field_blocks.py", line 414
+        out = x1.new_zeros((batch, self.irreps_out.dim))
+    
+        def to_mul_ir(block: torch.Tensor, mul: int, dim: int) -> torch.Tensor:
+        ~~~ <--- HERE
+            if self.layout == "mul_ir":
+                return block.view(batch, mul, dim)
+
+2026-12-04 00:59:44.648 INFO: Computing metrics for training, validation, and test sets
+2026-12-04 00:59:44.649 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-04 00:59:44.649 INFO: Evaluating train_Default ...
+2026-12-04 00:59:55.883 INFO: Evaluating valid_Default ...
+2026-12-04 00:59:56.786 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.3      |          2.2     |          1.28     |
+| valid_Default |            0.3      |          2.7     |          3.13     |
++---------------+---------------------+------------------+-------------------+
+2026-12-04 00:59:56.893 INFO: Loading checkpoint: results/e4_job19_mace/polarmace_job19_s2/checkpoints/polarmace_job19_s2_run-2_epoch-298_swa.pt
+2026-12-04 00:59:56.917 INFO: Loaded Stage two model from epoch 298 for evaluation
+2026-12-04 00:59:56.917 INFO: Saving model to results/e4_job19_mace/polarmace_job19_s2/checkpoints/polarmace_job19_s2_run-2_stagetwo.model
+2026-12-04 00:59:57.080 INFO: Compiling model, saving metadata results/e4_job19_mace/polarmace_job19_s2/polarmace_job19_s2_stagetwo_compiled.model
+2026-12-04 00:59:57.539 WARNING: Compiling the model failed, so polarmace_job19_s2_stagetwo_compiled.model was not written: function definitions aren't supported:
+  File "/home/vadim/miniforge3/envs/mace-polar/lib/python3.11/site-packages/mace/modules/field_blocks.py", line 414
+        out = x1.new_zeros((batch, self.irreps_out.dim))
+    
+        def to_mul_ir(block: torch.Tensor, mul: int, dim: int) -> torch.Tensor:
+        ~~~ <--- HERE
+            if self.layout == "mul_ir":
+                return block.view(batch, mul, dim)
+
+2026-12-04 00:59:57.541 INFO: Computing metrics for training, validation, and test sets
+2026-12-04 00:59:57.542 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-04 00:59:57.542 INFO: Evaluating train_Default ...
+2026-12-04 01:00:08.785 INFO: Evaluating valid_Default ...
+2026-12-04 01:00:09.695 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.1      |          2.2     |          1.28     |
+| valid_Default |            0.2      |          2.7     |          3.11     |
++---------------+---------------------+------------------+-------------------+
+2026-12-04 01:00:09.779 INFO: Done

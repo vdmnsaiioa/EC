@@ -1,0 +1,38 @@
+Node: x167.nifl.fysik.dtu.dk  Date: Fri Dec  4 01:31:57 AM CET 2026  Git commit: 4881f781c20e961cdeab02dc745a158a14359632  Task 2
+== results/e4_job19/M_16pm_us_d20_seed0: T0: Fri Dec  4 01:31:57 AM CET 2026
+results/e4_job19/M_16pm_us_d20_seed0: M_16pm_us_d20 seed 0: at 1000 A the pairs' interaction rms 9.35e-07 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [16 s; results/e4_job19_harness/t0__e4_job19__M_16pm_us_d20__seed0.json]
+== results/e4_job19/M_16pm_us_d20_seed0: T0: run time 17 s
+== results/e4_job19/M_16pm_us_d20_seed0: by term: Fri Dec  4 01:32:14 AM CET 2026
+results/e4_job19/M_16pm_us_d20_seed0: M_16pm_us_d20 seed 0: 48 test clusters decomposed  [12 s; results/e4_job19_harness/decomp__e4_job19__M_16pm_us_d20__seed0.json]
+== results/e4_job19/M_16pm_us_d20_seed0: by term: run time 13 s
+== results/e4_job19/M_16pm_us_d20_seed1: T0: Fri Dec  4 01:32:27 AM CET 2026
+results/e4_job19/M_16pm_us_d20_seed1: M_16pm_us_d20 seed 1: at 1000 A the pairs' interaction rms 9.35e-07 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [16 s; results/e4_job19_harness/t0__e4_job19__M_16pm_us_d20__seed1.json]
+== results/e4_job19/M_16pm_us_d20_seed1: T0: run time 16 s
+== results/e4_job19/M_16pm_us_d20_seed1: by term: Fri Dec  4 01:32:43 AM CET 2026
+results/e4_job19/M_16pm_us_d20_seed1: M_16pm_us_d20 seed 1: 48 test clusters decomposed  [12 s; results/e4_job19_harness/decomp__e4_job19__M_16pm_us_d20__seed1.json]
+== results/e4_job19/M_16pm_us_d20_seed1: by term: run time 13 s
+== results/e4_job19/M_1w100_seed0: T0: Fri Dec  4 01:32:56 AM CET 2026
+results/e4_job19/M_1w100_seed0: M_1w100 seed 0: at 1000 A the pairs' interaction rms 1.00e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 3.55e-13  [12 s; results/e4_job19_harness/t0__e4_job19__M_1w100__seed0.json]
+== results/e4_job19/M_1w100_seed0: T0: run time 13 s
+== results/e4_job19/M_1w100_seed0: by term: Fri Dec  4 01:33:09 AM CET 2026
+results/e4_job19/M_1w100_seed0: M_1w100 seed 0: 48 test clusters decomposed  [10 s; results/e4_job19_harness/decomp__e4_job19__M_1w100__seed0.json]
+== results/e4_job19/M_1w100_seed0: by term: run time 10 s
+== results/e4_job19/M_1w100_seed1: T0: Fri Dec  4 01:33:19 AM CET 2026
+results/e4_job19/M_1w100_seed1: M_1w100 seed 1: at 1000 A the pairs' interaction rms 9.60e-07 kcal/mol; the lone molecule's energy over 8 orientations spreads 1.28e-13  [12 s; results/e4_job19_harness/t0__e4_job19__M_1w100__seed1.json]
+== results/e4_job19/M_1w100_seed1: T0: run time 13 s
+== results/e4_job19/M_1w100_seed1: by term: Fri Dec  4 01:33:32 AM CET 2026
+results/e4_job19/M_1w100_seed1: M_1w100 seed 1: 48 test clusters decomposed  [10 s; results/e4_job19_harness/decomp__e4_job19__M_1w100__seed1.json]
+== results/e4_job19/M_1w100_seed1: by term: run time 11 s
+== results/e4_job19/M_inf_seed0: T0: Fri Dec  4 01:33:43 AM CET 2026
+results/e4_job19/M_inf_seed0: M_inf seed 0: at 1000 A the pairs' interaction rms 1.48e-14 kcal/mol; the lone molecule's energy over 8 orientations spreads 4.20e-14  [11 s; results/e4_job19_harness/t0__e4_job19__M_inf__seed0.json]
+== results/e4_job19/M_inf_seed0: T0: run time 12 s
+== results/e4_job19/M_inf_seed0: by term: Fri Dec  4 01:33:55 AM CET 2026
+results/e4_job19/M_inf_seed0: M_inf seed 0: 48 test clusters decomposed  [10 s; results/e4_job19_harness/decomp__e4_job19__M_inf__seed0.json]
+== results/e4_job19/M_inf_seed0: by term: run time 10 s
+== results/e4_job19/M_inf_seed1: T0: Fri Dec  4 01:34:05 AM CET 2026
+results/e4_job19/M_inf_seed1: M_inf seed 1: at 1000 A the pairs' interaction rms 1.70e-14 kcal/mol; the lone molecule's energy over 8 orientations spreads 2.16e-13  [11 s; results/e4_job19_harness/t0__e4_job19__M_inf__seed1.json]
+== results/e4_job19/M_inf_seed1: T0: run time 12 s
+== results/e4_job19/M_inf_seed1: by term: Fri Dec  4 01:34:17 AM CET 2026
+results/e4_job19/M_inf_seed1: M_inf seed 1: 48 test clusters decomposed  [10 s; results/e4_job19_harness/decomp__e4_job19__M_inf__seed1.json]
+== results/e4_job19/M_inf_seed1: by term: run time 11 s
+Completed at Fri Dec  4 01:34:28 AM CET 2026
