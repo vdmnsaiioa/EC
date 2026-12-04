@@ -3396,3 +3396,22 @@ changes.
 - `read-diag` prints both; `run_e4_job19_diag.sbatch` (CPU, three runs, minutes each). Tests:
   `tests/test_job19_t0.py` (the split's limits: every source is all, none is alone; it adds up to `decompose`'s
   first-order response).
+
+## 4 Dec — job 20 pre-registered: the range-separated response (v0.0.51; `notes/e4-job20-preregistration.md`)
+
+- **Why:** job 19's over-binding that grows with size is E₀ failing to extrapolate its cancellation of the response's
+  near-field energy. In the training clusters E₀ cancels it to 100 %; at 32 molecules 98 % of the response comes from
+  neighbours within 6 Å, and the share cancelled falls to 82 %.
+- **v0.0.51:** `sseft.model.Rung.bf_near_on / bf_near_off`: the energy less the read-out's response to the near sources
+  alone, every molecule weighted whole over the taper as E₀'s field term weights it (`bandfields.fragment_weights`), the
+  mutual coupling tapered the same way (`model._near_response`, aux `E_bf_near`). No external field enters it, so the
+  dipoles and the polarisability are unchanged; it vanishes beyond the taper, so two clusters farther apart interact as
+  before. Rung `M_16C2pm_us_d20_rs` at 5–6 Å.
+- **Arms:** rs and rs_calibrated, job 19's two read-outs held (`job18.readout_from`, `e4_job18.held_matched`), seeds 0
+  and 1. `E4.matched` and the held read-out accept caches keyed before the new fields (`LATER_FIELDS`).
+- **Registered:** K20.0 T0; K20.1 the training fit ≤ 0.022; K20.2 the leftover over the dagger at 32 at most half the
+  held arm's; K20.3 rs's T8 at 32 at most half ours'; K20.4 rs's T8b (job 17's single clusters of 16) at most 0.6 ×
+  ours'; K20.5 T1 and T2 the held arm's to 10⁻⁶; K20.6 the better RS arm's T8 at 32 ≤ 0.15.
+- `scripts/e4_job20.py read`; `run_e4_job20_train.sbatch`, `run_e4_job20_read.sbatch`. Tests: `tests/test_job20.py`
+  (the near term's limits, the dipole and polarisability unchanged, two clusters 7 Å apart unchanged; the held read-out;
+  the readings on toy files).

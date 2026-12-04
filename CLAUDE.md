@@ -4,7 +4,22 @@ Compact JAX harness (package `sseft`) for the multiscale-EFT water model, with M
 `baselines/mace/`. Experiments are numbered jobs under E4. Vadic writes and pushes the code; you help him run, read and
 debug it.
 
-## Current work: E4 job 19 (status 3 Dec 2026)
+## Current work: E4 job 20 (status 4 Dec 2026)
+
+The range-separated response, registered 4 Dec before any training (`notes/e4-job20-preregistration.md`, v0.0.51).
+Job 19's size-dependent over-binding is E₀ failing to extrapolate its cancellation of the response's near-field energy.
+`Rung.bf_near_on / bf_near_off` takes the read-out's response to the near sources alone (5–6 Å, whole molecules) off the
+energy; the dipoles and the polarisability are unchanged by construction.
+
+- **Rung:** `M_16C2pm_us_d20_rs` (`scripts/e4_water.py`). **Arms:** rs (job 19's "ours" read-out held), rs_calibrated
+  (job 19's "calibrated" read-out held), seeds 0 and 1: `configs/e4_job20.yaml`, `e4_job20c.yaml`, with
+  `job18.readout_from` (`e4_job18.held_matched`: nothing is matched; it needs job 19's `matched_*.pkl` caches).
+- **Readings:** K20.0–K20.6 (`scripts/e4_job20.py read`, NumPy): T0; the training fit; the leftover over the dagger at
+  32; T8 at 32; T8b (job 17's single clusters of 8 and 16, never read before); T1 and T2 unchanged; the MACE family.
+- **Batch scripts:** `run_e4_job20_train.sbatch` (4 × 3090), then `run_e4_job20_read.sbatch` (CPU; into
+  `results/e4_job19_harness`).
+
+## E4 job 19 (read 4 Dec 2026; results on GitHub e1964be)
 
 The fair comparison: our model against the MACE family. The truth is ωB97M-V/def2-TZVPPD (PySCF), which has charge
 penetration, every multipole, non-linear polarisation and VV10 dispersion. None of these is exactly in our model's form.
@@ -20,7 +35,7 @@ penetration, every multipole, non-linear polarisation and VV10 dispersion. None 
 - **Arms:** ours (read-out on the far probes); ours calibrated on the 60 clusters' whole polarisability; the dagger;
   learned charges; E₀ (diagnostic); MACE; MACE-LES; MACE-LES with dipoles; both PolarMACEs; MACE-POLAR-1 M as released
   and fine-tuned for 60 epochs. Two seeds for ours, three for the learned arms.
-- **Next:** train the arms, then read.
+- **Read 4 Dec:** `results/e4_job19_results/`; the over-binding's diagnosis led to job 20.
 
 ### Entry points
 

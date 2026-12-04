@@ -51,14 +51,18 @@ def band_field_tensors(positions, q, pmask, l, order, rs=0.0, src_mask=None):
     return band_field_tensors_from(positions, positions, q, src, l, order, rs)
 
 
-def band_field_tensors_from(points, sources, q, src, l, order, rs=0.0):
+def band_field_tensors_from(points, sources, q, src, l, order, rs=0.0, weights=None):
     """the band field tensors at the points (N,3) of the charges q (S,) at the sources (S,3), source j acting on point
     i where src[i, j] (N,S): the atoms' fields of a source set that holds more than the atoms (a site model's virtual
-    sites)."""
+    sites).  weights (N,S), v0.0.51: every source's share at a point times weights[i, j], held while the tensors are
+    taken (the shares weighted, not the potential: the field of the weighted sources, as local_field_tensors; the
+    weights' own dependence on the positions enters the forces through them)."""
     def V(x, i):
         d = jnp.where(src[i][:, None], x[None, :] - sources, 1.0)        # excluded pairs get a finite dummy vector
         rr = jnp.sqrt(jnp.sum(d * d, axis=-1))                              # so that no derivative is taken at r = 0
         w = src[i].astype(x.dtype) * near_weight(rr, rs)
+        if weights is not None:
+            w = w * weights[i]
         return jnp.sum(w * q * kn.g_long(rr, l))
     def E(x, i):
         return -jax.grad(V)(x, i)
@@ -82,6 +86,19 @@ def taper(r, r_on, r_off):
     ends (C2), so that the forces of a term built on tapered shares are continuous with their first derivatives."""
     x = jnp.clip((r - r_on) / (r_off - r_on), 0.0, 1.0)
     return 1.0 - x ** 3 * (10.0 - 15.0 * x + 6.0 * x ** 2)
+
+
+def fragment_weights(points, sources, src, r_on, r_off, frag_src):
+    """(N,S), v0.0.51: every source's share at a point, its fragment's whole-molecule weight -- the product of the tapers
+    of the fragment's sources over (r_on, r_off), local_field_tensors' weights with frag_src (v0.0.15): 1 when every site
+    of the fragment lies within r_on of the point, 0 when any lies beyond r_off -- on the pairs of src (N,S), else 0."""
+    d = points[:, None, :] - sources[None, :, :]
+    d = jnp.where(src[..., None], d, 1.0)                         # excluded pairs: a finite dummy vector
+    r = jnp.sqrt(jnp.sum(d * d, axis=-1))
+    tw = taper(r, r_on, r_off)                                    # (N,S)
+    member = jnp.asarray(frag_src).astype(points.dtype) > 0.5     # (F,S)
+    tf = jnp.prod(jnp.where(member[None, :, :] & src[:, None, :], tw[:, None, :], 1.0), axis=-1)   # (N,F)
+    return src.astype(points.dtype) * (tf @ member.astype(points.dtype))
 
 
 def local_field_tensors(points, sources, q, src, l, r_on, r_off, frag_src=None, per_frag=False, self_taper=None):

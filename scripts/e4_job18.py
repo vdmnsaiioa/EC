@@ -372,6 +372,31 @@ def read_calibration(params, rung_open, block):
             "M_rel_rms": float(np.sqrt(np.mean((got[has_m, :3] - tgt[has_m, :3]) ** 2))) / m_rms if m_rms > 0 else None}
 
 
+def held_matched(held, cfg, cell, probes, scale, train, block=None):
+    """v0.0.51 (E4 job 20): the read-out scripts/e4_water.py's matched() wrote for another rung -- job18.readout_from
+    {rung, dir}: E4 job 19's M_16C2pm_us_d20 in results/e4_job19 (on the probes) or results/e4_job19c (then on the
+    calibration clusters) -- loaded and held, nothing matched: the arm changes the training and nothing else (as job 8's
+    held_from).  Checked against that rung as this config builds it (its key, with the rung fields added since at their
+    defaults: E4.rung_key), this config's probes and calibration block (the cache's name and tag) and the energy scale."""
+    import pickle
+    import e4_water as E4
+    ref = held["rung"]
+    _, ref_open = E4.rungs_for(ref, cfg, cell)
+    ref_open = E4.warm_started(ref, ref_open, train)
+    tag = "" if block is None else "_liq" + block["hash"]
+    path = os.path.join(held["dir"], f"matched_{ref}_{probes['hash']}{tag}.pkl")
+    if not os.path.exists(path):
+        raise SystemExit(f"readout_from: no read-out matched for {ref} with these probes and calibration in "
+                         f"{held['dir']} ({path})")
+    with open(path, "rb") as fh:
+        got = pickle.load(fh)
+    if got["rung"] not in (repr(ref_open) + tag, E4.rung_key(ref_open) + tag) or got["scale"] != scale:
+        raise SystemExit(f"readout_from: {path} was matched for another rung, settings or energy scale than {ref} here")
+    print(f"  read-out held from {ref} ({path}): objective "
+          + "; ".join(f"{b:.3e} -> {c:.3e}" for b, c in got["match"]["objective"]), flush=True)
+    return got["readout"], {**got["match"], "held_from": {"rung": ref, "path": path}}
+
+
 def load_config(path):
     """(scripts/e4_water.py's configuration with the file's sections over its defaults, the file's job18 section)."""
     import yaml
@@ -423,7 +448,10 @@ def run_train(a):
         if rung_open.band_fields >= 0:
             if j18.get("calibration"):
                 block = calibration_block(rung_open, C, j18["calibration"], K, om)
-            readout, match = E4.matched(name, rung_open, probes, scale, cfg, a.out_dir, liquid=block)
+            if j18.get("readout_from"):                                   # v0.0.51 (E4 job 20): another rung's, held
+                readout, match = held_matched(j18["readout_from"], cfg, cell, probes, scale, train, block)
+            else:
+                readout, match = E4.matched(name, rung_open, probes, scale, cfg, a.out_dir, liquid=block)
         for seed in seeds:
             t0 = time.time()
             stem = os.path.join(a.out_dir, f"{name}_seed{seed}")

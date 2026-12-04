@@ -896,7 +896,8 @@ T1_FROM = 9.0                                          # A: the registered gaps 
 MACE_T0 = "results/e4_job19_mace/t0/*.npz"             # baselines/mace/job19_read.py --t0
 T0_GAP = 1000.0                                        # A: K19.0a, job 17's pairs moved apart (job 17Q's construction)
 T0_SEP, T0_ROT = 1e-3, 1e-6                            # kcal/mol: K19.0a's band (pooled rms), K19.0b's (spread)
-TERMS19 = ("E_coul", "E_disp", "E_disp8", "E_A", "E_G", "E_bf", "E_field")     # sseft.model's terms, in its aux
+TERMS19 = ("E_coul", "E_disp", "E_disp8", "E_A", "E_G", "E_bf", "E_bf_near", "E_field")   # sseft.model's terms, in
+# its aux (v0.0.51: E_bf_near, the range-separated response's near part taken off, E4 job 20)
 KCAL = HARTREE_KCAL
 
 

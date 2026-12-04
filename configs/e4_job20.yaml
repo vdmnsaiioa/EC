@@ -1,0 +1,56 @@
+# E4, job 20 (notes/e4-job20-preregistration.md; v0.0.51): the range-separated response, job 19's "ours" read-out.
+# E4's model's rung with its energy less the read-out's response to the near sources alone (M_16C2pm_us_d20_rs:
+# sseft.model.Rung.bf_near_on / bf_near_off, 5-6 A, whole molecules, as E_0's field term reads them), trained as
+# job 19's arm (configs/e4_job19.yaml) with job 19's "ours" read-out held: job18.readout_from loads the read-out that
+# scripts/e4_water.py's matched() wrote in results/e4_job19 for M_16C2pm_us_d20; nothing is matched
+# (e4_job18.held_matched).  The arm changes the training and nothing else.
+#
+#   python scripts/e4_job18.py train --config configs/e4_job20.yaml --rungs M_16C2pm_us_d20_rs --seeds 0 \
+#       --out_dir results/e4_job20
+experiment:
+  type: e4
+
+data:
+  dir: data/e4
+  probes: data/e4/probes_wb97mv.npz # scripts/e4_job19.py assemble: the reference's far probes
+
+model:                              # E4's model's (configs/e4_job12.yaml); used open
+  r_cut_angstrom: 6.0
+  features: 32
+  band_edge_angstrom: 0.75
+  response_edge_angstrom: 0.75
+  mutual_edge_angstrom: 2.0         # the mutual response's dipole tensor smeared at 2.0 A (notes/e4-response-regulator.md)
+  analytic_envelope_angstrom: 4.0
+  rs_over_l1: 0.0
+  charge_neutrality: fragment
+  ewald_b_max: 4.0
+  solver: gmres
+  solver_tol: 1.0e-10
+  K: 8
+  omega0: 0.3
+
+rungs: [M_16C2pm_us_d20_rs]         # the range-separated response
+seeds: [0, 1]
+
+training:
+  adam: {steps: 3000, batch_size: 32, learning_rate: 3.0e-3, final_learning_rate_ratio: 0.01,
+         beta1: 0.9, beta2: 0.999, epsilon: 1.0e-8}
+  lbfgs: {steps: 500, chunk_size: 256, memory_size: 10, max_linesearch_steps: 20, max_minutes: 180}
+  loss:
+    energy_weight: 100.0            # E4's: the per-atom energy term against force_weight 1
+    force_weight: 1.0
+    forces: rigid                   # each molecule's net force and torque
+  readout:                          # E3-QP2's matching on the reference's probes, before training; held
+    orders: all
+    solve_iterations: 4
+    ridge: 1.0e-8
+    ridge_selection: groups
+    solve_chunk: 64
+
+job18:
+  clusters: data/e4/job19_clusters.npz   # scripts/e4_job19.py assemble
+  test_sizes: [6, 16, 32]           # those the reference labels (job 19's test sets); 64-256 are not read
+  calibration: null                 # the read-out on the probes alone (configs/e4_job19c.yaml: calibrated)
+  readout_from:                     # v0.0.51: job 19's "ours" read-out, held (e4_job18.held_matched)
+    rung: M_16C2pm_us_d20
+    dir: results/e4_job19

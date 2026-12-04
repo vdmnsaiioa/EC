@@ -187,6 +187,15 @@ STARTS.update(SPECIES_C)
 SCAN_FINE_C = (0.9, 0.95, 1.05, 1.2, 1.3)
 for _c in SCAN_FINE_C:
     E3.RUNGS.setdefault(scan_rung(_c), M.with_rung(E3.RUNGS["M_1p"], name=scan_rung(_c), q_scale=_c))
+# job 20 (v0.0.51; notes/e4-job20-preregistration.md): the range-separated response -- E4's model's rung with its energy
+# less the read-out's response to the near sources alone (Rung.bf_near_on / bf_near_off), the molecules E_0's field term
+# reads, with its weights (whole, tapered over the last 1 A inside r_c: e3_water.E0_FIELD_TAPER_WHOLE at r_c = 6 A).
+# The dipoles and the polarisability are the response's unchanged; E_0 carries the short-range induction
+NEAR_TAPER_ANGSTROM = (5.0, 6.0)
+RS_RUNG = "M_16C2pm_us_d20_rs"
+E3.RUNGS.setdefault(RS_RUNG, M.with_rung(E3.RUNGS["M_16C2pm_us_d20"], name=RS_RUNG,
+                                         bf_near_on=ang_to_bohr(NEAR_TAPER_ANGSTROM[0]),
+                                         bf_near_off=ang_to_bohr(NEAR_TAPER_ANGSTROM[1])))
 GROW_KEY = 20_000                                   # the new blocks' initialisation: PRNGKey(GROW_KEY + seed)
 GROW_TOL = 1e-8                                     # the grown start's objective against the source's, relative
 
@@ -352,6 +361,9 @@ def model_record(name, cfg, rung):
         rec["charge_start_e"] = {str(int(z)): float(q) for z, q in rung.q_ref_start}
     if rung.disp_l > 0:
         rec["dispersion_edge_angstrom"] = round(float(bohr_to_ang(rung.disp_l)), 12)   # v0.0.32, job 8
+    if rung.bf_near_off > 0:                                                           # v0.0.51, job 20
+        rec["near_response_removed_angstrom"] = [round(float(bohr_to_ang(x)), 12) for x in (rung.bf_near_on,
+                                                                                            rung.bf_near_off)]
     return rec
 
 
@@ -1284,7 +1296,7 @@ def matched(name, rung_open, probes, scale, cfg, out_dir, liquid=None, finite_k=
     if os.path.exists(path):
         with open(path, "rb") as fh:
             got = pickle.load(fh)
-        if got["rung"] == key and got["scale"] == scale:
+        if got["rung"] in (key, rung_key(rung_open) + tag) and got["scale"] == scale:    # v0.0.51: the later fields
             print(f"  read-out matched before ({path}): objective "
                   + "; ".join(f"{b:.3e} -> {c:.3e}" for b, c in got["match"]["objective"]), flush=True)
             return got["readout"], got["match"]
@@ -1315,7 +1327,8 @@ def matched(name, rung_open, probes, scale, cfg, out_dir, liquid=None, finite_k=
 
 # Rung fields added since a cache was written (v0.0.30-v0.0.32), at their defaults: a cache key from before them is the
 # same rung written without them (rung_key)
-LATER_FIELDS = (("q_unit", 1.0), ("alpha_ref0", 1.0), ("q_scale", 1.0), ("q_ref_start", ()), ("disp_l", 0.0))
+LATER_FIELDS = (("q_unit", 1.0), ("alpha_ref0", 1.0), ("q_scale", 1.0), ("q_ref_start", ()), ("disp_l", 0.0),
+                ("bf_near_on", 0.0), ("bf_near_off", 0.0))                  # v0.0.51 (job 20)
 
 
 def rung_key(rung):

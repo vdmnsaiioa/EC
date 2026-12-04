@@ -50,7 +50,14 @@ class Rung:
     bf_l_mutual: float = 0.0               # the mutual response's dipole tensor alone smeared at bf_l_mutual (bohr; 0: the
     # response's edge): the induced dipoles' coupling damped at contact on its own scale while the field they read stays
     # bare there, as MB-pol damps dipole-dipole (Thole a_DD 0.055) and hardly charge-dipole (a_CD 0.4) (v0.0.23)
-    readout: str = "pair"                  # band-field read-out: "pair" (Taylor class on the structure) or "node" (L <= 2)
+    bf_near_on: float = 0.0                # v0.0.51 (E4 job 20): the range-separated response.  With bf_near_off > 0 the
+    bf_near_off: float = 0.0               # energy is less the read-out's response to the near sources alone (bohr):
+    # every other molecule's sources weighted whole by the product of their tapers over (bf_near_on, bf_near_off), as E_0's
+    # field term weights them (bandfields.fragment_weights), the induced dipoles' coupling tapered over the same distances;
+    # no external field in it, so the dipoles and the polarisability (field derivatives) are the response's unchanged.  The
+    # short-range induction is left to E_0 (E4 job 19: E_0 cancelled the near response to 100 % in training and did not
+    # extrapolate the cancellation; notes/e4-job20-preregistration.md).  Open structures on a site model only
+    readout: str = "pair"                 # band-field read-out: "pair" (Taylor class on the structure) or "node" (L <= 2)
     bf_mutual: int = 0                     # the order-0 read-out's induced dipoles: 0 first order (-1/2 E.C.E, as before);
     # -1 self-consistent through their mutual fields (the band kernel's dipole tensor between fragments), all orders;
     # k >= 2 the series through k-th order in the polarisabilities (2: + the alpha^2 T term)
@@ -448,6 +455,10 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
         else:
             eps_bf = BF.response_energy(params["readout"], cfg, rung.band_fields, s, v, t, mask, Ef, gE, ggE, l_bf)
         E = E + jnp.sum(eps_bf); aux["E_bf"] = jnp.sum(eps_bf); aux["eps_bf"] = eps_bf; aux["Efield"] = Ef
+        if rung.bf_near_off > 0:
+            # v0.0.51 (E4 job 20): the range-separated response -- the energy less the response to the near sources alone
+            eps_near = _near_response(params, rung, cfg, b, pos, mask, sites, s_ro, unit, r, D, pmask, same_frag, l_bf)
+            E = E - jnp.sum(eps_near); aux["E_bf_near"] = -jnp.sum(eps_near); aux["eps_bf_near"] = eps_near
     if rung.e0_field:
         # E_0's view of the pinned sources: the other fragments' site-model charges within the taper, at every atom
         assert sites is not None and "frag_mask" in b, "the field term reads a site model's charges by fragment"
@@ -489,6 +500,33 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
     return E, aux
 
 
+def _near_response(params, rung: Rung, cfg, b, pos, mask, sites, s_ro, unit, r, D, pmask, same_frag, l_bf):
+    """v0.0.51 (E4 job 20): the read-out's response to the near sources alone, per atom (hartree) -- what the
+    range-separated response (Rung.bf_near_off) takes off the energy.  The same read-out (its local polarisabilities C
+    and its orders >= 1, from the same environment) on the band field of the other molecules' site-model charges, each
+    molecule's share weighted whole by bandfields.fragment_weights over (bf_near_on, bf_near_off); with a mutual response
+    the induced dipoles coupled through the dipole tensor tapered over the same distances (atom pairs), so that the term
+    is local: it vanishes between molecules farther apart than bf_near_off, and the interaction of two such clusters is
+    the response's whole.  No external field enters it."""
+    assert sites is not None and not rung.periodic and "frag_mask" in b, \
+        "the range-separated response is set up for open structures on a site model with fragments"
+    X_src, q_src, on_src, frag_src = sites
+    same_src = (b["frag_mask"].astype(pos.dtype).T @ frag_src.astype(pos.dtype)) > 0.5      # (N, N+V)
+    src_m = mask[:, None] & on_src[None, :] & ~same_src
+    w = BF.fragment_weights(pos, X_src, src_m, rung.bf_near_on, rung.bf_near_off, frag_src)
+    En, gEn, ggEn = BF.band_field_tensors_from(pos, X_src, q_src, src_m, l_bf, rung.band_fields, rung.bf_rs, weights=w)
+    if rung.bf_mutual == 0:
+        return BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pmask, mask, En, gEn, ggEn,
+                                       l_bf, E_ref=rung.bf_E_ref, e_scale=unit)
+    eps_hi, C = BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pmask, mask, En, gEn, ggEn,
+                                        l_bf, E_ref=rung.bf_E_ref, e_scale=unit, tensor=True)
+    l_mut = rung.bf_l_mutual if rung.bf_l_mutual > 0 else l_bf
+    Tmask = pmask if same_frag is None else (pmask & ~same_frag)
+    T = BF.band_dipole_tensor(pos, Tmask, l_mut) * BF.taper(r, rung.bf_near_on, rung.bf_near_off)[..., None, None]
+    _, mu = BF.mutual_response(C, T, En, rung.bf_mutual)
+    return eps_hi - 0.5 * jnp.sum(En * mu, axis=-1)
+
+
 def energy_forces_single(params, rung: Rung, b):
     def e_of_pos(pos):
         return energy_single(params, rung, {**b, "positions": pos})[0]
@@ -514,7 +552,7 @@ def with_rung(rung: Rung, **kw):
 # response (is_response_free); and a read-out from the species alone on pinned sources reads nothing the rest of the model
 # learns (response_constant), so that its energy and forces on a structure are constants of the rest's parameters.
 RESPONSE_FIELDS = ("band_fields", "bf_rs", "bf_fragments", "bf_E_ref", "bf_l", "bf_l_mutual", "readout", "bf_mutual",
-                   "bf_species", "bf_solver", "bf_tol", "bf_maxiter", "bf_restart")
+                   "bf_species", "bf_solver", "bf_tol", "bf_maxiter", "bf_restart", "bf_near_on", "bf_near_off")
 
 
 def response_constant(rung: Rung):
