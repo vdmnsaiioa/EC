@@ -48,10 +48,15 @@ def t8b_single(model, ref, n):
     return (float(np.sqrt(np.mean(e ** 2))), float(np.mean(e))) if len(e) else None
 
 
-def t8b_arms(a, T, roles):
+def t8b_arms(a, T, roles, tt=None):
     """{arm: {seed: {n: (rms, mean)}}}: job 17's single clusters (A and B of every pair, each once), the model's
-    interaction energy per molecule against the reference's.  Ours from the pairs' harness files, the MACE family from
-    baselines/mace/job19_read.py's files (eV)."""
+    interaction energy per molecule against the reference's.  Ours from the pairs' harness files (the interaction:
+    energy_single subtracts every molecule alone), the MACE family from baselines/mace/job19_read.py's files (eV), less
+    n times the model's own molecule alone (job 18's test clusters' test_E_alone over their sizes, in the same file), as
+    T8 takes it.  5 Dec: the first read used the files' E_A, E_B as they are -- MACE-POLAR-1's are total energies
+    (foundation references), so its T8b read ~48 000 kcal/mol per molecule; the trained MACE family's shift by their
+    molecule's energy alone.  A molecule's energy alone is the same in every cluster up to its rotation spread (K19.0b:
+    at most ~10^-2 kcal/mol for MACE-POLAR-1)."""
     sys.path.insert(0, HERE)
     import e4_job17 as J17
     ref = {n: np.concatenate([c["E_A"], c["E_B"]]) for n, c in T["clusters"].items()}
@@ -78,9 +83,13 @@ def t8b_arms(a, T, roles):
             m = re.match(r"^(.*)_job19_s(\d+)", tag)
             group, seed = (m.group(1), int(m.group(2))) if m else (tag, 0)
             r = {}
+            if tt is None or "test_E_alone" not in z.files or not np.array_equal(np.asarray(z["test_index"]),
+                                                                                np.asarray(tt["test_index"])):
+                continue                                                # no molecule alone to subtract: not read
+            e1 = float(np.mean(np.asarray(z["test_E_alone"], float) / np.asarray(tt["test_size"], float)))   # eV
             for n in ref:
                 if f"n{n}_E_A" in z.files and len(z[f"n{n}_E_A"]) == len(T["clusters"][n]["E_A"]):
-                    r[n] = t8b_single(np.concatenate([z[f"n{n}_E_A"], z[f"n{n}_E_B"]]) * kc, ref[n], n)
+                    r[n] = t8b_single((np.concatenate([z[f"n{n}_E_A"], z[f"n{n}_E_B"]]) - n * e1) * kc, ref[n], n)
             out.setdefault(group, {})[seed] = r
     return out
 
@@ -207,7 +216,7 @@ def run_read(a):
     finally:
         J19.OURS = old
     fit = training_fit(roles)
-    t8b = t8b_arms(a, T, roles)
+    t8b = t8b_arms(a, T, roles, tt)
     sizes = np.asarray(tt["test_size"])
     left = {k: leftover(arms.get(k, {}), arms.get("dagger", {}), sizes) for k in roles if k != "dagger"}
     K = verdicts(arms, fit, t8b, left, left)

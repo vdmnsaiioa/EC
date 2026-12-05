@@ -184,6 +184,12 @@ def test_read20(tmp_path, capsys):
              **{f"n{n}_E_B": (c_["E_B"] + 0.2 * n / kc) * ev for n, c_ in T["clusters"].items()},
              **{f"n{n}_E_AB": np.nan_to_num(c_["E_AB"]) * ev for n, c_ in T["clusters"].items()},
              test_index=idx, test_E=(np.asarray(tt["test_energy"]) + 0.105 * tsz / kc) * ev, test_E_alone=np.zeros(len(idx)))
+    e1 = -76.4 * ev                                                         # a foundation model: total energies
+    np.savez(md / "polar-1-m.npz", tag=np.array("polar-1-m"), kind=np.array("MACEPolar"),
+             **{f"n{n}_E_A": (c_["E_A"] + n * (-76.4 + 0.1 / kc)) * ev for n, c_ in T["clusters"].items()},
+             **{f"n{n}_E_B": (c_["E_B"] + n * (-76.4 + 0.1 / kc)) * ev for n, c_ in T["clusters"].items()},
+             **{f"n{n}_E_AB": np.nan_to_num(c_["E_AB"]) * ev for n, c_ in T["clusters"].items()},
+             test_index=idx, test_E=np.asarray(tt["test_energy"]) * ev + tsz * e1, test_E_alone=tsz * e1)
     old_ours, old_arms = J19.OURS, J.ARMS20
     J19.OURS = {k: roles[k] for k in ("ours", "calibrated", "dagger")}
     J.ARMS20 = {"rs": (*roles["rs"], "ours"), "rs_calibrated": (*roles["rs_calibrated"], "calibrated")}
@@ -196,6 +202,7 @@ def test_read20(tmp_path, capsys):
     t8b = out["t8b"]
     assert t8b["ours"]["0"]["16"][0] == pytest.approx(0.3) and t8b["ours"]["0"]["16"][1] == pytest.approx(-0.3)
     assert t8b["maceles"]["0"]["8"][1] == pytest.approx(0.2)
+    assert t8b["polar-1-m"]["0"]["16"][1] == pytest.approx(0.1)            # its molecules' total energies taken off
     assert out["leftover"]["rs"]["32"] == pytest.approx(-0.2) and out["leftover"]["ours"]["32"] == pytest.approx(-0.5)
     K = out["K"]
     assert all(K[k][0] == "holds" for k in ("K20.0", "K20.1", "K20.2", "K20.3", "K20.4", "K20.5", "K20.6")), K
