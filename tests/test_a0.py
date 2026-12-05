@@ -1,0 +1,237 @@
+"""Phase A's dry run A0 (scripts/e4_a0.py; notes/e4-a0-plan.md): the structures, VASP's inputs and outputs, PySCF's
+side in a minimal basis, and the cross-code reading.  No VASP here: its outputs are synthetic OUTCAR text."""
+import json
+import os
+import sys
+
+import numpy as np
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
+
+import e4_a0 as A                                         # noqa: E402
+
+MONO = np.array([[0.0, 0.0, 0.0], [0.7572, 0.0, 0.5865], [-0.7572, 0.0, 0.5865]])
+
+
+def _rot(rng):
+    q = rng.normal(size=4)
+    q /= np.linalg.norm(q)
+    a, b, c, d = q
+    return np.array([[a * a + b * b - c * c - d * d, 2 * (b * c - a * d), 2 * (b * d + a * c)],
+                     [2 * (b * c + a * d), a * a - b * b + c * c - d * d, 2 * (c * d - a * b)],
+                     [2 * (b * d - a * c), 2 * (c * d + a * b), a * a - b * b - c * c + d * d]])
+
+
+def _fake(tmp_path):
+    rng = np.random.default_rng(3)
+    turned = MONO @ _rot(rng).T + [1.0, 2.0, 3.0]
+    sites = np.array([[0, 0, 0], [2.9, 0, 0], [0, 2.9, 0], [2.9, 2.9, 0.3], [0, 0, 3.1], [3.2, 0, 2.9]])
+    six = np.concatenate([MONO @ _rot(rng).T + s for s in sites])
+    P = [turned, six]
+    off = np.concatenate([[0], np.cumsum([len(p) for p in P])])
+    c = str(tmp_path / "clusters.npz")
+    np.savez(c, train_positions=np.concatenate(P), train_offsets=off)
+    L = 6.2
+    grid = np.array([[i, j, k] for i in (0.5, 3.6) for j in (0.5, 3.6) for k in (0.5, 3.6)])
+    frames = np.stack([np.concatenate([MONO @ _rot(rng).T + g for g in grid]) for _ in range(2)])
+    b = str(tmp_path / "bulk.npz")
+    np.savez(b, positions=frames, cell=np.eye(3) * L)
+    return c, b, six
+
+
+def test_structures(tmp_path):
+    c, b, six = _fake(tmp_path)
+    S, src = A.build_structures(c, b, gap=10.0)
+    m = S["monomer"]["positions"]
+    assert np.allclose(A.internal(m), A.internal(MONO))
+    assert np.allclose(m[0], 0) and np.allclose(m[1, 1:2], 0) and np.allclose(m[2, 1], 0)    # the xz plane
+    bis = (m[1] + m[2]) / 2
+    assert np.allclose(bis[:2], 0) and bis[2] > 0 and m[1, 0] > 0
+    O = six[0::3]
+    i, j = src["dimer_molecules"]
+    assert np.isclose(np.linalg.norm(O[i] - O[j]), src["dimer_OO_A"])
+    D = np.linalg.norm(O[:, None] - O[None], axis=-1)
+    assert np.isclose(src["dimer_OO_A"], D[np.triu_indices(6, 1)].min())
+    assert len(S["cluster6"]["positions"]) == 18 and S["bulk64"]["cell"][0, 0] == 6.2
+    assert np.isclose(S["slab64"]["cell"][2, 2], 16.2)
+    assert np.allclose(S["slab64"]["positions"], S["bulk64"]["positions"] + [0, 0, 5.0])
+    A.save_structures(S, src, str(tmp_path / "s.npz"))
+    S2, src2 = A.load_structures(str(tmp_path / "s.npz"))
+    assert S2["monomer"]["cell"] is None and np.allclose(S2["slab64"]["cell"], S["slab64"]["cell"])
+    assert src2["dimer_molecules"] == [int(i), int(j)]
+    bad = np.load(c)
+    P = np.array(bad["train_positions"])
+    P[5] += 0.05                                                  # a molecule of the six-cluster bent
+    np.savez(c, train_positions=P, train_offsets=bad["train_offsets"])
+    with pytest.raises(ValueError):
+        A.build_structures(c, b)
+
+
+def _potcars(tmp_path):
+    for el, enmax in (("O", 400.0), ("H", 250.0)):
+        d = tmp_path / "pot" / el
+        d.mkdir(parents=True)
+        (d / "POTCAR").write_text(f"  PAW_PBE {el} 08Apr2002\n   TITEL  = PAW_PBE {el} 08Apr2002\n"
+                                  f"   ENMAX  =  {enmax}; ENMIN = 1.0 eV\n End of Dataset\n")
+    return str(tmp_path / "pot")
+
+
+def test_vasp_inputs(tmp_path):
+    c, b, _ = _fake(tmp_path)
+    S, _ = A.build_structures(c, b)
+    root = str(tmp_path / "vasp")
+    rec = A.write_vasp_inputs(S, _potcars(tmp_path), root)
+    assert rec["potcars"]["O"]["ENMAX"] == 400.0 and "PAW_PBE H" in rec["potcars"]["H"]["TITEL"]
+    a = open(os.path.join(root, "stage_a.list")).read().split("\n")
+    assert a[0] == "bulk_gga_e400 gam -" and "bulk_hyb_normal gam bulk_gga_e550" in a
+    assert "slab_f1 gam slab_f0" in open(os.path.join(root, "stage_b.list")).read()
+    assert "bulk_eps std -" in open(os.path.join(root, "stage_b.list")).read()
+    inc = open(os.path.join(root, "bulk_hyb_fast", "INCAR")).read()
+    for t in ("GGA = RE", "LHFCALC = .TRUE.", "AEXX = 0.25", "AGGAX = 0.75", "PRECFOCK = Fast", "ISTART = 1",
+              "NBANDS = 48", "ENCUT = 550"):
+        assert t in inc, t
+    g = open(os.path.join(root, "bulk_gga_e550", "INCAR")).read()
+    assert "LHFCALC" not in g and "LWAVE = .TRUE." in g and "NBANDS = 48" in g
+    assert "EFIELD = -0.0200" in open(os.path.join(root, "monomer_fm", "INCAR")).read()
+    assert "IDIPOL = 4" in open(os.path.join(root, "cluster6", "INCAR")).read()
+    assert "LCALCEPS = .TRUE." in open(os.path.join(root, "bulk_eps", "INCAR")).read()
+    pos = open(os.path.join(root, "dimer", "POSCAR")).read().split("\n")
+    assert pos[5].split() == ["O", "H"] and pos[6].split() == ["2", "4"]
+    xyz = np.array([[float(x) for x in l.split()] for l in pos[8:14]])
+    order = rec["calcs"]["dimer"]["order"]
+    back = np.zeros_like(xyz)
+    back[order] = xyz
+    assert np.allclose(A.internal(back[:3]), A.internal(MONO), atol=1e-8)
+    assert np.allclose(back.mean(0), 10.0, atol=3.0)                    # centred in the 20 A box
+    assert open(os.path.join(root, "dimer", "POTCAR")).read().index("PAW_PBE O") < \
+        open(os.path.join(root, "dimer", "POTCAR")).read().index("PAW_PBE H")
+    with pytest.raises(FileNotFoundError):
+        A.write_vasp_inputs(S, str(tmp_path), root)
+
+
+OUTCAR = """ running   24 mpi-ranks, with    1 threads/rank, on    1 nodes
+--------------------------------------- Iteration    1(   1)  ---------------------------------------
+      LOOP:  cpu time     10.0: real time     10.1
+      LOOP:  cpu time     10.0: real time     10.1
+ dipolmoment           0.100000      0.200000      0.300000 electrons x Angstroem
+ dipolmoment           0.010000     -0.020000      0.512345 electrons x Angstroem
+  free  energy   TOTEN  =       -10.00000000 eV
+  free  energy   TOTEN  =       -14.21000000 eV
+ POSITION                                       TOTAL-FORCE (eV/Angst)
+ -----------------------------------------------------------------------------------
+      0.00000      0.00000      0.00000         0.100000      0.000000      0.000000
+      3.00000      0.00000      0.00000         0.200000      0.000000      0.000000
+      0.75000      0.00000      0.58000         0.000000      0.300000      0.000000
+     -0.75000      0.00000      0.58000         0.000000      0.400000      0.000000
+      3.75000      0.00000      0.58000         0.000000      0.000000      0.500000
+      2.25000      0.00000      0.58000         0.000000      0.000000      0.600000
+ -----------------------------------------------------------------------------------
+    total drift:                                0.0 0.0 0.0
+ MACROSCOPIC STATIC DIELECTRIC TENSOR (including local field effects in DFT)
+ ------------------------------------------------------
+           1.780000     0.010000     0.000000
+           0.010000     1.790000     0.000000
+           0.000000     0.000000     1.800000
+ ------------------------------------------------------
+                  General timing and accounting informations for this job:
+                            Elapsed time (sec):     1234.567
+"""
+
+
+def test_parse_outcar(tmp_path):
+    p = tmp_path / "OUTCAR"
+    p.write_text(OUTCAR)
+    r = A.parse_outcar(str(p), A.vasp_order(6))
+    assert r["done"] and r["energy_eV"] == -14.21 and r["elapsed_s"] == 1234.567 and r["scf_steps"] == 2
+    assert r["cores"] == 24 and np.allclose(r["dipole_eA"], [0.01, -0.02, 0.512345])
+    F = r["forces_eV_A"]                                    # POSCAR order O O H H H H back to O H H O H H
+    assert np.allclose(F[:, 0], [0.1, 0, 0, 0.2, 0, 0]) and np.allclose(F[1:3, 1], [0.3, 0.4])
+    assert np.allclose(F[4:6, 2], [0.5, 0.6])
+    assert np.isclose(np.trace(r["eps_inf"]) / 3, 1.79)
+    q = tmp_path / "OUTCAR2"
+    q.write_text(OUTCAR.split(" MACROSCOPIC")[0])
+    r2 = A.parse_outcar(str(q))
+    assert not r2["done"] and r2["eps_inf"] is None and r2["elapsed_s"] is None
+
+
+def _V(dimer_e=-0.3, e750=-0.3001):
+    em = -14.0
+    return {"monomer": {"energy_eV": em, "dipole_eA": np.array([0, 0, 0.39]), "molecules": 1},
+            "dimer": {"energy_eV": 2 * em + 2 * dimer_e / A.EV_KCAL, "dipole_eA": None, "molecules": 2},
+            "cluster6": {"energy_eV": 6 * em + 6 * -7.0 / A.EV_KCAL, "dipole_eA": None, "molecules": 6},
+            "monomer_e750": {"energy_eV": -14.1, "dipole_eA": None}, "dimer_e750": {"energy_eV": -28.2 + 2 * e750 /
+                                                                                     A.EV_KCAL, "dipole_eA": None},
+            "monomer_fp": {"dipole_eA": np.array([0, 0, 0.39 + 0.002])},
+            "monomer_fm": {"dipole_eA": np.array([0, 0, 0.39 - 0.002])}}
+
+
+def _Q(dimer=-0.3, six=-7.0, mu=0.39, azz=1.44):
+    em = -76.4
+    return {b: {"monomer": {"energy_Eh": em, "dipole_au": [0, 0, mu / A.BOHR],
+                            "alpha_au": np.diag([1.0, 1.0, azz / A.BOHR ** 3]).tolist()},
+                "dimer": {"energy_Eh": 2 * em + 2 * dimer / A.HARTREE_KCAL,
+                          "cp_monomers_Eh": [em + 0.0001, em + 0.0001]},
+                "cluster6": {"energy_Eh": 6 * em + 6 * six / A.HARTREE_KCAL}} for b in A.BASES}
+
+
+def _flat(Q):
+    return {f"{b}/{k}": v for b, d in Q.items() for k, v in d.items()}
+
+
+def test_cross_code():
+    V = _V()
+    azz = A.COULOMB * 0.004 / (2 * A.FIELD_MONO)
+    Q = _Q(azz=azz)
+    Q[A.BASES[0]]["cluster6"]["energy_Eh"] += 6 * 0.05 / A.HARTREE_KCAL      # TZVPPD 0.05 off per molecule
+    out = A.cross_code(V, _flat(Q))
+    assert np.isclose(out["vasp"]["dimer_inter"], -0.3) and np.isclose(out["vasp"]["cluster6_inter"], -7.0)
+    assert np.isclose(out["vasp"]["alpha_zz_A3"], azz) and np.isclose(out["vasp"]["dipole_eA"], 0.39)
+    assert not out["verdict"][A.BASES[0]]["pass"] and out["verdict"][A.BASES[0]]["complete"]
+    assert out["verdict"][A.BASES[1]]["pass"]
+    assert out["decision"] == f"clusters in PySCF at {A.BASES[1]}"
+    assert out["vasp_cutoff"]["pass"]
+    Q[A.BASES[1]]["monomer"]["dipole_au"] = [0, 0, 0.40 / A.BOHR]                  # 2.6 % off
+    out = A.cross_code(V, _flat(Q))
+    assert out["decision"].startswith("clusters move to VASP")
+    assert not A.cross_code(_V(e750=-0.31), _flat(Q))["vasp_cutoff"]["pass"]
+    part = A.cross_code({}, {f"{A.BASES[0]}/monomer": Q[A.BASES[0]]["monomer"]})
+    assert "decision" not in part and not part["verdict"][A.BASES[0]]["complete"]
+
+
+def test_costs_and_slab():
+    V = {"bulk_hyb_normal": {"elapsed_s": 3600.0, "cores": 24, "volume_A3": 12.4 ** 3, "molecules": 64},
+         "bulk_gga_e550": {"elapsed_s": 360.0, "cores": 24}}
+    c = A.costs(V)
+    assert np.isclose(c["projection_hours"]["bulk"], 300) and np.isclose(c["projection_hours"]["eps"], 80)
+    assert np.isclose(c["projection_hours"]["slab"], 30 * (1 + A.SLAB_GAP / 12.4))
+    assert not c["projection_measured"]["slab"]
+    V["bulk_eps"] = {"elapsed_s": 3 * 7200.0}
+    assert np.isclose(A.costs(V)["projection_hours"]["field"], 20 * 2.0)
+    S = {"slab64": {"positions": np.array([[0, 0, 5.0], [0, 0, 5.5], [0, 0, 5.5], [0, 0, 17.0], [0, 0, 17.5],
+                                           [0, 0, 17.5]]), "cell": np.diag([12.4, 12.4, 27.4])}}
+    x = 0.4
+    dmu = x * 12.4 ** 2 * 12.0 * A.EPS0 * A.FIELD_SLAB
+    s = A.slab_response({"slab_f0": {"dipole_eA": np.zeros(3)}, "slab_f1": {"dipole_eA": np.array([0, 0, dmu])}}, S)
+    assert np.isclose(s["one_minus_inv_eps"], x) and np.isclose(s["eps_perp_eff"], 1 / 0.6)
+
+
+def test_pyscf_minimal(tmp_path):
+    pytest.importorskip("pyscf")
+    c, b, _ = _fake(tmp_path)
+    S, _ = A.build_structures(c, b)
+    a = A.pyscf_args(grid=1, conv_tol=1e-8, max_memory=2000)
+    out = str(tmp_path / "pyscf.json")
+    rec = A.run_pyscf(S, ("sto-3g",), {"monomer", "dimer"}, out, a)
+    assert set(rec) >= {"_meta", "sto-3g/monomer", "sto-3g/dimer"} and "sto-3g/cluster6" not in rec
+    m, d = rec["sto-3g/monomer"], rec["sto-3g/dimer"]
+    al = np.asarray(m["alpha_au"])
+    assert np.all(np.diag(al) > 0) and np.allclose(al, al.T, atol=0.05 * np.abs(al).max())
+    assert abs(m["dipole_au"][0]) < 1e-6 and abs(m["dipole_au"][1]) < 1e-6           # along the bisector
+    raw = (d["energy_Eh"] - 2 * m["energy_Eh"]) * A.HARTREE_KCAL
+    cp = (d["energy_Eh"] - sum(d["cp_monomers_Eh"])) * A.HARTREE_KCAL
+    assert cp > raw                                        # the counterpoise binds less: BSSE removed
+    again = A.run_pyscf(S, ("sto-3g",), {"monomer", "dimer"}, out, a)               # resumes: nothing recomputed
+    assert again["sto-3g/dimer"]["seconds"] == d["seconds"]
+    assert json.load(open(out))["_meta"]["xc"] == A.XC

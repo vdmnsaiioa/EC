@@ -4,7 +4,23 @@ Compact JAX harness (package `sseft`) for the multiscale-EFT water model, with M
 `baselines/mace/`. Experiments are numbered jobs under E4. Vadic writes and pushes the code; you help him run, read and
 debug it.
 
-## Current work: E4 job 20 (status 4 Dec 2026)
+## Current work: Phase A's dry run A0 (status 5 Dec 2026)
+
+Vadic's decisions of 5 Dec: the truth for Phase A is revPBE0-D3 for everything; the periodic code is VASP
+(`VASP/6.5.1-intel-2025b`, CPU only), standard PBE PAW set; clusters stay in PySCF. A0 (`notes/e4-a0-plan.md`, a dry
+run, not a test) fixes VASP's cutoff, measures revPBE0's cost on a 64-molecule cell, and checks that VASP and PySCF agree
+on the clusters' interaction, the monomer's dipole and α_zz within bands fixed before the runs.
+
+- **Entry point:** `scripts/e4_a0.py` — `structures`, `vasp-inputs --potcars DIR`, `pyscf`, `read`.
+- **Batch scripts:** `run_e4_a0_vasp.sbatch` (stage a; then `STAGE=b` for ε_∞ and the slab), `run_e4_a0_pyscf.sbatch`.
+- **D3** is added after, from one implementation for both codes; its damping is still to be fixed.
+- **Next in the code:** the range-separated near term in periodic cells (it is open-boundary only now) and slabs under
+  a field with the dipole correction (v0.0.52).
+
+## E4 job 20 (read 5 Dec 2026; results on GitHub 2d8c147)
+
+All seven readings hold: the range-separated response is the model's form from here; rs_calibrated is the candidate
+for Phase B (Vadic's decision).
 
 The range-separated response, registered 4 Dec before any training (`notes/e4-job20-preregistration.md`, v0.0.51).
 Job 19's size-dependent over-binding is E₀ failing to extrapolate its cancellation of the response's near-field energy.
