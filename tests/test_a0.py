@@ -70,7 +70,7 @@ def test_structures(tmp_path):
 
 
 def _potcars(tmp_path):
-    for el, enmax in (("O", 400.0), ("H", 250.0)):
+    for el, enmax in (("O", 400.0), ("H", 250.0), ("O_h", 765.0), ("H_h", 700.0)):
         d = tmp_path / "pot" / el
         d.mkdir(parents=True)
         (d / "POTCAR").write_text(f"  PAW_PBE {el} 08Apr2002\n   TITEL  = PAW_PBE {el} 08Apr2002\n"
@@ -235,3 +235,62 @@ def test_pyscf_minimal(tmp_path):
     again = A.run_pyscf(S, ("sto-3g",), {"monomer", "dimer"}, out, a)               # resumes: nothing recomputed
     assert again["sto-3g/dimer"]["seconds"] == d["seconds"]
     assert json.load(open(out))["_meta"]["xc"] == A.XC
+
+
+REGISTERED = ["bulk_gga_e400", "bulk_gga_e550", "bulk_gga_e700", "bulk_gga_e850", "bulk_hyb_normal", "bulk_hyb_fast",
+              "monomer", "monomer_e750", "dimer", "dimer_e750", "cluster6", "monomer_fp", "monomer_fm", "bulk_eps",
+              "slab_f0", "slab_f1"]
+
+
+def test_variants(tmp_path):
+    """section 5's exploratory inputs: their own root, the hard sets or a bigger box; the registered set unchanged."""
+    c, b, _ = _fake(tmp_path)
+    S, _ = A.build_structures(c, b)
+    assert [x[1] for x in A.calcs(S)] == REGISTERED
+    pot = _potcars(tmp_path)
+    h = A.write_vasp_inputs(S, pot, str(tmp_path / "vasp_hard"), "hard")
+    assert list(h["calcs"]) == ["monomer", "monomer_e1300", "dimer", "dimer_e1300", "cluster6", "monomer_fp",
+                                "monomer_fm"]
+    assert h["potcars"]["O"]["ENMAX"] == 765.0 and "H_h" in h["potcars"]["H"]["TITEL"] and h["variant"] == "hard"
+    assert "ENCUT = 1000" in open(tmp_path / "vasp_hard" / "cluster6" / "INCAR").read()
+    assert "ENCUT = 1300" in open(tmp_path / "vasp_hard" / "dimer_e1300" / "INCAR").read()
+    assert open(tmp_path / "vasp_hard" / "stage_b.list").read().strip() == ""
+    bx = A.write_vasp_inputs(S, pot, str(tmp_path / "vasp_box25"), "box25")
+    assert list(bx["calcs"]) == ["monomer", "dimer", "cluster6"] and bx["potcars"]["O"]["ENMAX"] == 400.0
+    cell = open(tmp_path / "vasp_box25" / "dimer" / "POSCAR").read().split("\n")[2].split()
+    assert float(cell[0]) == 25.0 and "ENCUT = 550" in open(tmp_path / "vasp_box25" / "dimer" / "INCAR").read()
+
+
+def _outcar(E, dip=(0.0, 0.0, 0.39), n=3):
+    F = "\n".join("      0.0 0.0 0.0  0.0 0.0 0.0" for _ in range(n))
+    return (f" running   12 mpi-ranks\n      LOOP:  x\n dipolmoment  {dip[0]} {dip[1]} {dip[2]} electrons x Angstroem\n"
+            f"  free  energy   TOTEN  =  {E} eV\n POSITION                                       TOTAL-FORCE (eV/Angst)\n"
+            f" ------------------------------------------\n{F}\n ------------------------------------------\n"
+            f" General timing and accounting\n Elapsed time (sec):  360.0\n")
+
+
+def test_read_exploratory(tmp_path, capsys):
+    """the variant is read beside the registered verdict, against the same PySCF numbers; its decision is only what
+    would follow if its settings were adopted."""
+    from types import SimpleNamespace
+    c, b, _ = _fake(tmp_path)
+    S, _ = A.build_structures(c, b)
+    out = tmp_path / "a0"
+    root = out / "vasp_hard"
+    A.write_vasp_inputs(S, _potcars(tmp_path), str(root), "hard")
+    azz = A.COULOMB * 0.004 / (2 * A.FIELD_MONO)
+    Q = _flat(_Q(azz=azz))
+    (out / "pyscf.json").write_text(json.dumps(Q))
+    em = -14.0
+    vals = {"monomer": (em, 3), "monomer_e1300": (em - 0.1, 3), "dimer": (2 * em - 0.6 / A.EV_KCAL, 6),
+            "dimer_e1300": (2 * em - 0.2 - 0.6 / A.EV_KCAL, 6), "cluster6": (6 * em - 42.0 / A.EV_KCAL, 18)}
+    for name, (E, n) in vals.items():
+        (root / name / "OUTCAR").write_text(_outcar(E, n=n))
+    (root / "monomer_fp" / "OUTCAR").write_text(_outcar(em, (0, 0, 0.392)))
+    (root / "monomer_fm" / "OUTCAR").write_text(_outcar(em, (0, 0, 0.388)))
+    rep = A.run_read(SimpleNamespace(out=str(out)))
+    x = rep["exploratory"]["hard"]
+    assert x["settings"]["encut"] == 1000 and "decision" not in x and "decision" not in rep["cross_code"]
+    assert x["if_adopted"] == f"clusters in PySCF at {A.BASES[0]}" and x["vasp_cutoff"]["pass"]
+    assert np.isclose(x["vasp"]["dimer_inter"], -0.3) and np.isclose(x["hours"]["cluster6"], 0.1)
+    assert "if these settings were adopted" in capsys.readouterr().out

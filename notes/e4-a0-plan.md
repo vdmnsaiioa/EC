@@ -56,3 +56,41 @@ implementation for both codes. Its damping (zero or Becke–Johnson, revPBE0's p
 - `run_e4_a0_pyscf.sbatch`: one xeon24el9 node, 32 GB, 2 h (here, revPBE0 on the monomer took 1.6 s in def2-TZVPPD and
   3.7 s in def2-QZVPPD on two cores; cluster6 has 444 and 792 functions).
 - Then `python scripts/e4_a0.py read` on the login node.
+
+## 5. Stage a read, and an exploratory check after the verdict (5 Dec)
+
+**Read** (ba019a5, `results/e4_a0/SUMMARY.md`): outside the bands in both bases, so by §3 the clusters move to VASP.
+VASP's own cutoff check holds (0.0037 kcal/mol per molecule).
+
+| | VASP, 550 eV | PySCF def2-TZVPPD | PySCF def2-QZVPPD |
+|---|---|---|---|
+| the dimer's interaction per molecule (kcal/mol) | −0.115 | −0.070 | −0.071 |
+| cluster6's interaction per molecule (kcal/mol) | −1.873 | −1.807 | −1.797 |
+| the monomer's dipole (e Å) | 0.3894 | 0.3849 | 0.3843 |
+| the monomer's α_zz (Å³) | 1.444 | 1.414 | 1.425 |
+
+**Why look again before acting on it** (not a registered reading):
+
+- **Each code is converged in its own basis; they differ from each other.** PySCF's def2-TZVPPD → def2-QZVPPD moves the
+  interactions by at most 0.010 kcal/mol per molecule and the dipole by 0.15 %. VASP's 550 → 750 eV moves the dimer by
+  0.004 and the dipole by 0.05 %. VASP's dipole is 1.3 % larger, and it binds more.
+- **The standard PAW sets overlap inside the O–H bond.** Their radii (O 1.52, H 1.10 bohr: 1.39 Å together) overlap by
+  0.43 Å inside the 0.96 Å bond. The hard sets (O_h 1.1, H_h 0.8 bohr: 1.01 Å) barely overlap. A larger dipole and
+  stronger binding fit an error in the standard sets' densities.
+- **The registered branch is costly where Phase A needs the clusters most.** In VASP a cluster costs about 18 times
+  PySCF's (cluster6: 643 s on 12 ranks, against 36 s density fitted on 12 threads), and T1's pairs at 9–30 Å and the
+  far probes need boxes of 50 Å or more with a hybrid.
+
+**The check** (`e4_a0.py vasp-inputs --variant hard | box25`; `run_e4_a0_paw.sbatch`; read beside by `e4_a0.py read`):
+VASP's side again, (a) with O_h and H_h at 1000 eV (monomer and dimer also at 1300 eV; the monomer under ±0.02 V/Å);
+(b) with the standard sets in a 25 Å box (monomer, dimer, cluster6). The same bands, against the same PySCF numbers.
+
+**What follows, fixed before the check:**
+
+- **(a) inside every band against a basis:** proposed to Vadic, VASP with the hard sets for the periodic labels and the
+  clusters in PySCF at that basis. It changes VASP's setting after A0's verdict and is recorded as that; §3's bands and
+  its verdict on the standard sets stand as read. The cells' cutoff scan and cost are then redone with the hard sets.
+- **(a) outside:** the registered branch holds. The clusters move to VASP, and T1's far pairs and the far probes need
+  another route (Vadic's decision).
+- **(b) moves any VASP number by more than half its band:** the box is part of the gap; the kept sets are checked again
+  in a larger box before anything is decided.

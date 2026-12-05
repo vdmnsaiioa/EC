@@ -62,6 +62,12 @@ BANDS = {"inter_per_mol_kcal": 0.02,  # the dimer's and cluster6's interaction p
          "alpha_zz_rel": 0.02,        # the monomer's polarisability along its bisector
          "vasp_cutoff_kcal": 0.005}   # VASP's own: the dimer's interaction per molecule at ENCUT against ENCUT_CHECK
 
+# notes/e4-a0-plan.md section 5, exploratory, after stage a's verdict (5 Dec): VASP's side of the cross-code check again,
+# with the hard PAW sets (O_h, H_h: radii 1.1 and 0.8 bohr against the standard sets' 1.52 and 1.1, whose spheres
+# overlap by 0.43 A inside the 0.96 A O-H bond) and with the standard sets in a 25 A box; the same bands, the same PySCF
+VARIANTS = {"hard": {"suffix": "_h", "encut": 1000, "check": 1300, "box": BOX, "field": True},
+            "box25": {"suffix": "", "encut": ENCUT, "check": None, "box": 25.0, "field": False}}
+
 
 # ---------------------------------------------------------------------------------------------------- structures
 def unragged(a, off):
@@ -166,11 +172,11 @@ def poscar(name, positions, cell):
     return "\n".join(lines) + "\n"
 
 
-def potcar(potcars):
-    """O then H, concatenated from potcars/{O,H}/POTCAR; returns (text, their TITEL and ENMAX lines)."""
+def potcar(potcars, suffix=""):
+    """O then H, concatenated from potcars/{O,H}<suffix>/POTCAR; returns (text, their TITEL and ENMAX lines)."""
     parts, info = [], {}
     for el in ("O", "H"):
-        path = os.path.join(potcars, el, "POTCAR")
+        path = os.path.join(potcars, el + suffix, "POTCAR")
         if not os.path.exists(path):
             raise FileNotFoundError(f"{path}: give --potcars the PBE PAW set's directory (a sub-directory per "
                                     "element)")
@@ -213,19 +219,7 @@ def calcs(S):
         c = f"bulk_hyb_{pf.lower()}"
         out.append(("a", c, "bulk64", bulk, cell, incar(c, True, ENCUT, n, extra={"PRECFOCK": pf, "ISTART": 1}),
                     "gam", f"bulk_gga_e{ENCUT}"))
-    mid = {"LDIPOL": ".TRUE.", "IDIPOL": 4, "DIPOL": "0.5 0.5 0.5"}
-    for name in ("monomer", "dimer", "cluster6"):                    # the cross-code check, in a box
-        p, c = boxed(S[name]["positions"])
-        m = len(p) // 3
-        out.append(("a", name, name, p, c, incar(name, True, ENCUT, m, 1e-7, mid), "gam", None))
-        if name in ("monomer", "dimer"):
-            out.append(("a", f"{name}_e{ENCUT_CHECK}", name, p, c,
-                        incar(f"{name}_e{ENCUT_CHECK}", True, ENCUT_CHECK, m, 1e-7, mid), "gam", None))
-    p, c = boxed(S["monomer"]["positions"])
-    for sgn, tag in ((1, "p"), (-1, "m")):                           # the monomer's alpha_zz by finite field
-        f = {"LDIPOL": ".TRUE.", "IDIPOL": 3, "DIPOL": "0.5 0.5 0.5", "EFIELD": f"{sgn * FIELD_MONO:.4f}"}
-        out.append(("a", f"monomer_f{tag}", "monomer", p, c, incar(f"monomer_f{tag}", True, ENCUT, 1, 1e-7, f), "gam",
-                    None))
+    out += cluster_calcs(S)                                          # the cross-code check, in a box
     # stage b, sized from stage a: epsilon_inf (complex wavefunctions under the field: vasp_std at Gamma), the slab
     out.append(("b", "bulk_eps", "bulk64", bulk, cell, incar("bulk_eps", True, ENCUT, n, extra={"LCALCEPS": ".TRUE."}),
                 "std", None))
@@ -241,11 +235,35 @@ def calcs(S):
     return out
 
 
-def write_vasp_inputs(S, potcars, root=os.path.join(OUT, "vasp")):
-    text, info = potcar(potcars)
+def cluster_calcs(S, encut=ENCUT, check=ENCUT_CHECK, box=BOX, field=True):
+    """the cross-code calculations in a cubic box: the monomer, the dimer and cluster6 at `encut`; the monomer and the
+    dimer again at `check` (if given); the monomer under +-FIELD_MONO (alpha_zz) if `field`."""
+    out = []
+    mid = {"LDIPOL": ".TRUE.", "IDIPOL": 4, "DIPOL": "0.5 0.5 0.5"}
+    for name in ("monomer", "dimer", "cluster6"):
+        p, c = boxed(S[name]["positions"], box)
+        m = len(p) // 3
+        out.append(("a", name, name, p, c, incar(name, True, encut, m, 1e-7, mid), "gam", None))
+        if check and name in ("monomer", "dimer"):
+            out.append(("a", f"{name}_e{check}", name, p, c, incar(f"{name}_e{check}", True, check, m, 1e-7, mid),
+                        "gam", None))
+    if field:
+        p, c = boxed(S["monomer"]["positions"], box)
+        for sgn, tag in ((1, "p"), (-1, "m")):
+            f = {"LDIPOL": ".TRUE.", "IDIPOL": 3, "DIPOL": "0.5 0.5 0.5", "EFIELD": f"{sgn * FIELD_MONO:.4f}"}
+            out.append(("a", f"monomer_f{tag}", "monomer", p, c, incar(f"monomer_f{tag}", True, encut, 1, 1e-7, f),
+                        "gam", None))
+    return out
+
+
+def write_vasp_inputs(S, potcars, root=os.path.join(OUT, "vasp"), variant=None):
+    """A0's inputs; with `variant` (VARIANTS) the exploratory cross-code calculations alone, in their own root."""
+    v = VARIANTS[variant] if variant else None
+    text, info = potcar(potcars, v["suffix"] if v else "")
     lists = {"a": [], "b": []}
-    record = {"potcars": info, "calcs": {}}
-    for stage, c, sname, p, cell, inc, exe, seed in calcs(S):
+    record = {"potcars": info, "calcs": {}, "variant": variant, "settings": v}
+    items = cluster_calcs(S, v["encut"], v["check"], v["box"], v["field"]) if v else calcs(S)
+    for stage, c, sname, p, cell, inc, exe, seed in items:
         d = os.path.join(root, c)
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "POSCAR"), "w") as fh:
@@ -386,7 +404,7 @@ def interaction_per_mol(E_cluster, E_mono, n, unit):
     return (E_cluster - n * E_mono) * unit / n
 
 
-def cross_code(V, Q, bases=BASES):
+def cross_code(V, Q, bases=BASES, check=ENCUT_CHECK):
     """VASP against PySCF: the dimer's and cluster6's interaction per molecule (kcal/mol), the monomer's dipole (e A)
     and alpha_zz (A^3); each basis PASS if every number is inside BANDS.  None where a run is missing."""
     out = {"vasp": {}, "pyscf": {}, "verdict": {}}
@@ -397,8 +415,8 @@ def cross_code(V, Q, bases=BASES):
                 out["vasp"][f"{c}_inter"] = interaction_per_mol(V[c]["energy_eV"], Em, n, EV_KCAL)
         if V["monomer"]["dipole_eA"] is not None:
             out["vasp"]["dipole_eA"] = float(np.linalg.norm(V["monomer"]["dipole_eA"]))
-    e2 = f"_e{ENCUT_CHECK}"
-    if all(k in V and V[k]["energy_eV"] is not None for k in ("monomer" + e2, "dimer" + e2)):
+    e2 = f"_e{check}" if check else None
+    if e2 and all(k in V and V[k]["energy_eV"] is not None for k in ("monomer" + e2, "dimer" + e2)):
         out["vasp"]["dimer_inter" + e2] = interaction_per_mol(V["dimer" + e2]["energy_eV"],
                                                               V["monomer" + e2]["energy_eV"], 2, EV_KCAL)
     if all(k in V and V[k]["dipole_eA"] is not None for k in ("monomer_fp", "monomer_fm")):
@@ -431,7 +449,7 @@ def cross_code(V, Q, bases=BASES):
         complete = len(checks) == 4
         out["verdict"][b] = {"checks": checks, "complete": complete,
                              "pass": bool(complete and all(checks.values()))}
-    if "dimer_inter" in out["vasp"] and "dimer_inter" + e2 in out["vasp"]:
+    if e2 and "dimer_inter" in out["vasp"] and "dimer_inter" + e2 in out["vasp"]:
         d = abs(out["vasp"]["dimer_inter"] - out["vasp"]["dimer_inter" + e2])
         out["vasp_cutoff"] = {"diff_kcal_per_mol": d, "pass": bool(d <= BANDS["vasp_cutoff_kcal"])}
     passing = [b for b in bases if out["verdict"].get(b, {}).get("pass")]
@@ -519,6 +537,16 @@ def run_read(a):
         g, hh = V["bulk_gga_e%d" % ENCUT], V["bulk_hyb_normal"]
         if g["elapsed_s"] and hh["elapsed_s"]:
             rep["hybrid_over_gga_time"] = hh["elapsed_s"] / g["elapsed_s"]
+    rep["exploratory"] = {}
+    for name, v in VARIANTS.items():                                 # section 5: after the verdict, not registered
+        root = os.path.join(a.out, f"vasp_{name}")
+        if os.path.exists(os.path.join(root, "inputs.json")):
+            Vv = read_vasp(root)
+            cc = cross_code(Vv, Q, check=v["check"])
+            if "decision" in cc:
+                cc["if_adopted"] = cc.pop("decision")
+            cc["hours"] = {c: r["elapsed_s"] / 3600 for c, r in Vv.items() if r.get("elapsed_s")}
+            rep["exploratory"][name] = {"settings": v, **cc}
     missing = sorted(set(json.load(open(os.path.join(a.out, "vasp", "inputs.json")))["calcs"]) - set(V)) if V else []
     rep["vasp_missing"] = missing
     rep["vasp_unfinished"] = sorted(c for c, r in V.items() if not r["done"])
@@ -569,6 +597,22 @@ def print_report(rep):
                if s.get("eps_perp_eff") else ""))
     if "eps_inf" in rep:
         print(f"   epsilon_inf of the cell: {rep['eps_inf']['mean_diag']:.4f} (diagonal mean)")
+    for name, x in rep.get("exploratory", {}).items():
+        st = x["settings"]
+        print(f"exploratory, after the verdict (notes/e4-a0-plan.md section 5): VASP {name}, {st['encut']} eV, "
+              f"a {st['box']:g} A box, POTCARs O{st['suffix']} H{st['suffix']}")
+        print("   VASP: " + ", ".join(f"{k} {v:+.4f}" for k, v in x["vasp"].items()))
+        for b, v in x["verdict"].items():
+            state = "inside every band" if v["pass"] else ("outside" if v["complete"] else "incomplete")
+            print(f"   against PySCF {b}: {state} (" + ", ".join(
+                f"{k} {'ok' if ok else 'out'}" for k, ok in v["checks"].items()) + ")")
+        if "vasp_cutoff" in x:
+            print(f"   VASP's own cutoff ({st['encut']} against {st['check']} eV): "
+                  f"{x['vasp_cutoff']['diff_kcal_per_mol']:.4f} kcal/mol per molecule "
+                  f"[{'inside' if x['vasp_cutoff']['pass'] else 'outside'}]")
+        if "if_adopted" in x:
+            print(f"   if these settings were adopted: {x['if_adopted']}")
+        print("   hours: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(x["hours"].items())))
     if rep["vasp_missing"] or rep["vasp_unfinished"]:
         print(f"   not run yet: {', '.join(rep['vasp_missing']) or '-'}; unfinished: "
               f"{', '.join(rep['vasp_unfinished']) or '-'}")
@@ -594,6 +638,8 @@ def main():
     v = sub.add_parser("vasp-inputs")
     v.add_argument("--potcars", default=None, help="the PBE PAW set's directory (O/POTCAR, H/POTCAR inside)")
     v.add_argument("--out", default=OUT)
+    v.add_argument("--variant", choices=sorted(VARIANTS), default=None,
+                   help="section 5's exploratory cross-code calculations (results/e4_a0/vasp_<variant>/)")
     q = sub.add_parser("pyscf")
     q.add_argument("--only", default=None, help="comma-separated: monomer, dimer, cluster6, cluster6_df")
     q.add_argument("--bases", default=",".join(BASES))
@@ -614,10 +660,13 @@ def main():
         if not pot:
             sys.exit("no POTCARs found: give --potcars <the PBE PAW set's directory>")
         S, _ = load_structures(os.path.join(a.out, "structures.npz"))
-        rec = write_vasp_inputs(S, pot, os.path.join(a.out, "vasp"))
+        root = os.path.join(a.out, f"vasp_{a.variant}" if a.variant else "vasp")
+        rec = write_vasp_inputs(S, pot, root, a.variant)
         print("POTCARs: " + "; ".join(f"{k} {v['TITEL']} (ENMAX {v['ENMAX']})" for k, v in rec["potcars"].items()))
         for st in ("a", "b"):
-            print(f"stage {st}: " + ", ".join(c for c, i in rec["calcs"].items() if i["stage"] == st))
+            names = [c for c, i in rec["calcs"].items() if i["stage"] == st]
+            if names:
+                print(f"stage {st} ({root}): " + ", ".join(names))
     elif a.cmd == "pyscf":
         S, _ = load_structures(os.path.join(a.out, "structures.npz"))
         only = set(a.only.split(",")) if a.only else None

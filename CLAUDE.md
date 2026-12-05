@@ -13,6 +13,12 @@ on the clusters' interaction, the monomer's dipole and α_zz within bands fixed 
 
 - **Entry point:** `scripts/e4_a0.py` — `structures`, `vasp-inputs --potcars DIR`, `pyscf`, `read`.
 - **Batch scripts:** `run_e4_a0_vasp.sbatch` (stage a; then `STAGE=b` for ε_∞ and the slab), `run_e4_a0_pyscf.sbatch`.
+  On Niflheim VASP needs `module use /home/modules/energy/modules/all` first, `mpiexec ... < /dev/null` inside a
+  `while read` loop, and PySCF is in the `qm` env.
+- **Stage a read 5 Dec** (`results/e4_a0/SUMMARY.md`, ba019a5): outside the bands in both bases, so by the registered
+  rule the clusters move to VASP. Before acting on it, an exploratory check (`notes/e4-a0-plan.md` §5, its branches
+  fixed before it runs): VASP again with the hard PAW sets O_h/H_h at 1000 eV, and with the standard sets in a 25 Å box
+  (`vasp-inputs --variant hard | box25`, `run_e4_a0_paw.sbatch`; `read` prints them beside the verdict).
 - **D3** is added after, from one implementation for both codes; its damping is still to be fixed.
 - **Next in the code:** the range-separated near term in periodic cells (it is open-boundary only now) and slabs under
   a field with the dipole correction (v0.0.52).
