@@ -1,0 +1,36 @@
+
+diag__e4_job19__M_16C2pm_us_d20__seed0.json: M_16C2pm_us_d20 seed 0
+  (1) the training clusters' response per molecule, mean (sd) [most negative]: 2: -0.360 (0.410) [-1.865], 3: -0.542 (0.606) [-2.303], 4: -0.644 (0.646) [-2.339], 5: -0.689 (0.655) [-2.433], 6: -0.713 (0.673) [-2.612]
+      the share of the response cancelled by E_0's extra short range over the dagger's: 2: 1.012, 3: 1.001, 4: 0.998, 5: 1.000, 6: 0.997
+  (2) the test clusters, first-order response per molecule (the interaction: less each alone):
+       6: all -1.317 (sd 1.428); within 6 A -1.317, beyond -0.001; within 12 A -1.317, beyond +0.000
+      16: all -2.193 (sd 1.721); within 6 A -2.191, beyond -0.002; within 12 A -2.193, beyond +0.000
+      32: all -2.989 (sd 2.067); within 6 A -2.939, beyond -0.050; within 12 A -2.989, beyond +0.000
+      by coordination (every test molecule): 0: -0.170 (11), 1: -0.966 (141), 2: -1.823 (263), 3: -2.851 (227), 4: -3.963 (135), 5: -4.658 (65), 6: -5.444 (17), 7: -4.550 (5)
+
+diag__e4_job19c__M_16C2pm_us_d20__seed0.json: M_16C2pm_us_d20 seed 0
+  (1) the training clusters' response per molecule, mean (sd) [most negative]: 2: -0.337 (0.385) [-1.751], 3: -0.526 (0.583) [-2.067], 4: -0.645 (0.646) [-2.386], 5: -0.701 (0.669) [-2.377], 6: -0.725 (0.687) [-2.587]
+      the share of the response cancelled by E_0's extra short range over the dagger's: 2: 1.007, 3: 0.998, 4: 0.997, 5: 0.998, 6: 1.000
+  (2) the test clusters, first-order response per molecule (the interaction: less each alone):
+       6: all -1.338 (sd 1.489); within 6 A -1.337, beyond -0.001; within 12 A -1.338, beyond +0.000
+      16: all -2.125 (sd 1.654); within 6 A -2.123, beyond -0.002; within 12 A -2.125, beyond +0.000
+      32: all -2.799 (sd 1.924); within 6 A -2.755, beyond -0.044; within 12 A -2.799, beyond +0.000
+      by coordination (every test molecule): 0: -0.169 (11), 1: -0.900 (141), 2: -1.707 (263), 3: -2.670 (227), 4: -3.797 (135), 5: -4.560 (65), 6: -5.326 (17), 7: -4.372 (5)
+
+diag__e4_job20__M_16C2pm_us_d20_rs__seed0.json: M_16C2pm_us_d20_rs seed 0
+  (1) the training clusters' response per molecule, mean (sd) [most negative]: 2: -0.360 (0.410) [-1.865], 3: -0.542 (0.606) [-2.303], 4: -0.644 (0.646) [-2.339], 5: -0.689 (0.655) [-2.433], 6: -0.713 (0.673) [-2.612]
+      the share of the response cancelled by E_0's extra short range over the dagger's: 2: 0.002, 3: 0.010, 4: 0.014, 5: 0.015, 6: 0.017
+  (2) the test clusters, first-order response per molecule (the interaction: less each alone):
+       6: all -1.317 (sd 1.428); within 6 A -1.317, beyond -0.001; within 12 A -1.317, beyond +0.000
+      16: all -2.193 (sd 1.721); within 6 A -2.191, beyond -0.002; within 12 A -2.193, beyond +0.000
+      32: all -2.989 (sd 2.067); within 6 A -2.939, beyond -0.050; within 12 A -2.989, beyond +0.000
+      by coordination (every test molecule): 0: -0.170 (11), 1: -0.966 (141), 2: -1.823 (263), 3: -2.851 (227), 4: -3.963 (135), 5: -4.658 (65), 6: -5.444 (17), 7: -4.550 (5)
+
+diag__e4_job20c__M_16C2pm_us_d20_rs__seed0.json: M_16C2pm_us_d20_rs seed 0
+  (1) the training clusters' response per molecule, mean (sd) [most negative]: 2: -0.337 (0.385) [-1.751], 3: -0.526 (0.583) [-2.067], 4: -0.645 (0.646) [-2.386], 5: -0.701 (0.669) [-2.377], 6: -0.725 (0.687) [-2.587]
+      the share of the response cancelled by E_0's extra short range over the dagger's: 2: 0.003, 3: 0.010, 4: 0.014, 5: 0.016, 6: 0.016
+  (2) the test clusters, first-order response per molecule (the interaction: less each alone):
+       6: all -1.338 (sd 1.489); within 6 A -1.337, beyond -0.001; within 12 A -1.338, beyond +0.000
+      16: all -2.125 (sd 1.654); within 6 A -2.123, beyond -0.002; within 12 A -2.125, beyond +0.000
+      32: all -2.799 (sd 1.924); within 6 A -2.755, beyond -0.044; within 12 A -2.799, beyond +0.000
+      by coordination (every test molecule): 0: -0.169 (11), 1: -0.900 (141), 2: -1.707 (263), 3: -2.670 (227), 4: -3.797 (135), 5: -4.560 (65), 6: -5.326 (17), 7: -4.372 (5)

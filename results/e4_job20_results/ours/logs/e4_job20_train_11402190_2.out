@@ -1,0 +1,7 @@
+Node: s001.nifl.fysik.dtu.dk  Date: Fri Dec  4 05:57:51 PM CET 2026  Git commit: 6b132ef216c56d95063c568e8037befec33ef95f  Task 2
+NVIDIA GeForce RTX 3090, 24576 MiB
+results/e4_job19c/matched_M_16C2pm_us_d20_72b73e3aa6c7b53f_liqcl9af14fa6.pkl
+results/e4_job19/matched_M_16C2pm_us_d20_72b73e3aa6c7b53f.pkl
+== M_16C2pm_us_d20_rs seed 0 (results/e4_job20c): Fri Dec  4 05:57:51 PM CET 2026
+== M_16C2pm_us_d20_rs seed 0 (results/e4_job20c): FAILED
+Completed at Fri Dec  4 05:57:53 PM CET 2026

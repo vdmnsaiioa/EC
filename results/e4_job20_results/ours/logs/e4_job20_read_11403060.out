@@ -1,0 +1,84 @@
+Node: s001.nifl.fysik.dtu.dk  Date: Sat Dec  5 12:55:25 AM CET 2026  Git commit: 6b132ef216c56d95063c568e8037befec33ef95f
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: pairs: Sat Dec  5 12:55:26 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.075, 9 A 0.066, 12 A 0.060, 16 A 0.055, 20 A 0.053, 25 A 0.051, 30 A 0.050  [30 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.064, 12 A 0.062, 16 A 0.061, 20 A 0.060, 25 A 0.059, 30 A 0.059  [51 s]
+written results/e4_job19_harness/e4_job20__M_16C2pm_us_d20_rs__seed0.json  [51 s]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: pairs: run time 53 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: response: Sat Dec  5 12:56:19 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [42 s]
+  41 of 41 (32 molecules)  [61 s]
+written results/e4_job19_harness/response__e4_job20__M_16C2pm_us_d20_rs__seed0.json  [61 s]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: response: run time 65 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: T0: Sat Dec  5 12:57:24 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0: at 1000 A the pairs' interaction rms 1.23e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [51 s; results/e4_job19_harness/t0__e4_job20__M_16C2pm_us_d20_rs__seed0.json]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: T0: run time 53 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: by term: Sat Dec  5 12:58:17 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0: 48 test clusters decomposed  [75 s; results/e4_job19_harness/decomp__e4_job20__M_16C2pm_us_d20_rs__seed0.json]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: by term: run time 76 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: training clusters by term (beside): Sat Dec  5 12:59:33 AM CET 2026
+  near and far: 48 test clusters  [13 s]
+  2020 training clusters by term  [148 s]
+results/e4_job20/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0: written results/e4_job19_harness/diag__e4_job20__M_16C2pm_us_d20_rs__seed0.json  [148 s]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed0: training clusters by term (beside): run time 149 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: pairs: Sat Dec  5 01:02:02 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.075, 9 A 0.066, 12 A 0.060, 16 A 0.055, 20 A 0.053, 25 A 0.051, 30 A 0.050  [28 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.064, 12 A 0.062, 16 A 0.061, 20 A 0.060, 25 A 0.059, 30 A 0.059  [49 s]
+written results/e4_job19_harness/e4_job20__M_16C2pm_us_d20_rs__seed1.json  [49 s]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: pairs: run time 51 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: response: Sat Dec  5 01:02:53 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [43 s]
+  41 of 41 (32 molecules)  [61 s]
+written results/e4_job19_harness/response__e4_job20__M_16C2pm_us_d20_rs__seed1.json  [61 s]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: response: run time 64 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: T0: Sat Dec  5 01:03:57 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1: at 1000 A the pairs' interaction rms 1.23e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.09e-13  [52 s; results/e4_job19_harness/t0__e4_job20__M_16C2pm_us_d20_rs__seed1.json]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: T0: run time 53 s
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: by term: Sat Dec  5 01:04:50 AM CET 2026
+results/e4_job20/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1: 48 test clusters decomposed  [74 s; results/e4_job19_harness/decomp__e4_job20__M_16C2pm_us_d20_rs__seed1.json]
+== results/e4_job20/M_16C2pm_us_d20_rs_seed1: by term: run time 75 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: pairs: Sat Dec  5 01:06:05 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.058, 9 A 0.050, 12 A 0.044, 16 A 0.040, 20 A 0.038, 25 A 0.037, 30 A 0.036  [31 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.040, 12 A 0.039, 16 A 0.039, 20 A 0.039, 25 A 0.039, 30 A 0.039  [52 s]
+written results/e4_job19_harness/e4_job20c__M_16C2pm_us_d20_rs__seed0.json  [52 s]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: pairs: run time 54 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: response: Sat Dec  5 01:06:59 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [41 s]
+  41 of 41 (32 molecules)  [58 s]
+written results/e4_job19_harness/response__e4_job20c__M_16C2pm_us_d20_rs__seed0.json  [59 s]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: response: run time 61 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: T0: Sat Dec  5 01:08:00 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0: at 1000 A the pairs' interaction rms 1.21e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [50 s; results/e4_job19_harness/t0__e4_job20c__M_16C2pm_us_d20_rs__seed0.json]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: T0: run time 51 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: by term: Sat Dec  5 01:08:51 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0: 48 test clusters decomposed  [74 s; results/e4_job19_harness/decomp__e4_job20c__M_16C2pm_us_d20_rs__seed0.json]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: by term: run time 75 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: training clusters by term (beside): Sat Dec  5 01:10:06 AM CET 2026
+  near and far: 48 test clusters  [14 s]
+  2020 training clusters by term  [151 s]
+results/e4_job20c/M_16C2pm_us_d20_rs_seed0: M_16C2pm_us_d20_rs seed 0: written results/e4_job19_harness/diag__e4_job20c__M_16C2pm_us_d20_rs__seed0.json  [151 s]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed0: training clusters by term (beside): run time 152 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: pairs: Sat Dec  5 01:12:38 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); truth data/e4/job17_wb97mv.npz (hash 29039148f4120578)
+  8-molecule clusters: relative rmse by gap 7 A 0.058, 9 A 0.050, 12 A 0.044, 16 A 0.040, 20 A 0.038, 25 A 0.037, 30 A 0.036  [28 s]
+  16-molecule clusters: relative rmse by gap 7 A nan, 9 A 0.040, 12 A 0.039, 16 A 0.039, 20 A 0.039, 25 A 0.039, 30 A 0.039  [48 s]
+written results/e4_job19_harness/e4_job20c__M_16C2pm_us_d20_rs__seed1.json  [48 s]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: pairs: run time 50 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: response: Sat Dec  5 01:13:28 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1 (sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]); 41 response structures
+  25 of 41 (16 molecules)  [41 s]
+  41 of 41 (32 molecules)  [58 s]
+written results/e4_job19_harness/response__e4_job20c__M_16C2pm_us_d20_rs__seed1.json  [58 s]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: response: run time 61 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: T0: Sat Dec  5 01:14:29 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1: at 1000 A the pairs' interaction rms 1.21e-06 kcal/mol; the lone molecule's energy over 8 orientations spreads 9.66e-13  [52 s; results/e4_job19_harness/t0__e4_job20c__M_16C2pm_us_d20_rs__seed1.json]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: T0: run time 53 s
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: by term: Sat Dec  5 01:15:22 AM CET 2026
+results/e4_job20c/M_16C2pm_us_d20_rs_seed1: M_16C2pm_us_d20_rs seed 1: 48 test clusters decomposed  [73 s; results/e4_job19_harness/decomp__e4_job20c__M_16C2pm_us_d20_rs__seed1.json]
+== results/e4_job20c/M_16C2pm_us_d20_rs_seed1: by term: run time 74 s
+Completed at Sat Dec  5 01:16:36 AM CET 2026

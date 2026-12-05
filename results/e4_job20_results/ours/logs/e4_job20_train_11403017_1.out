@@ -1,0 +1,9 @@
+Node: s001.nifl.fysik.dtu.dk  Date: Sat Dec  5 12:28:00 AM CET 2026  Git commit: 6b132ef216c56d95063c568e8037befec33ef95f  Task 1
+NVIDIA GeForce RTX 3090, 24576 MiB
+results/e4_job19c/matched_M_16C2pm_us_d20_72b73e3aa6c7b53f_liqcl9af14fa6.pkl
+results/e4_job19/matched_M_16C2pm_us_d20_72b73e3aa6c7b53f.pkl
+== M_16C2pm_us_d20_rs seed 1 (results/e4_job20): Sat Dec  5 12:28:01 AM CET 2026
+sseft 0.0.51, JAX 0.10.2, [CudaDevice(id=0)]; 1818 training clusters (hash 732fccdd2c58a77b), energy scale 0.4223 kcal/mol per atom; 48 test clusters; probes data/e4/probes_wb97mv.npz (hash 72b73e3aa6c7b53f)
+  read-out held from M_16C2pm_us_d20 (results/e4_job19/matched_M_16C2pm_us_d20_72b73e3aa6c7b53f.pkl): objective 5.048e-04 -> 1.056e-05; 1.056e-05 -> 9.458e-06; 9.458e-06 -> 9.458e-06; 9.458e-06 -> 9.458e-06
+M_16C2pm_us_d20_rs seed 1: training on 1818 clusters, open, the read-out held
+  M_16C2pm_us_d20_rs seed 1: trained already (results/e4_job20/M_16C2pm_us_d20_rs_seed1.params.pkl, 4650 s): reading only

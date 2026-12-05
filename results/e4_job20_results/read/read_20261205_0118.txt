@@ -1,0 +1,69 @@
+E4 job 20, read against wb97m_v/def2-tzvppd (E4 job 19) (pairs hash 29039148f4120578); arms: ours (2), calibrated (2), dagger (2), learned (2), E0 (2), rs (2), rs_calibrated (2), lesdip (3), mace (3), maceles (3), polar-1-l (1), polar-1-m (1), polar-1-m_ft (3), polar-1-s (1), polarmace1 (3), polarmace (3)
+
+The training fit: energy rmse per molecule (kcal/mol), seed mean [seeds]
+  ours           0.0312 [0.0310, 0.0315]
+  calibrated     0.0297 [0.0298, 0.0295]
+  dagger         0.0172 [0.0173, 0.0171]
+  learned        0.0198 [0.0204, 0.0193]
+  E0             0.0461 [0.0453, 0.0468]
+  rs             0.0163 [0.0162, 0.0164]
+  rs_calibrated  0.0164 [0.0161, 0.0167]
+
+T8, job 18's test clusters: error per molecule, rms (mean), kcal/mol, seed mean
+  ours           6: 0.071 (+0.012); 16: 0.262 (-0.241); 32: 0.465 (-0.457)
+  calibrated     6: 0.064 (+0.013); 16: 0.123 (-0.079); 32: 0.148 (-0.141)
+  dagger         6: 0.048 (+0.026); 16: 0.051 (+0.024); 32: 0.164 (+0.138)
+  learned        6: 0.057 (+0.027); 16: 0.068 (+0.027); 32: 0.193 (+0.173)
+  E0             6: 0.080 (+0.027); 16: 0.114 (+0.059); 32: 0.268 (+0.238)
+  rs             6: 0.034 (+0.019); 16: 0.049 (+0.021); 32: 0.048 (+0.035)
+  rs_calibrated  6: 0.034 (+0.019); 16: 0.047 (+0.023); 32: 0.064 (+0.057)
+  lesdip         6: 0.042 (+0.025); 16: 0.139 (+0.129); 32: 0.259 (+0.250)
+  mace           6: 0.021 (+0.015); 16: 0.104 (+0.095); 32: 0.243 (+0.232)
+  maceles        6: 0.016 (+0.010); 16: 0.056 (+0.052); 32: 0.105 (+0.100)
+  polar-1-l      6: 0.023 (-0.016); 16: 0.024 (-0.020); 32: 0.017 (-0.014)
+  polar-1-m      6: 0.034 (-0.030); 16: 0.027 (-0.024); 32: 0.010 (-0.006)
+  polar-1-m_ft   6: 0.012 (+0.010); 16: 0.038 (+0.038); 32: 0.067 (+0.067)
+  polar-1-s      6: 0.042 (-0.001); 16: 0.057 (-0.032); 32: 0.025 (-0.018)
+  polarmace1     6: 0.015 (+0.011); 16: 0.048 (+0.042); 32: 0.107 (+0.101)
+  polarmace      6: 0.023 (+0.018); 16: 0.290 (+0.288); 32: 0.731 (+0.725)
+
+T8b, job 17's single clusters (24 a size, A and B): error per molecule, rms (mean), kcal/mol, seed mean
+  ours           8: 0.092 (-0.026); 16: 0.257 (-0.238)
+  calibrated     8: 0.081 (+0.004); 16: 0.110 (-0.088)
+  dagger         8: 0.043 (+0.012); 16: 0.091 (+0.057)
+  learned        8: 0.036 (-0.001); 16: 0.118 (+0.075)
+  E0             8: 0.073 (-0.007); 16: 0.168 (+0.093)
+  rs             8: 0.038 (+0.017); 16: 0.050 (+0.035)
+  rs_calibrated  8: 0.038 (+0.017); 16: 0.054 (+0.039)
+  lesdip         8: 0.048 (+0.012); 16: 0.125 (+0.103)
+  mace           8: 0.017 (+0.011); 16: 0.096 (+0.081)
+  maceles        8: 0.018 (+0.013); 16: 0.053 (+0.047)
+  polar-1-l      8: 47962.849 (-47962.849); 16: 47962.839 (-47962.839)
+  polar-1-m      8: 47962.841 (-47962.841); 16: 47962.820 (-47962.820)
+  polar-1-m_ft   8: 47962.789 (-47962.789); 16: 47962.765 (-47962.765)
+  polar-1-s      8: 47962.855 (-47962.855); 16: 47962.848 (-47962.848)
+  polarmace1     8: 0.016 (+0.011); 16: 0.054 (+0.046)
+  polarmace      8: 0.063 (+0.059); 16: 0.278 (+0.273)
+
+What the response leaves over the dagger (interaction energy per molecule, kcal/mol, by size)
+  ours           6: -0.014, 16: -0.265, 32: -0.594
+  calibrated     6: -0.013, 16: -0.103, 32: -0.279
+  learned        6: +0.001, 16: +0.002, 32: +0.035
+  E0             6: +0.001, 16: +0.035, 32: +0.101
+  rs             6: -0.007, 16: -0.004, 32: -0.103
+  rs_calibrated  6: -0.007, 16: -0.001, 32: -0.080
+
+The terms of the RS arms (job 18's test clusters, per molecule, kcal/mol, seed mean): the response, the near part taken off, E_0 with its field term
+  rs             6: -1.373 / +1.347 / +0.919; 16: -2.323 / +2.269 / +1.273; 32: -3.202 / +3.016 / +1.294
+  rs_calibrated  6: -1.392 / +1.367 / +0.919; 16: -2.238 / +2.188 / +1.271; 32: -2.965 / +2.804 / +1.293
+
+The registered readings
+  K20.0: holds    rs: sep 1.2e-06, rotation 9.7e-13; rs_calibrated: sep 1.2e-06, rotation 9.7e-13
+  K20.1: holds    rs 0.01631, rs_calibrated 0.0164 (band 0.022)
+  K20.2: holds    rs -0.103 against ours's -0.594; rs_calibrated -0.080 against calibrated's -0.279 (band: |left| <= 0.5 x the held arm's, at 32)
+  K20.3: holds    rs 0.04792 against ours' 0.4654 (band 0.5 x)
+  K20.4: holds    rs 0.05041 against ours' 0.2569 (band 0.6 x)
+  K20.5: holds    rs: T1 3.0e-11, T2 3.5e-12; rs_calibrated: T1 4.8e-11, T2 9.2e-14 (band 1e-06)
+  K20.6: holds    rs 0.04792, rs_calibrated 0.06427 (band 0.15)
+
+written results/e4_job20/readings.json
