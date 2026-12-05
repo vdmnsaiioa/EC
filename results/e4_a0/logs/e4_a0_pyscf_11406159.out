@@ -1,0 +1,10 @@
+Node: x075.nifl.fysik.dtu.dk  Date: Sat Dec  5 05:10:46 PM CET 2026  Git commit: 4c0e7bbbe3c78c29533a4d2db29504cba15b34d4  Threads: 12
+PySCF 2.15.1
+  def2-tzvppd/monomer: -76.4286792110 Eh, 74 functions, 3 s
+  def2-tzvppd/dimer: -152.8575820318 Eh, 148 functions, 8 s
+  def2-tzvppd/cluster6: -458.5893571589 Eh, 444 functions, 124 s
+  def2-qzvppd/monomer: -76.4323207709 Eh, 132 functions, 5 s
+  def2-qzvppd/dimer: -152.8648693082 Eh, 264 functions, 15 s
+  def2-qzvppd/cluster6: -458.6111101122 Eh, 792 functions, 632 s
+  def2-tzvppd/cluster6_df: -458.5895113560 Eh, 36 s
+== done: Sat Dec  5 05:26:06 PM CET 2026

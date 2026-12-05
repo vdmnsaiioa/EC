@@ -1,0 +1,13 @@
+bulk_gga_e400 gam -
+bulk_gga_e550 gam -
+bulk_gga_e700 gam -
+bulk_gga_e850 gam -
+bulk_hyb_normal gam bulk_gga_e550
+bulk_hyb_fast gam bulk_gga_e550
+monomer gam -
+monomer_e750 gam -
+dimer gam -
+dimer_e750 gam -
+cluster6 gam -
+monomer_fp gam -
+monomer_fm gam -

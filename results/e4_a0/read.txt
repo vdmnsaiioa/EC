@@ -1,0 +1,17 @@
+A0 (notes/e4-a0-plan.md): revPBE0, VASP and PySCF
+1. the revPBE cell against the highest cutoff (kcal/mol per molecule; forces' rms kcal/mol/A; time):
+   400 eV: +0.2440, 0.6500, 162 s, 21 SCF steps
+   550 eV: +0.3263, 0.1225, 282 s, 21 SCF steps
+   700 eV: +0.0621, 0.0382, 596 s, 21 SCF steps
+   850 eV: +0.0000, 0.0000, 1031 s, 21 SCF steps
+   revPBE0, PRECFOCK Fast against Normal: -0.0047 kcal/mol per molecule, forces 0.1280 kcal/mol/A, 3.66x faster
+   revPBE0 / revPBE time on the cell: 12.1x
+2. the two codes (interaction per molecule kcal/mol; dipole e A; alpha_zz A^3):
+   VASP 550 eV: dimer_inter -0.1153, cluster6_inter -1.8728, dipole_eA +0.3894, dimer_inter_e750 -0.1189, alpha_zz_A3 +1.4436, alpha_zz_sign +1.0000
+   PySCF def2-tzvppd: dipole_eA +0.3849, alpha_zz_A3 +1.4143, alpha_iso_A3 +1.4195, dimer_inter -0.0702, dimer_inter_cp -0.0521, cluster6_inter -1.8074  [FAIL: dimer_inter out, cluster6_inter out, dipole out, alpha_zz out]
+   PySCF def2-qzvppd: dipole_eA +0.3843, alpha_zz_A3 +1.4255, alpha_iso_A3 +1.4298, dimer_inter -0.0715, dimer_inter_cp -0.0651, cluster6_inter -1.7973  [FAIL: dimer_inter out, cluster6_inter out, dipole out, alpha_zz ok]
+   VASP's own cutoff: the dimer's interaction 550 against 750 eV differs by 0.0037 kcal/mol per molecule [PASS]
+   => clusters move to VASP (no basis inside the bands)
+3. measured hours: bulk_gga_e400 0.05, bulk_gga_e550 0.08, bulk_gga_e700 0.17, bulk_gga_e850 0.29, bulk_hyb_fast 0.26, bulk_hyb_normal 0.94, cluster6 0.18, dimer 0.08, dimer_e750 0.12, monomer 0.07, monomer_e750 0.11, monomer_fm 0.07, monomer_fp 0.07
+   Phase A's periodic set, projected at the run's cores: bulk 283 h, slab 63 h, field 19 h, eps 76 h; total 440 h (slab or eps estimated from the cell: stage b measures them)
+   not run yet: bulk_eps, slab_f0, slab_f1; unfinished: -

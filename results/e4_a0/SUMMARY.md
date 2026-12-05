@@ -1,0 +1,42 @@
+# Phase A, A0 stage a: revPBE0 in VASP and PySCF (5 Dec 2026)
+
+Plan: `notes/e4-a0-plan.md` (v0.0.51, bands fixed before any run). Full read: `read.txt` / `read.json`
+(`python scripts/e4_a0.py read`). Stage b (ε_∞, the slab at 0 and 0.1 V/Å) is not in this commit.
+
+## Runs
+
+- VASP 6.5.1-intel-2025b, standard PBE PAW (O 08Apr2002, H 15Jun2001), job 11406172 on xeon24el9 (12 ranks, 60 GB,
+  2 h 30 min; peak 47 GB, cluster6). All 13 stage-a calculations finished. POTCARs are not committed (VASP licence).
+- PySCF 2.15.1 (conda env `qm`), job 11406159 (12 threads, 15 min, peak 10.7 GB).
+
+## Readings
+
+1. **Cutoff** (revPBE, 64-molecule cell, against 850 eV, kcal/mol per molecule; forces' rms kcal/mol/Å):
+   400 eV +0.244 / 0.650; 550 eV +0.326 / 0.123; 700 eV +0.062 / 0.038.
+   revPBE0 PRECFOCK Fast against Normal: −0.0047 per molecule, forces 0.128, 3.66× faster.
+   revPBE0 costs 12.1× revPBE on the cell (Normal 3402 s, 14 SCF steps, 12 ranks).
+2. **The two codes** (§3 bands): outside the bands in both bases.
+
+   | | VASP 550 eV | PySCF TZVPPD | PySCF QZVPPD | band |
+   |---|---|---|---|---|
+   | dimer interaction / molecule | −0.1153 | −0.0702 out | −0.0715 out | ≤ 0.02 |
+   | cluster6 interaction / molecule | −1.8728 | −1.8074 out | −1.7973 out | ≤ 0.02 |
+   | dipole (e Å) | 0.3894 | 0.3849 out | 0.3843 out | ≤ 1 % |
+   | α_zz (Å³) | 1.4436 | 1.4143 out | 1.4255 ok | ≤ 2 % |
+
+   VASP's own cutoff (dimer 550 vs 750 eV): 0.0037 kcal/mol per molecule, PASS.
+   **By the registered rule: the clusters move to VASP.**
+3. **Cost:** Phase A's periodic set projected at 440 h on 12 cores (slab and ε_∞ estimated from the cell until stage b).
+
+**Note (not a registered reading):** PySCF barely moves from TZ to QZ (dimer 0.001, cluster6 0.010 kcal/mol per
+molecule; dipole 0.15 %), so the gap to VASP looks like a difference between the codes (PAW, box) rather than basis
+incompleteness.
+
+## Fixes made while running (5 Dec)
+
+- `scripts/e4_a0.py`: an f-string reusing its quotes (Python 3.12 only) broke `structures` under the env's 3.11.
+- Batch scripts (local `run_e4_a0_vasp.sh`, `run_e4_a0_pyscf.sh`, not tracked): `module use
+  /home/modules/energy/modules/all` before loading VASP; `mpiexec ... < /dev/null` (Intel MPI read the rest of the
+  stage list from stdin, so the loop stopped after one calculation); PySCF from the `qm` env (not in `ec`).
+- A first stage-a job (11406151) ran `bulk_gga_e400` in the same directory as a smoke test; its outputs were deleted
+  and the calculation rerun in 11406172.

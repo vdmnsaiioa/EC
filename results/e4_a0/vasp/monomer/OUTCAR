@@ -1,0 +1,1834 @@
+ vasp.6.5.1 10Mar25 (build Sep 21 2026 14:28:36) gamma-only                     
+  
+ executed on        broadwell_el9 date 2026.12.05  19:05:02
+ running   12 mpi-ranks, on    1 nodes
+ distrk:  each k-point on   12 cores,    1 groups
+ distr:  one band on NCORE=   1 cores,   12 groups
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ INCAR:
+   SYSTEM = monomer
+   PREC = Accurate
+   ENCUT = 550
+   EDIFF = 1E-07
+   ISMEAR = 0
+   SIGMA = 0.01
+   LREAL = .FALSE.
+   LASPH = .TRUE.
+   ISYM = 0
+   NELM = 150
+   LCHARG = .FALSE.
+   LWAVE = .FALSE.
+   GGA = RE
+   ALGO = All
+   LHFCALC = .TRUE.
+   AEXX = 0.25
+   AGGAX = 0.75
+   AGGAC = 1.0
+   ALDAC = 1.0
+   TIME = 0.4
+   PRECFOCK = Normal
+   NBANDS = 20
+   LDIPOL = .TRUE.
+   IDIPOL = 4
+   DIPOL = 0.5 0.5 0.5
+
+ POTCAR:    PAW_PBE O 08Apr2002                   
+ POTCAR:    PAW_PBE H 15Jun2001                   
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     For optimal performance we recommend to set                             |
+|       NCORE = 2 up to number-of-cores-per-socket                            |
+|     NCORE specifies how many cores store one orbital (NPAR=cpu/NCORE).      |
+|     This setting can greatly improve the performance of VASP for DFT.       |
+|     The default, NCORE=1 might be grossly inefficient on modern             |
+|     multi-core architectures or massively parallel machines. Do your        |
+|     own testing! More info at https://www.vasp.at/wiki/index.php/NCORE      |
+|     Unfortunately you need to use the default for GW and RPA                |
+|     calculations (for HF NCORE is supported but not extensively tested      |
+|     yet).                                                                   |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ POTCAR:    PAW_PBE O 08Apr2002                   
+   SHA256 =  818f92134a0a090dccd8ba1447fa70422a3b330e708bb4f08108d8ae51209ddf O/POTCAR              
+   COPYR  = (c) Copyright 08Apr2002 Georg Kresse                                                    
+   COPYR  = This file is part of the software VASP. Any use, copying, and all other rights are regul
+   COPYR  = If you do not have a valid VASP license, you may not use, copy or distribute this file. 
+   VRHFIN =O: s2p4                                                                                  
+   LEXCH  = PE                                                                                      
+   EATOM  =   432.3788 eV,   31.7789 Ry                                                             
+                                                                                                    
+   TITEL  = PAW_PBE O 08Apr2002                                                                     
+   LULTRA =        F    use ultrasoft PP ?                                                          
+   IUNSCR =        1    unscreen: 0-lin 1-nonlin 2-no                                               
+   RPACOR =    1.200    partial core radius                                                         
+   POMASS =   16.000; ZVAL   =    6.000    mass and valenz                                          
+   RCORE  =    1.520    outmost cutoff radius                                                       
+   RWIGS  =    1.550; RWIGS  =    0.820    wigner-seitz radius (au A)                               
+   ENMAX  =  400.000; ENMIN  =  300.000 eV                                                          
+   ICORE  =        2    local potential                                                             
+   LCOR   =        T    correct aug charges                                                         
+   LPAW   =        T    paw PP                                                                      
+   EAUG   =  605.392                                                                                
+   DEXC   =    0.000                                                                                
+   RMAX   =    1.553    core radius for proj-oper                                                   
+   RAUG   =    1.300    factor for augmentation sphere                                              
+   RDEP   =    1.550    radius for radial grids                                                     
+   RDEPT  =    1.329    core radius for aug-charge                                                  
+                                                                                                    
+   Atomic configuration                                                                             
+    4 entries                                                                                       
+     n  l   j            E        occ.                                                              
+     1  0  0.50      -514.6923   2.0000                                                             
+     2  0  0.50       -23.9615   2.0000                                                             
+     2  1  0.50        -9.0305   4.0000                                                             
+     3  2  1.50        -9.5241   0.0000                                                             
+   Description                                                                                      
+     l       E           TYP  RCUT    TYP  RCUT                                                     
+     0    -23.9615318     23  1.200                                                                 
+     0     -9.5240782     23  1.200                                                                 
+     1     -9.0304911     23  1.520                                                                 
+     1      8.1634956     23  1.520                                                                 
+     2     -9.5240782      7  1.500                                                                 
+  local pseudopotential read in
+  partial core-charges read in
+  partial kinetic energy density read in
+  kinetic energy density of atom read in
+  atomic valenz-charges read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+  non local Contribution for L=           1  read in
+    real space projection operators read in
+  non local Contribution for L=           1  read in
+    real space projection operators read in
+    PAW grid and wavefunctions read in
+ 
+   number of l-projection  operators is LMAX  =           4
+   number of lm-projection operators is LMMAX =           8
+ 
+ POTCAR:    PAW_PBE H 15Jun2001                   
+   SHA256 =  030f79b5d3ab3cf0e668861823c8fb652ff669f3e15e46930bd03bfd63a607b6 H/POTCAR              
+   COPYR  = (c) Copyright 15Jun2001 Georg Kresse                                                    
+   COPYR  = This file is part of the software VASP. Any use, copying, and all other rights are regul
+   COPYR  = If you do not have a valid VASP license, you may not use, copy or distribute this file. 
+   VRHFIN =H: ultrasoft test                                                                        
+   LEXCH  = PE                                                                                      
+   EATOM  =    12.4884 eV,    0.9179 Ry                                                             
+                                                                                                    
+   TITEL  = PAW_PBE H 15Jun2001                                                                     
+   LULTRA =        F    use ultrasoft PP ?                                                          
+   IUNSCR =        0    unscreen: 0-lin 1-nonlin 2-no                                               
+   RPACOR =    0.000    partial core radius                                                         
+   POMASS =    1.000; ZVAL   =    1.000    mass and valenz                                          
+   RCORE  =    1.100    outmost cutoff radius                                                       
+   RWIGS  =    0.700; RWIGS  =    0.370    wigner-seitz radius (au A)                               
+   ENMAX  =  250.000; ENMIN  =  200.000 eV                                                          
+   RCLOC  =    0.701    cutoff for local pot                                                        
+   LCOR   =        T    correct aug charges                                                         
+   LPAW   =        T    paw PP                                                                      
+   EAUG   =  400.000                                                                                
+   RMAX   =    1.123    core radius for proj-oper                                                   
+   RAUG   =    1.200    factor for augmentation sphere                                              
+   RDEP   =    1.112    radius for radial grids                                                     
+   RDEPT  =    0.926    core radius for aug-charge                                                  
+                                                                                                    
+   Atomic configuration                                                                             
+    2 entries                                                                                       
+     n  l   j            E        occ.                                                              
+     1  0  0.50        -6.4927   1.0000                                                             
+     2  1  0.50        -3.4015   0.0000                                                             
+   Description                                                                                      
+     l       E           TYP  RCUT    TYP  RCUT                                                     
+     0     -6.4927494     23  1.100                                                                 
+     0      6.8029130     23  1.100                                                                 
+     1     -4.0817478     23  1.100                                                                 
+  local pseudopotential read in
+  atomic valenz-charges read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+  non local Contribution for L=           1  read in
+    real space projection operators read in
+    PAW grid and wavefunctions read in
+ 
+   number of l-projection  operators is LMAX  =           3
+   number of lm-projection operators is LMMAX =           5
+ 
+ -----------------------------------------------------------------------------
+|                                                                             |
+|               ----> ADVICE to this user running VASP <----                  |
+|                                                                             |
+|     You enforced a specific xc type in the INCAR file but a different       |
+|     type was found in the POTCAR file.                                      |
+|     I HOPE YOU KNOW WHAT YOU ARE DOING!                                     |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+  PAW_PBE O 08Apr2002                   :
+ energy of atom  1       EATOM= -432.3788
+ kinetic energy error for atom=    0.0194 (will be added to EATOM!!)
+  PAW_PBE H 15Jun2001                   :
+ energy of atom  2       EATOM=  -12.4884
+ kinetic energy error for atom=    0.0008 (will be added to EATOM!!)
+ 
+ 
+ POSCAR: monomer
+  positions in cartesian coordinates
+  No initial velocities read in
+
+
+ exchange-correlation table for RE
+   RHO(1)=    0.500       N(1)  =     2000
+   RHO(2)=  100.500       N(2)  =     4000
+ 
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ ion  position               nearest neighbor table
+   1  0.500  0.500  0.485-   2 0.96   3 0.96
+   2  0.538  0.500  0.515-   1 0.96
+   3  0.462  0.500  0.515-   1 0.96
+ 
+
+IMPORTANT INFORMATION: All symmetrisations will be switched off!
+NOSYMM: (Re-)initialisation of all symmetry stuff for point group C_1.
+
+
+----------------------------------------------------------------------------------------
+
+                                     Primitive cell                                     
+
+  volume of cell :    8000.0000
+
+  direct lattice vectors                    reciprocal lattice vectors
+    20.000000000  0.000000000  0.000000000     0.050000000  0.000000000  0.000000000
+     0.000000000 20.000000000  0.000000000     0.000000000  0.050000000  0.000000000
+     0.000000000  0.000000000 20.000000000     0.000000000  0.000000000  0.050000000
+
+  length of vectors
+    20.000000000 20.000000000 20.000000000     0.050000000  0.050000000  0.050000000
+
+  position of ions in fractional coordinates (direct lattice)
+     0.500000000  0.500000000  0.485352943
+     0.537847516  0.500000000  0.514647057
+     0.462152484  0.500000000  0.514647057
+
+  ion indices of the primitive-cell ions
+   primitive index   ion index
+                 1           1
+                 2           2
+                 3           3
+
+----------------------------------------------------------------------------------------
+
+ 
+ 
+ KPOINTS: Gamma only                              
+
+Automatic generation of k-mesh.
+ Grid dimensions read from file:
+ generate k-points for:    1    1    1
+
+ Generating k-lattice:
+
+  Cartesian coordinates                     Fractional coordinates (reciprocal lattice)
+     0.050000000  0.000000000  0.000000000     1.000000000  0.000000000  0.000000000
+     0.000000000  0.050000000  0.000000000     0.000000000  1.000000000  0.000000000
+     0.000000000  0.000000000  0.050000000     0.000000000  0.000000000  1.000000000
+
+  Length of vectors
+     0.050000000  0.050000000  0.050000000
+
+  Shift w.r.t. Gamma in fractional coordinates (k-lattice)
+     0.000000000  0.000000000  0.000000000
+
+ 
+ Subroutine IBZKPT returns following result:
+ ===========================================
+ 
+ Found      1 irreducible k-points:
+ 
+ Following reciprocal coordinates:
+            Coordinates               Weight
+  0.000000  0.000000  0.000000      1.000000
+ 
+ Following cartesian coordinates:
+            Coordinates               Weight
+  0.000000  0.000000  0.000000      1.000000
+ 
+ 
+ Subroutine IBZKPT_HF returns following result:
+ ==============================================
+ 
+ Found      1 k-points in 1st BZ
+ the following      1 k-points will be used (e.g. in the exchange kernel)
+ Following reciprocal coordinates:   # in IRBZ
+  0.000000  0.000000  0.000000    1.00000000   1 t-inv F
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     The number of bands has been changed from the values supplied in        |
+|     the INCAR file. This is a result of running the parallel version.       |
+|     The orbitals not found in the WAVECAR file will be initialized with     |
+|     random numbers, which is usually adequate. For correlated               |
+|     calculations, however, you should redo the groundstate calculation.     |
+|     I found NBANDS = 20. Now, NBANDS = 24.                                  |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+ Dimension of arrays:
+   k-points           NKPTS =      1   k-points in BZ     NKDIM =      1   number of bands    NBANDS=     24
+   number of dos      NEDOS =    301   number of ions     NIONS =      3
+   non local maximal  LDIM  =      4   non local SUM 2l+1 LMDIM =      8
+   total plane-waves  NPLWV = ******
+   max r-space proj   IRMAX =      1   max aug-charges    IRDMAX=   6841
+   dimension x,y,z NGX =   160 NGY =  160 NGZ =  160
+   dimension x,y,z NGXF=   320 NGYF=  320 NGZF=  320
+   support grid    NGXF=   320 NGYF=  320 NGZF=  320
+   ions per type =               1   2
+   NGX,Y,Z   is equivalent  to a cutoff of  13.30, 13.30, 13.30 a.u.
+   NGXF,Y,Z  is equivalent  to a cutoff of  26.60, 26.60, 26.60 a.u.
+
+ SYSTEM =  monomer                                 
+ POSCAR =  monomer                                 
+
+ Startparameter for this run:
+   NWRITE =      2    write-flag & timer
+   PREC   = accura    normal or accurate (medium, high low for compatibility)
+   ISTART =      0    job   : 0-new  1-cont  2-samecut
+   ICHARG =      2    charge: 1-file 2-atom 10-const
+   ISPIN  =      1    spin polarized calculation?
+   LNONCOLLINEAR =      F non collinear calculations
+   LSORBIT =      F    spin-orbit coupling
+   INIWAV =      1    electr: 0-lowe 1-rand  2-diag
+   LASPH  =      T    aspherical Exc in radial PAW
+ Electronic Relaxation 1
+   ENCUT  =  550.0 eV  40.42 Ry    6.36 a.u.  38.24 38.24 38.24*2*pi/ulx,y,z
+   ENINI  =  550.0     initial cutoff
+   ENAUG  =  605.4 eV  augmentation charge cutoff
+   NELM   =    150;   NELMIN=  2; NELMDL= -5     # of ELM steps 
+   EDIFF  = 0.1E-06   stopping-criterion for ELM
+   LREAL  =      F    real-space projection
+   NLSPLINE    = F    spline interpolate recip. space projectors
+   LCOMPAT=      F    compatible to vasp.4.4
+   GGA_COMPAT  = T    GGA compatible to vasp.4.4-vasp.4.6
+   LMAXPAW     = -100 max onsite density
+   LMAXMIX     =    2 max onsite mixed and CHGCAR
+   VOSKOWN=      0    Vosko Wilk Nusair interpolation
+   ROPT   =    0.00000   0.00000
+ Ionic relaxation
+   EDIFFG = 0.1E-05   stopping-criterion for IOM
+   NSW    =      0    number of steps for IOM
+   NBLOCK =      1;   KBLOCK =      1    inner block; outer block 
+   IBRION =     -1    ionic relax: 0-MD 1-quasi-New 2-CG
+   NFREE  =      0    steps in history (QN), initial steepest desc. (CG)
+   ISIF   =      0    stress and relaxation
+   IWAVPR =     10    prediction:  0-non 1-charg 2-wave 3-comb
+   ISYM   =      0    0-nonsym 1-usesym 2-fastsym
+   LCORR  =      T    Harris-Foulkes like correction to forces
+
+   POTIM  = 0.5000    time-step for ionic-motion
+   TEIN   =    0.0    initial temperature
+   TEBEG  =    0.0;   TEEND  =   0.0 temperature during run
+   SMASS  =  -3.00    Nose mass-parameter (am)
+   estimated Nose-frequenzy (Omega)   =  0.10E-29 period in steps = 0.13E+47 mass=  -0.914E-26a.u.
+   SCALEE = 1.0000    scale energy and forces
+   NPACO  =    256;   APACO  = 10.0  distance and # of slots for P.C.
+   PSTRESS=    0.0 pullay stress
+
+  Mass of Ions in am
+   POMASS =  16.00  1.00
+  Ionic Valenz
+   ZVAL   =   6.00  1.00
+  Atomic Wigner-Seitz radii
+   RWIGS  =  -1.00 -1.00
+  virtual crystal weights 
+   VCA    =   1.00  1.00
+   NELECT =       8.0000    total number of electrons
+   NUPDOWN=      -1.0000    fix difference up-down
+
+ DOS related values:
+   EMIN   =  10.00;   EMAX   =-10.00  energy-range for DOS
+   EFERMI =   0.00;   METHOD = LEGACY      
+   ISMEAR =     0;   SIGMA  =   0.01  broadening in eV -4-tet -1-fermi 0-gaus
+   EFERMI_NEDOS =   21; number of points for ismear=-14 and -15
+
+ Electronic relaxation 2 (details)
+   IALGO  =     58    algorithm
+   LDIAG  =      T    sub-space diagonalisation (order eigenvalues)
+   LSUBROT=      F    optimize rotation matrix (better conditioning)
+   LROBUST=      F    robust break criterion during scf (extrapolated energy error)
+   ISEARCH=      0    line search for conjugate gradient (0, 1=use gradient)
+   TURBO    =      0    0=normal 1=particle mesh
+   IRESTART =      0    0=no restart 2=restart with 2 vectors
+   NREBOOT  =      0    no. of reboots
+   NMIN     =      0    reboot dimension
+   EREF     =   0.00    reference energy to select bands
+   IMIX   =      4    mixing-type and parameters
+     AMIX     =   0.40;   BMIX     =  1.00
+     AMIX_MAG =   1.60;   BMIX_MAG =  1.00
+     AMIN     =   0.10
+     WC   =   100.;   INIMIX=   1;  MIXPRE=   1;  MAXMIX= -45
+
+ Intra band minimization:
+   WEIMIN = 0.0000     energy-eigenvalue tresh-hold
+   EBREAK =  0.10E-08  absolut break condition
+   DEPER  =   0.30     relativ break condition  
+
+   TIME   =   0.40     timestep for ELM
+
+  volume/ion in A,a.u.               =    2666.67     17995.55
+  Fermi-wavevector in a.u.,A,eV,Ry     =   0.163710  0.309367  0.364649  0.026801
+  Thomas-Fermi vector in A             =   0.862763
+ 
+ Write flags
+   LWAVE        =      F    write WAVECAR
+   LDOWNSAMPLE  =      F    k-point downsampling of WAVECAR
+   LCHARG       =      F    write CHGCAR
+   LVTOT        =      F    write LOCPOT, total local potential
+   LVHAR        =      F    write LOCPOT, Hartree potential only
+   WRT_POTENTIAL= false  ! write potential to hdf5 file
+   LELF         =      F    write electronic localiz. function (ELF)
+   LORBIT       =      0    0 simple, 1 ext, 2 COOP (PROOUT), +10 PAW based schemes
+
+
+ Python interface
+   PLUGINS active      =      F    recompile with -DPLUGINS to activate
+ 
+ Dipole corrections
+   LMONO      =      F    monopole corrections only (constant potential shift)
+   LDIPOL     =      T    correct potential (dipole corrections)
+   IDIPOL     =      4    1-x, 2-y, 3-z, 4-all directions 
+   EPSILON    =  1.0000000 bulk dielectric constant
+   LVACPOTAV  =      F  vacuum potentials using an averaging scheme for the charge density
+   VACPOTFLAT =  0.1000000 required flatness to determine vacuum potential
+ 
+Coulomb truncation method
+  LTRUNCATE          =      F  Coulomb kernel truncation to be used
+
+ 
+ Exchange correlation treatment:
+   GGA     = RE    functional components
+   XC_C    = 1    coefficients multiplying the functional components
+   LIBXC   =     F    Libxc                    
+   VOSKOWN =     0    Vosko Wilk Nusair interpolation
+   EXXOEP  =     0    0=HF, 1=EXX-LHF (local Hartree Fock) 2=EXX OEP
+   LHFCALC =     T    Hartree Fock is set to
+   LSYMGRAD=     F    symmetrize gradient (conserves proper symmetry)
+   PRECFOCK=normal    Normal, Fast or Accurate (Low or Medium for compatibility)
+   LRHFCALC=     F    long range Hartree Fock
+   LRSCOR  =     F    long range correlation only (use DFT for short range part)
+   LTHOMAS =     F    Thomas Fermi screening in HF
+   LMODELHF=     F    short range full HF, long range fraction AEXX
+   FOCKCORR=     1    mode to apply convergence corrections
+   LFOCKACE=     T    use Adeptively-Compressed-Exchange operator
+   ENCUT4O =  -1.0   cutoff for four orbital integrals eV
+   LMAXFOCK=     4    L truncation for augmentation on plane wave grid
+   LMAXFOCKAE=  -1    L truncation for all-electron charge restoration on plane wave grid
+   NMAXFOCKAE=   1    number of basis functions for all-electron charge restoration
+   LFOCKAEDFT=     F  apply the AE augmentation even for DFT
+   NKREDX  =     1    reduce k-point grid by
+   NKREDY  =     1    reduce k-point grid by
+   NKREDZ  =     1    reduce k-point grid by
+   SHIFTRED=     F    shift reduced grid of Gamma
+   HFKIDENT=     F    idential grid for each k-point
+   ODDONLY =     F    use only odd q-grid points
+   EVENONLY=     F    use only even q-grid points
+   HFALPHA =   -1.0000 decay constant for conv. correction
+   MCALPHA =    0.0000 extent of test-charge in conv. correction in multipole expansion
+   AEXX    =    0.2500 exact exchange contribution
+   HFSCREEN=    0.0000 screening length (either q_TF or 0.3 A-1)
+   HFSCREENC=   0.0000 screening length for correlation (either q_TF or 0.3 A-1)
+   HFRCUT  =    0.0000 spherical cutoff for potential kernel
+   ALDAX   =    0.7500 LDA exchange part
+   AGGAX   =    0.7500 GGA exchange part
+   AMGGAX  =    0.7500 meta-GGA exchange part
+   ALDAC   =    1.0000 LDA correlation
+   AGGAC   =    1.0000 GGA correlation
+   AMGGAC  =    1.0000 meta-GGA correlation
+   ENCUTFOCK=  -1.0 apply spherical cutoff to Coloumb kernel
+   NBANDSGWLOW=     1    first orbital included in HF term
+   NBLOCK_FOCK=    64    blocking factor in FOCK_ACC
+
+ Parameters of functionals:
+   RE:
+     No parameter
+ 
+ Van der Waals corrections
+   IVDW    =     0    specifies the selected vdW correction
+
+ Linear response parameters
+   LEPSILON=     F    determine dielectric tensor
+   LRPA    =     F    only Hartree local field effects (RPA)
+   LNABLA  =     F    use nabla operator in PAW spheres
+   LVEL    =     F    velocity operator in full k-point grid
+   CSHIFT  =0.1000    complex shift for real part using Kramers Kronig
+   OMEGAMAX=  -1.0    maximum frequency
+   DEG_THRESHOLD= 0.2000000E-02 threshold for treating states as degnerate
+   RTIME   =   -0.100 relaxation time in fs
+  (WPLASMAI=    0.000 imaginary part of plasma frequency in eV, 0.658/RTIME)
+   DFIELD  = 0.0000000 0.0000000 0.0000000 field for delta impulse in time
+ 
+  Optional k-point grid parameters
+   LKPOINTS_OPT  =     F    use optional k-point grid
+   KPOINTS_OPT_MODE=     1    mode for optional k-point grid
+ 
+ Orbital magnetization related:
+   ORBITALMAG=     F  switch on orbital magnetization
+   LCHIMAG   =     F  perturbation theory with respect to B field
+   DQ        =  0.001000  dq finite difference perturbation B field
+   LLRAUG    =     F  two centre corrections for induced B field
+   LBONE     =     F  B-component reconstruction in AE one-centre
+   LVGVCALC  =     T  calculate vGv susceptibility
+   LVGVAPPL  =     F  apply vGv susceptibility instead of pGv for G=0
+
+ Random number generation:
+   RANDOM_GENERATOR = DEFAULT
+   PCG_SEED         = not used
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ Static calculation
+ charge density and potential will be updated during run
+ non-spin polarized calculation
+ Conjugate gradient for all bands (Freysoldt, et al. PRB 79, 241103 (2009))
+ preconditioned conjugated gradient                                        
+ perform sub-space diagonalisation
+    before iterative eigenvector-optimisation
+ modified Broyden-mixing scheme, WC =      100.0
+ initial mixing is a Kerker type mixing with AMIX =  0.4000 and BMIX =      1.0000
+ Hartree-type preconditioning will be used
+ using additional bands           20
+ reciprocal scheme for non local part
+ use partial core corrections
+ no Harris-corrections to forces 
+ use gradient corrections 
+ use of overlap-Matrix (Vanderbilt PP)
+ Gauss-broadening in eV      SIGMA  =   0.01
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+  energy-cutoff  :      550.00
+  volume of cell :     8000.00
+      direct lattice vectors                 reciprocal lattice vectors
+    20.000000000  0.000000000  0.000000000     0.050000000  0.000000000  0.000000000
+     0.000000000 20.000000000  0.000000000     0.000000000  0.050000000  0.000000000
+     0.000000000  0.000000000 20.000000000     0.000000000  0.000000000  0.050000000
+
+  length of vectors
+    20.000000000 20.000000000 20.000000000     0.050000000  0.050000000  0.050000000
+
+
+ 
+ k-points in units of 2pi/SCALE and weight: Gamma only                              
+   0.00000000  0.00000000  0.00000000       1.000
+ 
+ k-points in reciprocal lattice and weights: Gamma only                              
+   0.00000000  0.00000000  0.00000000       1.000
+ 
+ position of ions in fractional coordinates (direct lattice) 
+   0.50000000  0.50000000  0.48535294
+   0.53784752  0.50000000  0.51464706
+   0.46215248  0.50000000  0.51464706
+ 
+ position of ions in cartesian coordinates  (Angst):
+  10.00000000 10.00000000  9.70705886
+  10.75695033 10.00000000 10.29294114
+   9.24304967 10.00000000 10.29294114
+ 
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ use serial FFT for orbitals x direction half grid
+ k-point     1 :   0.0000 0.0000 0.0000  plane waves:  117173
+
+ maximum and minimum number of plane-waves per node :    117173   117173
+
+ maximum number of plane-waves:    117173
+ maximum index in each direction: 
+   IXMAX=   38   IYMAX=   38   IZMAX=   38
+   IXMIN=    0   IYMIN=  -38   IZMIN=  -38
+
+
+ serial   3D FFT for wavefunctions
+ parallel 3D FFT for charge:
+    minimum data exchange during FFTs selected (reduces bandwidth)
+
+
+ FFT grid for exact exchange (Hartree Fock) 
+  NGX =120; NGY =120; NGZ =120
+
+ use serial FFT for orbitals x direction half grid
+ 
+ Radii for the augmentation spheres in the non-local exchange
+ for species   1 augmentation radius   0.902 (default was   0.722)
+       energy cutoff for augmentation   2200.0
+ for species   2 augmentation radius   0.650 (default was   0.520)
+       energy cutoff for augmentation   2200.0
+ Maximum index for augmentation-charges in exchange          671
+  SETUP_FOCK is finished
+
+ total amount of memory used by VASP MPI-rank0   491372. kBytes
+=======================================================================
+
+   base                                    :      30000. kBytes
+   nonl-proj                               :      20623. kBytes
+   fftplans                                :     109625. kBytes
+   grid                                    :     319769. kBytes
+   one-center                              :          4. kBytes
+   HF                                      :          9. kBytes
+   nonlr-proj                              :         92. kBytes
+   wavefun                                 :      11250. kBytes
+ 
+     INWAV:  cpu time      0.0000: real time      0.0003
+ Broyden mixing: mesh for mixing (old mesh)
+   NGX = 77   NGY = 77   NGZ = 77
+  (NGX  =320   NGY  =320   NGZ  =320)
+  gives a total of 456533 points
+
+ initial charge density was supplied:
+ charge density of overlapping atoms calculated
+ number of electron       8.0000000 magnetization 
+ keeping initial charge density in first step
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ Maximum index for augmentation-charges          581 (set IRDMAX)
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ First call to EWALD:  gamma=   0.089
+ Maximum number of real-space cells   3x   3x   3
+ Maximum number of reciprocal cells   3x   3x   3
+
+    FEWALD:  cpu time      0.0007: real time      0.0007
+
+
+--------------------------------------- Ionic step        1  -------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   1)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2831: real time      3.3030
+    SETDIJ:  cpu time      0.0567: real time      0.0572
+    TRIAL :  cpu time      1.6787: real time      1.6888
+    CORREC:  cpu time      0.0006: real time      0.0008
+    --------------------------------------------
+      LOOP:  cpu time      5.0291: real time      5.0601
+
+ eigenvalue-minimisations  :    60
+ total energy-change (2. order) : 0.4507828E+02  (-0.1262444E+03)
+ number of electron       8.0000000 magnetization 
+ augmentation part        8.0000000 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000000     -0.000000      0.000002 electrons x Angstroem
+ Tr[quadrupol]         4.401463
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000000 eV
+ added-field ion interaction          0.000000 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02803143
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -482.07996073
+  -exchange      EXHF   =         0.00000000
+  -V(xc)+E(xc)   XCENC  =        32.23994558
+  PAW double counting   =       350.81753176     -382.79342172
+  entropy T*S    EENTRO =        -0.00000001
+  eigenvalues    EBANDS =       -50.31467490
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =        45.07828009 eV
+
+  energy without entropy =       45.07828010  energy(sigma->0) =       45.07828009
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   2)  ---------------------------------------
+
+
+    TRIAL :  cpu time      2.1302: real time      2.1435
+    CORREC:  cpu time      0.0005: real time      0.0005
+    --------------------------------------------
+      LOOP:  cpu time      2.1310: real time      2.1445
+
+ eigenvalue-minimisations  :    84
+ total energy-change (2. order) :-0.6339773E+02  (-0.6256986E+02)
+ number of electron       8.0000000 magnetization 
+ augmentation part        8.0000000 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000000     -0.000000      0.000002 electrons x Angstroem
+ Tr[quadrupol]         4.401463
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000000 eV
+ added-field ion interaction          0.000000 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02803143
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -482.07996073
+  -exchange      EXHF   =         0.00000000
+  -V(xc)+E(xc)   XCENC  =        32.23994558
+  PAW double counting   =       350.81753176     -382.79342172
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -113.71240684
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.31945184 eV
+
+  energy without entropy =      -18.31945184  energy(sigma->0) =      -18.31945184
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   3)  ---------------------------------------
+
+
+    TRIAL :  cpu time      1.8969: real time      1.9085
+    CORREC:  cpu time      0.0006: real time      0.0006
+    --------------------------------------------
+      LOOP:  cpu time      1.8977: real time      1.9094
+
+ eigenvalue-minimisations  :    72
+ total energy-change (2. order) :-0.3244683E+02  (-0.3234258E+02)
+ number of electron       8.0000000 magnetization 
+ augmentation part        8.0000000 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000000     -0.000000      0.000002 electrons x Angstroem
+ Tr[quadrupol]         4.401463
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000000 eV
+ added-field ion interaction          0.000000 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02803143
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -482.07996073
+  -exchange      EXHF   =         0.00000000
+  -V(xc)+E(xc)   XCENC  =        32.23994558
+  PAW double counting   =       350.81753176     -382.79342172
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -146.15923713
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -50.76628213 eV
+
+  energy without entropy =      -50.76628213  energy(sigma->0) =      -50.76628213
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   4)  ---------------------------------------
+
+
+    TRIAL :  cpu time      1.6637: real time      1.6744
+    CORREC:  cpu time      0.0003: real time      0.0003
+    --------------------------------------------
+      LOOP:  cpu time      1.6644: real time      1.6750
+
+ eigenvalue-minimisations  :    60
+ total energy-change (2. order) :-0.2981064E+01  (-0.2980880E+01)
+ number of electron       8.0000000 magnetization 
+ augmentation part        8.0000000 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000000     -0.000000      0.000002 electrons x Angstroem
+ Tr[quadrupol]         4.401463
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000000 eV
+ added-field ion interaction          0.000000 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02803143
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -482.07996073
+  -exchange      EXHF   =         0.00000000
+  -V(xc)+E(xc)   XCENC  =        32.23994558
+  PAW double counting   =       350.81753176     -382.79342172
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -149.14030121
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -53.74734621 eV
+
+  energy without entropy =      -53.74734621  energy(sigma->0) =      -53.74734621
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   5)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2200: real time      3.2381
+    SETDIJ:  cpu time      0.0568: real time      0.0573
+    TRIAL :  cpu time      5.1294: real time      5.1590
+    CORREC:  cpu time      0.0007: real time      0.0009
+    CHARGE:  cpu time      0.3499: real time      0.3522
+    --------------------------------------------
+      LOOP:  cpu time      8.7572: real time      8.8079
+
+ eigenvalue-minimisations  :    84
+ total energy-change (2. order) : 0.3297336E+02  (-0.7322706E-01)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.8523019 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000000     -0.000000      0.000002 electrons x Angstroem
+ Tr[quadrupol]         4.401463
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000000 eV
+ added-field ion interaction          0.000000 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02803143
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -482.07996073
+  -exchange      EXHF   =        28.49918596
+  -V(xc)+E(xc)   XCENC  =        24.49518333
+  PAW double counting   =       357.83593456     -358.49604519
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -168.23714871
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -20.77399067 eV
+
+  energy without entropy =      -20.77399067  energy(sigma->0) =      -20.77399067
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   6)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2258: real time      3.2440
+    SETDIJ:  cpu time      0.0526: real time      0.0528
+    TRIAL :  cpu time      3.7847: real time      3.8065
+    CORREC:  cpu time      6.7637: real time      6.8018
+    CHARGE:  cpu time      0.3374: real time      0.3395
+    --------------------------------------------
+      LOOP:  cpu time     14.2250: real time     14.3058
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) : 0.6205599E+01  (-0.3158407E+01)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.7344259 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000977     -0.000174     -0.422837 electrons x Angstroem
+ Tr[quadrupol]         4.388631
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000674 eV
+ added-field ion interaction         -0.003736 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02125083
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -572.01812831
+  -exchange      EXHF   =        28.58313953
+  -V(xc)+E(xc)   XCENC  =        28.10297496
+  PAW double counting   =       653.86366702     -655.23166257
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =       -75.07046223
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -14.56839210 eV
+
+  energy without entropy =      -14.56839210  energy(sigma->0) =      -14.56839210
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   7)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2248: real time      3.2432
+    SETDIJ:  cpu time      0.0565: real time      0.0568
+    TRIAL :  cpu time      3.7726: real time      3.7940
+    CORREC:  cpu time      6.7374: real time      6.7758
+    CHARGE:  cpu time      0.3370: real time      0.3388
+    --------------------------------------------
+      LOOP:  cpu time     14.1929: real time     14.2736
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.3290209E+01  (-0.2679673E+00)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.7000554 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.001006     -0.000096     -0.445362 electrons x Angstroem
+ Tr[quadrupol]         3.177436
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000748 eV
+ added-field ion interaction         -0.003935 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02259767
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -522.42820578
+  -exchange      EXHF   =        26.37102014
+  -V(xc)+E(xc)   XCENC  =        26.05240212
+  PAW double counting   =       585.47356567     -586.51276275
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -124.01804651
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -17.85860077 eV
+
+  energy without entropy =      -17.85860077  energy(sigma->0) =      -17.85860077
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   8)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2272: real time      3.2457
+    SETDIJ:  cpu time      0.0575: real time      0.0577
+    TRIAL :  cpu time      3.7744: real time      3.7963
+    CORREC:  cpu time      6.7412: real time      6.7803
+    CHARGE:  cpu time      0.3312: real time      0.3332
+    --------------------------------------------
+      LOOP:  cpu time     14.1973: real time     14.2796
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.2678487E+00  (-0.1000060E+00)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6941905 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000756      0.000011     -0.409896 electrons x Angstroem
+ Tr[quadrupol]         3.074848
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000633 eV
+ added-field ion interaction         -0.003622 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02342344
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -520.10042920
+  -exchange      EXHF   =        26.30954658
+  -V(xc)+E(xc)   XCENC  =        25.97201290
+  PAW double counting   =       583.45323034     -584.31898287
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -126.64607936
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.12644949 eV
+
+  energy without entropy =      -18.12644949  energy(sigma->0) =      -18.12644949
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(   9)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2290: real time      3.2472
+    SETDIJ:  cpu time      0.0556: real time      0.0559
+    TRIAL :  cpu time      3.7802: real time      3.8018
+    CORREC:  cpu time      6.7772: real time      6.8167
+    CHARGE:  cpu time      0.3382: real time      0.3400
+    --------------------------------------------
+      LOOP:  cpu time     14.2494: real time     14.3331
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.9971246E-01  (-0.4173796E-01)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6932711 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000533      0.000025     -0.393334 electrons x Angstroem
+ Tr[quadrupol]         3.011570
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000583 eV
+ added-field ion interaction         -0.003475 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02391302
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -520.72070419
+  -exchange      EXHF   =        26.37488094
+  -V(xc)+E(xc)   XCENC  =        26.01661881
+  PAW double counting   =       584.59597003     -585.41808429
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -126.27958494
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.22616195 eV
+
+  energy without entropy =      -18.22616195  energy(sigma->0) =      -18.22616195
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  10)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2163: real time      3.2344
+    SETDIJ:  cpu time      0.0550: real time      0.0554
+    TRIAL :  cpu time      3.7847: real time      3.8065
+    CORREC:  cpu time      6.7410: real time      6.7800
+    CHARGE:  cpu time      0.3356: real time      0.3374
+    --------------------------------------------
+      LOOP:  cpu time     14.1993: real time     14.2807
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.4143989E-01  (-0.1504513E-01)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6930622 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000299     -0.000006     -0.391601 electrons x Angstroem
+ Tr[quadrupol]         3.017163
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000578 eV
+ added-field ion interaction         -0.003460 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02400087
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -520.20505335
+  -exchange      EXHF   =        26.36782405
+  -V(xc)+E(xc)   XCENC  =        26.00265535
+  PAW double counting   =       582.67326996     -583.49121762
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -126.81990977
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.26760184 eV
+
+  energy without entropy =      -18.26760184  energy(sigma->0) =      -18.26760184
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  11)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2249: real time      3.2431
+    SETDIJ:  cpu time      0.0596: real time      0.0599
+    TRIAL :  cpu time      3.7741: real time      3.7951
+    CORREC:  cpu time      6.7347: real time      6.7735
+    CHARGE:  cpu time      0.3336: real time      0.3356
+    --------------------------------------------
+      LOOP:  cpu time     14.1935: real time     14.2740
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.1498269E-01  (-0.4277062E-02)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6943786 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000131     -0.000007     -0.390156 electrons x Angstroem
+ Tr[quadrupol]         3.031905
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000574 eV
+ added-field ion interaction         -0.003447 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02399183
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.74233870
+  -exchange      EXHF   =        26.34753455
+  -V(xc)+E(xc)   XCENC  =        25.98330410
+  PAW double counting   =       580.35532836     -581.17448280
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.25675055
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28258453 eV
+
+  energy without entropy =      -18.28258453  energy(sigma->0) =      -18.28258453
+  exchange ACFDT corr.  =        -0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  12)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2178: real time      3.2365
+    SETDIJ:  cpu time      0.0591: real time      0.0595
+    TRIAL :  cpu time      3.7692: real time      3.7904
+    CORREC:  cpu time      6.7329: real time      6.7735
+    CHARGE:  cpu time      0.3434: real time      0.3455
+    --------------------------------------------
+      LOOP:  cpu time     14.1968: real time     14.2807
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.4273825E-02  (-0.9632666E-03)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6948655 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000057     -0.000002     -0.388770 electrons x Angstroem
+ Tr[quadrupol]         3.039339
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000570 eV
+ added-field ion interaction         -0.003435 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02401448
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.74160518
+  -exchange      EXHF   =        26.34354628
+  -V(xc)+E(xc)   XCENC  =        25.98213035
+  PAW double counting   =       579.34252664     -580.16886413
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.24943547
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28685835 eV
+
+  energy without entropy =      -18.28685835  energy(sigma->0) =      -18.28685835
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  13)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2087: real time      3.2273
+    SETDIJ:  cpu time      0.0584: real time      0.0589
+    TRIAL :  cpu time      3.7903: real time      3.8116
+    CORREC:  cpu time      6.7505: real time      6.7898
+    CHARGE:  cpu time      0.3410: real time      0.3432
+    --------------------------------------------
+      LOOP:  cpu time     14.2118: real time     14.2943
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.9633417E-03  (-0.2401221E-03)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950887 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000026     -0.000001     -0.388951 electrons x Angstroem
+ Tr[quadrupol]         3.040038
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000570 eV
+ added-field ion interaction         -0.003437 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02402809
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.62192563
+  -exchange      EXHF   =        26.33533451
+  -V(xc)+E(xc)   XCENC  =        25.97635341
+  PAW double counting   =       578.85349862     -579.68412665
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.35181272
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28782169 eV
+
+  energy without entropy =      -18.28782169  energy(sigma->0) =      -18.28782169
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  14)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2122: real time      3.2304
+    SETDIJ:  cpu time      0.0527: real time      0.0533
+    TRIAL :  cpu time      3.7831: real time      3.8053
+    CORREC:  cpu time      6.7490: real time      6.7878
+    CHARGE:  cpu time      0.3353: real time      0.3374
+    --------------------------------------------
+      LOOP:  cpu time     14.1943: real time     14.2781
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.2402043E-03  (-0.6433028E-04)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950893 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000008     -0.000001     -0.389215 electrons x Angstroem
+ Tr[quadrupol]         3.039550
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000571 eV
+ added-field ion interaction         -0.003439 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02402386
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.64260148
+  -exchange      EXHF   =        26.33487364
+  -V(xc)+E(xc)   XCENC  =        25.97670154
+  PAW double counting   =       578.87474360     -579.70686695
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.32976478
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28806190 eV
+
+  energy without entropy =      -18.28806190  energy(sigma->0) =      -18.28806190
+  exchange ACFDT corr.  =        -0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  15)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2159: real time      3.2347
+    SETDIJ:  cpu time      0.0567: real time      0.0570
+    TRIAL :  cpu time      3.7701: real time      3.7915
+    CORREC:  cpu time      6.7402: real time      6.7786
+    CHARGE:  cpu time      0.3451: real time      0.3472
+    --------------------------------------------
+      LOOP:  cpu time     14.1937: real time     14.2750
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.6436183E-04  (-0.1746215E-04)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950484 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment          -0.000000     -0.000001     -0.389252 electrons x Angstroem
+ Tr[quadrupol]         3.039296
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000571 eV
+ added-field ion interaction         -0.003439 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02402076
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.65667674
+  -exchange      EXHF   =        26.33494177
+  -V(xc)+E(xc)   XCENC  =        25.97700694
+  PAW double counting   =       578.99174034     -579.82388325
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.31610477
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28812626 eV
+
+  energy without entropy =      -18.28812626  energy(sigma->0) =      -18.28812626
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  16)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2285: real time      3.2466
+    SETDIJ:  cpu time      0.0574: real time      0.0576
+    TRIAL :  cpu time      3.7842: real time      3.8058
+    CORREC:  cpu time      6.7414: real time      6.7805
+    CHARGE:  cpu time      0.3333: real time      0.3352
+    --------------------------------------------
+      LOOP:  cpu time     14.2087: real time     14.2898
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.1748170E-04  (-0.5438803E-05)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950673 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000001     -0.000000     -0.389299 electrons x Angstroem
+ Tr[quadrupol]         3.038883
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000571 eV
+ added-field ion interaction         -0.003440 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02402096
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.65369378
+  -exchange      EXHF   =        26.33463364
+  -V(xc)+E(xc)   XCENC  =        25.97675700
+  PAW double counting   =       579.08507417     -579.91700079
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.31876361
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28814374 eV
+
+  energy without entropy =      -18.28814374  energy(sigma->0) =      -18.28814374
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  17)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2116: real time      3.2297
+    SETDIJ:  cpu time      0.0587: real time      0.0591
+    TRIAL :  cpu time      3.7788: real time      3.8001
+    CORREC:  cpu time      6.7571: real time      6.7965
+    CHARGE:  cpu time      0.3335: real time      0.3353
+    --------------------------------------------
+      LOOP:  cpu time     14.2127: real time     14.2957
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.5440848E-05  (-0.1647422E-05)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950470 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000002     -0.000000     -0.389354 electrons x Angstroem
+ Tr[quadrupol]         3.038794
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000572 eV
+ added-field ion interaction         -0.003440 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02402022
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.67067339
+  -exchange      EXHF   =        26.33537985
+  -V(xc)+E(xc)   XCENC  =        25.97740847
+  PAW double counting   =       579.17239758     -580.00426386
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.30324671
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28814918 eV
+
+  energy without entropy =      -18.28814918  energy(sigma->0) =      -18.28814918
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  18)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2136: real time      3.2320
+    SETDIJ:  cpu time      0.0603: real time      0.0607
+    TRIAL :  cpu time      3.7936: real time      3.8149
+    CORREC:  cpu time      6.7432: real time      6.7828
+    CHARGE:  cpu time      0.3341: real time      0.3361
+    --------------------------------------------
+      LOOP:  cpu time     14.2148: real time     14.2972
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.1653907E-05  (-0.5398582E-06)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950615 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000002     -0.000000     -0.389366 electrons x Angstroem
+ Tr[quadrupol]         3.038616
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000572 eV
+ added-field ion interaction         -0.003440 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02401970
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.66646193
+  -exchange      EXHF   =        26.33518543
+  -V(xc)+E(xc)   XCENC  =        25.97720650
+  PAW double counting   =       579.18622425     -580.01800757
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.30714587
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28815084 eV
+
+  energy without entropy =      -18.28815084  energy(sigma->0) =      -18.28815084
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  19)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2056: real time      3.2241
+    SETDIJ:  cpu time      0.0559: real time      0.0562
+    TRIAL :  cpu time      3.7799: real time      3.8019
+    CORREC:  cpu time      6.7539: real time      6.7947
+    CHARGE:  cpu time      0.3305: real time      0.3324
+    --------------------------------------------
+      LOOP:  cpu time     14.1961: real time     14.2816
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.5422579E-06  (-0.1411632E-06)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950586 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000001     -0.000000     -0.389360 electrons x Angstroem
+ Tr[quadrupol]         3.038598
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000572 eV
+ added-field ion interaction         -0.003440 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02401958
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.67305929
+  -exchange      EXHF   =        26.33549972
+  -V(xc)+E(xc)   XCENC  =        25.97748858
+  PAW double counting   =       579.19837307     -580.03019897
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.30110273
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28815138 eV
+
+  energy without entropy =      -18.28815138  energy(sigma->0) =      -18.28815138
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  20)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2063: real time      3.2247
+    SETDIJ:  cpu time      0.0568: real time      0.0572
+    TRIAL :  cpu time      3.7848: real time      3.8060
+    CORREC:  cpu time      6.7399: real time      6.7792
+    CHARGE:  cpu time      0.3326: real time      0.3344
+    --------------------------------------------
+      LOOP:  cpu time     14.1913: real time     14.2726
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.1445246E-06  (-0.4543689E-07)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950594 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000001     -0.000000     -0.389359 electrons x Angstroem
+ Tr[quadrupol]         3.038576
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000572 eV
+ added-field ion interaction         -0.003440 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02401965
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.67100295
+  -exchange      EXHF   =        26.33541692
+  -V(xc)+E(xc)   XCENC  =        25.97741134
+  PAW double counting   =       579.19191161     -580.02374907
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.30298770
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28815152 eV
+
+  energy without entropy =      -18.28815152  energy(sigma->0) =      -18.28815152
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+--------------------------------------- Iteration      1(  21)  ---------------------------------------
+
+
+    POTLOK:  cpu time      3.2124: real time      3.2305
+    SETDIJ:  cpu time      0.0541: real time      0.0545
+    TRIAL :  cpu time      3.7941: real time      3.8155
+    CORREC:  cpu time      6.7411: real time      6.7799
+    EDDIAG:  cpu time      3.2301: real time      3.2494
+    CHARGE:  cpu time      0.3431: real time      0.3458
+    --------------------------------------------
+      LOOP:  cpu time     17.4452: real time     17.5468
+
+ eigenvalue-minimisations  :     0
+ total energy-change (2. order) :-0.4941522E-07  (-0.9294454E-08)
+ number of electron       8.0000000 magnetization 
+ augmentation part        0.6950600 magnetization 
+
+ DIPCOR: dipole corrections for dipol
+ direction  1 min pos     1, direction  2 min pos     1, direction  3 min pos     1,
+ dipolmoment           0.000000     -0.000000     -0.389359 electrons x Angstroem
+ Tr[quadrupol]         3.038559
+
+ energy correction for charged system         0.000000 eV
+ dipol+quadrupol energy correction           -0.000572 eV
+ added-field ion interaction         -0.003440 eV  (added to PSCEN)
+
+
+ Free energy of the ion-electron system (eV)
+  ---------------------------------------------------
+  alpha Z        PSCENC =         0.02401967
+  Ewald energy   TEWEN  =       124.71534912
+  -Hartree energ DENC   =      -519.67120403
+  -exchange      EXHF   =        26.33545784
+  -V(xc)+E(xc)   XCENC  =        25.97742790
+  PAW double counting   =       579.18906439     -580.02091076
+  entropy T*S    EENTRO =        -0.00000000
+  eigenvalues    EBANDS =      -127.30281448
+  atomic energy  EATOM  =       452.46547955
+  ---------------------------------------------------
+  free energy    TOTEN  =       -18.28815157 eV
+
+  energy without entropy =      -18.28815157  energy(sigma->0) =      -18.28815157
+  exchange ACFDT corr.  =         0.00000000  see jH, gK, PRB 81, 115126
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+  average scaling for gradient   2.9401
+
+
+ average (electrostatic) potential at core
+  the test charge radii are     0.7215  0.5201
+  (the norm of the test charge is              1.0000)
+       1 -73.9210       2 -40.3668       3 -40.3668
+ 
+ 
+ 
+ E-fermi :  -8.9525     XC(G=0):  -0.0624     alpha+bet : -0.0168
+
+ val. band max:       -9.0394106173   @ k =   0.0000   0.0000   0.0000
+ cond. band min:      -0.4507476291   @ k =   0.0000   0.0000   0.0000
+ fundamental gap:      8.5886629883
+ Fermi energy:        -8.9524889787
+
+ k-point     1 :       0.0000    0.0000    0.0000
+  band No.  band energies     occupation 
+      1     -28.5423      2.00000
+      2     -14.9769      2.00000
+      3     -11.0926      2.00000
+      4      -9.0394      2.00000
+      5      -0.4507      0.00000
+      6       0.0609      0.00000
+      7       0.3147      0.00000
+      8       0.3451      0.00000
+      9       0.3491      0.00000
+     10       0.3701      0.00000
+     11       0.3864      0.00000
+     12       0.5282      0.00000
+     13       0.6155      0.00000
+     14       0.6774      0.00000
+     15       0.6942      0.00000
+     16       0.7361      0.00000
+     17       0.7369      0.00000
+     18       0.7392      0.00000
+     19       0.7455      0.00000
+     20       0.7547      0.00000
+     21       0.7600      0.00000
+     22       0.7615      0.00000
+     23       0.7621      0.00000
+     24       1.0364      0.00000
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ soft charge-density along one line, spin component           1
+         0         1         2         3         4         5         6         7         8         9
+ total charge-density along one line
+ 
+ pseudopotential strength for first ion, spin component:           1
+ 12.718 -15.519  -0.000  -0.113   0.000   0.000   0.138  -0.000
+-15.519  18.961   0.000   0.145  -0.000  -0.000  -0.176   0.000
+ -0.000   0.000  -9.059  -0.000  -0.000  10.996   0.000   0.000
+ -0.113   0.145  -0.000  -9.199  -0.000   0.000  11.181   0.000
+  0.000  -0.000  -0.000  -0.000  -9.299   0.000   0.000  11.313
+  0.000  -0.000  10.996   0.000   0.000 -13.220  -0.000  -0.000
+  0.138  -0.176   0.000  11.181   0.000  -0.000 -13.465  -0.000
+ -0.000   0.000   0.000   0.000  11.313  -0.000  -0.000 -13.640
+ total augmentation occupancy for first ion, spin component:           1
+  2.887   0.523   0.000   0.475   0.000  -0.000   0.196   0.000
+  0.523   0.151   0.000   0.448   0.000  -0.000   0.089   0.000
+  0.000   0.000   2.214  -0.000   0.000   0.169  -0.000   0.000
+  0.475   0.448  -0.000   2.413   0.000  -0.000   0.379   0.000
+  0.000   0.000   0.000   0.000   2.542   0.000   0.000   0.528
+ -0.000  -0.000   0.169  -0.000   0.000   0.013  -0.000   0.000
+  0.196   0.089  -0.000   0.379   0.000  -0.000   0.065   0.000
+  0.000   0.000   0.000   0.000   0.528   0.000   0.000   0.110
+
+
+------------------------ aborting loop because EDIFF is reached ----------------------------------------
+
+
+    FORLOC:  cpu time      0.1298: real time      0.1306
+    FORHF :  cpu time      0.4038: real time      0.4059
+    FORNL :  cpu time      0.0421: real time      0.0422
+    FORCOR:  cpu time      2.7736: real time      2.7894
+    OFIELD:  cpu time      0.0055: real time      0.0055
+
+ VOLUME and BASIS-vectors are now :
+ -----------------------------------------------------------------------------
+  energy-cutoff  :      550.00
+  volume of cell :     8000.00
+      direct lattice vectors                 reciprocal lattice vectors
+    20.000000000  0.000000000  0.000000000     0.050000000  0.000000000  0.000000000
+     0.000000000 20.000000000  0.000000000     0.000000000  0.050000000  0.000000000
+     0.000000000  0.000000000 20.000000000     0.000000000  0.000000000  0.050000000
+
+  length of vectors
+    20.000000000 20.000000000 20.000000000     0.050000000  0.050000000  0.050000000
+
+
+ FORCES acting on ions:
+    Electron-Ion                     Ewald-Force                    Non-Local-Force
+ -----------------------------------------------------------------------------------------------
+   0.133E-04 -.167E-05 0.643E+02   0.000E+00 0.494E-17 -.115E+03   -.211E-05 0.819E-06 0.438E+02
+   -.734E+02 0.359E-06 -.524E+02   0.808E+02 0.947E-18 0.577E+02   -.686E+01 0.271E-06 -.496E+01
+   0.734E+02 -.886E-06 -.524E+02   -.808E+02 0.166E-17 0.577E+02   0.686E+01 -.510E-06 -.496E+01
+ -----------------------------------------------------------------------------------------------
+   0.188E-04 -.220E-05 -.405E+02   0.000E+00 0.755E-17 0.000E+00   -.259E-05 0.581E-06 0.339E+02
+ 
+ 
+ POSITION                                       TOTAL-FORCE (eV/Angst)
+ -----------------------------------------------------------------------------------
+     10.00000     10.00000      9.70706         0.000005     -0.000000     -0.181609
+     10.75695     10.00000     10.29294         0.217238      0.000001      0.090810
+      9.24305     10.00000     10.29294        -0.217243     -0.000001      0.090799
+ -----------------------------------------------------------------------------------
+    total drift:                                0.000015     -0.000002      0.000098
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+  FREE ENERGIE OF THE ION-ELECTRON SYSTEM (eV)
+  ---------------------------------------------------
+  free  energy   TOTEN  =       -18.28815157 eV
+
+  energy  without entropy=      -18.28815157  energy(sigma->0) =      -18.28815157
+ 
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+    POTLOK:  cpu time      3.2729: real time      3.2924
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+     LOOP+:  cpu time    256.7036: real time    258.1990
+    4ORBIT:  cpu time      0.0000: real time      0.0000
+
+ total amount of memory used by VASP MPI-rank0  1908480. kBytes
+=======================================================================
+
+   base                                    :      30000. kBytes
+   nonl-proj                               :      20623. kBytes
+   fftplans                                :     109625. kBytes
+   grid                                    :     319769. kBytes
+   one-center                              :          4. kBytes
+   HF                                      :          9. kBytes
+   nonlr-proj                              :         92. kBytes
+   wavefun                                 :      11250. kBytes
+   fock_wrk                                :    1417108. kBytes
+ 
+  
+  
+ General timing and accounting informations for this job:
+ ========================================================
+  
+                  Total CPU time used (sec):      262.222
+                            User time (sec):      240.245
+                          System time (sec):       21.977
+                         Elapsed time (sec):      264.254
+  
+                   Maximum memory used (kb):     2680144.
+                   Average memory used (kb):          N/A
+  
+                          Minor page faults:       761489
+                          Major page faults:            8
+                 Voluntary context switches:         4175

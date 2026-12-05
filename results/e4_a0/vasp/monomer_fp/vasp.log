@@ -1,0 +1,123 @@
+ running   12 mpi-ranks, on    1 nodes
+ distrk:  each k-point on   12 cores,    1 groups
+ distr:  one band on    1 cores,   12 groups
+ vasp.6.5.1 10Mar25 (build Sep 21 2026 14:28:36) gamma-only                     
+  
+ POSCAR found type information on POSCAR O H 
+ POSCAR found :  2 types and       3 ions
+ Reading from existing POTCAR
+ scaLAPACK will be used
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     For optimal performance we recommend to set                             |
+|       NCORE = 2 up to number-of-cores-per-socket                            |
+|     NCORE specifies how many cores store one orbital (NPAR=cpu/NCORE).      |
+|     This setting can greatly improve the performance of VASP for DFT.       |
+|     The default, NCORE=1 might be grossly inefficient on modern             |
+|     multi-core architectures or massively parallel machines. Do your        |
+|     own testing! More info at https://www.vasp.at/wiki/index.php/NCORE      |
+|     Unfortunately you need to use the default for GW and RPA                |
+|     calculations (for HF NCORE is supported but not extensively tested      |
+|     yet).                                                                   |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ Reading from existing POTCAR
+ -----------------------------------------------------------------------------
+|                                                                             |
+|               ----> ADVICE to this user running VASP <----                  |
+|                                                                             |
+|     You enforced a specific xc type in the INCAR file but a different       |
+|     type was found in the POTCAR file.                                      |
+|     I HOPE YOU KNOW WHAT YOU ARE DOING!                                     |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ LDA part: xc-table for (Slater+PW92), standard interpolation
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     The number of bands has been changed from the values supplied in        |
+|     the INCAR file. This is a result of running the parallel version.       |
+|     The orbitals not found in the WAVECAR file will be initialized with     |
+|     random numbers, which is usually adequate. For correlated               |
+|     calculations, however, you should redo the groundstate calculation.     |
+|     I found NBANDS = 20. Now, NBANDS = 24.                                  |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ POSCAR, INCAR and KPOINTS ok, starting setup
+ FFT: planning ... GRIDC
+ FFT: planning ... GRID_SOFT
+ FFT: planning ... GRID
+ WAVECAR not read
+ entering main loop
+       N       E                     dE             d eps       ncg     rms           ort
+DAV:   1     0.450412945139E+02    0.45041E+02   -0.12620E+03    24   0.185E+02  
+DAV:   2    -0.167253447977E+02   -0.61767E+02   -0.61149E+02    24   0.232E+01  
+DAV:   3    -0.499673285654E+02   -0.33242E+02   -0.33091E+02    24   0.301E+01  
+DAV:   4    -0.537264419965E+02   -0.37591E+01   -0.37588E+01    24   0.127E+01  
+DAV:   5    -0.207615332044E+02    0.32965E+02   -0.79415E-01    24   0.333E+00  
+SDA:   6    -0.145726328727E+02    0.61889E+01   -0.79415E-01    24   0.268E+02   0.000E+00
+ gam= 0.000 g(H,U,f)=  0.258E+02 0.105E+01 0.199E-27 ort(H,U,f) = 0.000E+00 0.000E+00 0.000E+00
+ gam= 0.000 trial= 0.400  step=  0.2345 mean=  0.4000
+CGA:   7    -0.178505035637E+02   -0.32779E+01   -0.31466E+01    24   0.125E+01   0.302E+00
+ gam= 0.047 g(H,U,f)=  0.110E+01 0.159E+00 0.133E-44 ort(H,U,f) =-0.143E+00 0.445E+00 0.372E-44
+ gam= 0.047 trial= 0.383  step=  0.4210 mean=  0.3835
+CGA:   8    -0.181174213892E+02   -0.26692E+00   -0.26704E+00    24   0.375E+00  -0.731E-02
+ gam= 0.299 g(H,U,f)=  0.298E+00 0.773E-01 0.276E-14 ort(H,U,f) =-0.142E+00 0.134E+00 0.459E-14
+ gam= 0.299 trial= 0.387  step=  0.5362 mean=  0.3872
+CGA:   9    -0.182171045695E+02   -0.99683E-01   -0.99991E-01    24   0.145E+00  -0.320E-02
+ gam= 0.386 g(H,U,f)=  0.114E+00 0.313E-01 0.373E-66 ort(H,U,f) =-0.847E-01 0.815E-01 0.927E-66
+ gam= 0.386 trial= 0.402  step=  0.5812 mean=  0.4021
+CGA:  10    -0.182585758687E+02   -0.41471E-01   -0.41767E-01    24   0.574E-01  -0.279E-02
+ gam= 0.396 g(H,U,f)=  0.509E-01 0.659E-02 0.245E-19 ort(H,U,f) =-0.341E-01 0.313E-01 0.126E-18
+ gam= 0.396 trial= 0.420  step=  0.5328 mean=  0.4200
+CGA:  11    -0.182735250113E+02   -0.14949E-01   -0.15011E-01    24   0.164E-01  -0.811E-03
+ gam= 0.286 g(H,U,f)=  0.159E-01 0.542E-03 0.000E+00 ort(H,U,f) =-0.648E-02 0.567E-02 0.000E+00
+ gam= 0.286 trial= 0.431  step=  0.5264 mean=  0.4313
+CGA:  12    -0.182777853713E+02   -0.42604E-02   -0.42636E-02    24   0.390E-02  -0.443E-04
+ gam= 0.237 g(H,U,f)=  0.388E-02 0.184E-04 0.674E-68 ort(H,U,f) =-0.287E-03 0.243E-03-0.482E-67
+ gam= 0.237 trial= 0.441  step=  0.4944 mean=  0.4408
+CGA:  13    -0.182787458511E+02   -0.96048E-03   -0.96040E-03    24   0.910E-03   0.460E-05
+ gam= 0.234 g(H,U,f)=  0.890E-03 0.203E-04 0.597E-56 ort(H,U,f) = 0.826E-04-0.780E-04-0.325E-56
+ gam= 0.234 trial= 0.446  step=  0.5312 mean=  0.4462
+CGA:  14    -0.182789879213E+02   -0.24207E-03   -0.24199E-03    24   0.228E-03   0.209E-05
+ gam= 0.250 g(H,U,f)=  0.211E-03 0.165E-04 0.000E+00 ort(H,U,f) = 0.281E-05-0.718E-06 0.000E+00
+ gam= 0.250 trial= 0.455  step=  0.5734 mean=  0.4547
+CGA:  15    -0.182790533520E+02   -0.65431E-04   -0.65397E-04    24   0.655E-04   0.430E-06
+ gam= 0.288 g(H,U,f)=  0.575E-04 0.792E-05 0.833E-20 ort(H,U,f) =-0.107E-04 0.111E-04 0.181E-19
+ gam= 0.288 trial= 0.467  step=  0.5424 mean=  0.4665
+CGA:  16    -0.182790711480E+02   -0.17796E-04   -0.17783E-04    24   0.180E-04   0.251E-06
+ gam= 0.274 g(H,U,f)=  0.146E-04 0.334E-05 0.000E+00 ort(H,U,f) =-0.690E-05 0.715E-05 0.000E+00
+ gam= 0.274 trial= 0.474  step=  0.6082 mean=  0.4741
+CGA:  17    -0.182790766341E+02   -0.54862E-05   -0.54833E-05    24   0.614E-05  -0.143E-07
+ gam= 0.342 g(H,U,f)=  0.538E-05 0.758E-06 0.487E-17 ort(H,U,f) =-0.253E-05 0.252E-05 0.226E-16
+ gam= 0.342 trial= 0.488  step=  0.5355 mean=  0.4875
+CGA:  18    -0.182790782797E+02   -0.16455E-05   -0.16420E-05    24   0.177E-05   0.122E-07
+ gam= 0.288 g(H,U,f)=  0.157E-05 0.196E-06 0.220E-19 ort(H,U,f) =-0.806E-06 0.818E-06 0.162E-18
+ gam= 0.288 trial= 0.492  step=  0.6041 mean=  0.4923
+CGA:  19    -0.182790788180E+02   -0.53828E-06   -0.53565E-06    24   0.644E-06  -0.182E-07
+ gam= 0.364 g(H,U,f)=  0.628E-06 0.155E-07 0.247E-21 ort(H,U,f) =-0.137E-06 0.118E-06-0.617E-20
+ gam= 0.364 trial= 0.504  step=  0.4419 mean=  0.5035
+CGA:  20    -0.182790789601E+02   -0.14216E-06   -0.14079E-06    24   0.176E-06   0.388E-07
+ gam= 0.274 g(H,U,f)=  0.174E-06 0.205E-08 0.353E-20 ort(H,U,f) = 0.191E-07 0.196E-07-0.125E-19
+ gam= 0.274 trial= 0.497  step=  0.4884 mean=  0.4973
+CGA:  21    -0.182790790086E+02   -0.48460E-07   -0.45650E-07    24   0.452E-07   0.114E-07
+ gam= 0.256 g(H,U,f)=  0.450E-07 0.224E-09 0.146E-19 ort(H,U,f) = 0.107E-07 0.681E-09 0.425E-21
+ gam= 0.256 trial= 0.496  step=  0.4539 mean=  0.4965
+ final diagonalization occupied
+   1 F= -.18279079E+02 E0= -.18279079E+02  d E =-.370191E-17

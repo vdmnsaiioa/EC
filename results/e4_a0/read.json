@@ -1,0 +1,145 @@
+{
+ "cutoff_scan": {
+  "400": {
+   "dE_per_mol_kcal": 0.2440269081137876,
+   "dF_rms_kcal_A": 0.650044344709746,
+   "elapsed_s": 162.169,
+   "scf_steps": 21
+  },
+  "550": {
+   "dE_per_mol_kcal": 0.32629298753876806,
+   "dF_rms_kcal_A": 0.12246982166989086,
+   "elapsed_s": 281.578,
+   "scf_steps": 21
+  },
+  "700": {
+   "dE_per_mol_kcal": 0.06205503340953818,
+   "dF_rms_kcal_A": 0.038202737833176924,
+   "elapsed_s": 595.53,
+   "scf_steps": 21
+  },
+  "850": {
+   "dE_per_mol_kcal": 0.0,
+   "dF_rms_kcal_A": 0.0,
+   "elapsed_s": 1031.273,
+   "scf_steps": 21
+  }
+ },
+ "cross_code": {
+  "vasp": {
+   "dimer_inter": -0.11526618818476773,
+   "cluster6_inter": -1.8728294923487792,
+   "dipole_eA": 0.389359,
+   "dimer_inter_e750": -0.11891886365839173,
+   "alpha_zz_A3": 1.4435644112499848,
+   "alpha_zz_sign": 1.0
+  },
+  "pyscf": {
+   "def2-tzvppd": {
+    "dipole_eA": 0.38487847201357106,
+    "alpha_zz_A3": 1.4143016991223207,
+    "alpha_iso_A3": 1.4195309475459483,
+    "dimer_inter": -0.07015863575422311,
+    "dimer_inter_cp": -0.05206532190490966,
+    "cluster6_inter": -1.8074252446686199
+   },
+   "def2-qzvppd": {
+    "dipole_eA": 0.38425986555969704,
+    "alpha_zz_A3": 1.4254668123238117,
+    "alpha_iso_A3": 1.429767371021568,
+    "dimer_inter": -0.07146277325785154,
+    "dimer_inter_cp": -0.06507044332321572,
+    "cluster6_inter": -1.7973426032742994
+   }
+  },
+  "verdict": {
+   "def2-tzvppd": {
+    "checks": {
+     "dimer_inter": false,
+     "cluster6_inter": false,
+     "dipole": false,
+     "alpha_zz": false
+    },
+    "complete": true,
+    "pass": false
+   },
+   "def2-qzvppd": {
+    "checks": {
+     "dimer_inter": false,
+     "cluster6_inter": false,
+     "dipole": false,
+     "alpha_zz": true
+    },
+    "complete": true,
+    "pass": false
+   }
+  },
+  "vasp_cutoff": {
+   "diff_kcal_per_mol": 0.0036526754736239953,
+   "pass": true
+  },
+  "decision": "clusters move to VASP (no basis inside the bands)"
+ },
+ "costs": {
+  "hours": {
+   "bulk_gga_e400": 0.045046944444444445,
+   "bulk_gga_e550": 0.0782161111111111,
+   "bulk_gga_e700": 0.165425,
+   "bulk_gga_e850": 0.2864647222222222,
+   "bulk_hyb_normal": 0.9447908333333332,
+   "bulk_hyb_fast": 0.25837055555555555,
+   "monomer": 0.0734038888888889,
+   "monomer_e750": 0.11281027777777779,
+   "dimer": 0.08105055555555556,
+   "dimer_e750": 0.12283111111111111,
+   "cluster6": 0.1785838888888889,
+   "monomer_fp": 0.07306555555555555,
+   "monomer_fm": 0.07338555555555555
+  },
+  "cores": {
+   "bulk_gga_e400": 12,
+   "bulk_gga_e550": 12,
+   "bulk_gga_e700": 12,
+   "bulk_gga_e850": 12,
+   "bulk_hyb_normal": 12,
+   "bulk_hyb_fast": 12,
+   "monomer": 12,
+   "monomer_e750": 12,
+   "dimer": 12,
+   "dimer_e750": 12,
+   "cluster6": 12,
+   "monomer_fp": 12,
+   "monomer_fm": 12
+  },
+  "projection_hours": {
+   "bulk": 283.43724999999995,
+   "slab": 62.54874724075939,
+   "field": 18.895816666666665,
+   "eps": 75.58326666666666
+  },
+  "projection_total_hours": 440.46508057409267,
+  "projection_measured": {
+   "slab": false,
+   "eps": false
+  }
+ },
+ "slab": {},
+ "bands": {
+  "inter_per_mol_kcal": 0.02,
+  "dipole_rel": 0.01,
+  "alpha_zz_rel": 0.02,
+  "vasp_cutoff_kcal": 0.005
+ },
+ "precfock_fast": {
+  "dE_per_mol_kcal": -0.004652170061538995,
+  "dF_rms_kcal_A": 0.12804255108353846,
+  "speedup": 3.6567279553268666
+ },
+ "hybrid_over_gga_time": 12.079235593689848,
+ "vasp_missing": [
+  "bulk_eps",
+  "slab_f0",
+  "slab_f1"
+ ],
+ "vasp_unfinished": []
+}

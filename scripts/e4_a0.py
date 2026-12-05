@@ -606,7 +606,8 @@ def main():
         S, src = build_structures(a.clusters, a.bulk)
         os.makedirs(a.out, exist_ok=True)
         save_structures(S, src, os.path.join(a.out, "structures.npz"))
-        print(f"structures: {', '.join(f'{k} ({len(v['positions']) // 3})' for k, v in S.items())}; the dimer's O-O "
+        counts = ", ".join(f"{k} ({len(v['positions']) // 3})" for k, v in S.items())
+        print(f"structures: {counts}; the dimer's O-O "
               f"{src['dimer_OO_A']:.3f} A; written {os.path.join(a.out, 'structures.npz')}")
     elif a.cmd == "vasp-inputs":
         pot = a.potcars or default_potcars()

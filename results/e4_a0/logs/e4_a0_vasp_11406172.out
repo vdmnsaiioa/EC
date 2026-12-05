@@ -1,0 +1,29 @@
+Node: x051.nifl.fysik.dtu.dk  Date: Sat Dec  5 05:18:14 PM CET 2026  Git commit: 4c0e7bbbe3c78c29533a4d2db29504cba15b34d4  Stage: a  Ranks: 12
+VASP: /home/modules/energy/software/VASP/6.5.1-intel-2025b/bin/vasp_gam /home/modules/energy/software/VASP/6.5.1-intel-2025b/bin/vasp_std
+== bulk_gga_e400: vasp_gam from -, Sat Dec  5 05:18:14 PM CET 2026
+== bulk_gga_e400: 163 s, 21 SCF steps
+== bulk_gga_e550: vasp_gam from -, Sat Dec  5 05:20:57 PM CET 2026
+== bulk_gga_e550: 282 s, 21 SCF steps
+== bulk_gga_e700: vasp_gam from -, Sat Dec  5 05:25:39 PM CET 2026
+== bulk_gga_e700: 596 s, 21 SCF steps
+== bulk_gga_e850: vasp_gam from -, Sat Dec  5 05:35:35 PM CET 2026
+== bulk_gga_e850: 1032 s, 21 SCF steps
+== bulk_hyb_normal: vasp_gam from bulk_gga_e550, Sat Dec  5 05:52:48 PM CET 2026
+== bulk_hyb_normal: 3402 s, 14 SCF steps
+== bulk_hyb_fast: vasp_gam from bulk_gga_e550, Sat Dec  5 06:49:30 PM CET 2026
+== bulk_hyb_fast: 931 s, 14 SCF steps
+== monomer: vasp_gam from -, Sat Dec  5 07:05:01 PM CET 2026
+== monomer: 264 s, 21 SCF steps
+== monomer_e750: vasp_gam from -, Sat Dec  5 07:09:25 PM CET 2026
+== monomer_e750: 407 s, 21 SCF steps
+== dimer: vasp_gam from -, Sat Dec  5 07:16:12 PM CET 2026
+== dimer: 292 s, 22 SCF steps
+== dimer_e750: vasp_gam from -, Sat Dec  5 07:21:04 PM CET 2026
+== dimer_e750: 443 s, 22 SCF steps
+== cluster6: vasp_gam from -, Sat Dec  5 07:28:27 PM CET 2026
+== cluster6: 643 s, 22 SCF steps
+== monomer_fp: vasp_gam from -, Sat Dec  5 07:39:10 PM CET 2026
+== monomer_fp: 263 s, 21 SCF steps
+== monomer_fm: vasp_gam from -, Sat Dec  5 07:43:33 PM CET 2026
+== monomer_fm: 265 s, 21 SCF steps
+== done: Sat Dec  5 07:47:58 PM CET 2026
