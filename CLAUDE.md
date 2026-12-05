@@ -76,4 +76,5 @@ penetration, every multipole, non-linear polarisation and VV10 dispersion. None 
 - **No heavy compute on the login node.** Run imports, tiny tests and file inspection there. Everything else goes
   through `sbatch`.
 - **Ask before** `sbatch`, `scancel` or anything that deletes results or labels.
-- **Never `git push`.** Vadic pushes himself. Commit only when asked.
+- **Commit and push only when asked.** Push to `main` after `git pull --ff-only`; never force-push. If the pull
+  conflicts, stop and show Vadic.
