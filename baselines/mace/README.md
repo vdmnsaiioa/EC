@@ -49,6 +49,22 @@ python baselines/mace/eval.py results/e4_baselines/<run>/<run>_stagetwo.model  #
   - for MACE-LES (v0.0.40), the latent charges' mean on O and on H and their molecular dipole (each molecule's net
     charge spread evenly over its atoms, the H atoms taken to their O by the minimum image), in debye.
 
+## The label-free preprint's runs (v0.0.51)
+
+Model-only, on CPU, in the mace-polar env (mace-torch 0.3.18; 0.3.17 gives the same to the last digit). Each takes
+`--models` (foundation names or model files), `--device`, `--out`; outputs in `results/preprint/` (`SUMMARY.md`).
+
+```bash
+python baselines/mace/preprint_verify.py      # the guide's loader against jobs 17Q/17R's; charge and spin; 17R's numbers
+python baselines/mace/preprint_radicals.py    # two doublet radicals pulled apart in the triplet: the separated limit
+python baselines/mace/preprint_charging.py    # the plateau against each fragment's own charging at the charge moved
+python baselines/mace/preprint_sweep.py       # the curves for the figures, 2.5 to 10^4 A
+```
+
+- `preprint_common.py` loads MACE-POLAR-1 as its guide does (`mace_polar(..., pbc_handling="auto")`), charge and spin
+  in `atoms.info["charge"]` and `atoms.info["spin"]` (the multiplicity).
+- Minutes a model on a CPU (L is the slowest); `preprint_charging.py` takes about 8 minutes for L alone.
+
 ## Choices, and why
 
 - **E0s = 0 for H and O.** The labels are MB-pol interaction energies, so an isolated rigid monomer is zero.
