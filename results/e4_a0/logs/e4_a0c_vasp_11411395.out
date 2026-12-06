@@ -1,0 +1,12 @@
+Node: x179.nifl.fysik.dtu.dk  Date: Sun Dec  6 04:28:56 PM CET 2026  Git commit: d3961576de81c3b2a4e5135f291a9b098ceed5a1  Stage: a_scan  Ranks: 12
+== monomer_gga_e1000: vasp_gam from -, Sun Dec  6 04:28:56 PM CET 2026
+== monomer_gga_e1000: 324 s, 26 SCF steps
+== cell_gga_e1200: vasp_gam from -, Sun Dec  6 04:34:20 PM CET 2026
+== cell_gga_e1200: 2512 s, 24 SCF steps
+== monomer_gga_e1200: vasp_gam from -, Sun Dec  6 05:16:12 PM CET 2026
+== monomer_gga_e1200: 473 s, 26 SCF steps
+== cell_gga_e1400: vasp_gam from -, Sun Dec  6 05:24:06 PM CET 2026
+== cell_gga_e1400: 3379 s, 24 SCF steps
+== monomer_gga_e1400: vasp_gam from -, Sun Dec  6 06:20:25 PM CET 2026
+== monomer_gga_e1400: 556 s, 26 SCF steps
+== done: Sun Dec  6 06:29:41 PM CET 2026

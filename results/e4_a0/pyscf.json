@@ -4,7 +4,12 @@
   "xc": "0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE",
   "grid": 4,
   "conv_tol": 1e-10,
-  "threads": 12
+  "threads": 12,
+  "cut16": {
+   "bulk": "data/e4/train_n64.npz",
+   "frame": 1,
+   "molecules": 16
+  }
  },
  "def2-tzvppd/monomer": {
   "energy_Eh": -76.42867921100718,
@@ -93,5 +98,29 @@
  "def2-tzvppd/cluster6_df": {
   "energy_Eh": -458.5895113559781,
   "seconds": 35.81757664680481
+ },
+ "def2-tzvppd/monomer_df": {
+  "energy_Eh": -76.42871040648153,
+  "basis_functions": 74,
+  "molecules": 1,
+  "seconds": 3.432095527648926
+ },
+ "def2-tzvppd/cut16_df": {
+  "energy_Eh": -1222.9645189283424,
+  "basis_functions": 1184,
+  "molecules": 16,
+  "seconds": 373.2925977706909
+ },
+ "def2-qzvppd/monomer_df": {
+  "energy_Eh": -76.43235502145295,
+  "basis_functions": 132,
+  "molecules": 1,
+  "seconds": 5.036794662475586
+ },
+ "def2-qzvppd/cut16_df": {
+  "energy_Eh": -1223.0224102750062,
+  "basis_functions": 2112,
+  "molecules": 16,
+  "seconds": 747.8080933094025
  }
 }

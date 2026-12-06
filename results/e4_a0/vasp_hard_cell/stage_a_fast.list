@@ -1,0 +1,5 @@
+cell_hyb_fast gam cell_gga_e1000
+monomer_fast gam -
+monomer_e800 gam -
+dimer_e800 gam -
+cluster6_e800 gam -

@@ -1,0 +1,12 @@
+Node: x169.nifl.fysik.dtu.dk  Date: Sun Dec  6 05:02:07 PM CET 2026  Git commit: 845bab2f76d24c2024e265e5291e8a306aba956e  Stage: a_fast  Ranks: 12
+== cell_hyb_fast: vasp_gam from cell_gga_e1000, Sun Dec  6 05:02:10 PM CET 2026
+== cell_hyb_fast: 4041 s, 16 SCF steps
+== monomer_fast: vasp_gam from -, Sun Dec  6 06:09:31 PM CET 2026
+== monomer_fast: 441 s, 21 SCF steps
+== monomer_e800: vasp_gam from -, Sun Dec  6 06:16:52 PM CET 2026
+== monomer_e800: 440 s, 21 SCF steps
+== dimer_e800: vasp_gam from -, Sun Dec  6 06:24:12 PM CET 2026
+== dimer_e800: 455 s, 21 SCF steps
+== cluster6_e800: vasp_gam from -, Sun Dec  6 06:31:47 PM CET 2026
+== cluster6_e800: 1104 s, 23 SCF steps
+== done: Sun Dec  6 06:50:11 PM CET 2026

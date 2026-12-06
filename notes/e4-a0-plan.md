@@ -137,3 +137,10 @@ monomer_df,cut16_df`, `run_e4_a0c_pyscf.sbatch`):
 **Cost** (12 ranks; scaled from stage a and §5): stage a about 6–7 h (the revPBE0 cell with Normal about 3 h, with
 Fast about 50 min; peak memory up to about 110 GB); stage b about 10 h; PySCF about 1.5 h at up to about 100 GB. Then
 `e4_a0.py read` projects Phase A's periodic set with the adopted settings.
+
+**Read 6 Dec** (PySCF 11411278; VASP 11411277, then split over 11411395/6/7 with the same script and ranks;
+`results/e4_a0/SUMMARY.md`): **the cutoff is 1000 eV** (800 eV is outside on the cell, −0.025 kcal/mol per molecule;
+1000 eV is inside, +0.003, net forces 0.011). **PRECFOCK is Normal** (Fast is outside, +0.022 and 0.24 kcal/mol/Å, though
+2.5× faster). **The clusters are labelled in def2-QZVPPD** (TZVPPD differs from it by 0.0166 kcal/mol per molecule on the
+16-molecule cluster, outside 0.013). The revPBE0 cell takes 2.8 h on 12 ranks, and Phase A's periodic set is projected
+at 1307 h. Stage b runs next, with Normal.

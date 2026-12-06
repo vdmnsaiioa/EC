@@ -26,4 +26,16 @@ exploratory, after the verdict (notes/e4-a0-plan.md section 5): VASP box25, 550 
    against PySCF def2-tzvppd: incomplete (dimer_inter out, cluster6_inter out, dipole out)
    against PySCF def2-qzvppd: incomplete (dimer_inter out, cluster6_inter out, dipole out)
    hours: cluster6 0.36, dimer 0.14, monomer 0.12
+A0c (notes/e4-a0-plan.md section 6; Vadic's decisions of 6 Dec): the hard sets on the cell, the basis check
+   revPBE, cell and monomer against 1400 eV (interaction per molecule kcal/mol; net and atomic forces' rms kcal/mol/A; hours):
+   800 eV: -0.0253, 0.0400, 0.0489, 0.30 h [outside]
+   1000 eV: +0.0027, 0.0113, 0.0531, 0.48 h [inside]
+   1200 eV: +0.0031, 0.0147, 0.0100, 0.70 h [inside]
+   1400 eV: +0.0000, 0.0000, 0.0000, 0.94 h [inside]
+   the clusters at 800 against 1000 eV (revPBE0, interaction per molecule): dimer -0.0010, cluster6 -0.0049 [inside]
+   => the cutoff: 1000 eV
+   revPBE0, PRECFOCK Fast against Normal: +0.0222 kcal/mol per molecule, net forces 0.2435, atomic 0.1412 kcal/mol/A, 2.50x faster [outside] => Normal
+   Phase A's periodic set with the hard sets (cell_hyb_normal), at the run's cores: bulk 841 h, slab 186 h, field 56 h, eps 224 h; total 1307 h (slab or eps estimated: stage b measures them)
+   not run yet: cell_eps, slab_f0, slab_f1; unfinished: -
+   the basis check, 16 molecules cut from a training cell: TZVPPD -4.1240, QZVPPD -4.1074 kcal/mol per molecule; difference -0.0166 [outside 0.013] => clusters at def2-qzvppd
    not run yet: slab_f0, slab_f1; unfinished: bulk_eps

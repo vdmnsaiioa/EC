@@ -1,0 +1,96 @@
+ running   12 mpi-ranks, on    1 nodes
+ distrk:  each k-point on   12 cores,    1 groups
+ distr:  one band on    1 cores,   12 groups
+ vasp.6.5.1 10Mar25 (build Sep 21 2026 14:28:36) gamma-only                     
+  
+ POSCAR found type information on POSCAR O H 
+ POSCAR found :  2 types and       3 ions
+ Reading from existing POTCAR
+ scaLAPACK will be used
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     For optimal performance we recommend to set                             |
+|       NCORE = 2 up to number-of-cores-per-socket                            |
+|     NCORE specifies how many cores store one orbital (NPAR=cpu/NCORE).      |
+|     This setting can greatly improve the performance of VASP for DFT.       |
+|     The default, NCORE=1 might be grossly inefficient on modern             |
+|     multi-core architectures or massively parallel machines. Do your        |
+|     own testing! More info at https://www.vasp.at/wiki/index.php/NCORE      |
+|     Unfortunately you need to use the default for GW and RPA                |
+|     calculations (for HF NCORE is supported but not extensively tested      |
+|     yet).                                                                   |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ Reading from existing POTCAR
+ -----------------------------------------------------------------------------
+|                                                                             |
+|               ----> ADVICE to this user running VASP <----                  |
+|                                                                             |
+|     You enforced a specific xc type in the INCAR file but a different       |
+|     type was found in the POTCAR file.                                      |
+|     I HOPE YOU KNOW WHAT YOU ARE DOING!                                     |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ LDA part: xc-table for (Slater+PW92), standard interpolation
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     The number of bands has been changed from the values supplied in        |
+|     the INCAR file. This is a result of running the parallel version.       |
+|     The orbitals not found in the WAVECAR file will be initialized with     |
+|     random numbers, which is usually adequate. For correlated               |
+|     calculations, however, you should redo the groundstate calculation.     |
+|     I found NBANDS = 20. Now, NBANDS = 24.                                  |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ POSCAR, INCAR and KPOINTS ok, starting setup
+ FFT: planning ... GRIDC
+ FFT: planning ... GRID_SOFT
+ FFT: planning ... GRID
+ WAVECAR not read
+ WARNING: random wavefunctions but no delay for mixing, default for NELMDL
+ entering main loop
+       N       E                     dE             d eps       ncg     rms          rms(c)
+DAV:   1     0.796210333834E+02    0.79621E+02   -0.14162E+03    60   0.198E+02
+DAV:   2     0.377474576232E+02   -0.41874E+02   -0.41138E+02    72   0.228E+01
+DAV:   3    -0.120303295787E+02   -0.49778E+02   -0.49393E+02    96   0.281E+01
+DAV:   4    -0.162141233309E+02   -0.41838E+01   -0.41819E+01    72   0.135E+01
+DAV:   5    -0.163005003677E+02   -0.86377E-01   -0.86377E-01    48   0.258E+00    0.819E+00
+DAV:   6    -0.144534805024E+02    0.18470E+01   -0.85718E+00    60   0.713E+00    0.334E+00
+DAV:   7    -0.143509069804E+02    0.10257E+00   -0.83489E-02    60   0.764E-01    0.211E+00
+DAV:   8    -0.142653634274E+02    0.85544E-01   -0.72200E-02    84   0.991E-01    0.195E-01
+DAV:   9    -0.142644902719E+02    0.87316E-03   -0.22706E-03    48   0.136E-01    0.129E-01
+DAV:  10    -0.142663598722E+02   -0.18696E-02   -0.35018E-03    48   0.171E-01    0.518E-02
+DAV:  11    -0.142712770955E+02   -0.49172E-02   -0.16434E-03    72   0.101E-01    0.425E-02
+DAV:  12    -0.142750432496E+02   -0.37662E-02   -0.13444E-03    48   0.940E-02    0.231E-02
+DAV:  13    -0.142770364397E+02   -0.19932E-02   -0.50140E-04    48   0.453E-02    0.176E-02
+DAV:  14    -0.142784719836E+02   -0.14355E-02   -0.17747E-04    48   0.283E-02    0.881E-03
+DAV:  15    -0.142789463820E+02   -0.47440E-03   -0.61455E-05    72   0.167E-02    0.468E-03
+DAV:  16    -0.142792241035E+02   -0.27772E-03   -0.18996E-05    48   0.891E-03    0.225E-03
+DAV:  17    -0.142793580511E+02   -0.13395E-03   -0.53405E-06    48   0.387E-03    0.122E-03
+DAV:  18    -0.142793864648E+02   -0.28414E-04   -0.41034E-07    60   0.118E-03    0.605E-04
+DAV:  19    -0.142794292640E+02   -0.42799E-04   -0.78908E-07    48   0.143E-03    0.379E-04
+DAV:  20    -0.142794411805E+02   -0.11917E-04   -0.21070E-07    60   0.846E-04    0.236E-04
+DAV:  21    -0.142794476517E+02   -0.64711E-05   -0.13550E-07    60   0.569E-04    0.110E-04
+DAV:  22    -0.142794496032E+02   -0.19516E-05   -0.80391E-08    60   0.310E-04    0.107E-04
+DAV:  23    -0.142794506257E+02   -0.10225E-05   -0.62431E-08    48   0.166E-04    0.234E-05
+DAV:  24    -0.142794508469E+02   -0.22119E-06   -0.54713E-08    84   0.718E-05    0.393E-05
+DAV:  25    -0.142794511168E+02   -0.26993E-06   -0.50936E-08    60   0.729E-05    0.109E-05
+DAV:  26    -0.142794511630E+02   -0.46169E-07   -0.46901E-08    84   0.274E-05
+   1 F= -.14279451E+02 E0= -.14279451E+02  d E =-.574636E-52

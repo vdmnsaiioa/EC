@@ -1,0 +1,14 @@
+cell_gga_e800 gam -
+monomer_gga_e800 gam -
+cell_gga_e1000 gam -
+monomer_gga_e1000 gam -
+cell_gga_e1200 gam -
+monomer_gga_e1200 gam -
+cell_gga_e1400 gam -
+monomer_gga_e1400 gam -
+cell_hyb_normal gam cell_gga_e1000
+cell_hyb_fast gam cell_gga_e1000
+monomer_fast gam -
+monomer_e800 gam -
+dimer_e800 gam -
+cluster6_e800 gam -

@@ -1,0 +1,8 @@
+Node: x174.nifl.fysik.dtu.dk  Date: Sun Dec  6 03:26:05 PM CET 2026  Git commit: 8044d81b0114c700a938d30c45d144be4d461451  Stage: a  Ranks: 12
+== cell_gga_e800: vasp_gam from -, Sun Dec  6 03:26:05 PM CET 2026
+== cell_gga_e800: 1067 s, 22 SCF steps
+== monomer_gga_e800: vasp_gam from -, Sun Dec  6 03:43:52 PM CET 2026
+== monomer_gga_e800: 240 s, 26 SCF steps
+== cell_gga_e1000: vasp_gam from -, Sun Dec  6 03:47:52 PM CET 2026
+== cell_gga_e1000: 1711 s, 23 SCF steps
+== monomer_gga_e1000: vasp_gam from -, Sun Dec  6 04:16:23 PM CET 2026

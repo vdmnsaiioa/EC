@@ -30,6 +30,10 @@ on the clusters' interaction, the monomer's dipole and α_zz within bands fixed 
   a check on a 16-molecule cluster; `notes/e4-a0-plan.md` §6, rules fixed before its runs): `vasp-inputs --variant
   hard_cell` (`run_e4_a0c_vasp.sbatch`, stage a then `STAGE=b`), `pyscf --only monomer_df,cut16_df`
   (`run_e4_a0c_pyscf.sbatch`); `read` prints the adopted cutoff, PRECFOCK, basis and the projected cost.
+- **A0c stage a read 6 Dec** (`results/e4_a0/SUMMARY.md`): 1000 eV, PRECFOCK Normal (Fast outside), clusters in
+  def2-QZVPPD (TZVPPD 0.0166 off, outside 0.013); the revPBE0 cell 2.8 h on 12 ranks, Phase A projected at 1307 h.
+  Next: stage b, after writing its inputs again with `--precfock_b Normal`. On Niflheim the scripts are `.sh`
+  (`run_e4_a0c_vasp.sh`); `xeon24el9_512` (priority factor 5000) starts 12-rank jobs far sooner than `xeon24el9`.
 
 ## E4 job 20 (read 5 Dec 2026; results on GitHub 2d8c147)
 

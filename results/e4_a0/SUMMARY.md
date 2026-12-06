@@ -70,3 +70,61 @@ calculations finished (`logs/e4_a0_paw_11407574.out`). Read by `python scripts/e
 
 Stage b: a first attempt (job 11407254, ε_∞) was cancelled after 9 min on 5 Dec, before the check was sent. Its
 `bulk_eps` is unfinished and not read or committed; the slab has not run.
+
+## A0c: the hard sets on the cell, and the basis check (read 6 Dec; plan §6, rules fixed before the runs)
+
+Read by `python scripts/e4_a0.py read` (`read.txt`, `read.json` → `a0c`), with §6's rules (`BANDS_A0C`) as registered
+in 8044d81.
+
+### Runs
+
+All on xeon24el9_512, 12 ranks (VASP) or 12 threads (PySCF), 140 / 120 GB requested. Peak memory is sacct's MaxRSS.
+
+- **PySCF** job 11411278 (x174, 19 min, peak 54 GB): the monomer and the 16-molecule cluster cut from training cell
+  frame 1, density fitted, def2-TZVPPD (1184 functions, 373 s) and def2-QZVPPD (2112 functions, 748 s).
+- **VASP stage a** (O_h 19Jan2021, H_h 06Feb2004), all 14 calculations finished, logs in `logs/`:
+  - 11411277 (x174): cell_gga_e800, monomer_gga_e800, cell_gga_e1000, then cancelled at 50 min to split the rest
+    over three jobs. monomer_gga_e1000 had run about 20 s and was rerun from scratch in 11411395.
+  - 11411395 (x179, 2 h 01, peak 26 GB): monomer_gga_e1000, then cell and monomer at 1200 and 1400 eV.
+  - 11411396 (x179, 2 h 48, peak 60 GB): the revPBE0 cell, PRECFOCK Normal.
+  - 11411397 (x169, 1 h 48, peak 73 GB at cluster6_e800): the revPBE0 cell with Fast, monomer_fast, then the monomer,
+    the dimer and cluster6 at 800 eV.
+  - The split only changes which job ran a calculation: the same script and 12 ranks each, from the lists
+    `vasp_hard_cell/stage_a_{scan,normal,fast}.list`, which cover stage_a.list's remaining 11 exactly. Both revPBE0
+    cells start from cell_gga_e1000's wavefunctions, as planned. The jobs report later local commits (d396157,
+    845bab2), which touch only `preprint/`, `baselines/mace/preprint_fukui.py` and `results/preprint/`.
+  - monomer_gga_e1000's log has "WAVECAR not read ... random wavefunctions": the cancelled job had left an empty
+    WAVECAR. It starts from random wavefunctions, like every other GGA run, and took 26 SCF steps, like the other
+    monomers.
+- Committed: `vasp_hard_cell/` inputs, lists, OSZICAR, OUTCAR and vasp.log for stage a. No POTCARs, no binaries.
+  Stage b's directories (cell_eps, slab_f0, slab_f1) have not run and are not committed.
+
+### Readings
+
+1. **The cutoff: 1000 eV.** revPBE, cell and monomer, against 1400 eV (interaction per molecule, kcal/mol; molecules'
+   net forces rms, kcal/mol/Å; band 0.005 / 0.1):
+
+   | ENCUT | Δ interaction | net forces | atomic forces | hours | |
+   |---|---|---|---|---|---|
+   | 800 eV | −0.0253 | 0.040 | 0.049 | 0.30 | outside |
+   | 1000 eV | +0.0027 | 0.011 | 0.053 | 0.48 | inside |
+   | 1200 eV | +0.0031 | 0.015 | 0.010 | 0.70 | inside |
+   | 1400 eV | 0 | 0 | 0 | 0.94 | reference |
+
+   The clusters' revPBE0 interactions at 800 against 1000 eV are inside (dimer −0.0010, cluster6 −0.0049), but 800 eV
+   fails on the cell, so by the rule 1000 eV.
+2. **PRECFOCK: Normal.** Fast against Normal on the cell at 1000 eV: +0.0222 kcal/mol per molecule, net forces 0.243,
+   atomic 0.141 kcal/mol/Å. Both are outside. Fast is 2.50× faster (4041 s against 10089 s, 16 SCF steps each). With
+   the standard sets at 550 eV Fast had been −0.0047, 0.128 (stage a above).
+3. **The basis: def2-QZVPPD.** On the 16-molecule cluster TZVPPD gives −4.1240 and QZVPPD −4.1074 kcal/mol per
+   molecule. The difference, 0.0166, is outside 0.013. By the rule, QZVPPD's cost on the larger test clusters is
+   measured before the labels. On this cluster it was 2.0× TZVPPD's time.
+4. **Cost.** The revPBE0 cell with Normal takes 2.80 h on 12 ranks: 5.9× the revPBE cell at 1000 eV, and 3.0× the
+   standard sets' 0.94 h. Phase A's periodic set is projected at **1307 h** on 12 cores (bulk 841, slab 186, field 56,
+   ε_∞ 224), against 440 h with the standard sets. The slab and ε_∞ are scaled from the cell until stage b measures them.
+
+### Next
+
+Stage b (ε_∞, the slab at 0 and 0.1 V/Å) with the hard sets at 1000 eV. Its inputs were written with Fast, so they have
+to be written again with `--precfock_b Normal` before sending it. 10 h was the estimate with Fast. With Normal the
+revPBE0 cell took 2.5× longer, so the time limit is sized from that.

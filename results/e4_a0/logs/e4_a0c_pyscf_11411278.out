@@ -1,0 +1,7 @@
+Node: x174.nifl.fysik.dtu.dk  Date: Sun Dec  6 03:26:07 PM CET 2026  Git commit: 8044d81b0114c700a938d30c45d144be4d461451  Threads: 12
+PySCF 2.15.1
+  def2-tzvppd/monomer_df: -76.4287104065 Eh, 74 functions, 3 s
+  def2-tzvppd/cut16_df: -1222.9645189283 Eh, 1184 functions, 373 s
+  def2-qzvppd/monomer_df: -76.4323550215 Eh, 132 functions, 5 s
+  def2-qzvppd/cut16_df: -1223.0224102750 Eh, 2112 functions, 748 s
+== done: Sun Dec  6 03:45:15 PM CET 2026
