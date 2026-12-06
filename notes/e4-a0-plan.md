@@ -94,3 +94,9 @@ VASP's side again, (a) with O_h and H_h at 1000 eV (monomer and dimer also at 13
   another route (Vadic's decision).
 - **(b) moves any VASP number by more than half its band:** the box is part of the gap; the kept sets are checked again
   in a larger box before anything is decided.
+
+**Read 6 Dec** (job 11407574; `results/e4_a0/SUMMARY.md`): (a) the hard sets at 1000 eV are inside every band against
+both bases (cluster6 0.017 kcal/mol per molecule and α_zz +1.8 % against TZVPPD; 0.007 and +1.0 % against QZVPPD;
+1000 → 1300 eV moves the dimer by 0.0004). (b) The 25 Å box moves no number by more than 0.001 kcal/mol per molecule
+or 0.01 %. So the first branch applies: proposed to Vadic, VASP with the hard sets for the periodic labels and the
+clusters in PySCF. The hard sets cost about 3× on cluster6.

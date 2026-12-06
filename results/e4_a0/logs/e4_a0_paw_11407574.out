@@ -1,0 +1,22 @@
+Node: s001.nifl.fysik.dtu.dk  Date: Sun Dec  6 01:22:15 AM CET 2026  Git commit: 2d9edddd75c3fc44476b2f039e28327437ea1295  Ranks: 12
+== hard/monomer: vasp_gam, Sun Dec  6 01:22:15 AM CET 2026
+== hard/monomer: 618 s, 21 SCF steps
+== hard/monomer_e1300: vasp_gam, Sun Dec  6 01:32:33 AM CET 2026
+== hard/monomer_e1300: 899 s, 21 SCF steps
+== hard/dimer: vasp_gam, Sun Dec  6 01:47:32 AM CET 2026
+== hard/dimer: 651 s, 21 SCF steps
+== hard/dimer_e1300: vasp_gam, Sun Dec  6 01:58:23 AM CET 2026
+== hard/dimer_e1300: 1012 s, 21 SCF steps
+== hard/cluster6: vasp_gam, Sun Dec  6 02:15:15 AM CET 2026
+== hard/cluster6: 2060 s, 22 SCF steps
+== hard/monomer_fp: vasp_gam, Sun Dec  6 02:49:35 AM CET 2026
+== hard/monomer_fp: 614 s, 21 SCF steps
+== hard/monomer_fm: vasp_gam, Sun Dec  6 02:59:49 AM CET 2026
+== hard/monomer_fm: 612 s, 21 SCF steps
+== box25/monomer: vasp_gam, Sun Dec  6 03:10:01 AM CET 2026
+== box25/monomer: 450 s, 21 SCF steps
+== box25/dimer: vasp_gam, Sun Dec  6 03:17:31 AM CET 2026
+== box25/dimer: 501 s, 22 SCF steps
+== box25/cluster6: vasp_gam, Sun Dec  6 03:25:52 AM CET 2026
+== box25/cluster6: 1283 s, 24 SCF steps
+== done: Sun Dec  6 03:47:15 AM CET 2026

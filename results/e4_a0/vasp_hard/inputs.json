@@ -1,0 +1,143 @@
+{
+ "potcars": {
+  "O": {
+   "path": "/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE/O_h/POTCAR",
+   "TITEL": "PAW_PBE O_h 19Jan2021",
+   "ENMAX": 765.519
+  },
+  "H": {
+   "path": "/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE/H_h/POTCAR",
+   "TITEL": "PAW_PBE H_h 06Feb2004",
+   "ENMAX": 700.0
+  }
+ },
+ "calcs": {
+  "monomer": {
+   "stage": "a",
+   "structure": "monomer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 3,
+   "molecules": 1,
+   "volume_A3": 8000.0,
+   "order": [
+    0,
+    1,
+    2
+   ]
+  },
+  "monomer_e1300": {
+   "stage": "a",
+   "structure": "monomer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 3,
+   "molecules": 1,
+   "volume_A3": 8000.0,
+   "order": [
+    0,
+    1,
+    2
+   ]
+  },
+  "dimer": {
+   "stage": "a",
+   "structure": "dimer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 6,
+   "molecules": 2,
+   "volume_A3": 8000.0,
+   "order": [
+    0,
+    3,
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "dimer_e1300": {
+   "stage": "a",
+   "structure": "dimer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 6,
+   "molecules": 2,
+   "volume_A3": 8000.0,
+   "order": [
+    0,
+    3,
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "cluster6": {
+   "stage": "a",
+   "structure": "cluster6",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 18,
+   "molecules": 6,
+   "volume_A3": 8000.0,
+   "order": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11,
+    13,
+    14,
+    16,
+    17
+   ]
+  },
+  "monomer_fp": {
+   "stage": "a",
+   "structure": "monomer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 3,
+   "molecules": 1,
+   "volume_A3": 8000.0,
+   "order": [
+    0,
+    1,
+    2
+   ]
+  },
+  "monomer_fm": {
+   "stage": "a",
+   "structure": "monomer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 3,
+   "molecules": 1,
+   "volume_A3": 8000.0,
+   "order": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "variant": "hard",
+ "settings": {
+  "suffix": "_h",
+  "encut": 1000,
+  "check": 1300,
+  "box": 20.0,
+  "field": true
+ }
+}

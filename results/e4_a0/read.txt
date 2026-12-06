@@ -14,4 +14,16 @@ A0 (notes/e4-a0-plan.md): revPBE0, VASP and PySCF
    => clusters move to VASP (no basis inside the bands)
 3. measured hours: bulk_gga_e400 0.05, bulk_gga_e550 0.08, bulk_gga_e700 0.17, bulk_gga_e850 0.29, bulk_hyb_fast 0.26, bulk_hyb_normal 0.94, cluster6 0.18, dimer 0.08, dimer_e750 0.12, monomer 0.07, monomer_e750 0.11, monomer_fm 0.07, monomer_fp 0.07
    Phase A's periodic set, projected at the run's cores: bulk 283 h, slab 63 h, field 19 h, eps 76 h; total 440 h (slab or eps estimated from the cell: stage b measures them)
-   not run yet: bulk_eps, slab_f0, slab_f1; unfinished: -
+exploratory, after the verdict (notes/e4-a0-plan.md section 5): VASP hard, 1000 eV, a 20 A box, POTCARs O_h H_h
+   VASP: dimer_inter -0.0718, cluster6_inter -1.7901, dipole_eA +0.3839, dimer_inter_e1300 -0.0722, alpha_zz_A3 +1.4403, alpha_zz_sign +1.0000
+   against PySCF def2-tzvppd: inside every band (dimer_inter ok, cluster6_inter ok, dipole ok, alpha_zz ok)
+   against PySCF def2-qzvppd: inside every band (dimer_inter ok, cluster6_inter ok, dipole ok, alpha_zz ok)
+   VASP's own cutoff (1000 against 1300 eV): 0.0004 kcal/mol per molecule [inside]
+   if these settings were adopted: clusters in PySCF at def2-tzvppd
+   hours: cluster6 0.57, dimer 0.18, dimer_e1300 0.28, monomer 0.17, monomer_e1300 0.25, monomer_fm 0.17, monomer_fp 0.17
+exploratory, after the verdict (notes/e4-a0-plan.md section 5): VASP box25, 550 eV, a 25 A box, POTCARs O H
+   VASP: dimer_inter -0.1143, cluster6_inter -1.8722, dipole_eA +0.3894
+   against PySCF def2-tzvppd: incomplete (dimer_inter out, cluster6_inter out, dipole out)
+   against PySCF def2-qzvppd: incomplete (dimer_inter out, cluster6_inter out, dipole out)
+   hours: cluster6 0.36, dimer 0.14, monomer 0.12
+   not run yet: slab_f0, slab_f1; unfinished: bulk_eps

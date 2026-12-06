@@ -1,0 +1,7 @@
+monomer gam -
+monomer_e1300 gam -
+dimer gam -
+dimer_e1300 gam -
+cluster6 gam -
+monomer_fp gam -
+monomer_fm gam -

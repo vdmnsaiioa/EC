@@ -109,7 +109,8 @@
    "dimer_e750": 12,
    "cluster6": 12,
    "monomer_fp": 12,
-   "monomer_fm": 12
+   "monomer_fm": 12,
+   "bulk_eps": 12
   },
   "projection_hours": {
    "bulk": 283.43724999999995,
@@ -136,10 +137,141 @@
   "speedup": 3.6567279553268666
  },
  "hybrid_over_gga_time": 12.079235593689848,
+ "exploratory": {
+  "hard": {
+   "settings": {
+    "suffix": "_h",
+    "encut": 1000,
+    "check": 1300,
+    "box": 20.0,
+    "field": true
+   },
+   "vasp": {
+    "dimer_inter": -0.0718238057595018,
+    "cluster6_inter": -1.7901348674734303,
+    "dipole_eA": 0.383872,
+    "dimer_inter_e1300": -0.07222748064933249,
+    "alpha_zz_A3": 1.4403244911250115,
+    "alpha_zz_sign": 1.0
+   },
+   "pyscf": {
+    "def2-tzvppd": {
+     "dipole_eA": 0.38487847201357106,
+     "alpha_zz_A3": 1.4143016991223207,
+     "alpha_iso_A3": 1.4195309475459483,
+     "dimer_inter": -0.07015863575422311,
+     "dimer_inter_cp": -0.05206532190490966,
+     "cluster6_inter": -1.8074252446686199
+    },
+    "def2-qzvppd": {
+     "dipole_eA": 0.38425986555969704,
+     "alpha_zz_A3": 1.4254668123238117,
+     "alpha_iso_A3": 1.429767371021568,
+     "dimer_inter": -0.07146277325785154,
+     "dimer_inter_cp": -0.06507044332321572,
+     "cluster6_inter": -1.7973426032742994
+    }
+   },
+   "verdict": {
+    "def2-tzvppd": {
+     "checks": {
+      "dimer_inter": true,
+      "cluster6_inter": true,
+      "dipole": true,
+      "alpha_zz": true
+     },
+     "complete": true,
+     "pass": true
+    },
+    "def2-qzvppd": {
+     "checks": {
+      "dimer_inter": true,
+      "cluster6_inter": true,
+      "dipole": true,
+      "alpha_zz": true
+     },
+     "complete": true,
+     "pass": true
+    }
+   },
+   "vasp_cutoff": {
+    "diff_kcal_per_mol": 0.000403674889830688,
+    "pass": true
+   },
+   "if_adopted": "clusters in PySCF at def2-tzvppd",
+   "hours": {
+    "monomer": 0.17121194444444446,
+    "monomer_e1300": 0.24972055555555556,
+    "dimer": 0.18057361111111112,
+    "dimer_e1300": 0.28110555555555555,
+    "cluster6": 0.5719075,
+    "monomer_fp": 0.17039555555555555,
+    "monomer_fm": 0.16998611111111112
+   }
+  },
+  "box25": {
+   "settings": {
+    "suffix": "",
+    "encut": 550,
+    "check": null,
+    "box": 25.0,
+    "field": false
+   },
+   "vasp": {
+    "dimer_inter": -0.11425267710764753,
+    "cluster6_inter": -1.8721870639205356,
+    "dipole_eA": 0.389377
+   },
+   "pyscf": {
+    "def2-tzvppd": {
+     "dipole_eA": 0.38487847201357106,
+     "alpha_zz_A3": 1.4143016991223207,
+     "alpha_iso_A3": 1.4195309475459483,
+     "dimer_inter": -0.07015863575422311,
+     "dimer_inter_cp": -0.05206532190490966,
+     "cluster6_inter": -1.8074252446686199
+    },
+    "def2-qzvppd": {
+     "dipole_eA": 0.38425986555969704,
+     "alpha_zz_A3": 1.4254668123238117,
+     "alpha_iso_A3": 1.429767371021568,
+     "dimer_inter": -0.07146277325785154,
+     "dimer_inter_cp": -0.06507044332321572,
+     "cluster6_inter": -1.7973426032742994
+    }
+   },
+   "verdict": {
+    "def2-tzvppd": {
+     "checks": {
+      "dimer_inter": false,
+      "cluster6_inter": false,
+      "dipole": false
+     },
+     "complete": false,
+     "pass": false
+    },
+    "def2-qzvppd": {
+     "checks": {
+      "dimer_inter": false,
+      "cluster6_inter": false,
+      "dipole": false
+     },
+     "complete": false,
+     "pass": false
+    }
+   },
+   "hours": {
+    "monomer": 0.12484444444444444,
+    "dimer": 0.13899472222222223,
+    "cluster6": 0.3563513888888889
+   }
+  }
+ },
  "vasp_missing": [
-  "bulk_eps",
   "slab_f0",
   "slab_f1"
  ],
- "vasp_unfinished": []
+ "vasp_unfinished": [
+  "bulk_eps"
+ ]
 }

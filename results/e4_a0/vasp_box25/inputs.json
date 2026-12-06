@@ -1,0 +1,84 @@
+{
+ "potcars": {
+  "O": {
+   "path": "/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE/O/POTCAR",
+   "TITEL": "PAW_PBE O 08Apr2002",
+   "ENMAX": 400.0
+  },
+  "H": {
+   "path": "/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE/H/POTCAR",
+   "TITEL": "PAW_PBE H 15Jun2001",
+   "ENMAX": 250.0
+  }
+ },
+ "calcs": {
+  "monomer": {
+   "stage": "a",
+   "structure": "monomer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 3,
+   "molecules": 1,
+   "volume_A3": 15624.999999999984,
+   "order": [
+    0,
+    1,
+    2
+   ]
+  },
+  "dimer": {
+   "stage": "a",
+   "structure": "dimer",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 6,
+   "molecules": 2,
+   "volume_A3": 15624.999999999984,
+   "order": [
+    0,
+    3,
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  "cluster6": {
+   "stage": "a",
+   "structure": "cluster6",
+   "executable": "vasp_gam",
+   "seed": null,
+   "atoms": 18,
+   "molecules": 6,
+   "volume_A3": 15624.999999999984,
+   "order": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11,
+    13,
+    14,
+    16,
+    17
+   ]
+  }
+ },
+ "variant": "box25",
+ "settings": {
+  "suffix": "",
+  "encut": 550,
+  "check": null,
+  "box": 25.0,
+  "field": false
+ }
+}

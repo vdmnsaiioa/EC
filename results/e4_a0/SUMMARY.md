@@ -40,3 +40,33 @@ incompleteness.
   stage list from stdin, so the loop stopped after one calculation); PySCF from the `qm` env (not in `ec`).
 - A first stage-a job (11406151) ran `bulk_gga_e400` in the same directory as a smoke test; its outputs were deleted
   and the calculation rerun in 11406172.
+
+## Exploratory check after the verdict (read 6 Dec; plan §5, not a registered reading)
+
+Job 11407574 on xeon24el9 (12 ranks, 140 GB requested, 2 h 25 min; peak 110 GB, hard/cluster6), at 2d9eddd. All 10
+calculations finished (`logs/e4_a0_paw_11407574.out`). Read by `python scripts/e4_a0.py read` (`read.txt`,
+`read.json` → `exploratory`). The registered reading above is unchanged.
+
+| | VASP std 550 eV, 20 Å | VASP std 550 eV, 25 Å | **VASP hard 1000 eV, 20 Å** | PySCF TZVPPD | PySCF QZVPPD | band |
+|---|---|---|---|---|---|---|
+| dimer interaction / molecule | −0.1153 | −0.1143 | **−0.0718** | −0.0702 | −0.0715 | ≤ 0.02 |
+| cluster6 interaction / molecule | −1.8728 | −1.8722 | **−1.7901** | −1.8074 | −1.7973 | ≤ 0.02 |
+| dipole (e Å) | 0.3894 | 0.3894 | **0.3839** | 0.3849 | 0.3843 | ≤ 1 % |
+| α_zz (Å³) | 1.4436 | — | **1.4403** | 1.4143 | 1.4255 | ≤ 2 % |
+
+- **(a) the hard sets (O_h, H_h): inside every band against both bases.** Against TZVPPD: dimer 0.0017, cluster6
+  0.0173 kcal/mol per molecule, dipole −0.26 %, α_zz +1.84 %. Against QZVPPD: 0.0004, 0.0072, −0.10 %, +1.04 %.
+  So against TZVPPD, cluster6 and α_zz pass with little margin; against QZVPPD the margin is wide. VASP's own cutoff
+  with the hard sets: the dimer at 1000 against 1300 eV differs by 0.0004 kcal/mol per molecule.
+  `read` prints "if these settings were adopted: clusters in PySCF at def2-tzvppd".
+- **(b) the 25 Å box moves no number by more than half its band:** dimer +0.0009, cluster6 +0.0006 kcal/mol per
+  molecule, dipole +0.01 %. So the box is not part of the gap.
+- **So the gap was the standard PAW sets.** By §5's branch fixed before the check: proposed to Vadic, VASP with the
+  hard sets for the periodic labels and the clusters in PySCF. If adopted, the cells' cutoff scan and cost are redone
+  with the hard sets. Not decided here.
+- **Cost of the hard sets** (12 ranks, 20 Å box): cluster6 0.57 h against 0.18 h with the standard sets at 550 eV
+  (3.2×), monomer and dimer 2.1–2.3×. Peak memory 110 GB (cluster6), against 47 GB. The 440 h projection above uses
+  the standard sets.
+
+Stage b: a first attempt (job 11407254, ε_∞) was cancelled after 9 min on 5 Dec, before the check was sent. Its
+`bulk_eps` is unfinished and not read or committed; the slab has not run.

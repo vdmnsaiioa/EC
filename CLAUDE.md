@@ -19,6 +19,10 @@ on the clusters' interaction, the monomer's dipole and α_zz within bands fixed 
   rule the clusters move to VASP. Before acting on it, an exploratory check (`notes/e4-a0-plan.md` §5, its branches
   fixed before it runs): VASP again with the hard PAW sets O_h/H_h at 1000 eV, and with the standard sets in a 25 Å box
   (`vasp-inputs --variant hard | box25`, `run_e4_a0_paw.sbatch`; `read` prints them beside the verdict).
+- **The check, read 6 Dec** (job 11407574): the hard sets put VASP inside every band against both PySCF bases. The
+  25 Å box changes nothing, so the gap was the standard PAW sets. §5's first branch: proposed to Vadic, VASP with the
+  hard sets for the periodic labels and the clusters in PySCF. Awaiting his decision. The hard sets cost about 3× on
+  cluster6 (peak 110 GB). Stage b (ε_∞, the slab) has not run: 11407254 was cancelled.
 - **D3** is added after, from one implementation for both codes; its damping is still to be fixed.
 - **Next in the code:** the range-separated near term in periodic cells (it is open-boundary only now) and slabs under
   a field with the dipole correction (v0.0.52).
