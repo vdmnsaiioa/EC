@@ -264,7 +264,7 @@ def test_variants(tmp_path):
 def _outcar(E, dip=(0.0, 0.0, 0.39), n=3):
     F = "\n".join("      0.0 0.0 0.0  0.0 0.0 0.0" for _ in range(n))
     return (f" running   12 mpi-ranks\n      LOOP:  x\n dipolmoment  {dip[0]} {dip[1]} {dip[2]} electrons x Angstroem\n"
-            f"  free  energy   TOTEN  =  {E} eV\n POSITION                                       TOTAL-FORCE (eV/Angst)\n"
+            f"  free  energy   TOTEN  =  {E} eV\n POSITION      TOTAL-FORCE (eV/Angst)\n"
             f" ------------------------------------------\n{F}\n ------------------------------------------\n"
             f" General timing and accounting\n Elapsed time (sec):  360.0\n")
 
@@ -294,3 +294,107 @@ def test_read_exploratory(tmp_path, capsys):
     assert x["if_adopted"] == f"clusters in PySCF at {A.BASES[0]}" and x["vasp_cutoff"]["pass"]
     assert np.isclose(x["vasp"]["dimer_inter"], -0.3) and np.isclose(x["hours"]["cluster6"], 0.1)
     assert "if these settings were adopted" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------------------- section 6, A0c: the hard sets on the cell
+def test_cut_cluster(tmp_path):
+    _, b, _ = _fake(tmp_path)
+    p = A.cut_cluster(b, frame=1, n=4)
+    d = np.load(b)
+    pos, L = d["positions"][1], np.diag(d["cell"])
+    assert len(p) == 12 and np.allclose(p[:3], pos[:3])                      # molecule 0 first, where it is
+    for m in range(4):
+        assert np.allclose(A.internal(p[3 * m:3 * m + 3]), A.internal(MONO), atol=1e-8)      # whole
+    O = pos[0::3]
+    r = np.linalg.norm((O - O[0]) - L * np.round((O - O[0]) / L), axis=1)
+    got = np.sort(np.linalg.norm(p[0::3] - p[0], axis=1))
+    assert np.allclose(got, np.sort(r)[:4])                                  # the nearest, at their nearest image
+
+
+def test_hard_cell_inputs(tmp_path):
+    c, b, _ = _fake(tmp_path)
+    S, _ = A.build_structures(c, b)
+    root = tmp_path / "hc"
+    rec = A.write_vasp_inputs(S, _potcars(tmp_path), str(root), "hard_cell")
+    names = list(rec["calcs"])
+    assert names[:2] == ["cell_gga_e800", "monomer_gga_e800"] and "cluster6_e800" in names
+    assert [n for n, i in rec["calcs"].items() if i["stage"] == "b"] == ["cell_eps", "slab_f0", "slab_f1"]
+    assert rec["potcars"]["O"]["ENMAX"] == 765.0 and rec["settings"]["precfock_b"] == "Fast"
+    a = open(root / "stage_a.list").read()
+    assert "cell_hyb_normal gam cell_gga_e1000" in a and "cell_hyb_fast gam cell_gga_e1000" in a
+    assert "LWAVE = .TRUE." in open(root / "cell_gga_e1000" / "INCAR").read()
+    assert "LHFCALC" not in open(root / "monomer_gga_e1400" / "INCAR").read()
+    e = open(root / "cell_eps" / "INCAR").read()
+    assert "LCALCEPS = .TRUE." in e and "PRECFOCK = Fast" in e and "ENCUT = 1000" in e
+    assert "PRECFOCK = Fast" in open(root / "monomer_fast" / "INCAR").read()
+    rec2 = A.write_vasp_inputs(S, _potcars(tmp_path / "x"), str(tmp_path / "hc2"), "hard_cell", "Normal")
+    assert "PRECFOCK = Normal" in open(tmp_path / "hc2" / "slab_f1" / "INCAR").read() and rec2["settings"]["precfock_b"]
+
+
+def _cell_outcar(E, F, n_atoms):
+    rows = "\n".join("      0.0 0.0 0.0  " + " ".join(f"{x:.6f}" for x in f) for f in F)
+    return (f" running   12 mpi-ranks\n      LOOP:  x\n  free  energy   TOTEN  =  {E} eV\n"
+            f" POSITION      TOTAL-FORCE (eV/Angst)\n"
+            f" ------------------------------------------\n{rows}\n ------------------------------------------\n"
+            f" General timing and accounting\n Elapsed time (sec):  3600.0\n")
+
+
+def test_read_a0c(tmp_path):
+    from types import SimpleNamespace
+    c, b, _ = _fake(tmp_path)
+    S, _ = A.build_structures(c, b)
+    out = tmp_path / "a0"
+    pot = _potcars(tmp_path)
+    A.write_vasp_inputs(S, pot, str(out / "vasp_hard"), "hard")
+    A.write_vasp_inputs(S, pot, str(out / "vasp_hard_cell"), "hard_cell")
+    n = len(S["bulk64"]["positions"]) // 3
+    rng = np.random.default_rng(0)
+    F0 = rng.normal(size=(3 * n, 3)) * 0.05
+    em = -14.0
+    h, hc = out / "vasp_hard", out / "vasp_hard_cell"
+    for name, (E, k) in {"monomer": (em, 1), "dimer": (2 * em - 0.6 / A.EV_KCAL, 2),
+                         "cluster6": (6 * em - 42.0 / A.EV_KCAL, 6)}.items():
+        (h / name / "OUTCAR").write_text(_outcar(E, n=3 * k))
+    dF = 0.02 / A.EV_KCAL                                   # 0.02 kcal/mol/A on every atom: 0.06 on a molecule
+    for e, off in ((800, 0.002), (1000, 0.001), (1200, 0.0), (1400, 0.0)):
+        (hc / f"monomer_gga_e{e}" / "OUTCAR").write_text(_outcar(em - 0.01 * e / 1000, n=3))
+        Ec = n * (em - 0.01 * e / 1000) - n * 7.0 / A.EV_KCAL + n * off / A.EV_KCAL
+        (hc / f"cell_gga_e{e}" / "OUTCAR").write_text(_cell_outcar(Ec, F0 + (dF if e < 1400 else 0), 3 * n))
+    for name, (E, k) in {"monomer": (em - 0.02, 1), "dimer": (2 * em - 0.04 - 0.6 / A.EV_KCAL, 2),
+                         "cluster6": (6 * em - 0.12 - 42.0 / A.EV_KCAL, 6)}.items():
+        (hc / f"{name}_e800" / "OUTCAR").write_text(_outcar(E, n=3 * k))
+    (hc / "cell_hyb_normal" / "OUTCAR").write_text(_cell_outcar(n * em - n * 7.0 / A.EV_KCAL, F0, 3 * n))
+    (hc / "cell_hyb_fast" / "OUTCAR").write_text(_cell_outcar(n * (em + 0.001) - n * 7.0 / A.EV_KCAL, F0 + 0.1 /
+                                                              A.EV_KCAL, 3 * n))
+    (hc / "monomer_fast" / "OUTCAR").write_text(_outcar(em + 0.001, n=3))
+    Q = {}
+    for bas, e16 in ((A.BASES[0], -0.010), (A.BASES[1], 0.0)):
+        Q[f"{bas}/monomer_df"] = {"energy_Eh": -76.4}
+        Q[f"{bas}/cut16_df"] = {"energy_Eh": 16 * -76.4 + 16 * (-7.0 + e16) / A.HARTREE_KCAL, "molecules": 16}
+    (out / "pyscf.json").write_text(json.dumps(Q))
+    rep = A.run_read(SimpleNamespace(out=str(out)))["a0c"]
+    assert np.isclose(rep["cutoff_scan"][800]["d_inter_per_mol_kcal"], 0.002, atol=1e-6)
+    assert np.isclose(rep["cutoff_scan"][800]["net_force_rms_kcal_A"], 0.06, atol=1e-4)
+    assert rep["low_cutoff_clusters"]["inside"] and rep["cutoff"] == 800
+    f = rep["precfock_fast"]
+    assert np.isclose(f["d_inter_per_mol_kcal"], 0.0, atol=1e-9) and np.isclose(f["net_force_rms_kcal_A"],
+                                                                               0.3, atol=1e-4)
+    assert not f["inside"] and rep["precfock"] == "Normal" and rep["costs"]["at"] == "cell_hyb_normal"
+    bc = rep["basis_check"]
+    assert np.isclose(bc["tz_minus_qz"], -0.010) and bc["inside"] and bc["basis"] == A.BASES[0]
+    (hc / "cluster6_e800" / "OUTCAR").write_text(_outcar(6 * em - 0.12 - 42.6 / A.EV_KCAL, n=18))   # 0.1 off
+    assert A.run_read(SimpleNamespace(out=str(out)))["a0c"]["cutoff"] == 1000
+
+
+def test_pyscf_basis_check(tmp_path, monkeypatch):
+    pytest.importorskip("pyscf")
+    c, b, _ = _fake(tmp_path)
+    S, _ = A.build_structures(c, b)
+    monkeypatch.setattr(A, "CUT_N", 2)
+    monkeypatch.setattr(A.cut_cluster, "__defaults__", (b, A.CUT_FRAME, 2))
+    a = A.pyscf_args(grid=1, conv_tol=1e-8, max_memory=2000)
+    out = str(tmp_path / "pyscf.json")
+    rec = A.run_pyscf(S, ("sto-3g", "3-21g"), {"monomer_df", "cut16_df"}, out, a, bulk=b)
+    assert set(rec) >= {"sto-3g/monomer_df", "sto-3g/cut16_df", "3-21g/cut16_df"} and "sto-3g/monomer" not in rec
+    assert rec["sto-3g/cut16_df"]["molecules"] == 2 and rec["_meta"]["cut16"]["frame"] == A.CUT_FRAME
+    assert A.run_pyscf(S, ("sto-3g", "3-21g"), None, out, a, bulk=b).keys() >= rec.keys()     # not run unless named

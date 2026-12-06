@@ -100,3 +100,40 @@ both bases (cluster6 0.017 kcal/mol per molecule and α_zz +1.8 % against TZVPPD
 1000 → 1300 eV moves the dimer by 0.0004). (b) The 25 Å box moves no number by more than 0.001 kcal/mol per molecule
 or 0.01 %. So the first branch applies: proposed to Vadic, VASP with the hard sets for the periodic labels and the
 clusters in PySCF. The hard sets cost about 3× on cluster6.
+
+## 6. A0c: the hard sets on the cell, and the basis check (6 Dec, before its runs)
+
+**Vadic's decisions of 6 Dec:** VASP with the hard sets (O_h, H_h) for Phase A's periodic labels; the clusters in
+PySCF; def2-TZVPPD as §3's rule picks, with a check on a larger cluster because its margin is thin (cluster6 0.017 of
+0.02, α_zz 1.8 % of 2 %). A0's stage b on the standard sets is dropped; A0c measures what the labelling needs with the
+hard sets.
+
+**What runs** (`e4_a0.py vasp-inputs --variant hard_cell`, `run_e4_a0c_vasp.sbatch`; `e4_a0.py pyscf --only
+monomer_df,cut16_df`, `run_e4_a0c_pyscf.sbatch`):
+
+- **Stage a, VASP, hard sets:** revPBE on the 64-molecule cell and on the monomer at 800, 1000, 1200 and 1400 eV;
+  revPBE0 on the cell at 1000 eV with PRECFOCK Normal and Fast (from revPBE's wavefunctions) and the monomer with Fast;
+  the monomer, the dimer and cluster6 with revPBE0 at 800 eV.
+- **Stage b, VASP, sized from stage a:** ε_∞ by LCALCEPS and the slab at 0 and 0.1 V/Å, with the PRECFOCK stage a
+  adopts.
+- **PySCF:** 16 molecules cut from E4's training cell (frame 1: molecule 0 and its 15 nearest, whole), and the monomer,
+  density fitted (the labels' setting) in def2-TZVPPD and def2-QZVPPD. A training cell, so no test label is made
+  before Phase A's registration.
+
+**The rules, fixed here** (`BANDS_A0C`):
+
+- **A setting against its reference** is inside if the cell's interaction per molecule (cell / 64 less the monomer,
+  each at its setting) moves by at most 0.005 kcal/mol (§3's band for VASP's own cutoff) and the molecules' net forces
+  by at most 0.1 kcal/mol/Å rms. That is a sixth of our model's rigid-body force error on MB-pol cells (0.605, job 1):
+  under 2 % added in quadrature.
+- **The cutoff:** 800 eV if it is inside against 1400 eV on the cell and the clusters' revPBE0 interactions at 800 eV
+  lie within 0.005 kcal/mol per molecule of 1000 eV's (§5); otherwise 1000 eV if inside; otherwise the lowest higher
+  cutoff inside.
+- **PRECFOCK:** Fast if it is inside against Normal on the cell at 1000 eV; otherwise Normal.
+- **The basis:** def2-TZVPPD if it lies within 0.013 kcal/mol per molecule of def2-QZVPPD on the 16-molecule cluster
+  (§3's 0.02 less QZVPPD's own 0.007 from VASP on cluster6); otherwise def2-QZVPPD, and its cost on the larger test
+  clusters is measured before the labels.
+
+**Cost** (12 ranks; scaled from stage a and §5): stage a about 6–7 h (the revPBE0 cell with Normal about 3 h, with
+Fast about 50 min; peak memory up to about 110 GB); stage b about 10 h; PySCF about 1.5 h at up to about 100 GB. Then
+`e4_a0.py read` projects Phase A's periodic set with the adopted settings.

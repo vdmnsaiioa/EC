@@ -26,6 +26,10 @@ on the clusters' interaction, the monomer's dipole and α_zz within bands fixed 
 - **D3** is added after, from one implementation for both codes; its damping is still to be fixed.
 - **Next in the code:** the range-separated near term in periodic cells (it is open-boundary only now) and slabs under
   a field with the dipole correction (v0.0.52).
+- **A0c** (Vadic's decisions of 6 Dec: the hard sets for the periodic labels, the clusters in PySCF, def2-TZVPPD with
+  a check on a 16-molecule cluster; `notes/e4-a0-plan.md` §6, rules fixed before its runs): `vasp-inputs --variant
+  hard_cell` (`run_e4_a0c_vasp.sbatch`, stage a then `STAGE=b`), `pyscf --only monomer_df,cut16_df`
+  (`run_e4_a0c_pyscf.sbatch`); `read` prints the adopted cutoff, PRECFOCK, basis and the projected cost.
 
 ## E4 job 20 (read 5 Dec 2026; results on GitHub 2d8c147)
 
