@@ -144,3 +144,18 @@ Fast about 50 min; peak memory up to about 110 GB); stage b about 10 h; PySCF ab
 2.5× faster). **The clusters are labelled in def2-QZVPPD** (TZVPPD differs from it by 0.0166 kcal/mol per molecule on the
 16-molecule cluster, outside 0.013). The revPBE0 cell takes 2.8 h on 12 ranks, and Phase A's periodic set is projected
 at 1307 h. Stage b runs next, with Normal.
+
+## 7. A0d: the optimiser, stage b, and QZVPPD's cost (6 Dec, before its runs)
+
+A0c's rules gave 1000 eV, PRECFOCK Normal and def2-QZVPPD (§6). The revPBE0 cell then takes 2.80 h on 12 ranks, and
+Phase A's periodic set projects at 1307 h on 12 cores. Three runs come before the labels are planned:
+
+- **Stage c, the optimiser** (`stage_c.list`): the revPBE0 cell again with ALGO = Normal instead of All, from the same
+  revPBE wavefunctions: the same functional and settings, another optimiser. It is adopted for stage b and the labels
+  if it lands within 0.001 kcal/mol per molecule and 0.01 kcal/mol/Å (net forces, rms) of All's and is faster
+  (`ALGO_SAME`); stage b's inputs are then written with `--algo_b Normal`.
+- **Stage b, two jobs** (`stage_b_slab.list`, `stage_b_eps.list`): the slab at 0 and 0.1 V/Å, and ε_∞ by LCALCEPS,
+  with PRECFOCK Normal and the optimiser stage c adopts.
+- **def2-QZVPPD's cost on a larger cluster** (§6's rule): 32 molecules cut from the same training cell (frame 1),
+  density fitted, 4224 functions, a three-index tensor of about 258 GB. It sets the cost and memory of the 32-molecule
+  test clusters, job 17's 16 + 16 pairs and T2's polarisabilities in def2-QZVPPD.

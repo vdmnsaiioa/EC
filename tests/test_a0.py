@@ -318,7 +318,13 @@ def test_hard_cell_inputs(tmp_path):
     rec = A.write_vasp_inputs(S, _potcars(tmp_path), str(root), "hard_cell")
     names = list(rec["calcs"])
     assert names[:2] == ["cell_gga_e800", "monomer_gga_e800"] and "cluster6_e800" in names
-    assert [n for n, i in rec["calcs"].items() if i["stage"] == "b"] == ["cell_eps", "slab_f0", "slab_f1"]
+    assert [n for n, i in rec["calcs"].items() if i["stage"] == "b_eps"] == ["cell_eps"]
+    assert [n for n, i in rec["calcs"].items() if i["stage"] == "b_slab"] == ["slab_f0", "slab_f1"]
+    assert open(root / "stage_c.list").read().strip() == "cell_hyb_algonormal gam cell_gga_e1000"
+    assert "slab_f1 gam slab_f0" in open(root / "stage_b_slab.list").read()
+    assert open(root / "stage_b.list").read().strip() == ""
+    al = open(root / "cell_hyb_algonormal" / "INCAR").read()
+    assert "ALGO = Normal" in al and "ALGO = All" not in al and "PRECFOCK = Normal" in al and "LHFCALC" in al
     assert rec["potcars"]["O"]["ENMAX"] == 765.0 and rec["settings"]["precfock_b"] == "Fast"
     a = open(root / "stage_a.list").read()
     assert "cell_hyb_normal gam cell_gga_e1000" in a and "cell_hyb_fast gam cell_gga_e1000" in a
@@ -327,8 +333,10 @@ def test_hard_cell_inputs(tmp_path):
     e = open(root / "cell_eps" / "INCAR").read()
     assert "LCALCEPS = .TRUE." in e and "PRECFOCK = Fast" in e and "ENCUT = 1000" in e
     assert "PRECFOCK = Fast" in open(root / "monomer_fast" / "INCAR").read()
-    rec2 = A.write_vasp_inputs(S, _potcars(tmp_path / "x"), str(tmp_path / "hc2"), "hard_cell", "Normal")
-    assert "PRECFOCK = Normal" in open(tmp_path / "hc2" / "slab_f1" / "INCAR").read() and rec2["settings"]["precfock_b"]
+    rec2 = A.write_vasp_inputs(S, _potcars(tmp_path / "x"), str(tmp_path / "hc2"), "hard_cell", "Normal", "Normal")
+    s1 = open(tmp_path / "hc2" / "slab_f1" / "INCAR").read()
+    assert "PRECFOCK = Normal" in s1 and "ALGO = Normal" in s1 and rec2["settings"]["algo_b"] == "Normal"
+    assert "ALGO = All" in open(root / "cell_eps" / "INCAR").read()
 
 
 def _cell_outcar(E, F, n_atoms):
@@ -384,17 +392,23 @@ def test_read_a0c(tmp_path):
     assert np.isclose(bc["tz_minus_qz"], -0.010) and bc["inside"] and bc["basis"] == A.BASES[0]
     (hc / "cluster6_e800" / "OUTCAR").write_text(_outcar(6 * em - 0.12 - 42.6 / A.EV_KCAL, n=18))   # 0.1 off
     assert A.run_read(SimpleNamespace(out=str(out)))["a0c"]["cutoff"] == 1000
+    txt = _cell_outcar(n * em - n * 7.0 / A.EV_KCAL + 1e-6, F0, 3 * n).replace("3600.0", "1800.0")
+    (hc / "cell_hyb_algonormal" / "OUTCAR").write_text(txt)             # the same calculation, twice as fast
+    r2 = A.run_read(SimpleNamespace(out=str(out)))["a0c"]
+    assert r2["algo_normal"]["same"] and np.isclose(r2["algo_normal"]["speedup"], 2.0)
+    assert r2["costs"]["at"] == "cell_hyb_algonormal" and np.isclose(r2["costs"]["projection_hours"]["bulk"], 150)
 
 
-def test_pyscf_basis_check(tmp_path, monkeypatch):
+def test_pyscf_basis_check(tmp_path):
     pytest.importorskip("pyscf")
     c, b, _ = _fake(tmp_path)
     S, _ = A.build_structures(c, b)
-    monkeypatch.setattr(A, "CUT_N", 2)
-    monkeypatch.setattr(A.cut_cluster, "__defaults__", (b, A.CUT_FRAME, 2))
     a = A.pyscf_args(grid=1, conv_tol=1e-8, max_memory=2000)
     out = str(tmp_path / "pyscf.json")
-    rec = A.run_pyscf(S, ("sto-3g", "3-21g"), {"monomer_df", "cut16_df"}, out, a, bulk=b)
-    assert set(rec) >= {"sto-3g/monomer_df", "sto-3g/cut16_df", "3-21g/cut16_df"} and "sto-3g/monomer" not in rec
-    assert rec["sto-3g/cut16_df"]["molecules"] == 2 and rec["_meta"]["cut16"]["frame"] == A.CUT_FRAME
+    rec = A.run_pyscf(S, ("sto-3g", "3-21g"), {"monomer_df", "cut2_df", "cut3_df"}, out, a, bulk=b)
+    assert set(rec) >= {"sto-3g/monomer_df", "sto-3g/cut2_df", "3-21g/cut3_df"} and "sto-3g/monomer" not in rec
+    assert rec["sto-3g/cut2_df"]["molecules"] == 2 and rec["3-21g/cut3_df"]["molecules"] == 3
+    assert rec["_meta"]["cut2"]["frame"] == A.CUT_FRAME
+    rep = A.read_a0c(str(tmp_path), rec)
+    assert set(rep["large_cuts"]) == {"sto-3g/cut2_df", "3-21g/cut2_df", "sto-3g/cut3_df", "3-21g/cut3_df"}
     assert A.run_pyscf(S, ("sto-3g", "3-21g"), None, out, a, bulk=b).keys() >= rec.keys()     # not run unless named

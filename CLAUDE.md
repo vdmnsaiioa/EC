@@ -34,6 +34,9 @@ on the clusters' interaction, the monomer's dipole and α_zz within bands fixed 
   def2-QZVPPD (TZVPPD 0.0166 off, outside 0.013); the revPBE0 cell 2.8 h on 12 ranks, Phase A projected at 1307 h.
   Next: stage b, after writing its inputs again with `--precfock_b Normal`. On Niflheim the scripts are `.sh`
   (`run_e4_a0c_vasp.sh`); `xeon24el9_512` (priority factor 5000) starts 12-rank jobs far sooner than `xeon24el9`.
+- **A0d** (`notes/e4-a0-plan.md` §7): stage c, the revPBE0 cell with ALGO = Normal (`STAGE=c`); then stage b as two
+  jobs (`STAGE=b_slab`, `STAGE=b_eps`, inputs written with `--precfock_b Normal` and `--algo_b` as stage c decides);
+  def2-QZVPPD on 32 molecules (`pyscf --only cut32_df --bases def2-qzvppd`, `run_e4_a0d_pyscf.sbatch`, a 512 GB node).
 
 ## E4 job 20 (read 5 Dec 2026; results on GitHub 2d8c147)
 

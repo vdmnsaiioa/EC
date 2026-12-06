@@ -74,6 +74,9 @@ CELL_SCAN = (800, 1000, 1200, 1400)    # eV, revPBE on the cell and the monomer,
 CELL_ENCUT = 1000                      # eV, revPBE0 on the cell (the cross-code check's cutoff)
 LOW_ENCUT = 800                        # eV, the cross-code clusters again: does the cheaper cutoff keep the agreement?
 CUT_N, CUT_FRAME = 16, 1               # the basis check's cluster: 16 molecules cut from E4's training cell frame 1
+# section 7: ALGO = Normal against All is the same calculation by another optimiser; adopted if it lands on the same
+# energy and forces (well inside EDIFF's reach) and is faster
+ALGO_SAME = {"energy_kcal": 0.001, "net_force_kcal_A": 0.01}
 BANDS_A0C = {"cell_inter_kcal": 0.005,  # a setting against its reference: the cell's interaction per molecule
              "net_force_kcal_A": 0.1,   # ... and the molecules' net forces (rms); a sixth of our model's rigid-body
                                         # force error on MB-pol cells (0.605, job 1): under 2 % in quadrature
@@ -279,10 +282,10 @@ def cut_cluster(bulk=BULK, frame=CUT_FRAME, n=CUT_N):
     return np.concatenate([pos[3 * k:3 * k + 3] + shift[k] for k in keep])
 
 
-def hard_cell_calcs(S, precfock_b="Fast"):
+def hard_cell_calcs(S, precfock_b="Fast", algo_b="All"):
     """A0c (section 6), hard sets: stage a, the revPBE scan of the cell and the monomer, revPBE0 on the cell (PRECFOCK
-    Normal and Fast) and the monomer with Fast, the cross-code clusters at LOW_ENCUT; stage b, epsilon_inf and the
-    slab at two fields with PRECFOCK precfock_b."""
+    Normal and Fast) and the monomer with Fast, the cross-code clusters at LOW_ENCUT; stage b (b_eps, b_slab: two
+    jobs), epsilon_inf and the slab at two fields with PRECFOCK precfock_b; stage c (section 7), ALGO = Normal."""
     out = []
     bulk, cell = S["bulk64"]["positions"], S["bulk64"]["cell"]
     n = len(bulk) // 3
@@ -304,29 +307,39 @@ def hard_cell_calcs(S, precfock_b="Fast"):
         p, c = boxed(S[name]["positions"])
         out.append(("a", f"{name}_e{LOW_ENCUT}", name, p, c,
                     incar(f"{name}_e{LOW_ENCUT}", True, LOW_ENCUT, len(p) // 3, 1e-7, mid), "gam", None))
-    out.append(("b", "cell_eps", "bulk64", bulk, cell,
-                incar("cell_eps", True, CELL_ENCUT, n, extra={"LCALCEPS": ".TRUE.", "PRECFOCK": precfock_b}), "std",
-                None))
+    out.append(("b_eps", "cell_eps", "bulk64", bulk, cell,
+                incar("cell_eps", True, CELL_ENCUT, n, extra={"LCALCEPS": ".TRUE.", "PRECFOCK": precfock_b,
+                                                             "ALGO": algo_b}), "std", None))
     sp, sc = S["slab64"]["positions"], S["slab64"]["cell"]
     for fld, c in ((0.0, "slab_f0"), (FIELD_SLAB, "slab_f1")):
-        f = {"LDIPOL": ".TRUE.", "IDIPOL": 3, "DIPOL": "0.5 0.5 0.5", "EFIELD": f"{fld:.4f}", "PRECFOCK": precfock_b}
+        f = {"LDIPOL": ".TRUE.", "IDIPOL": 3, "DIPOL": "0.5 0.5 0.5", "EFIELD": f"{fld:.4f}", "PRECFOCK": precfock_b,
+             "ALGO": algo_b}
         f.update({"ISTART": 1} if fld else {"LWAVE": ".TRUE."})
-        out.append(("b", c, "slab64", sp, sc, incar(c, True, CELL_ENCUT, n, extra=f), "gam",
+        out.append(("b_slab", c, "slab64", sp, sc, incar(c, True, CELL_ENCUT, n, extra=f), "gam",
                     "slab_f0" if fld else None))
+    # section 7, stage c: the revPBE0 cell with VASP's ALGO = Normal (the same functional and settings, another
+    # optimiser): a timing, adopted if it reaches the same energy and forces
+    out.append(("c", "cell_hyb_algonormal", "bulk64", bulk, cell,
+                incar("cell_hyb_algonormal", True, CELL_ENCUT, n, extra={"PRECFOCK": "Normal", "ISTART": 1,
+                                                                        "ALGO": "Normal"}), "gam",
+                f"cell_gga_e{CELL_ENCUT}"))
     return out
 
 
-def write_vasp_inputs(S, potcars, root=os.path.join(OUT, "vasp"), variant=None, precfock_b="Fast"):
+def write_vasp_inputs(S, potcars, root=os.path.join(OUT, "vasp"), variant=None, precfock_b="Fast", algo_b="All"):
     """A0's inputs; with `variant` (VARIANTS) the exploratory cross-code calculations alone, in their own root."""
     if variant == "hard_cell":
-        v = {"suffix": "_h", "scan": list(CELL_SCAN), "encut": CELL_ENCUT, "low": LOW_ENCUT, "precfock_b": precfock_b}
-        items = hard_cell_calcs(S, precfock_b)
+        v = {"suffix": "_h", "scan": list(CELL_SCAN), "encut": CELL_ENCUT, "low": LOW_ENCUT, "precfock_b": precfock_b,
+             "algo_b": algo_b}
+        items = hard_cell_calcs(S, precfock_b, algo_b)
     else:
         v = VARIANTS[variant] if variant else None
         items = cluster_calcs(S, v["encut"], v["check"], v["box"], v["field"]) if v else calcs(S)
     text, info = potcar(potcars, v["suffix"] if v else "")
     lists = {"a": [], "b": []}
     record = {"potcars": info, "calcs": {}, "variant": variant, "settings": v}
+    for it in items:
+        lists.setdefault(it[0], [])
     for stage, c, sname, p, cell, inc, exe, seed in items:
         d = os.path.join(root, c)
         os.makedirs(d, exist_ok=True)
@@ -461,19 +474,20 @@ def run_pyscf(S, bases=BASES, only=None, out_path=os.path.join(OUT, "pyscf.json"
         save()
         print(f"  {key}: {rec[key]['energy_Eh']:.10f} Eh, {rec[key]['seconds']:.0f} s", flush=True)
     dfa = pyscf_args(direct=False, grid=a.grid, conv_tol=a.conv_tol, max_memory=a.max_memory)
-    for basis in bases:                                               # section 6: the basis check, density fitted
-        for name in ("monomer_df", "cut16_df"):
+    cuts = sorted((x for x in (only or ()) if re.fullmatch(r"cut\d+_df", x)), key=lambda x: int(x[3:-3]))
+    for basis in bases:                       # sections 6-7: the basis check and its cost, density fitted
+        for name in ["monomer_df"] + cuts:
             key = f"{basis}/{name}"
             if only is None or name not in only or key in rec:
                 continue
-            pos = S["monomer"]["positions"] if name == "monomer_df" else cut_cluster(bulk)
+            pos = S["monomer"]["positions"] if name == "monomer_df" else cut_cluster(bulk, n=int(name[3:-3]))
             t0 = time.time()
             mol = J.molecule(pos, basis, a.max_memory)
             mf = J.scf(mol, dfa)
             rec[key] = {"energy_Eh": float(mf.e_tot), "basis_functions": int(mol.nao), "molecules": len(pos) // 3,
                         "seconds": time.time() - t0}
-            if name == "cut16_df":
-                rec["_meta"]["cut16"] = {"bulk": bulk, "frame": CUT_FRAME, "molecules": len(pos) // 3}
+            if name != "monomer_df":
+                rec["_meta"][name[:-3]] = {"bulk": bulk, "frame": CUT_FRAME, "molecules": len(pos) // 3}
             save()
             print(f"  {key}: {rec[key]['energy_Eh']:.10f} Eh, {mol.nao} functions, {rec[key]['seconds']:.0f} s",
                   flush=True)
@@ -662,11 +676,23 @@ def read_a0c(out, Q, S=None):
             f["speedup"] = (tn / tf) if tn and tf else None
             rep["precfock_fast"] = f
             rep["precfock"] = "Fast" if f["inside"] else "Normal"
+        if _ok(V, "cell_hyb_algonormal", "cell_hyb_normal"):           # section 7: the optimiser's timing
+            n = V["cell_hyb_normal"]["molecules"]
+            a_, b_ = V["cell_hyb_algonormal"], V["cell_hyb_normal"]
+            dE = (a_["energy_eV"] - b_["energy_eV"]) * EV_KCAL / n
+            dN = float(np.sqrt(np.mean((net_forces(a_["forces_eV_A"]) - net_forces(b_["forces_eV_A"])) ** 2)) * EV_KCAL)
+            same = abs(dE) <= ALGO_SAME["energy_kcal"] and dN <= ALGO_SAME["net_force_kcal_A"]
+            rep["algo_normal"] = {"d_energy_per_mol_kcal": float(dE), "net_force_rms_kcal_A": dN, "same": bool(same),
+                                  "speedup": (b_["elapsed_s"] / a_["elapsed_s"]) if a_["elapsed_s"] else None,
+                                  "scf_steps": a_["scf_steps"]}
         if V.get("cell_eps", {}).get("eps_inf") is not None:
             E = V["cell_eps"]["eps_inf"]
             rep["eps_inf"] = {"tensor": E.tolist(), "mean_diag": float(np.trace(E) / 3)}
         rep["slab"] = slab_response(V, S)
         key = "cell_hyb_fast" if rep.get("precfock") == "Fast" else "cell_hyb_normal"
+        al = rep.get("algo_normal")
+        if key == "cell_hyb_normal" and al and al["same"] and (al["speedup"] or 0) > 1:
+            key = "cell_hyb_algonormal"
         rep["costs"] = costs(V, key, "cell_eps")
         rep["costs"]["at"] = key
         rep["missing"] = sorted(set(json.load(open(os.path.join(root, "inputs.json")))["calcs"]) - set(V))
@@ -682,6 +708,9 @@ def read_a0c(out, Q, S=None):
         rep["basis_check"] = {"inter_per_mol_kcal": inter, "tz_minus_qz": d,
                               "inside": bool(abs(d) <= BANDS_A0C["basis_tz_qz_kcal"]),
                               "basis": b0 if abs(d) <= BANDS_A0C["basis_tz_qz_kcal"] else b1}
+    rep["large_cuts"] = {k: {"basis_functions": v.get("basis_functions"), "hours": v["seconds"] / 3600,
+                             "molecules": v.get("molecules")}
+                         for k, v in Q.items() if re.fullmatch(r"[^/]+/cut\d+_df", k) and not k.endswith("/cut16_df")}
     return rep
 
 
@@ -811,6 +840,12 @@ def print_a0c(r):
         print(f"   revPBE0, PRECFOCK Fast against Normal: {f['d_inter_per_mol_kcal']:+.4f} kcal/mol per molecule, net "
               f"forces {f['net_force_rms_kcal_A']:.4f}, atomic {f['atom_force_rms_kcal_A']:.4f} kcal/mol/A, "
               f"{f['speedup'] or 0:.2f}x faster [{'inside' if f['inside'] else 'outside'}] => {r['precfock']}")
+    if "algo_normal" in r:
+        x = r["algo_normal"]
+        print(f"   revPBE0, ALGO Normal against All (section 7): {x['d_energy_per_mol_kcal']:+.5f} kcal/mol per "
+              f"molecule, "
+              f"net forces {x['net_force_rms_kcal_A']:.4f} kcal/mol/A, {x['scf_steps']} SCF steps, "
+              f"{x['speedup'] or 0:.2f}x faster [{'the same' if x['same'] else 'not the same'}]")
     if "eps_inf" in r:
         print(f"   epsilon_inf of the cell: {r['eps_inf']['mean_diag']:.4f} (diagonal mean)")
     if r.get("slab"):
@@ -825,6 +860,8 @@ def print_a0c(r):
     if r.get("missing") or r.get("unfinished"):
         print(f"   not run yet: {', '.join(r.get('missing', [])) or '-'}; unfinished: "
               f"{', '.join(r.get('unfinished', [])) or '-'}")
+    for k, x in r.get("large_cuts", {}).items():
+        print(f"   {k} ({x['molecules']} molecules, {x['basis_functions']} functions): {x['hours']:.2f} h")
     if "basis_check" in r:
         b = r["basis_check"]
         it = b["inter_per_mol_kcal"]
@@ -858,9 +895,11 @@ def main():
                         "(results/e4_a0/vasp_<variant>/)")
     v.add_argument("--precfock_b", choices=("Fast", "Normal"), default="Fast",
                    help="hard_cell's stage b (epsilon_inf, the slab): Fast unless stage a rules it out")
+    v.add_argument("--algo_b", choices=("All", "Normal"), default="All",
+                   help="hard_cell's stage b optimiser: Normal if stage c finds it the same and faster")
     q = sub.add_parser("pyscf")
-    q.add_argument("--only", default=None, help="comma-separated: monomer, dimer, cluster6, cluster6_df; section 6's "
-                                                "monomer_df, cut16_df run only when named")
+    q.add_argument("--only", default=None, help="comma-separated: monomer, dimer, cluster6, cluster6_df; sections "
+                                                "6-7's monomer_df and cut<N>_df (N molecules) run only when named")
     q.add_argument("--bases", default=",".join(BASES))
     q.add_argument("--out", default=OUT)
     q.add_argument("--bulk", default=BULK, help="the training cells the basis check's cluster is cut from")
@@ -881,7 +920,7 @@ def main():
             sys.exit("no POTCARs found: give --potcars <the PBE PAW set's directory>")
         S, _ = load_structures(os.path.join(a.out, "structures.npz"))
         root = os.path.join(a.out, f"vasp_{a.variant}" if a.variant else "vasp")
-        rec = write_vasp_inputs(S, pot, root, a.variant, a.precfock_b)
+        rec = write_vasp_inputs(S, pot, root, a.variant, a.precfock_b, a.algo_b)
         print("POTCARs: " + "; ".join(f"{k} {v['TITEL']} (ENMAX {v['ENMAX']})" for k, v in rec["potcars"].items()))
         for st in ("a", "b"):
             names = [c for c, i in rec["calcs"].items() if i["stage"] == st]
