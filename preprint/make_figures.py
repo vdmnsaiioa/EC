@@ -166,8 +166,11 @@ def fig2(out):
             r = sweep["models"][m]["systems"][key]
             axes[0, j].plot(R, r["E"], color=COLOR[tag], label=f"MACE-POLAR-1 {tag}")
             axes[1, j].plot(R, np.array(r["spin_A"], float), color=COLOR[tag])
-        axes[0, j].axhline(0.0, color=INK, linestyle=":", linewidth=1.0, label="exact limit")
-        axes[1, j].axhline(1.0, color=INK, linestyle=":", linewidth=1.0)
+        # the exact separated limits, drawn only where the radicals are far apart (the exact curve is not 0 or 1 at
+        # short range, where the radicals overlap)
+        axes[0, j].hlines(0.0, 100.0, 1e4, color=INK, linestyle=":", linewidth=1.2,
+                          label=r"exact limit, $R \to \infty$")
+        axes[1, j].hlines(1.0, 100.0, 1e4, color=INK, linestyle=":", linewidth=1.2)
         axes[0, j].set_title(title, loc="left")
         axes[1, j].set_xlabel("R (Å)")
         for ax in axes[:, j]:
