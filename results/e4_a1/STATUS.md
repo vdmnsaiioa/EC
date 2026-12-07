@@ -2,6 +2,20 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 22:30 CET: calibration done and passed; train submitted; cells 6–8 checked
+
+- **WP1 calibration: done, check passes.** 60 of 60, none failed (11422306, 1 h 46 min; the runbook guessed 5 h).
+  The mean isotropic polarisability is 6.494 Å³ a cluster.
+- **WP1 train: submitted**, 11423005 (12 threads, 64 GB, 24 h; pending, Resources). 2020 clusters of 1–6 molecules.
+- **WP2 (cells 0–8): pass.**
+  - revPBE0 − MB-pol median +3.933 kcal/mol per molecule (robust SD 0.065, largest |z| 2.5).
+  - rms force difference median 1.45 kcal/mol/Å (robust SD 0.16, largest |z| 1.3).
+  - Cells 6–8: interaction −5.98, −5.77, −6.07 kcal/mol per molecule; 2.08–2.45 h.
+  - Largest force so far 36.4 kcal/mol/Å.
+- **Running:** cells 9–12; D3's cells (since 20:32). 13–209 pending.
+- **Hours:** VASP 25.0 of 1,000 h, PySCF 9.5 of 60 h. No stage b read yet.
+- **Committed now:** `labels/calibration/`, cells 6–8.
+
 ## 7 Dec 2026, 21:30 CET: check, nothing to act on
 
 - **Calibration:** 40 of 60, none failed; 79 s a structure; done about 22:00 (the runbook guessed 5 h). Train then.
