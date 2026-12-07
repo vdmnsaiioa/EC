@@ -262,23 +262,41 @@ def test_parse_cell_and_checks(tmp_path, monkeypatch):
     B.write_cell_inputs(2, out, pot, Fr)
     _cell_run(out, 2, F, pol=False)
     assert not B.parse_cell(2, out)[0]
-    # WP2's checks on a batch: one cell's energy far out, one force too large, one too slow
+    # WP2's checks (Vadic, 7 Dec): against MB-pol on the same frame, robust over all cells so far; absolute limits
     Em = -14.0
+    rng = np.random.default_rng(5)
+    Emb = rng.normal(-1.0, 0.003, size=40)                                         # MB-pol, hartree a cell
+    Fmb = rng.normal(scale=0.004, size=(40, 192, 3))                               # hartree/bohr
+    M = {"train": (Emb, Fmb), "valid": (Emb[:5], Fmb[:5])}
     C = {}
-    for k in range(30):
-        e = 64 * Em + 64 * (-10.0 + 0.1 * np.sin(k)) / B.EV_KCAL
+    for k in range(40):
+        d = 0.3 + 0.02 * rng.normal()                                              # revPBE0 - MB-pol, kcal/mol/mol
+        e = 64 * Em + 64 * (Emb[k] / 64 * B.HARTREE_KCAL + d) / B.EV_KCAL
+        F = Fmb[k] * B.HARTREE_KCAL / B.BOHR / B.EV_KCAL + rng.normal(scale=1.0 / B.EV_KCAL, size=(192, 3))
         C[k] = {"energy_eV": np.array(e), "forces_eV_A": F, "elapsed_revpbe_s": np.array(1700.0),
-                "elapsed_revpbe0_s": np.array(7400.0)}
-    rep = B.check_cells(C, Em)
-    assert len(rep) == 1 and rep[0]["pass"] and rep[0]["complete"] and abs(rep[0]["inter_mean"] + 10.0) < 0.1
-    C[5]["energy_eV"] = np.array(64 * Em + 64 * -15.0 / B.EV_KCAL)
-    C[6]["forces_eV_A"] = F + np.eye(192, 3) * 60 / B.EV_KCAL * 3
+                "elapsed_revpbe0_s": np.array(7400.0), "split": np.array("train"), "frame": np.array(k)}
+    rep = B.check_cells(C, Em, M)
+    assert rep["pass"] and rep["cells"] == 40 and abs(rep["energy_vs_mbpol"]["median"] - 0.3) < 0.02
+    assert abs(rep["force_vs_mbpol"]["median"] - 1.0) < 0.05 and rep["energy_vs_mbpol"]["robust_sd"] < 0.04
+    C[5]["energy_eV"] = C[5]["energy_eV"] + 64 * 0.5 / B.EV_KCAL                  # 0.5 kcal/mol per molecule off
+    C[9]["forces_eV_A"] = C[9]["forces_eV_A"] * 1.0 + rng.normal(scale=3.0 / B.EV_KCAL, size=(192, 3))
+    C[6]["forces_eV_A"] = C[6]["forces_eV_A"] + np.eye(192, 3) * 60 / B.EV_KCAL * 3
     C[7]["elapsed_revpbe0_s"] = np.array(4 * 3600.0)
-    rep = B.check_cells(C, Em)[0]
-    assert not rep["pass"] and rep["bad"]["force"] == [6] and rep["bad"]["time"] == [7]
-    assert rep["bad"]["energy"] == [5]                     # each cell against the other 29
-    C[8]["energy_eV"] = C[5]["energy_eV"]                  # two alike outliers: both still caught
-    assert B.check_cells(C, Em)[0]["bad"]["energy"] == [5, 8]
+    rep = B.check_cells(C, Em, M)
+    assert not rep["pass"] and rep["bad"]["energy_vs_mbpol"] == [5] and 9 in rep["bad"]["force_vs_mbpol"]
+    assert rep["bad"]["force_max"] == [6] and rep["bad"]["time"] == [7]
+    # a constant offset from MB-pol is no flag; a cell far from the rest of all cells is, whichever batch it is in
+    for k in C:
+        C[k]["energy_eV"] = C[k]["energy_eV"] + 64 * 2.0 / B.EV_KCAL
+    assert B.check_cells(C, Em, M)["bad"]["energy_vs_mbpol"] == [5]
+    two = {k: C[k] for k in (0, 1)}                                                 # too few cells: no robust flags
+    r2 = B.check_cells(two, Em, M)
+    assert not r2["robust_active"] and r2["bad"]["energy_vs_mbpol"] == []
+    # the cell's MB-pol frame: valid cells read the valid split
+    C[3]["split"] = np.array("valid")
+    C[3]["frame"] = np.array(3)
+    assert np.isclose(B.check_cells({3: C[3]}, Em, M)["energy_vs_mbpol"]["per_cell"][3],
+                      B.check_cells({3: C[3]}, Em, {"valid": (Emb, Fmb)})["energy_vs_mbpol"]["per_cell"][3])
 
 
 def test_wp6(tmp_path, monkeypatch):
@@ -374,6 +392,15 @@ def test_assemble_pins_only(tmp_path):
                                                      "a1_valid.extxyz"]
     with pytest.raises(SystemExit):                         # now complete: never again
         J.run_assemble(full)
+    # a pins-only record whose fit differs in the last digit: the full run stops
+    for f in os.listdir(tmp_path / "data"):
+        os.remove(tmp_path / "data" / f)
+    r["pins_only"] = True
+    r["fit"]["gamma"] = r["fit"]["gamma"] * (1 + 1e-15) + 1e-16
+    json.dump(r, open(path, "w"))
+    with pytest.raises(SystemExit, match="not identical"):
+        J.run_assemble(full)
+    assert os.listdir(tmp_path / "data") == []
 
 
 def test_d3(tmp_path):
@@ -419,6 +446,12 @@ def test_d3(tmp_path):
     rr = np.linalg.norm(two[:3, None] - two[None, 3:], axis=-1)
     np.testing.assert_allclose(e, -(c6 / rr ** 6 + 0.5 * c8 / rr ** 8).sum(), rtol=1e-8)
     assert os.path.exists(path) and "monomer_c_method" in np.load(path).files
+    rec = json.loads(str(np.load(path)["monomer_d3"]))
+    assert set(rec["c6_au"]) == {"O-O", "O-H", "H-H"} and rec["checks"]["pass"]
+    assert np.isclose(rec["c6_au"]["O-O"] + 4 * rec["c6_au"]["O-H"] + 4 * rec["c6_au"]["H-H"], c6.sum())
+    assert rec["damping"]["zero"]["s8"] == 0.792 and rec["damping"]["bj"]["s8"] == 1.7588
+    assert rec["lsq"]["c6_max_rel_diff"] < 1e-6 and rec["lsq"]["c8_max_rel_diff"] < 1e-4
+    assert max(json.loads(str(np.load(path)["params"]))["verified_max_diff"].values()) == 0.0
 
 
 def test_pins(tmp_path):
@@ -428,14 +461,17 @@ def test_pins(tmp_path):
     rec = {"fit": {"q_H": 0.56, "gamma": 0.41, "esp_rel_rms": 0.06, "esp_rms_kcal_per_e": 1.2}, "pins_only": True}
     json.dump(rec, open(out / "pins.json", "w"))
     c6 = np.array([[10.4, 5.4, 5.4], [5.4, 3.1, 3.1], [5.4, 3.1, 3.1]])
+    d3 = {"c6_au": {"O-O": 10.4, "O-H": 5.4, "H-H": 3.1}, "c6_molecule_au": 44.4, "checks": {"pass": True},
+          "damping": {"zero": {"s6": 1.0, "s8": 0.792}, "bj": {"s6": 1.0, "s8": 1.7588}}}
     np.savez(out / "d3" / "match.npz", monomer_c6=c6, monomer_c8=c6 * 20, monomer_c_method=np.array("m"),
-             dftd3_version=np.array("1.7.0"))
+             dftd3_version=np.array("1.7.0"), monomer_d3=np.array(json.dumps(d3)))
     j19 = tmp_path / "j19.json"
     json.dump({"fit": {"q_H": 0.5577}}, open(j19, "w"))
     r = B.run_pins(str(out), str(j19))
-    assert r["wp4_check"]["pass"] and np.isclose(r["d3"]["c6_molecule_au"], c6.sum()) and r["pins_only"]
+    assert r["wp4_check"]["pass"] and r["d3"]["c6_molecule_au"] == 44.4 and r["pins_only"]
+    assert r["d3"]["damping"]["bj"]["s8"] == 1.7588
     assert np.isclose(r["wp4_check"]["q_H_minus_job19"], 0.56 - 0.5577)
-    assert json.load(open(out / "pins.json"))["d3"]["c6_HH_au"] == 3.1
+    assert json.load(open(out / "pins.json"))["d3"]["c6_au"]["H-H"] == 3.1
     rec["fit"]["q_H"] = 0.65
     json.dump(rec, open(out / "pins.json", "w"))
     assert not B.run_pins(str(out), str(j19))["wp4_check"]["pass"]

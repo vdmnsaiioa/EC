@@ -2,6 +2,63 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 14:15 CET: Vadic's decisions of 7 Dec implemented
+
+Both jobs (11418277_0, 11418278) are still pending (Resources).
+
+**Vadic's decisions (7 Dec, given in this session):**
+1. **D3 C₆:** the far-monomer method is approved. Same library, revPBE0's parameters, damping off, the isolated
+   monomer's coordination numbers. Record C₆ and C₈ per atom pair (O–O, O–H, H–H), unscaled, with each damping's s₆
+   and s₈ beside them. Check that the pairs sum to the molecule's 44.5 au.
+2. **`--pins_only`:** approved. WP7's full `assemble` must reproduce the identical fit; if it doesn't, stop and report.
+3. **The cell check:** the batch-of-30 energy rule is replaced. For each cell, take the revPBE0 interaction per
+   molecule minus MB-pol's on the same frame (E4's files), and flag a cell more than 5 robust SD (1.4826 × MAD) from
+   the median of all cells labelled so far. Do the same for the rms force difference from MB-pol. The absolute checks
+   stay: convergence, largest force, time.
+
+**How they are implemented:**
+- **D3** (`d3_pins_record`, written into `d3/match.npz` and, at WP4, into `pins.json`):
+  - **Parameters:** simple-dftd3 1.7.0's revPBE0 parameters were read back from the library and checked pair by pair
+    on a compact dimer. They are identical (difference 0.0) for both dampings, with and without ATM.
+    - Zero damping: s₆ = 1, s₈ = 0.792, rs₆ = 0.949, rs₈ = 1, α = 14. This is Grimme's published set; it is built into
+      the library but missing from its `parameters.toml`.
+    - BJ: s₆ = 1, s₈ = 1.7588, a₁ = 0.4679, a₂ = 3.7619, as in the TOML.
+    - ATM: s₉ = 1 for both.
+    - Each run checks these again and stops on any difference.
+  - **Per pair (unscaled, au):**
+
+    | | C₆ | C₈ |
+    |---|---|---|
+    | O–O | 10.4128 | 210.136 |
+    | O–H | 5.4366 | 84.914 |
+    | H–H | 3.0928 | 37.387 |
+
+    The two H's agree to 3e-16. 1.7.0 does give pairwise energies, so no fit is needed for the values themselves.
+  - **The pairs' sum:** C₆(O–O) + 4 C₆(O–H) + 4 C₆(H–H) = **44.5305 au**, equal to the matrix sum and to 44.5 within
+    the 0.05 tolerance.
+  - **Independent check through total energies:** the three C₆ and the three C₈ were fitted by least squares to two
+    monomers' total D3 interaction energy over 48 orientations and distances (45–70 bohr). C₆ and C₈ are fitted
+    apart, because 1/r⁸ ≈ 1/(R² r⁶) at this range and a joint fit is ill-conditioned (a first joint try agreed only
+    to 1e-6 on C₆ and 2e-4 on C₈). Fitted apart, they agree with the pairwise readout to 2e-9 (C₆) and 1.4e-7 (C₈),
+    inside the 1e-6 and 1e-4 tolerances set before the fit.
+- **`assemble --tag a1`:** the full run compares the fit, the MB-pol comparison, the reference, the monomer energy
+  and the polarisability exactly with the pins-only record. Any difference stops it before anything is written
+  ("STOP: … not identical"). A test perturbs γ in its last digit and checks the stop.
+- **WP2's check** (`check-cells`, run at every check on all parsed cells):
+  - The revPBE0 − MB-pol interaction per molecule (kcal/mol), and the rms force difference against MB-pol
+    (kcal/mol/Å). MB-pol is `energy` and `forces` of `train_n64.npz` / `valid_n64.npz` for the cell's frame; there
+    the rigid monomer is zero, as here.
+  - Each is flagged beyond 5 × 1.4826 × MAD from the median over all cells so far.
+  - The robust flags start at 3 cells. They are skipped while the MAD is 0.
+  - The absolute checks are unchanged: convergence (a parsed cell is converged), largest force ≤ 50 kcal/mol/Å, time
+    within 1.5× of 2.6 h.
+  - A flag holds the array's pending tasks (`scontrol hold`; reversible, my own job) and is reported here.
+- **Tests:**
+  - `ec`: test_a1, test_job19_label, test_job19, test_a0: 25 passed, 8 skipped (PySCF and dftd3 tests).
+  - test_job19_assemble: 2 passed. The earlier aborts are the login node's thread cap: 112 cores, 600 threads a
+    user, 328 already in use by other sessions. Pinned to 4 cores (`taskset -c 0-3`) it passes every time.
+  - `d3`: test_d3 passes. `qm`: the three PySCF tests pass.
+
 ## 7 Dec 2026, 13:15 CET: WP3's code and env ready; WP4's path
 
 Both jobs (11418277_0, 11418278) are still pending (Resources).
