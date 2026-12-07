@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 7 Dec 2026 17:30: no change to act on: cells 1-4 running; match 280 of 446; VASP 5.3 h, PySCF 4.8 h.
 - 7 Dec 2026 16:30: no change to act on: cell 1 running, 2-209 pending; match 240 of 446; VASP 3.0 h, PySCF 3.8 h.
 - 7 Dec 2026 15:30: cell 0 done (2.47 h, peak 58.8 GB), WP2 check pass; WP6: LCALCPOL kept (adds 0.76 %); cells 1-209 submitted (11419757, %4, 80 GB); match 200 of 446.
 - 7 Dec 2026 14:30: no change to act on: cell 0's revPBE0 at step 13, match 120 of 446, VASP 1.8 h, PySCF 1.8 h.

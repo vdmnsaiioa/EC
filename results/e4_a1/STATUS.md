@@ -2,6 +2,13 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 17:30 CET: check, nothing to act on
+
+- **Cells:** four running (1 since 15:55, 2 and 3 since 16:58, 4 since 17:19); cell 1's revPBE0 at SCF step 11.
+  Tasks 5–209 wait on the array's limit of four.
+- **The match set:** 280 of 446, none failed; chunk 7 of 12 at 71.4 s a structure. Expected done about 21:00.
+- **Hours:** VASP 5.3 of 1,000 h, PySCF 4.8 of 60 h. No stage b read yet.
+
 ## 7 Dec 2026, 16:30 CET: check, nothing to act on
 
 - **Cells:** cell 1 running since 15:55 (x174). Tasks 2–209 pending (Resources), four at a time.
