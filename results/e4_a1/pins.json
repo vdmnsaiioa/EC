@@ -1,0 +1,181 @@
+{
+ "reference": {
+  "dipole_au": 0.7261578479988746,
+  "quadrupole_frame_au": [
+   1.8870138412826312,
+   -1.786106575721463,
+   -0.10090726556116648
+  ],
+  "esp_rms_kcal_per_e": 11.454362376523594,
+  "esp_points": 1810
+ },
+ "fit": {
+  "q_O": 0.0,
+  "q_H": 0.5532208738114719,
+  "q_M": -1.1064417476229438,
+  "gamma": 0.407220393773828,
+  "dipole_au": 0.7261578479988755,
+  "quadrupole_frame_au": [
+   1.7875679146651597,
+   -1.6083118824328664,
+   -0.17925603223229278
+  ],
+  "esp_rms_kcal_per_e": 0.6940731153102943,
+  "esp_rel_rms": 0.060594653154403336
+ },
+ "mbpol": {
+  "q_O": 0.0,
+  "q_H": 0.5777,
+  "q_M": -1.1554,
+  "gamma": 0.4267,
+  "dipole_au": 0.733370662297326,
+  "quadrupole_frame_au": [
+   1.8751028688714457,
+   -1.6710391001896805,
+   -0.20406376868176476
+  ],
+  "esp_rms_kcal_per_e": 0.7200872419060143,
+  "esp_rel_rms": 0.06286576399764307
+ },
+ "dispersion": null,
+ "monomer_energy_hartree": -76.43235491828817,
+ "polarisability": {
+  "alpha_A3": [
+   [
+    1.4073778943841204,
+    -0.004033412705293448,
+    0.020672963600492252
+   ],
+   [
+    -0.004031941560944237,
+    1.4650580685219057,
+    0.02995208744941096
+   ],
+   [
+    0.020672850100917604,
+    0.02994656630692728,
+    1.4177569660493925
+   ]
+  ],
+  "alpha_iso_A3": 1.4300643096518062
+ },
+ "pins_only": true,
+ "xc": "0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE",
+ "basis": "def2-qzvppd",
+ "seconds": 3.4589431285858154,
+ "d3": {
+  "c6_au": {
+   "O-O": 10.412736798163305,
+   "O-H": 5.436587565078623,
+   "H-H": 3.0927606971257005
+  },
+  "c8_au": {
+   "O-O": 210.13470032502858,
+   "O-H": 84.91342183744159,
+   "H-H": 37.38637377309947
+  },
+  "c6_matrix_au": [
+   [
+    10.412736798163305,
+    5.436587565078623,
+    5.436587565078626
+   ],
+   [
+    5.436587565078627,
+    3.0927606971256996,
+    3.0927606971257005
+   ],
+   [
+    5.436587565078624,
+    3.0927606971256982,
+    3.0927606971256996
+   ]
+  ],
+  "c8_matrix_au": [
+   [
+    210.13470032502858,
+    84.91342183744159,
+    84.91342183744167
+   ],
+   [
+    84.91342183744167,
+    37.38637377309945,
+    37.38637377309947
+   ],
+   [
+    84.91342183744162,
+    37.38637377309943,
+    37.38637377309945
+   ]
+  ],
+  "h_asymmetry": 1.0041419418292168e-15,
+  "c6_molecule_au": 44.5301298469806,
+  "c6_molecule_matrix_sum_au": 44.5301298469806,
+  "c8_molecule_au": 699.3338827671928,
+  "lsq": {
+   "c6_au": {
+    "O-O": 10.41273681129023,
+    "O-H": 5.436587559136224,
+    "H-H": 3.092760699713135
+   },
+   "c8_au": {
+    "O-O": 210.13472783288498,
+    "O-H": 84.91341034692988,
+    "H-H": 37.38637805912296
+   },
+   "relative_rms_residual": 2.1743049345808613e-08,
+   "condition_numbers_c6_c8": [
+    1070.5343394493718,
+    631.4864973088379
+   ],
+   "c6_max_rel_diff": 1.2606604649079145e-09,
+   "c8_max_rel_diff": 1.3532032350216383e-07
+  },
+  "damping": {
+   "zero": {
+    "s6": 1.0,
+    "s8": 0.792,
+    "rs6": 0.949,
+    "rs8": 1.0,
+    "alp": 14.0,
+    "s9": 1.0
+   },
+   "bj": {
+    "s6": 1.0,
+    "s8": 1.7588,
+    "a1": 0.4679,
+    "a2": 3.7619,
+    "alp": 14.0,
+    "s9": 1.0
+   }
+  },
+  "units": "au (hartree bohr^6, hartree bohr^8)",
+  "method": "simple-dftd3 1.7's Python API has no get_properties (Vadic approved this, 7 Dec): the C6 and C8 between the monomer's atoms are read from the additive pairwise energies of two copies 200 bohr apart (beyond the coordination numbers' 40 bohr cutoff, so each atom keeps the isolated monomer's), damping switched off (zero damping, rs6 = rs8 = 1e-3), s6 = 1, s8 = 0 for C6 and s6 = 0, s8 = 1 for C8: C_n = -E_ab r_ab^n, unscaled.  D3's coefficients do not depend on the damping parameters.  Checked by a least-squares fit of the three C6 and three C8 to the far pair's total interaction energy over orientations and distances (d3_monomer_lsq).",
+  "checks": {
+   "pairs_sum_to_matrix": true,
+   "pairs_sum_to_44.5": true,
+   "lsq_agrees": true,
+   "pass": true
+  },
+  "source": "results/e4_a1/d3/match.npz",
+  "dftd3": "1.7.0"
+ },
+ "wp4_check": {
+  "q_H": 0.5532208738114719,
+  "job19_q_H": 0.5577,
+  "q_H_minus_job19": -0.004479126188528082,
+  "range": [
+   0.5,
+   0.62
+  ],
+  "esp_rel_rms": 0.060594653154403336,
+  "esp_rms_kcal_per_e": 0.6940731153102943,
+  "d3_checks": {
+   "pairs_sum_to_matrix": true,
+   "pairs_sum_to_44.5": true,
+   "lsq_agrees": true,
+   "pass": true
+  },
+  "pass": true
+ }
+}

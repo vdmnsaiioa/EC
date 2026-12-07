@@ -255,6 +255,16 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
-- 7 Dec 2026 13:15: WP3's code and env d3 ready (no get_properties in simple-dftd3 1.7: the monomer's C6/C8 read from pairwise energies, to confirm); WP4 via assemble --pins_only; both jobs pending.
+- 7 Dec 2026 21:30: no change to act on: calibration 40 of 60; cells 6-9 running; D3 cells running; VASP 21.0 h, PySCF 8.6 h.
+- 7 Dec 2026 20:45: match done and passed (7.7 h); calibration submitted (11422306); WP3 D3 running (11422307, 6 h: a cell takes 73 s); WP4 done, q_H 0.5532 e, pass; cells 0-5 pass; VASP 17.1 h, PySCF 7.7 h.
+- 7 Dec 2026 19:30: cell 3 done (2.47 h), WP2 check pass at 3 cells but z 4.6 / 4.1 (MAD of 3 values); asked Vadic to start the robust flags at 10 cells; match 360 of 446; VASP 13.3 h, PySCF 6.8 h.
+- 7 Dec 2026 18:30: cell 1 done (2.17 h), WP2 check on cells 0-1 pass; cells 2-5 running; match 320 of 446; VASP 9.3 h, PySCF 5.8 h.
+- 7 Dec 2026 17:30: no change to act on: cells 1-4 running; match 280 of 446; VASP 5.3 h, PySCF 4.8 h.
+- 7 Dec 2026 16:30: no change to act on: cell 1 running, 2-209 pending; match 240 of 446; VASP 3.0 h, PySCF 3.8 h.
+- 7 Dec 2026 15:30: cell 0 done (2.47 h, peak 58.8 GB), WP2 check pass; WP6: LCALCPOL kept (adds 0.76 %); cells 1-209 submitted (11419757, %4, 80 GB); match 200 of 446.
+- 7 Dec 2026 14:30: no change to act on: cell 0's revPBE0 at step 13, match 120 of 446, VASP 1.8 h, PySCF 1.8 h.
+- 7 Dec 2026 13:35: cell 0's revPBE done (23 steps, 1741 s), revPBE0 running; match 80 of 446, none failed; VASP 0.9 h, PySCF 0.9 h; no stage b read yet (WP5 waits). Slurm's mem-per-CPU trap noted for WP5 (STATUS).
+- 7 Dec 2026 13:00: both jobs running on x174 since 12:40 (match's monomer: dipole 0.38426 e A, alpha 1.4301 A^3); Vadic's decisions of 7 Dec in (D3 C6/C8 per pair from the far pair, with s6/s8 per damping; --pins_only, identical fit or stop; WP2's check against MB-pol, 5 robust SD over all cells).
+- 7 Dec 2026 12:45: WP3's code and env d3 ready (no get_properties in simple-dftd3 1.7: the monomer's C6/C8 read from pairwise energies, to confirm); WP4 via assemble --pins_only; both jobs pending.
 - 7 Dec 2026 12:30: code 96c4ae7 (tests pass); WP2 cell 0 with LCALCPOL (11418277_0) and WP1 match (11418278) submitted, both pending; d3 env being created.
 - 7 Dec 2026: runbook written; nothing submitted.

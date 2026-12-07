@@ -2,7 +2,233 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
-## 7 Dec 2026, 13:15 CET: WP3's code and env ready; WP4's path
+## 7 Dec 2026, 21:30 CET: check, nothing to act on
+
+- **Calibration:** 40 of 60, none failed; 79 s a structure; done about 22:00 (the runbook guessed 5 h). Train then.
+- **Cells:** 6 of 210 done; 6–9 running; 10–209 wait on the array's limit of four.
+- **D3:** the cells running (about 4.3 h from 20:32).
+- **Hours:** VASP 21.0 of 1,000 h, PySCF 8.6 of 60 h. No stage b read yet.
+
+## 7 Dec 2026, 20:45 CET: match set done and passed; calibration, D3 submitted; WP4 done; cells 2, 4, 5 checked
+
+| WP | state |
+|---|---|
+| WP1 match | **done, check passes** (446 of 446, none failed; 11418278, 7 h 45 min) |
+| WP1 calibration | submitted, 11422306 (pending, Resources) |
+| WP1 train | after calibration |
+| WP2 cells | 6 of 210 done (0–5), checks pass; 6, 7, 8 running; 9–209 pending (array 11419757) |
+| WP3 D3 | running, 11422307: match, calibration and train written in seconds; the 210 cells in about 4.3 h |
+| WP4 pins | **done, check passes** (`results/e4_a1/pins.json`) |
+| WP5 ε_∞ | waits for the stage b read |
+| WP6 | decided at 15:30: LCALCPOL for every cell |
+| WP7 | last |
+
+- **WP1, the match set's check:** none failed.
+  - The monomer's dipole: 0.384266 e Å against A0's 0.384260 (1.6e-5 relative; band 1e-3).
+  - Its isotropic α: 1.43006 Å³ against A0's 1.42977 (2.1e-4; band 1e-2).
+  - The runbook estimated 13 h for this set; it took 7.7 h.
+- **WP2 (cells 0–5): pass.** revPBE0 − MB-pol median +3.968 kcal/mol per molecule (robust SD 0.057, largest |z| 2.2);
+  rms force difference median 1.50 kcal/mol/Å (robust SD 0.08, largest |z| 2.0). Interaction per molecule −5.38 to
+  −6.34 kcal/mol; largest force 36.4 kcal/mol/Å; 2.17–2.64 h a cell. With six cells the robust SDs have settled (the
+  19:30 question stands, but the fragile range is mostly behind).
+- **WP3:** each cell takes 73 s on one core for the four variants (timed on one cell, login node, pinned). The
+  runbook's 1 h could not hold the 210 cells, so the job asks for 6 h (1 core, 4 GB); the script's header says why.
+  The clusters take milliseconds.
+- **WP4** (`assemble --tag a1 --pins_only`, then `e4_a1.py pins`):
+
+  | | A1 (revPBE0/def2-QZVPPD) | job 19 (ωB97M-V/def2-TZVPPD) |
+  |---|---|---|
+  | q_H (e) | **0.5532** (band 0.50–0.62) | 0.5577 |
+  | γ | 0.4072 | 0.4061 |
+  | dipole of the fitted charges (au) | 0.7262 | 0.7334 |
+  | ESP rms (kcal/mol/e) | 0.694 (6.06 %) | 0.732 (6.33 %) |
+
+  D3 in the record: C₆ O–O 10.413, O–H 5.437, H–H 3.093 au, the molecule 44.53. All D3 checks pass: pairs equal the
+  matrix, they sum to 44.5, and the least-squares fit agrees.
+- **Hours:** VASP 17.1 of 1,000 h, PySCF 7.7 of 60 h. Calibration (about 5 h) and train (about 11 h) by the
+  runbook's estimates, which ran high for the match set.
+- **Committed now:** the match set's labels (`labels/match/`, 348 kB), `d3/{match,calibration,train}.npz`,
+  `pins.json`, cells 2, 4, 5.
+
+## 7 Dec 2026, 19:30 CET: cell 3 done, check passes; the robust rule is fragile at a few cells (for Vadic)
+
+- **Cell 3** (job 11419757_3): revPBE0 20 SCF steps / 7128 s, 2.47 h.
+  - E = −1180.526590 eV; interaction −5.856 kcal/mol per molecule.
+  - Against MB-pol: +3.991 kcal/mol per molecule; rms force difference 1.61 kcal/mol/Å.
+  - Largest force 35.0 kcal/mol/Å.
+- **WP2's check (cells 0, 1, 3): pass**, but close to the line. The robust flags are active from this cell:
+
+  | cell | revPBE0 − MB-pol (kcal/mol/molecule) | z | rms ΔF (kcal/mol/Å) | z |
+  |---|---|---|---|---|
+  | 0 | 3.977 | 0.00 | 1.491 | −0.67 |
+  | 1 | 3.885 | −4.60 | 1.508 | 0.00 |
+  | 3 | 3.991 | +0.67 | 1.613 | +4.14 |
+
+- **Why so close.** With three cells, the MAD is the smaller of the two non-zero distances from the median, so one
+  close pair makes the robust SD tiny (0.020 and 0.025 here). Cell 1's 0.09 kcal/mol is ordinary scatter.
+  - **How often the rule flags well-behaved cells**, simulated as normal scatter, the chance that some cell is
+    flagged at one check: 21 % at 3 cells, 9–11 % at 4–5, 6 % at 6, 4 % at 10, 1 % at 20, 0.3 % at 50. Every new
+    cell re-checks all cells, so a false flag before about 10 cells is likely.
+  - With heavier tails than normal (Student t, 5 degrees of freedom) the chance stays near 10 % and grows to 17 % at
+    50 cells. That part is the rule doing its job: tail cells get a look.
+- **Nothing changed.** The start at 3 cells was my choice, not Vadic's. I keep it until he decides, and a flag still
+  holds the array's pending tasks and is reported here. Running cells are never stopped.
+- **Running:** cells 2, 4, 5, 6; 7–209 pending. The match set: 360 of 446, none failed; chunk 9 at 91 s a
+  structure; expected done about 22:00.
+- **Hours:** VASP 13.3 of 1,000 h, PySCF 6.8 of 60 h. No stage b read yet.
+
+### Needed from Vadic
+
+- **WP2's robust rule, its start.** I propose that the robust flags start at 10 cells. Cells 0–9 are then checked
+  when the tenth is in, since the check always runs over every cell, so none escapes it. Until then only the
+  absolute checks apply (convergence, largest force, time). Or keep the start at 3, and every early flag holds the
+  array until you answer.
+
+## 7 Dec 2026, 18:30 CET: cell 1 done, check passes
+
+- **Cell 1** (train frame 15): revPBE 22 SCF steps / 1687 s, revPBE0 17 steps / 6141 s, 2.17 h.
+  - E = −1181.601440 eV; interaction −6.243 kcal/mol per molecule.
+  - Against MB-pol: +3.885 kcal/mol per molecule (cell 0: +3.977); rms force difference 1.51 kcal/mol/Å (cell 0: 1.49).
+- **WP2's check (cells 0–1): pass.** Largest force 31.5 kcal/mol/Å; times 2.17–2.47 h. The robust flags start at 3.
+- **Running:** cells 2–5 (four, the array's limit); 6–209 pending.
+- **The match set:** 320 of 446, none failed. Chunk 8 of 12 ran at 91.6 s a structure; expected done about 22:00.
+- **Hours:** VASP 9.3 of 1,000 h, PySCF 5.8 of 60 h. No stage b read yet.
+
+## 7 Dec 2026, 17:30 CET: check, nothing to act on
+
+- **Cells:** four running (1 since 15:55, 2 and 3 since 16:58, 4 since 17:19); cell 1's revPBE0 at SCF step 11.
+  Tasks 5–209 wait on the array's limit of four.
+- **The match set:** 280 of 446, none failed; chunk 7 of 12 at 71.4 s a structure. Expected done about 21:00.
+- **Hours:** VASP 5.3 of 1,000 h, PySCF 4.8 of 60 h. No stage b read yet.
+
+## 7 Dec 2026, 16:30 CET: check, nothing to act on
+
+- **Cells:** cell 1 running since 15:55 (x174). Tasks 2–209 pending (Resources), four at a time.
+- **The match set:** 240 of 446, none failed; chunk 6 of 12 at 64.9 s a structure. Expected done about 20:00–21:00.
+- **Hours:** VASP 3.0 of 1,000 h, PySCF 3.8 of 60 h. No stage b read yet.
+
+## 7 Dec 2026, 15:30 CET: cell 0 done and checked; WP6 keeps LCALCPOL; cells 1–209 submitted
+
+- **Cell 0** (train frame 162; job 11418277_0, 2 h 28 min):
+  - revPBE: 23 SCF steps, 1741 s. revPBE0: 20 SCF steps, 7151 s. Total 2.47 h.
+  - E = −1179.945239 eV. Interaction −5.647 kcal/mol per molecule (A0d's cell, train frame 0: −5.773).
+- **WP2's check on cell 0: pass.**
+  - Converged; largest force 24.1 kcal/mol/Å (limit 50); 2.47 h (band 1.73–3.9 h).
+  - revPBE0 − MB-pol: +3.977 kcal/mol per molecule, without D3; rms force difference 1.49 kcal/mol/Å.
+  - The robust flags start at 3 cells.
+- **WP6's decision: LCALCPOL for every cell** (`wp6.json`).
+  - It works in `vasp_gam`: Berry-phase dipoles in the OUTCAR, ionic (−160.84, 93.21, 143.62) and electronic
+    (−7.41, −11.76, −8.80) e Å.
+  - It added 54 s after the SCF loops (297 s against A0d's 243 s, forces only). That is 0.76 % of the revPBE0 run,
+    against the 15 % allowed.
+  - Time per SCF step equals A0d's to 0.2 %.
+- **Cells 1–209 submitted as job 11419757** (`--array=1-209%4`, xeon24el9_512, 12 ranks, 4 h).
+  - Each cell asks for **80 GB** instead of 100 GB. Cell 0's revPBE0 peaked at 58.8 GB (sacct MaxRSS; rank 0 at
+    5.0 GB × 12), and every cell has the same volume (1920.3 Å³).
+  - Cell 1's inputs were written first and match cell 0's but for SYSTEM.
+  - At 2.47 h a cell and 4 at a time, the cells need about 130 h of wall-clock once the four slots run steadily, and
+    about 520 h of the VASP cap.
+- **The match set:** 200 of 446, none failed. Chunks 4–5 ran at 56–66 s a structure, slowing as the clusters grow;
+  expected done about 20:00–21:00.
+- **Hours:** VASP 2.5 of 1,000 h, PySCF 2.8 of 60 h. **Running:** 0 VASP (4 pending in the array), 1 PySCF of 1.
+- **WP5:** no stage b read yet. A0's 11419079 (b_eps) and 11419080 (b_slab) are both running now.
+
+## 7 Dec 2026, 14:30 CET: check, nothing to act on
+
+- **Cell 0:** revPBE0 (with LCALCPOL) at SCF step 13, about 80 min in; A0d's revPBE0 cell took 2.06 h.
+- **The match set:** 120 of 446, none failed; chunk 3 of 12 at 44.3 s a structure. At that pace it ends about 18:30.
+- **Hours:** VASP 1.8 of 1,000 h, PySCF 1.8 of 60 h. **Running:** 1 VASP of 4, 1 PySCF of 1. No stage b read yet.
+- **A0 stage b (not A1's):** 11419080 (b_slab) running since 13:47; 11419079 (b_eps) pending.
+
+## 7 Dec 2026, 13:30 CET: cell 0's revPBE done; a Slurm trap for WP5
+
+- **Cell 0:** revPBE converged in 23 SCF steps and 1741 s, against A0c's 1711 s on the same settings. The revPBE0 step
+  (with LCALCPOL) started about 13:10. Expected done around 15:30–16:00; then WP6's decision and the array.
+- **The match set:** chunks 1 and 2 of 12 done in 3044 s (31.7 and 42.2 s a structure). At 13:35, 80 of 446
+  labelled and none failed.
+- **Hours:** VASP 0.9 of 1,000 h, PySCF 0.9 of 60 h. **Running:** 1 VASP of 4, 1 PySCF of 1.
+- **WP5:** no "Stage b read" yet in `results/e4_a0/SUMMARY.md`; it waits.
+- **A trap for WP5's ε_∞ jobs.** Slurm 26.05 on Niflheim caps memory per CPU: 21.5 GB on xeon24el9_512 and
+  10.75 GB on xeon24el9. A job asking for more per task gets CPUs/Task = 2, but TresPerTask stays cpu=1. Intel MPI's
+  `mpiexec` then starts its proxies through `srun`, which stops with "cpus-per-task set by two different environment
+  variables SLURM_CPUS_PER_TASK=2 != SLURM_TRES_PER_TASK=cpu=1". A0's stage b jobs 11418179 and 11418180 (300 G and
+  180 G on 12 ranks) died this way in 2 s.
+  - On Vadic's word I resubmitted them from this session as 11419006 (b_eps) and 11419007 (b_slab). I held them and
+    changed them in place with `scontrol update CPUsPerTask=2 TresPerTask=cpu=2`. **That did not work:** both died
+    again in 2–5 s at 13:41–13:43, with the same error. `sbatch` writes `SLURM_TRES_PER_TASK` into the job's stored
+    environment at submission, and `scontrol update` changes only the job's record.
+  - **The fix that works:** `--cpus-per-task=2` on the `sbatch` command line. A 2-rank test job (11419075, same
+    module, `mpiexec ... hostname`) got `SLURM_TRES_PER_TASK=cpu=2` and `SLURM_CPUS_PER_TASK=2`, and `mpiexec`
+    exited 0. Resubmitted that way at 13:50: **11419079** (b_eps, xeon24el9_512, 300 G, 36 h) and **11419080**
+    (b_slab, xeon24el9, 180 G, 14 h), 24 CPUs each. The A0 script sets `OMP_NUM_THREADS=1`, so VASP still runs 12
+    ranks. These are A0's jobs, not A1's.
+  - A1's cells ask for 100 G over 12 ranks (8.3 GB a rank), under both caps.
+  - WP5's script, when written, will ask for `--cpus-per-task=2` whenever its memory over 12 ranks passes 21.5 GB.
+
+## 7 Dec 2026, 13:00 CET: both jobs running; Vadic's decisions of 7 Dec implemented
+
+**Running since 12:40 on x174** (the jobs record commit b2dcdb1):
+- **Cell 0:** the revPBE step, at 15 SCF steps.
+- **The match set:** 446 structures. Its monomer gives a dipole of 1.8457 D (0.38426 e Å; A0 0.38426) and an
+  isotropic α of 1.4301 Å³ (A0 1.42975, +0.02 %), both inside WP1's bands; the formal check runs when the set is
+  done. The grids' response moves the forces by at most 8.5e-7 hartree/bohr; not used, as in job 19.
+
+(The two entries below first carried the wrong times, 13:15 and 14:15; corrected.)
+
+**Vadic's decisions (7 Dec, given in this session):**
+1. **D3 C₆:** the far-monomer method is approved. Same library, revPBE0's parameters, damping off, the isolated
+   monomer's coordination numbers. Record C₆ and C₈ per atom pair (O–O, O–H, H–H), unscaled, with each damping's s₆
+   and s₈ beside them. Check that the pairs sum to the molecule's 44.5 au.
+2. **`--pins_only`:** approved. WP7's full `assemble` must reproduce the identical fit; if it doesn't, stop and report.
+3. **The cell check:** the batch-of-30 energy rule is replaced. For each cell, take the revPBE0 interaction per
+   molecule minus MB-pol's on the same frame (E4's files), and flag a cell more than 5 robust SD (1.4826 × MAD) from
+   the median of all cells labelled so far. Do the same for the rms force difference from MB-pol. The absolute checks
+   stay: convergence, largest force, time.
+
+**How they are implemented:**
+- **D3** (`d3_pins_record`, written into `d3/match.npz` and, at WP4, into `pins.json`):
+  - **Parameters:** simple-dftd3 1.7.0's revPBE0 parameters were read back from the library and checked pair by pair
+    on a compact dimer. They are identical (difference 0.0) for both dampings, with and without ATM.
+    - Zero damping: s₆ = 1, s₈ = 0.792, rs₆ = 0.949, rs₈ = 1, α = 14. This is Grimme's published set; it is built into
+      the library but missing from its `parameters.toml`.
+    - BJ: s₆ = 1, s₈ = 1.7588, a₁ = 0.4679, a₂ = 3.7619, as in the TOML.
+    - ATM: s₉ = 1 for both.
+    - Each run checks these again and stops on any difference.
+  - **Per pair (unscaled, au):**
+
+    | | C₆ | C₈ |
+    |---|---|---|
+    | O–O | 10.4128 | 210.136 |
+    | O–H | 5.4366 | 84.914 |
+    | H–H | 3.0928 | 37.387 |
+
+    The two H's agree to 3e-16. 1.7.0 does give pairwise energies, so no fit is needed for the values themselves.
+  - **The pairs' sum:** C₆(O–O) + 4 C₆(O–H) + 4 C₆(H–H) = **44.5305 au**, equal to the matrix sum and to 44.5 within
+    the 0.05 tolerance.
+  - **Independent check through total energies:** the three C₆ and the three C₈ were fitted by least squares to two
+    monomers' total D3 interaction energy over 48 orientations and distances (45–70 bohr). C₆ and C₈ are fitted
+    apart, because 1/r⁸ ≈ 1/(R² r⁶) at this range and a joint fit is ill-conditioned (a first joint try agreed only
+    to 1e-6 on C₆ and 2e-4 on C₈). Fitted apart, they agree with the pairwise readout to 2e-9 (C₆) and 1.4e-7 (C₈),
+    inside the 1e-6 and 1e-4 tolerances set before the fit.
+- **`assemble --tag a1`:** the full run compares the fit, the MB-pol comparison, the reference, the monomer energy
+  and the polarisability exactly with the pins-only record. Any difference stops it before anything is written
+  ("STOP: … not identical"). A test perturbs γ in its last digit and checks the stop.
+- **WP2's check** (`check-cells`, run at every check on all parsed cells):
+  - The revPBE0 − MB-pol interaction per molecule (kcal/mol), and the rms force difference against MB-pol
+    (kcal/mol/Å). MB-pol is `energy` and `forces` of `train_n64.npz` / `valid_n64.npz` for the cell's frame; there
+    the rigid monomer is zero, as here.
+  - Each is flagged beyond 5 × 1.4826 × MAD from the median over all cells so far.
+  - The robust flags start at 3 cells. They are skipped while the MAD is 0.
+  - The absolute checks are unchanged: convergence (a parsed cell is converged), largest force ≤ 50 kcal/mol/Å, time
+    within 1.5× of 2.6 h.
+  - A flag holds the array's pending tasks (`scontrol hold`; reversible, my own job) and is reported here.
+- **Tests:**
+  - `ec`: test_a1, test_job19_label, test_job19, test_a0: 25 passed, 8 skipped (PySCF and dftd3 tests).
+  - test_job19_assemble: 2 passed. The earlier aborts are the login node's thread cap: 112 cores, 600 threads a
+    user, 328 already in use by other sessions. Pinned to 4 cores (`taskset -c 0-3`) it passes every time.
+  - `d3`: test_d3 passes. `qm`: the three PySCF tests pass.
+
+## 7 Dec 2026, 12:45 CET: WP3's code and env ready; WP4's path
 
 Both jobs (11418277_0, 11418278) are still pending (Resources).
 

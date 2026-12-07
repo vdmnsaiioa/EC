@@ -6,7 +6,7 @@ batch scripts (run_e4_a1_cells.sh), PySCF in scripts/e4_job19.py label (run_e4_a
     python scripts/e4_a1.py cell-inputs K         # results/e4_a1/vasp/cell_K/: POSCAR, KPOINTS, POTCAR, two INCARs
     python scripts/e4_a1.py cell-parse K          # results/e4_a1/cells/cell_K.npz from its two OUTCARs (or .failed.json)
     python scripts/e4_a1.py wp6                   # cell 0's Berry phase decides the dipoles (results/e4_a1/wp6.json)
-    python scripts/e4_a1.py check-cells           # WP2's checks, every 30 cells
+    python scripts/e4_a1.py check-cells           # WP2's checks on every cell so far (against MB-pol)
     python scripts/e4_a1.py check-labels SET      # WP1's checks on a PySCF set (match, calibration, train)
     python scripts/e4_a1.py d3 SET|all            # WP3 (env d3): D3 in four variants, results/e4_a1/d3/<set>.npz
     python scripts/e4_a1.py pins                  # WP4: D3's C6 into results/e4_a1/pins.json, and its check
@@ -55,7 +55,8 @@ EV_KCAL, HARTREE_KCAL, BOHR = A.EV_KCAL, A.HARTREE_KCAL, A.BOHR
 
 # runbook section 4's checks, fixed before any A1 run
 WP1 = {"dipole_rel": 1e-3, "alpha_iso_rel": 1e-2, "cluster6_kcal": 0.005, "basis": "def2-qzvppd"}
-WP2 = {"every": 30, "sd": 5.0, "force_max_kcal_A": 50.0, "hours": 2.6, "hours_factor": 1.5}
+WP2 = {"robust_k": 5.0, "mad_scale": 1.4826, "min_cells": 3,       # Vadic, 7 Dec: against MB-pol, all cells so far
+       "force_max_kcal_A": 50.0, "hours": 2.6, "hours_factor": 1.5}
 WP6 = {"added_max": 0.15}
 CAPS = {"vasp_h": 1000.0, "pyscf_h": 60.0, "stop_at": 0.8, "vasp_jobs": 4, "pyscf_jobs": 1}
 JOB_NAMES = {"vasp": ("e4_a1_cells", "e4_a1_eps"), "pyscf": ("e4_a1_label",)}
@@ -269,36 +270,64 @@ def a0_cell():
     return None
 
 
-def check_cells(C, E_mono, ref=None, every=WP2["every"]):
-    """WP2's checks by batch of 30 (cells 0-29, 30-59, ...): converged (a parsed cell is), the interaction per
-    molecule within 5 standard deviations of its batch's (each cell against the batch's other cells), no force above
-    50 kcal/mol/A, the time (revPBE + revPBE0) within 1.5x of 2.6 h; and each batch's mean against A0d's cell."""
-    out = []
-    lo, hi = WP2["hours"] / WP2["hours_factor"], WP2["hours"] * WP2["hours_factor"]
-    ref_int = interaction_per_mol(ref["energy_eV"], E_mono) if ref else None
-    for b in range(0, N_CELLS, every):
-        ks = [k for k in C if b <= k < b + every]
-        if not ks:
-            continue
-        e = np.array([interaction_per_mol(C[k]["energy_eV"], E_mono) for k in ks])
-        fmax = np.array([np.abs(C[k]["forces_eV_A"]).max() * EV_KCAL for k in ks])
-        hours = np.array([(float(C[k]["elapsed_revpbe_s"]) + float(C[k]["elapsed_revpbe0_s"])) / 3600 for k in ks])
-        sd = float(e.std(ddof=1)) if len(e) > 1 else 0.0
-        z = np.zeros_like(e)                     # each cell against the rest of its batch: with itself inside, one
-        if len(e) > 2:                           # outlier in 30 can never sit beyond 29 / sqrt(30) = 5.3 sd
-            for i in range(len(e)):
-                rest = np.delete(e, i)
-                s_ = rest.std(ddof=1)
-                z[i] = abs(e[i] - rest.mean()) / s_ if s_ > 0 else 0.0
-        bad = {"energy": [k for k, zz in zip(ks, z) if zz > WP2["sd"]],
-               "force": [k for k, f in zip(ks, fmax) if f > WP2["force_max_kcal_A"]],
-               "time": [k for k, h in zip(ks, hours) if not lo <= h <= hi]}
-        out.append({"batch": [b, b + every - 1], "cells": len(ks), "complete": len(ks) == every,
-                    "inter_mean": float(e.mean()), "inter_sd": sd, "inter_min": float(e.min()),
-                    "inter_max": float(e.max()), "z_max": float(z.max()), "force_max": float(fmax.max()),
-                    "hours_mean": float(hours.mean()), "hours_min": float(hours.min()), "hours_max": float(hours.max()),
-                    "a0_cell_inter": ref_int, "bad": bad, "pass": not any(bad.values())})
+def mbpol_frames(splits=SPLITS):
+    """{split: (MB-pol's interaction energy (F,) hartree, its forces (F, 192, 3) hartree/bohr)}: E4's truth for the
+    same frames (scripts/e4_data.py's frame format; the rigid monomer's energy is zero)."""
+    out = {}
+    for name, path in splits:
+        d = np.load(path, allow_pickle=False)
+        out[name] = (np.asarray(d["energy"], float), np.asarray(d["forces"], float))
     return out
+
+
+def robust(values):
+    """{median, robust_sd (1.4826 MAD), z per item}: z None while fewer than WP2's min_cells or the MAD is zero."""
+    v = np.asarray(list(values), float)
+    if len(v) == 0:
+        return {"median": None, "robust_sd": None, "z": []}
+    med = float(np.median(v))
+    sd = float(WP2["mad_scale"] * np.median(np.abs(v - med)))
+    ok = len(v) >= WP2["min_cells"] and sd > 0
+    return {"median": med, "robust_sd": sd, "z": (np.abs(v - med) / sd).tolist() if ok else [None] * len(v)}
+
+
+def check_cells(C, E_mono, M=None, ref=None):
+    """WP2's checks on every cell labelled so far (Vadic, 7 Dec, replacing the batch-of-30 energy rule):
+      - against MB-pol on the same frame: the revPBE0 interaction per molecule less MB-pol's (kcal/mol), and the forces'
+        rms difference (kcal/mol/A); a cell is flagged if either sits more than 5 robust SD (1.4826 MAD) from the
+        median over all cells so far;
+      - absolute: converged (a parsed cell is), no force above 50 kcal/mol/A, the time (revPBE + revPBE0) within 1.5x
+        of 2.6 h.
+    Also each cell's interaction per molecule, for the record against A0d's cell (train frame 0)."""
+    M = M if M is not None else mbpol_frames()
+    ks = list(C)
+    lo, hi = WP2["hours"] / WP2["hours_factor"], WP2["hours"] * WP2["hours_factor"]
+    inter, d_e, d_f, fmax, hours = {}, {}, {}, {}, {}
+    for k in ks:
+        c = C[k]
+        Emb, Fmb = M[str(c["split"])]
+        j = int(c["frame"])
+        inter[k] = interaction_per_mol(c["energy_eV"], E_mono)
+        d_e[k] = inter[k] - Emb[j] / N_MOL * HARTREE_KCAL
+        dF = np.asarray(c["forces_eV_A"], float) * EV_KCAL - Fmb[j] * HARTREE_KCAL / BOHR
+        d_f[k] = float(np.sqrt(np.mean(dF ** 2)))
+        fmax[k] = float(np.abs(c["forces_eV_A"]).max() * EV_KCAL)
+        hours[k] = (float(c["elapsed_revpbe_s"]) + float(c["elapsed_revpbe0_s"])) / 3600
+    re_, rf_ = robust(d_e.values()), robust(d_f.values())
+    flag = lambda r: [k for k, z in zip(ks, r["z"]) if z is not None and z > WP2["robust_k"]]
+    bad = {"energy_vs_mbpol": flag(re_), "force_vs_mbpol": flag(rf_),
+           "force_max": [k for k in ks if fmax[k] > WP2["force_max_kcal_A"]],
+           "time": [k for k in ks if not lo <= hours[k] <= hi]}
+    zmax = lambda r: max((z for z in r["z"] if z is not None), default=None)
+    return {"cells": len(ks), "rule": "5 robust SD (1.4826 MAD) from the median of all cells so far",
+            "robust_active": len(ks) >= WP2["min_cells"],
+            "energy_vs_mbpol": {"median": re_["median"], "robust_sd": re_["robust_sd"], "z_max": zmax(re_),
+                                "per_cell": d_e},
+            "force_vs_mbpol": {"median": rf_["median"], "robust_sd": rf_["robust_sd"], "z_max": zmax(rf_),
+                               "per_cell": d_f},
+            "inter_per_mol": inter, "a0_cell_inter": interaction_per_mol(ref["energy_eV"], E_mono) if ref else None,
+            "force_max": max(fmax.values(), default=None), "hours_min": min(hours.values(), default=None),
+            "hours_max": max(hours.values(), default=None), "bad": bad, "pass": not any(bad.values())}
 
 
 def run_wp6(out=OUT):
@@ -435,15 +464,44 @@ def d3_param(damping, atm):
 D3_CUTOFFS = ("simple-dftd3's default real-space cutoffs (the two-body term goes to zero between 60 and 66 bohr): "
               "no A1 cluster is wider than 20 A (38 bohr); the cells' tail beyond is about -0.001 kcal/mol per "
               "molecule, the same for every cell at one density")
-D3_C_METHOD = ("simple-dftd3 1.7's Python API has no get_properties: the C6 and C8 between the monomer's atoms are "
-               "read from the additive pairwise energies of two copies 200 bohr apart (beyond the coordination "
-               "numbers' cutoff, so each atom keeps its own monomer's), zero damping switched off (rs6 = rs8 = 1e-3), "
-               "s6 = 1, s8 = 0 for C6 and s6 = 0, s8 = 1 for C8: C_n = -E_ab r_ab^n.  D3's coefficients do not "
-               "depend on the damping parameters.")
+D3_C_METHOD = ("simple-dftd3 1.7's Python API has no get_properties (Vadic approved this, 7 Dec): the C6 and C8 between "
+               "the monomer's atoms are read from the additive pairwise energies of two copies 200 bohr apart (beyond "
+               "the coordination numbers' 40 bohr cutoff, so each atom keeps the isolated monomer's), damping switched "
+               "off (zero damping, rs6 = rs8 = 1e-3), s6 = 1, s8 = 0 for C6 and s6 = 0, s8 = 1 for C8: "
+               "C_n = -E_ab r_ab^n, unscaled.  D3's coefficients do not depend on the damping parameters.  Checked by a "
+               "least-squares fit of the three C6 and three C8 to the far pair's total interaction energy over "
+               "orientations and distances (d3_monomer_lsq).")
+# revPBE0's D3 parameters in simple-dftd3 1.7.0, read back from the library (d3_verify_params): zero damping is
+# Grimme's published set (built into the library, not in its parameters.toml), BJ the toml's (doi 10.1039/c0cp02984j)
+D3_PARAMS = {"zero": {"s6": 1.0, "s8": 0.792, "rs6": 0.949, "rs8": 1.0, "alp": 14.0, "s9": 1.0},
+             "bj": {"s6": 1.0, "s8": 1.7588, "a1": 0.4679, "a2": 3.7619, "alp": 14.0, "s9": 1.0}}
+PAIRS = (("O-O", 0, 0, 1), ("O-H", 0, 1, 4), ("H-H", 1, 2, 4))     # (name, i, j, how many between two molecules)
+C6_MOLECULE = 44.5                                                 # au, the molecule's C6 the pairs must sum to (7 Dec)
+
+
+def d3_verify_params():
+    """the library's revpbe0 parameters against D3_PARAMS: every pairwise energy of a compact dimer, both dampings,
+    with and without ATM, must be the same; a difference is a stop (never substitute parameters)."""
+    from dftd3.interface import DispersionModel, RationalDampingParam, ZeroDampingParam
+    mono = np.array([[0.0, 0.0, 0.0], [0.7572, 0.0, 0.5865], [-0.7572, 0.0, 0.5865]])
+    dimer = np.concatenate([mono, mono @ np.array([[0.6, -0.8, 0], [0.8, 0.6, 0], [0, 0, 1.0]]) + [2.9, 0.3, 0.1]])
+    m = DispersionModel(np.array([8, 1, 1, 8, 1, 1]), dimer / BOHR)
+    out = {}
+    for name, cls in (("zero", ZeroDampingParam), ("bj", RationalDampingParam)):
+        for atm in (False, True):
+            ex = {**D3_PARAMS[name], "s9": D3_PARAMS[name]["s9"] if atm else 0.0}
+            a = m.get_pairwise_dispersion(cls(method="revpbe0", atm=atm))
+            b = m.get_pairwise_dispersion(cls(**ex))
+            d = max(float(np.abs(np.asarray(a[k]) - np.asarray(b[k])).max()) for k in a)
+            out[f"{name}{'_atm' if atm else ''}"] = d
+    if max(out.values()) > 1e-15:
+        raise SystemExit(f"simple-dftd3's revpbe0 parameters are not D3_PARAMS ({out}): stop and report")
+    return out
 
 
 def d3_monomer_coefficients(pos, R=200.0):
-    """D3's C6 and C8 between the monomer's atoms (au, (3, 3)) at its own geometry, from simple-dftd3 (D3_C_METHOD)."""
+    """D3's C6 and C8 between the monomer's atoms (au, (3, 3), unscaled) at its own geometry and coordination numbers,
+    from simple-dftd3's pairwise energies (D3_C_METHOD)."""
     from dftd3.interface import DispersionModel, ZeroDampingParam
     P = np.asarray(pos, float) / BOHR
     two = np.concatenate([P, P + np.array([R, 0.0, 0.0])])
@@ -456,6 +514,75 @@ def d3_monomer_coefficients(pos, R=200.0):
         pw = np.asarray(model.get_pairwise_dispersion(par)["additive pairwise energy"], float)
         out.append(-(pw[:3, 3:] + pw[3:, :3].T) * r ** n)
     return out[0], out[1]
+
+
+def d3_monomer_lsq(pos, distances=(45.0, 50.0, 60.0, 70.0), n_orient=12, seed=7):
+    """the check of the readout: the three C6 (O-O, O-H, H-H) fitted by least squares to the total D3 interaction
+    energy of two monomers with s6 = 1, s8 = 0, and the three C8 likewise with s6 = 0, s8 = 1 (fitted apart: 1/r^8 is
+    nearly 1/(R^2 r^6) at this range), over random orientations and distances (bohr; the nearest atoms beyond the
+    coordination numbers' 40 bohr cutoff), damping 1 at that range (rs6 = rs8 = 1): the energy is linear in them once
+    the distances are fixed.  Returns (C6 (3,), C8 (3,), the fits' largest relative rms residual, the fits' condition
+    numbers)."""
+    from dftd3.interface import DispersionModel, ZeroDampingParam
+    P = np.asarray(pos, float) / BOHR
+    c = P.mean(0)
+    nums = np.array([8, 1, 1])
+    typ = np.array([[0, 1, 1], [1, 2, 2], [1, 2, 2]])                # O-O 0, O-H 1, H-H 2
+    rng = np.random.default_rng(seed)
+    geoms = []
+    for R in distances:
+        for _ in range(n_orient):
+            q = rng.normal(size=4)
+            q /= np.linalg.norm(q)
+            w, x, y, z = q
+            Rm = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                           [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                           [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+            u = rng.normal(size=3)
+            geoms.append((P - c) @ Rm.T + c + R * u / np.linalg.norm(u))
+    out, res, cond = [], [], []
+    for n, (s6, s8) in ((6, (1.0, 0.0)), (8, (0.0, 1.0))):
+        par = ZeroDampingParam(s6=s6, s8=s8, s9=0.0, rs6=1.0, rs8=1.0, alp=14.0)
+        e1 = DispersionModel(nums, P).get_dispersion(par, grad=False)["energy"]
+        rows, rhs = [], []
+        for Q in geoms:
+            m2 = DispersionModel(np.concatenate([nums, nums]), np.concatenate([P, Q]))
+            m2.set_realspace_cutoff(disp2=4 * max(distances), disp3=40.0, cn=40.0)
+            rhs.append(m2.get_dispersion(par, grad=False)["energy"] - 2 * e1)
+            r = np.linalg.norm(P[:, None] - Q[None], axis=-1)
+            rows.append([-(1 / r[typ == t] ** n).sum() for t in range(3)])
+        A_, b_ = np.array(rows), np.array(rhs)
+        W = A_ / np.abs(b_)[:, None]
+        x, *_ = np.linalg.lstsq(W, b_ / np.abs(b_), rcond=None)
+        out.append(x)
+        res.append(float(np.sqrt(np.mean(((A_ @ x - b_) / b_) ** 2))))
+        cond.append(float(np.linalg.cond(W)))
+    return out[0], out[1], max(res), cond
+
+
+def d3_pins_record(pos):
+    """the pins' dispersion from D3 (Vadic, 7 Dec): C6 and C8 per atom pair (O-O, O-H, H-H), unscaled, each
+    damping's parameters beside them; the pairs' sum against the molecule's 44.5 au; the least-squares check."""
+    c6, c8 = d3_monomer_coefficients(pos)
+    l6, l8, res, cond = d3_monomer_lsq(pos)
+    pair = lambda C: {n: float(C[i, j]) for n, i, j, _ in PAIRS}
+    mol6 = float(sum(m * c6[i, j] for _, i, j, m in PAIRS))
+    rec = {"c6_au": pair(c6), "c8_au": pair(c8), "c6_matrix_au": c6.tolist(), "c8_matrix_au": c8.tolist(),
+           "h_asymmetry": float(max(abs(c6[0, 1] - c6[0, 2]) / c6[0, 1], abs(c8[0, 1] - c8[0, 2]) / c8[0, 1])),
+           "c6_molecule_au": mol6, "c6_molecule_matrix_sum_au": float(c6.sum()),
+           "c8_molecule_au": float(sum(m * c8[i, j] for _, i, j, m in PAIRS)),
+           "lsq": {"c6_au": dict(zip([p[0] for p in PAIRS], l6.tolist())),
+                   "c8_au": dict(zip([p[0] for p in PAIRS], l8.tolist())), "relative_rms_residual": res,
+                   "condition_numbers_c6_c8": cond,
+                   "c6_max_rel_diff": float(np.max(np.abs(l6 / np.array([c6[i, j] for _, i, j, _ in PAIRS]) - 1))),
+                   "c8_max_rel_diff": float(np.max(np.abs(l8 / np.array([c8[i, j] for _, i, j, _ in PAIRS]) - 1)))},
+           "damping": {k: dict(v) for k, v in D3_PARAMS.items()}, "units": "au (hartree bohr^6, hartree bohr^8)",
+           "method": D3_C_METHOD}
+    rec["checks"] = {"pairs_sum_to_matrix": bool(abs(mol6 - c6.sum()) <= 1e-10 * c6.sum()),
+                     "pairs_sum_to_44.5": bool(abs(mol6 - C6_MOLECULE) <= 0.05),
+                     "lsq_agrees": bool(rec["lsq"]["c6_max_rel_diff"] <= 1e-6 and rec["lsq"]["c8_max_rel_diff"] <= 1e-4)}
+    rec["checks"]["pass"] = all(rec["checks"].values())
+    return rec
 
 
 def run_d3(which, out=OUT, items=None):
@@ -490,9 +617,11 @@ def run_d3(which, out=OUT, items=None):
               "positions": np.concatenate(pos_all), "dftd3_version": np.array(getattr(dftd3, "__version__", "?")),
               "units": np.array("energy hartree, gradient hartree/bohr, positions A"),
               "cutoffs": np.array(D3_CUTOFFS)}
+    arrays["params"] = np.array(json.dumps({"verified_max_diff": d3_verify_params(), **D3_PARAMS}))
     if which == "match":
-        c6, c8 = d3_monomer_coefficients(pos_all[keys.index("monomer")])
-        arrays.update(monomer_c6=c6, monomer_c8=c8, monomer_c_method=np.array(D3_C_METHOD))
+        rec = d3_pins_record(pos_all[keys.index("monomer")])
+        arrays.update(monomer_c6=np.array(rec["c6_matrix_au"]), monomer_c8=np.array(rec["c8_matrix_au"]),
+                      monomer_c_method=np.array(D3_C_METHOD), monomer_d3=np.array(json.dumps(rec)))
     os.makedirs(os.path.join(out, "d3"), exist_ok=True)
     path = os.path.join(out, "d3", f"{which}.npz")
     np.savez(path + ".tmp.npz", **arrays)
@@ -516,16 +645,13 @@ def run_pins(out=OUT, job19=JOB19_PINS):
             raise SystemExit(f"{f} missing: run `assemble --tag a1 --pins_only` and `e4_a1.py d3 match` first")
     rec = json.load(open(path))
     d = np.load(d3p, allow_pickle=False)
-    c6, c8 = np.asarray(d["monomer_c6"], float), np.asarray(d["monomer_c8"], float)
-    rec["d3"] = {"c6_au": c6.tolist(), "c8_au": c8.tolist(), "c6_OO_au": float(c6[0, 0]), "c6_OH_au": float(c6[0, 1]),
-                 "c6_HH_au": float(c6[1, 2]), "c6_molecule_au": float(c6.sum()), "c8_molecule_au": float(c8.sum()),
-                 "method": str(d["monomer_c_method"]), "source": d3p, "dftd3": str(d["dftd3_version"])}
+    rec["d3"] = {**json.loads(str(d["monomer_d3"])), "source": d3p, "dftd3": str(d["dftd3_version"])}
     q = rec["fit"]["q_H"]
     j19 = json.load(open(job19))["fit"]["q_H"] if os.path.exists(job19) else WP4["job19_q_H"]
     lo, hi = WP4["q_H_range"]
     rec["wp4_check"] = {"q_H": q, "job19_q_H": j19, "q_H_minus_job19": q - j19, "range": [lo, hi],
                         "esp_rel_rms": rec["fit"]["esp_rel_rms"], "esp_rms_kcal_per_e": rec["fit"]["esp_rms_kcal_per_e"],
-                        "pass": bool(lo <= q <= hi)}
+                        "d3_checks": rec["d3"]["checks"], "pass": bool(lo <= q <= hi and rec["d3"]["checks"]["pass"])}
     with open(path + ".tmp", "w") as fh:
         json.dump(rec, fh, indent=1)
     os.replace(path + ".tmp", path)
@@ -596,10 +722,14 @@ def status(out=OUT):
         lines.append(f"    interaction per molecule {np.mean(e):+.3f} kcal/mol (min {np.min(e):+.3f}, max "
                      f"{np.max(e):+.3f})" + (f"; A0d's cell {interaction_per_mol(ref['energy_eV'], Em):+.3f}"
                                              if ref else "") + f"; {np.mean(h):.2f} h a cell")
-        for b in check_cells(C, Em, ref):
-            lines.append(f"    batch {b['batch'][0]}-{b['batch'][1]} ({b['cells']} cells): "
-                         f"{'pass' if b['pass'] else 'FAIL ' + json.dumps(b['bad'])}; z max {b['z_max']:.1f}, "
-                         f"force max {b['force_max']:.1f} kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h")
+        b = check_cells(C, Em, ref=ref)
+        fz = lambda x: "-" if x is None else f"{x:.1f}"
+        e_, f_ = b["energy_vs_mbpol"], b["force_vs_mbpol"]
+        lines.append(f"    WP2 check ({b['cells']} cells): {'pass' if b['pass'] else 'FAIL ' + json.dumps(b['bad'])}; "
+                     f"revPBE0 - MB-pol {e_['median']:+.3f} kcal/mol per molecule (robust SD "
+                     f"{e_['robust_sd']:.3f}, z max {fz(e_['z_max'])}), force rms difference {f_['median']:.2f} "
+                     f"kcal/mol/A (robust SD {f_['robust_sd']:.2f}, z max {fz(f_['z_max'])}); force max "
+                     f"{b['force_max']:.1f} kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h")
     dec = wp6_decision(out)
     lines.append("  WP6: " + ("not decided" if dec is None else f"LCALCPOL {'on' if dec['lcalcpol'] else 'off'} "
                               f"(works {dec['works']}, added {dec.get('added_fraction', float('nan')):.1%})"))
@@ -656,9 +786,9 @@ def main():
         print(json.dumps(r, indent=1))
     elif a.cmd == "check-cells":
         C = load_cells()
-        rep = check_cells(C, monomer_energy(), a0_cell())
+        rep = check_cells(C, monomer_energy(), ref=a0_cell())
         print(json.dumps(rep, indent=1))
-        sys.exit(0 if all(b["pass"] for b in rep) else 3)
+        sys.exit(0 if rep["pass"] else 3)
     elif a.cmd == "check-labels":
         r = check_labels(a.set)
         print(json.dumps(r, indent=1))
@@ -668,16 +798,17 @@ def main():
         c = r["wp4_check"]
         print(f"WP4: q_H {c['q_H']:.4f} e (job 19's wB97M-V {c['job19_q_H']:.4f}, {c['q_H_minus_job19']:+.4f}), gamma "
               f"{r['fit']['gamma']:.4f}, potential rms error {100 * c['esp_rel_rms']:.2f} % "
-              f"({c['esp_rms_kcal_per_e']:.3f} kcal/mol/e); D3 C6 of the molecule {r['d3']['c6_molecule_au']:.2f} au "
-              f"[{'pass' if c['pass'] else 'STOP: q_H outside ' + str(c['range'])}]")
+              f"({c['esp_rms_kcal_per_e']:.3f} kcal/mol/e); D3 C6 (au) " + ", ".join(
+                  f"{k} {v:.3f}" for k, v in r["d3"]["c6_au"].items()) + f", the molecule "
+              f"{r['d3']['c6_molecule_au']:.2f}; D3 checks {r['d3']['checks']} "
+              f"[{'pass' if c['pass'] else 'STOP'}]")
         sys.exit(0 if c["pass"] else 3)
     elif a.cmd == "d3":
         for which in (D3_SETS if a.set == "all" else (a.set,)):
             path, r = run_d3(which)
             print(f"D3 {which}: {len(r['keys'])} structures, {', '.join(r['variants'])}; energy per structure "
                   f"(hartree) {np.round(r['energy'].mean(0), 6).tolist()}; written {path}"
-                  + (f"; the monomer's C6 (au) O-O {r['monomer_c6'][0, 0]:.3f}, O-H {r['monomer_c6'][0, 1]:.3f}, "
-                     f"H-H {r['monomer_c6'][1, 2]:.3f}" if "monomer_c6" in r else ""), flush=True)
+                  + (f"; the monomer's D3: {str(r['monomer_d3'])[:400]}" if "monomer_d3" in r else ""), flush=True)
     else:
         print(status())
 

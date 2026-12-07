@@ -813,10 +813,12 @@ def run_assemble(a):
         print(f"pins ({tag}, the match set's monomer): q_H {rec['fit']['q_H']:.4f} e, gamma {rec['fit']['gamma']:.4f}, "
               f"potential rms error {100 * rec['fit']['esp_rel_rms']:.1f} %; written {record}", flush=True)
         return rec
-    if old is not None:
-        if any(abs(old["fit"][k] - rec["fit"][k]) > 1e-12 for k in ("q_H", "gamma")) or \
-                old.get("monomer_energy_hartree") != E1:
-            raise SystemExit(f"{record}: its pins are not this fit's; nothing is overwritten")
+    if old is not None:                                     # the full run must reproduce the pins-only fit exactly
+        same = all(json.loads(json.dumps(rec[k])) == old.get(k) for k in ("fit", "mbpol", "reference",
+                                                                           "monomer_energy_hartree", "polarisability"))
+        if not same:
+            raise SystemExit(f"STOP: {record}'s pins (--pins_only) are not identical to this run's fit; nothing is "
+                             "overwritten (report it)")
         rec = {**old, **rec, "pins_only": False}            # the pins-only record completed, its additions kept
     Lt = load_labels("train", a.labels)
     d = np.load(a.clusters, allow_pickle=False)

@@ -6,7 +6,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=12
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=100G
+#SBATCH --mem=80G
 #SBATCH --time=04:00:00
 #SBATCH --array=0-209%4
 #SBATCH --output=logs/e4_a1_cells_%A_%a.out
@@ -16,7 +16,7 @@
 # hard PAW sets at 1000 eV (section 2).  Task K is cell K of the fixed order (scripts/e4_a1.py order):
 #   1. inputs in results/e4_a1/vasp/cell_K/ (scripts/e4_a1.py cell-inputs K);
 #   2. revPBE (writes WAVECAR; about 0.5 h on 12 ranks), kept as OUTCAR.revpbe;
-#   3. revPBE0 from its wavefunctions (about 2.1 h; peak about 60 GB in A0d), with LCALCPOL if WP6 decided so;
+#   3. revPBE0 from its wavefunctions (about 2.1 h; peak 58.8 GB in cell 0, so 80 GB asked), with LCALCPOL if WP6 decided so;
 #   4. parsed into results/e4_a1/cells/cell_K.npz (scripts/e4_a1.py cell-parse K), then the WAVECARs deleted.
 # A cell whose npz exists is skipped, so a resubmitted array finishes the rest; a cell whose revPBE run finished
 # starts again at revPBE0.  First cell 0 alone, with WP6's check (LCALCPOL):
