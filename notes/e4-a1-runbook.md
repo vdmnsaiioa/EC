@@ -255,4 +255,5 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 7 Dec 2026 12:30: code 96c4ae7 (tests pass); WP2 cell 0 with LCALCPOL (11418277_0) and WP1 match (11418278) submitted, both pending; d3 env being created.
 - 7 Dec 2026: runbook written; nothing submitted.
