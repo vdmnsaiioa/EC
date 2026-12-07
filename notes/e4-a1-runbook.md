@@ -1,0 +1,258 @@
+# Phase A, A1: the build — a runbook for a Claude session on Niflheim
+
+*7 Dec 2026. Written in Claude's planning session at Vadic's request, so that a Claude session on Niflheim, with his
+account, can carry A1's data generation on its own, including overnight. Vadic's decisions of 7 Dec are in §1. Read
+this whole file before acting; when it and anything else disagree, this file and CLAUDE.md's cluster rules win, and
+when this file is silent, stop and ask (§8).*
+
+## 0. What A1 is, and where it ends
+
+Phase A tests our water model against the MACE family on one DFT reference, revPBE0-D3, across boundary conditions
+(vacuum, bulk, interfaces, fields, ions). Its stages:
+
+| stage | what | who |
+|---|---|---|
+| A0 | the dry run: reference, codes, settings, cost (`notes/e4-a0-plan.md`) | done, but for stage b (ε_∞ and the slab; running) |
+| **A1** | **the build: the model's code (v0.0.52) and the training labels** | **the code: the planning session; the labels: you** |
+| A2 | the registration: tests, bands, predictions, after the training labels and before any test label | the planning session and Vadic |
+| A3 | the test labels, and training every arm with five seeds | later |
+| A4 | the reading, and the gate to Phase B | later |
+
+**Your part of A1 is the training labels** (§4, work packages WP1–WP7): the clusters in PySCF, the bulk cells in VASP,
+D3 for everything, the monomer pins' inputs, ε_∞ on 20 training cells, and the assembled training files. The harness
+code (v0.0.52: the periodic near-response term, slabs with the dipole correction and the field, ion pins, the charged
+slab) comes from the planning session as patches that Vadic applies; do not write it.
+
+**A1 ends when** WP1–WP7 are done and pushed, `results/e4_a1/STATUS.md` says so, and nothing is left running. Then
+stop: A2 is not yours.
+
+**Never label a test structure** (§5). The registration comes after the training labels and before any test label;
+labelling a test structure now would void that order for the whole of Phase A.
+
+## 1. Vadic's standing authorisation for A1 (7 Dec 2026)
+
+This section overrides CLAUDE.md's "ask before sbatch" **for A1's jobs only**. Everything else in CLAUDE.md's cluster
+rules stands.
+
+**You may, without asking:**
+
+- **Submit the jobs of §4** (WP1–WP7), with the resources written there, and resubmit a job the scheduler stopped
+  (time, node failure, preemption) or that failed for a reason you have fixed, **once per item**.
+- **Run at most 4 VASP jobs and 1 PySCF job at once** (array tasks count one each; throttle arrays with `%4`). Every
+  A1 job together within **1,000 h of 12-rank VASP jobs and 60 h of 12-thread PySCF jobs**; past 80 % of either,
+  stop submitting and ask.
+- **Per job:** VASP 12 MPI ranks, at most 140 GB and 6 h for a cell (ε_∞: at most 300 GB and the time §4 WP5 gives);
+  PySCF 12 threads, at most 64 GB, 24 h. Partition `xeon24el9_512` (it starts 12-rank jobs far sooner than
+  `xeon24el9`; both allow 2 days 2 h). No GPU partitions.
+- **Write code for the labelling** (§4 lists what), with tests that pass, in `scripts/e4_a1.py`, the A1 batch scripts,
+  and the small changes to `scripts/e4_job19.py` that §4 names (defaults unchanged for job 19).
+- **Create a conda env `d3`** for D3 (§4 WP3). Nothing else is installed into Vadic's existing envs.
+- **Commit and push A1's files** to `main`: `results/e4_a1/`, `notes/e4-a1-runbook.md` (only its §9 log),
+  `scripts/e4_a1.py`, A1's tests and batch scripts, the `e4_job19.py` changes. `git pull --ff-only` first; never
+  force; on any conflict or rejected push, stop and report. Commit messages end with the `Co-Authored-By` line this
+  repository's commits use.
+
+**You may not, without Vadic:**
+
+- Delete, move or overwrite anything you did not create in A1: job 19's labels and data files, A0's results, anything
+  under `data/e4/` except the new `a1_*` files, the preprint's files (another session works on those).
+- `scancel` a job you did not submit.
+- Label any test structure (§5), or any structure not listed in §4.
+- Change a setting of §2, a registered note or band, or the cluster rules in CLAUDE.md.
+- Run heavy compute on the login node (imports, tiny tests, file inspection and `python scripts/e4_a1.py status` only).
+- Spend beyond the caps above, or use more nodes or ranks than written.
+
+## 2. The reference, fixed by A0 (never change)
+
+| | setting | fixed by |
+|---|---|---|
+| functional | revPBE0: 25 % exact exchange, 75 % revPBE exchange, PBE correlation | Vadic, 5 Dec |
+| dispersion | D3, added after the DFT, one implementation (simple-dftd3) for both codes; zero and Becke–Johnson damping both computed, the choice made at A2 | A0 note |
+| VASP | 6.5.1-intel-2025b; PAW sets **O_h, H_h** (`/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE`) | A0 §5 |
+| VASP cutoff | ENCUT = 1000 eV, PREC = Accurate | A0c |
+| VASP exact exchange | PRECFOCK = Normal (Fast is outside the bands) | A0c |
+| VASP optimiser | ALGO = Normal (the same result as All, 1.36× faster) | A0d |
+| VASP other | GGA = RE, LHFCALC, AEXX = 0.25, AGGAX = 0.75, AGGAC = ALDAC = 1.0; LASPH; LREAL = .FALSE.; ISYM = 0; ISMEAR = 0, SIGMA = 0.01; EDIFF = 1E-06; NELM = 150; NBANDS = 4 × molecules + 16; Γ only (`vasp_gam`) | A0 |
+| PySCF | `0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE`, **def2-QZVPPD**, density fitted with def2-universal-jkfit, grid level 4, conv_tol 1e-9 | A0c |
+| monomer | E4's rigid monomer, the same geometry in every structure | E4 |
+
+`scripts/e4_a0.py` already writes these inputs: `incar()`, `poscar()`, `potcar(dir, "_h")`, `vasp_order()`,
+`parse_outcar()`. Use them; do not re-type INCARs. A cell's two INCARs, as `incar()` writes them:
+
+- **revPBE start:** `incar(name, False, 1000, 64, extra={"LWAVE": ".TRUE."})`
+- **revPBE0:** `incar(name, True, 1000, 64, extra={"PRECFOCK": "Normal", "ISTART": 1, "ALGO": "Normal"})`
+
+## 3. Workspace
+
+- **Work in your own clone, `~/EC-a1`** (`git clone` of GitHub `main`), not in `~/EC`: the preprint session works
+  there. Link the data for read-only use: `ln -s ~/EC/data ~/EC-a1/data` (the link stays untracked: never
+  commit it; add files by path, never `git add -A`). Batch scripts `cd "$SLURM_SUBMIT_DIR"`; submit from `~/EC-a1`.
+- **Envs:** `ec` (NumPy, the harness), `qm` (PySCF 2.15.1), `d3` (yours, WP3). `export PYTHONNOUSERSITE=1`.
+- **VASP:** `module purge; module use /home/modules/energy/modules/all; module load VASP/6.5.1-intel-2025b`; run with
+  `mpiexec -n "$SLURM_NTASKS" vasp_gam > vasp.log 2>&1 < /dev/null` (without `< /dev/null` Intel MPI eats a loop's
+  stdin).
+- **Logs:** `logs/` and `logs_error/` in the clone, `#SBATCH --mail-user` as in Vadic's scripts.
+- **Outputs:** `results/e4_a1/` (committed: summaries, parsed labels, inputs of a few cells, logs); the VASP run
+  directories under `results/e4_a1/vasp/` stay on Niflheim, uncommitted beyond what §4 says.
+
+## 4. The work packages
+
+Order: WP2's first cell and WP1 start at once; WP3 and WP4 follow WP1's match set; WP5 waits for the planning
+session's read of A0 stage b; WP6 is decided by WP2's first cell; WP7 last.
+
+`scripts/e4_a1.py` is yours to write, NumPy only outside the PySCF and D3 steps, with subcommands along the lines of
+`cell-inputs K`, `cell-parse K` (WP2), `d3 SET` (WP3), `assemble` (WP7) and `status` (§6), importing `e4_a0`'s
+helpers. `tests/test_a1.py` covers it, as `tests/test_a0.py` covers A0 (synthetic OUTCARs, no VASP).
+
+### WP1 — the cluster labels (PySCF)
+
+**What:** job 19's three training-side sets, at §2's PySCF settings, with job 19's labeller:
+
+| set | structures | quantities | estimate (12 threads, QZVPPD) |
+|---|---|---|---|
+| `match` | the monomer (ESP, α, dipole), a turned copy, 12 dimers at 6–20 Å, the 384 far probes' training split and their cores | E, F, μ; the monomer's properties | about 13 h |
+| `calibration` | job 18's 60 calibration clusters | E, μ, α (finite fields) | about 5 h |
+| `train` | job 18's 2020 training clusters of 1–6 molecules | E, F, μ | about 11 h |
+
+Estimates are scaled from A0 (16 molecules 748 s, 32 molecules 0.92 h, density fitted).
+
+**Code changes first (in `scripts/e4_job19.py`, defaults unchanged so job 19 reproduces):**
+
+1. `monomer_properties` calls VV10's atomic C₆ (`vv10_atomic`), which a functional without VV10 does not have: skip it
+   when `libxc.is_nlc(xc)` is false and record `vv10_c6 = None`. The pins' C₆ come from D3 (WP3).
+2. `assemble` writes fixed names (`data/e4/job19_clusters.npz`, `probes_wb97mv.npz`, `results/e4_job19/pins.json`):
+   add `--tag`; with `--tag a1` it writes `data/e4/a1_clusters.npz`, `data/e4/a1_probes.npz`,
+   `results/e4_a1/pins.json`, and refuses to overwrite an existing file. Without `--tag`, exactly as now.
+3. A test (`tests/test_a1.py`) that both hold, in STO-3G on a toy cluster as `tests/test_job19_label.py` does.
+
+**Run:** one job at a time (the PySCF cap), sets in the order match, calibration, train:
+
+```
+python -u scripts/e4_job19.py label --set match --xc "0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE" \
+    --basis def2-qzvppd --grid 4 --out_dir results/e4_a1/labels
+```
+
+(`qm` env, 12 threads, 64 GB, 24 h; the labeller resumes chunk by chunk, so a stopped job is sent again unchanged.)
+
+**Checks before moving on:** no failed structure (the labeller records them); the monomer's dipole within 0.1 % of
+A0's PySCF def2-QZVPPD value (0.3843 e Å, `results/e4_a0/pyscf.json`) and its isotropic polarisability within 1 % of
+1.4298 Å³; after the train set, the interaction per molecule of `train/1620` (A0's cluster6, its index in
+`results/e4_a0/structures.npz`'s meta) within 0.005 kcal/mol of A0's −1.7973 (direct SCF there, density fitted here).
+Report a failed check; do not go on.
+
+### WP2 — the bulk training cells (VASP)
+
+**Which:** E4's 64-molecule frames from rigid MB-pol MD, the training and validation splits:
+`data/e4/train_n64.npz` (180 frames) and `data/e4/valid_n64.npz` (30): **210 cells**. Not `test_n64.npz` (§5).
+Label them in a fixed random order (`numpy.random.default_rng(20261207).permutation(210)` over train then valid), so
+that any prefix is a random subset if the budget runs short. The plan's "about 300" cells is Vadic's later decision;
+A1 labels these 210.
+
+**One cell = one array task** (`run_e4_a1_cells.sh`, `#SBATCH --array=0-209%4`, 12 ranks, `--cpus-per-task=1`,
+100 GB, 4 h, `xeon24el9_512`):
+
+1. Write POSCAR (`poscar`, O then H; keep `vasp_order` for the forces), KPOINTS Γ, POTCAR (`potcar(dir, "_h")`) and
+   the revPBE INCAR (§2) in `results/e4_a1/vasp/cell_<k>/`.
+2. Run `vasp_gam` (about 0.5 h). Keep `OUTCAR` as `OUTCAR.revpbe`.
+3. Write the revPBE0 INCAR (§2) and run `vasp_gam` again in the same directory (reads the WAVECAR; about 2.1 h).
+4. Parse (`parse_outcar` with the order): the energy, forces, elapsed time, SCF steps; check "General timing" and that
+   the last electronic loop converged before NELM. Write `results/e4_a1/cells/cell_<k>.npz` (energy eV, forces eV/Å in
+   our atom order, frame source and index, times, the INCARs' hash).
+5. On success, delete that cell's WAVECAR (it is A1's own scratch, 0.3 GB a cell). Keep OUTCARs on Niflheim.
+
+The task skips a cell whose `cell_<k>.npz` exists, so a resubmitted array finishes the rest. 210 cells × 2.6 h ≈
+550 h; at 4 at once about 6 days if the queue lets them run.
+
+**The monomer reference for the interaction energy:** VASP's monomer at the same settings,
+`results/e4_a0/vasp_hard/monomer/OUTCAR` (1000 eV, hard sets, PRECFOCK Normal, 20 Å box, dipole correction). A cell's
+label is E_cell − 64 E_monomer.
+
+**Checks, every 30 cells:** each cell converged; energy per molecule (interaction) within 5 standard deviations of the
+batch's; no force above 50 kcal/mol/Å; times within 1.5× of 2.6 h. A failed check: stop that batch's submissions,
+report, ask.
+
+**First cell first:** send cell 0 alone (`--array=0`) with WP6's check before the array (below).
+
+### WP3 — D3 for every labelled structure
+
+**Env:** `conda create -n d3 -c conda-forge python=3.11 dftd3-python numpy` (simple-dftd3's Python API).
+**For every structure of WP1 and WP2 and the monomer:** D3 energy and gradient with revPBE0's parameters, zero damping
+(`ZeroDampingParam(method="revpbe0")`) and Becke–Johnson (`RationalDampingParam(method="revpbe0")`), each with and
+without the three-body (ATM) term: four variants, the choice made at A2. Cells periodic (the lattice passed). Store
+`results/e4_a1/d3/<set>.npz`: per structure the four energies (hartree) and gradients (hartree/bohr), and for the
+monomer the C₆ per atom pair from `get_properties` at its own geometry (and C₈ if the API gives it): the pins'
+dispersion. If simple-dftd3 does not know `revpbe0` for either
+damping, stop and report; do not substitute parameters. Login-node cost is seconds per structure, but run it as a
+small CPU job (1 core, 4 GB, 1 h) all the same.
+
+### WP4 — the pins' inputs
+
+From WP1's match set: `e4_job19.py assemble --tag a1 …` fits the monomer's site charges to its electrostatic potential
+and records its polarisability (job 19's `fit_pins`); add the D3 C₆ of WP3 to `results/e4_a1/pins.json`. NumPy only,
+login node. Check: the fit's ESP rms and the charges against job 19's ωB97M-V pins (q_H = +0.5577 e): report both;
+a q_H outside 0.50–0.62 e is a stop.
+
+### WP5 — ε_∞ on 20 training cells (gated)
+
+**Wait for** a commit from the planning session that reads A0 stage b (`results/e4_a0/SUMMARY.md`, "Stage b read")
+and says LCALCEPS works at Γ, with its time and memory. Then: the first 20 cells of WP2's order, revPBE0 with
+`LCALCEPS = .TRUE.`, `vasp_std` with a Γ-centred 1×1×1 mesh, the time and memory that read gives (at most 300 GB,
+at most 1.3× its measured time), 1 at a time. If the read says LCALCEPS does not work, skip WP5 and report.
+
+### WP6 — the cells' dipoles (decided on cell 0)
+
+The arms trained with dipoles (MACE-LES with dipoles, PolarMACE) use each training structure's dipole; a cell's is its
+Berry-phase polarisation. On cell 0 only, add `LCALCPOL = .TRUE.` to the revPBE0 INCAR. Then:
+
+- it runs in `vasp_gam` and adds at most 15 % to the time: add it to every cell (WP2's script), record the dipole;
+- it fails in `vasp_gam` or costs more: label the cells without it, write that into STATUS.md, and ask Vadic whether
+  to pay `vasp_std` (about 2×) for dipoles. Do not switch to `vasp_std` yourself.
+
+### WP7 — the assembled training files
+
+- **Clusters:** `data/e4/a1_clusters.npz` and `a1_probes.npz` from `assemble --tag a1` (job 18's and job 19's formats),
+  with the D3 energies and gradients of WP3 as extra arrays (`d3zero_energy`, `d3bj_energy`, and gradients), the
+  revPBE0 energy without D3 in the usual field.
+- **Cells:** `results/e4_a1/a1_cells_n64.npz` in E4's frame format (`scripts/e4_data.py`'s docstring): positions (F,
+  192, 3) Å, cell, energy (hartree, interaction, revPBE0 without D3), forces (hartree/bohr), source and time from the
+  E4 frame, plus `d3zero_*`, `d3bj_*`, `dipole` (if WP6), and a meta json with every setting and the commit. Not the
+  MB-pol site model's keys.
+- A test that the files load (`sseft.water.e4_structures` for the cells) and that the arrays agree with the per-item
+  files.
+
+## 5. Test structures: never label in A1
+
+Job 18's test clusters (`test_positions` in `data/e4/job18_clusters.npz`, all sizes); job 17's pairs
+(`job17_mbpol.npz`); the far probes' test split and the trimers; `data/e4/test_n64.npz` and every cell of 128 or more
+molecules; slabs and cells under a field (they are transfer tests); any ion or charged-slab structure (not yet
+designed). `e4_job19.py label --set test_*` must not be run.
+
+## 6. Monitoring, status and reporting
+
+- **The arrays run without you.** Slurm throttles them (`%4`); your checks only read, resubmit and push. If this
+  session can wake itself (a loop, a scheduled check), look every 1–2 hours; otherwise at every start.
+- **At every check:** `squeue -u $USER`, `sacct -X -S today --format=JobID,JobName%30,State,Elapsed,MaxRSS,ExitCode`;
+  parse finished items; update `results/e4_a1/STATUS.md`; commit and push.
+- **STATUS.md** (newest first): per WP done / running / failed / left; hours used against the caps; the last checks'
+  results; anything stopped and why; what you will do next; what you need from Vadic.
+
+## 7. Stop and report (write STATUS.md, push, then wait)
+
+- an item fails twice, or SCF reaches NELM;
+- any §4 check fails, or a number is far from A0's (energy per molecule, times, memory 1.5× off);
+- 80 % of a cap is reached;
+- a git conflict, a rejected push, or a file you would overwrite;
+- anything this file does not cover.
+
+Never work around a stop by changing a setting, a structure list or a cap.
+
+## 8. Who does what meanwhile
+
+- **The planning session:** v0.0.52 (the periodic near-response term, slabs with the dipole correction and the field,
+  then ion pins and the charged slab) as patches; the read of A0 stage b; the D3 damping proposal; A2's registration.
+- **Vadic:** applies the planning session's patches; confirms the Phase C target with his supervisor (it decides the
+  ion and charged-slab tests); decides the number of training cells beyond 210.
+
+## 9. Log (newest first; the Niflheim session appends one line per check)
+
+- 7 Dec 2026: runbook written; nothing submitted.

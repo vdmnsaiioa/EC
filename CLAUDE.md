@@ -4,7 +4,20 @@ Compact JAX harness (package `sseft`) for the multiscale-EFT water model, with M
 `baselines/mace/`. Experiments are numbered jobs under E4. Vadic writes and pushes the code; you help him run, read and
 debug it.
 
-## Current work: Phase A's dry run A0 (status 5 Dec 2026)
+## Current work: Phase A, A1, the build (status 7 Dec 2026)
+
+**Read `notes/e4-a1-runbook.md` before any A1 work.** A Claude session on Niflheim carries A1's training labels on its
+own (WP1–WP7: the clusters in PySCF, the 210 bulk cells in VASP, D3, the pins' inputs, ε_∞ on 20 cells, the assembled
+files), under Vadic's standing authorisation of 7 Dec (the runbook's §1): it may submit A1's listed jobs without
+asking, at most 4 VASP and 1 PySCF jobs at once, within 1,000 h of 12-rank VASP and 60 h of PySCF, and commit and
+push A1's files. It never labels a test structure (§5), never deletes or overwrites what it did not create, and stops
+and reports on anything the runbook does not cover (§7). It works in its own clone, `~/EC-a1`. The harness code
+(v0.0.52) comes from the planning session as patches. Status: `results/e4_a1/STATUS.md`.
+
+## Phase A's dry run A0 (status 7 Dec 2026: done but for stage b, ε_∞ and the slab, running)
+
+- **A0d read 7 Dec:** ALGO = Normal is the same calculation as All and 1.36× faster, adopted; the revPBE0 cell takes
+  2.06 h on 12 ranks; Phase A's periodic set projects at 962 h; def2-QZVPPD on 32 molecules 0.92 h.
 
 Vadic's decisions of 5 Dec: the truth for Phase A is revPBE0-D3 for everything; the periodic code is VASP
 (`VASP/6.5.1-intel-2025b`, CPU only), standard PBE PAW set; clusters stay in PySCF. A0 (`notes/e4-a0-plan.md`, a dry
@@ -96,6 +109,7 @@ penetration, every multipole, non-linear polarisation and VV10 dispersion. None 
   on Vadic's laptop GPU (README: "Job 19, the MACE family on the laptop GPU").
 - **No heavy compute on the login node.** Run imports, tiny tests and file inspection there. Everything else goes
   through `sbatch`.
-- **Ask before** `sbatch`, `scancel` or anything that deletes results or labels.
+- **Ask before** `sbatch`, `scancel` or anything that deletes results or labels. The one exception: A1's jobs, within
+  `notes/e4-a1-runbook.md` §1 (Vadic's standing authorisation of 7 Dec 2026).
 - **Commit and push only when asked.** Push to `main` after `git pull --ff-only`; never force-push. If the pull
-  conflicts, stop and show Vadic.
+  conflicts, stop and show Vadic. A1's session pushes A1's files without asking (the runbook's §1).
