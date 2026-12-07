@@ -419,3 +419,23 @@ def test_d3(tmp_path):
     rr = np.linalg.norm(two[:3, None] - two[None, 3:], axis=-1)
     np.testing.assert_allclose(e, -(c6 / rr ** 6 + 0.5 * c8 / rr ** 8).sum(), rtol=1e-8)
     assert os.path.exists(path) and "monomer_c_method" in np.load(path).files
+
+
+def test_pins(tmp_path):
+    """WP4: D3's C6 and C8 added to the pins-only record; q_H checked against 0.50-0.62 e."""
+    out = tmp_path / "a1"
+    (out / "d3").mkdir(parents=True)
+    rec = {"fit": {"q_H": 0.56, "gamma": 0.41, "esp_rel_rms": 0.06, "esp_rms_kcal_per_e": 1.2}, "pins_only": True}
+    json.dump(rec, open(out / "pins.json", "w"))
+    c6 = np.array([[10.4, 5.4, 5.4], [5.4, 3.1, 3.1], [5.4, 3.1, 3.1]])
+    np.savez(out / "d3" / "match.npz", monomer_c6=c6, monomer_c8=c6 * 20, monomer_c_method=np.array("m"),
+             dftd3_version=np.array("1.7.0"))
+    j19 = tmp_path / "j19.json"
+    json.dump({"fit": {"q_H": 0.5577}}, open(j19, "w"))
+    r = B.run_pins(str(out), str(j19))
+    assert r["wp4_check"]["pass"] and np.isclose(r["d3"]["c6_molecule_au"], c6.sum()) and r["pins_only"]
+    assert np.isclose(r["wp4_check"]["q_H_minus_job19"], 0.56 - 0.5577)
+    assert json.load(open(out / "pins.json"))["d3"]["c6_HH_au"] == 3.1
+    rec["fit"]["q_H"] = 0.65
+    json.dump(rec, open(out / "pins.json", "w"))
+    assert not B.run_pins(str(out), str(j19))["wp4_check"]["pass"]

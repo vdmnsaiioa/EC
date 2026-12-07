@@ -9,6 +9,7 @@ batch scripts (run_e4_a1_cells.sh), PySCF in scripts/e4_job19.py label (run_e4_a
     python scripts/e4_a1.py check-cells           # WP2's checks, every 30 cells
     python scripts/e4_a1.py check-labels SET      # WP1's checks on a PySCF set (match, calibration, train)
     python scripts/e4_a1.py d3 SET|all            # WP3 (env d3): D3 in four variants, results/e4_a1/d3/<set>.npz
+    python scripts/e4_a1.py pins                  # WP4: D3's C6 into results/e4_a1/pins.json, and its check
     python scripts/e4_a1.py status                # login node: every WP, the hours against the caps
 
 The cells (WP2) are E4's 64-molecule frames from rigid MB-pol MD, the training and validation splits (180 + 30), in
@@ -499,6 +500,38 @@ def run_d3(which, out=OUT, items=None):
     return path, arrays
 
 
+# ----------------------------------------------------------------------------------------------------- pins (WP4)
+WP4 = {"q_H_range": (0.50, 0.62), "job19_q_H": 0.5577}
+JOB19_PINS = "results/e4_job19/pins.json"
+
+
+def run_pins(out=OUT, job19=JOB19_PINS):
+    """WP4: D3's C6 (and C8) of the monomer (WP3, d3/match.npz) added to results/e4_a1/pins.json, which
+    `e4_job19.py assemble --tag a1 --pins_only` wrote from the match set; the check: the fit's potential rms and q_H
+    against job 19's wB97M-V pins, a q_H outside 0.50-0.62 e a stop."""
+    path = os.path.join(out, "pins.json")
+    d3p = os.path.join(out, "d3", "match.npz")
+    for f in (path, d3p):
+        if not os.path.exists(f):
+            raise SystemExit(f"{f} missing: run `assemble --tag a1 --pins_only` and `e4_a1.py d3 match` first")
+    rec = json.load(open(path))
+    d = np.load(d3p, allow_pickle=False)
+    c6, c8 = np.asarray(d["monomer_c6"], float), np.asarray(d["monomer_c8"], float)
+    rec["d3"] = {"c6_au": c6.tolist(), "c8_au": c8.tolist(), "c6_OO_au": float(c6[0, 0]), "c6_OH_au": float(c6[0, 1]),
+                 "c6_HH_au": float(c6[1, 2]), "c6_molecule_au": float(c6.sum()), "c8_molecule_au": float(c8.sum()),
+                 "method": str(d["monomer_c_method"]), "source": d3p, "dftd3": str(d["dftd3_version"])}
+    q = rec["fit"]["q_H"]
+    j19 = json.load(open(job19))["fit"]["q_H"] if os.path.exists(job19) else WP4["job19_q_H"]
+    lo, hi = WP4["q_H_range"]
+    rec["wp4_check"] = {"q_H": q, "job19_q_H": j19, "q_H_minus_job19": q - j19, "range": [lo, hi],
+                        "esp_rel_rms": rec["fit"]["esp_rel_rms"], "esp_rms_kcal_per_e": rec["fit"]["esp_rms_kcal_per_e"],
+                        "pass": bool(lo <= q <= hi)}
+    with open(path + ".tmp", "w") as fh:
+        json.dump(rec, fh, indent=1)
+    os.replace(path + ".tmp", path)
+    return rec
+
+
 # -------------------------------------------------------------------------------------------------------- status
 def sacct_hours(since="2026-12-07"):
     """{"vasp": h, "pyscf": h, "jobs": [...]}: A1's jobs' wall time, in units of 12-rank (12-thread) jobs."""
@@ -598,6 +631,7 @@ def main():
     sub.add_parser("check-cells")
     cl = sub.add_parser("check-labels")
     cl.add_argument("set", choices=SETS)
+    sub.add_parser("pins")
     dd = sub.add_parser("d3")
     dd.add_argument("set", choices=D3_SETS + ("all",))
     sub.add_parser("status")
@@ -629,6 +663,14 @@ def main():
         r = check_labels(a.set)
         print(json.dumps(r, indent=1))
         sys.exit(0 if r["pass"] else 3)
+    elif a.cmd == "pins":
+        r = run_pins()
+        c = r["wp4_check"]
+        print(f"WP4: q_H {c['q_H']:.4f} e (job 19's wB97M-V {c['job19_q_H']:.4f}, {c['q_H_minus_job19']:+.4f}), gamma "
+              f"{r['fit']['gamma']:.4f}, potential rms error {100 * c['esp_rel_rms']:.2f} % "
+              f"({c['esp_rms_kcal_per_e']:.3f} kcal/mol/e); D3 C6 of the molecule {r['d3']['c6_molecule_au']:.2f} au "
+              f"[{'pass' if c['pass'] else 'STOP: q_H outside ' + str(c['range'])}]")
+        sys.exit(0 if c["pass"] else 3)
     elif a.cmd == "d3":
         for which in (D3_SETS if a.set == "all" else (a.set,)):
             path, r = run_d3(which)
