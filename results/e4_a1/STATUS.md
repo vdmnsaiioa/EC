@@ -2,6 +2,13 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 21:30 CET: check, nothing to act on
+
+- **Calibration:** 40 of 60, none failed; 79 s a structure; done about 22:00 (the runbook guessed 5 h). Train then.
+- **Cells:** 6 of 210 done; 6–9 running; 10–209 wait on the array's limit of four.
+- **D3:** the cells running (about 4.3 h from 20:32).
+- **Hours:** VASP 21.0 of 1,000 h, PySCF 8.6 of 60 h. No stage b read yet.
+
 ## 7 Dec 2026, 20:45 CET: match set done and passed; calibration, D3 submitted; WP4 done; cells 2, 4, 5 checked
 
 | WP | state |
