@@ -109,7 +109,9 @@ penetration, every multipole, non-linear polarisation and VV10 dispersion. None 
   on Vadic's laptop GPU (README: "Job 19, the MACE family on the laptop GPU").
 - **No heavy compute on the login node.** Run imports, tiny tests and file inspection there. Everything else goes
   through `sbatch`.
-- **Ask before** `sbatch`, `scancel` or anything that deletes results or labels. The one exception: A1's jobs, within
-  `notes/e4-a1-runbook.md` §1 (Vadic's standing authorisation of 7 Dec 2026).
+- **Submit with `sbatch` without asking** (Vadic's standing permission of 7 Dec 2026), within the rules above, then
+  say what was submitted (job id, partition, request) and why. A1's jobs keep the limits of `notes/e4-a1-runbook.md`
+  §1. A failed run is fixed and resubmitted the same way, sized from the failure.
+- **Ask before** `scancel` or anything that deletes results or labels.
 - **Commit and push only when asked.** Push to `main` after `git pull --ff-only`; never force-push. If the pull
   conflicts, stop and show Vadic. A1's session pushes A1's files without asking (the runbook's §1).
