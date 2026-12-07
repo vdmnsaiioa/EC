@@ -2,6 +2,12 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 16:30 CET: check, nothing to act on
+
+- **Cells:** cell 1 running since 15:55 (x174). Tasks 2–209 pending (Resources), four at a time.
+- **The match set:** 240 of 446, none failed; chunk 6 of 12 at 64.9 s a structure. Expected done about 20:00–21:00.
+- **Hours:** VASP 3.0 of 1,000 h, PySCF 3.8 of 60 h. No stage b read yet.
+
 ## 7 Dec 2026, 15:30 CET: cell 0 done and checked; WP6 keeps LCALCPOL; cells 1–209 submitted
 
 - **Cell 0** (train frame 162; job 11418277_0, 2 h 28 min):
