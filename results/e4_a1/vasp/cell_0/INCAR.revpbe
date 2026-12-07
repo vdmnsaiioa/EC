@@ -1,0 +1,15 @@
+SYSTEM = a1_cell_0_revpbe
+PREC = Accurate
+ENCUT = 1000
+EDIFF = 1E-06
+ISMEAR = 0
+SIGMA = 0.01
+LREAL = .FALSE.
+LASPH = .TRUE.
+ISYM = 0
+NELM = 150
+LCHARG = .FALSE.
+LWAVE = .TRUE.
+GGA = RE
+ALGO = Normal
+NBANDS = 272

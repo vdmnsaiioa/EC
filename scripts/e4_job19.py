@@ -516,11 +516,16 @@ def monomer_properties(pos, a):
     pb = pts / BOHR
     v_el = -np.einsum("ijp,ij->p", df.incore.aux_e2(mol, gto.fakemol_for_charges(pb)), dm)
     v_nuc = (Z[None, :] / np.linalg.norm(pb[:, None, :] - R[None, :, :], axis=-1)).sum(1)
-    u, wu, A, C6 = vv10_atomic(mol, dm, a.xc)
-    return {"positions": np.asarray(pos, float), "energy_cpu": float(mf.e_tot), "dipole": dipole_au(mf),
-            "second_moments": second, "com_bohr": com, "alpha": polarisability(mol, b),
-            "esp_points": pts, "esp": v_el + v_nuc, "vv10_u": u, "vv10_wu": wu, "vv10_alpha": A, "vv10_c6": C6,
-            "vv10_c6_molecule": np.array(C6.sum())}
+    out = {"positions": np.asarray(pos, float), "energy_cpu": float(mf.e_tot), "dipole": dipole_au(mf),
+           "second_moments": second, "com_bohr": com, "alpha": polarisability(mol, b),
+           "esp_points": pts, "esp": v_el + v_nuc}
+    from pyscf.dft import libxc
+    if libxc.is_nlc(a.xc):                                  # VV10's own C6 (wB97M-V); a functional without VV10
+        u, wu, A, C6 = vv10_atomic(mol, dm, a.xc)            # (revPBE0, Phase A) has none: its pins' C6 come from D3
+        out.update({"vv10_u": u, "vv10_wu": wu, "vv10_alpha": A, "vv10_c6": C6, "vv10_c6_molecule": np.array(C6.sum())})
+    else:
+        out["vv10_c6"] = None
+    return out
 
 
 def run_label(a):
@@ -541,11 +546,12 @@ def run_label(a):
           f"backend {a.backend}" + (f"; shard {shard} of {n_shards}" if n_shards > 1 else ""), flush=True)
     if a.set == "match" and shard == 0 and not os.path.exists(os.path.join(out, "monomer.npz")):
         mp = monomer_properties(items[0][1], a)
-        np.savez(os.path.join(out, "monomer.npz"), **mp)
+        np.savez(os.path.join(out, "monomer.npz"), **{k: v for k, v in mp.items() if v is not None})  # no VV10: none
         al = np.trace(mp["alpha"]) / 3 * AU_TO_A3
+        c6 = (f"VV10 C6 {float(mp['vv10_c6_molecule']):.2f} au" if mp.get("vv10_c6") is not None else
+              "no VV10 in the functional")
         print(f"  the monomer (CPU): dipole {np.linalg.norm(mp['dipole']) * 2.541746473:.4f} D, alpha {al:.4f} A^3, "
-              f"{len(mp['esp'])} potential points, VV10 C6 {float(mp['vv10_c6_molecule']):.2f} au  "
-              f"[{time.time() - t0:.0f} s]", flush=True)
+              f"{len(mp['esp'])} potential points, {c6}  [{time.time() - t0:.0f} s]", flush=True)
     first = next((x for x in items if "F" in x[2] and len(x[1]) >= 6), None)
     if first is not None and shard == 0 and not any(f.startswith("chunk_") for f in os.listdir(out)):
         # the grids' response, measured once on the first cluster for the record, used only with --grid_response:
@@ -733,13 +739,17 @@ def fit_pins(mono):
                      "quadrupole_frame_au": np.diag(Rf @ quadrupole(R, q, com) @ Rf.T).tolist(),
                      "esp_rms_kcal_per_e": float(np.sqrt(np.mean(e ** 2)) * HARTREE_KCAL),
                      "esp_rel_rms": float(np.sqrt(np.mean(e ** 2)) / np.sqrt(np.mean(V ** 2)))}
+    pins = {"site_q": np.array([0.0, qH, qH, -2 * qH]), "site_gamma": np.array(g)}
+    if "vv10_alpha" not in mono:              # a functional without VV10 (revPBE0, Phase A): the C6 come from D3
+        rec["dispersion"] = None
+        return pins, rec
     A = np.asarray(mono["vv10_alpha"], float)
     C6 = np.asarray(mono["vv10_c6"], float)
     rec["dispersion"] = {"c6_OO_au": float(C6[0, 0]), "c6_OH_au": float(C6[0, 1]), "c6_HH_au": float(C6[1, 1]),
                          "c6_molecule_au": float(C6.sum()),
                          "h_asymmetry": float(np.abs(A[1] - A[2]).max() / A[1].max())}
-    pins = {"site_q": np.array([0.0, qH, qH, -2 * qH]), "site_gamma": np.array(g),
-            "disp_u": np.asarray(mono["vv10_u"], float), "disp_alpha_O": A[0], "disp_alpha_H": 0.5 * (A[1] + A[2])}
+    pins.update({"disp_u": np.asarray(mono["vv10_u"], float), "disp_alpha_O": A[0],
+                 "disp_alpha_H": 0.5 * (A[1] + A[2])})
     return pins, rec
 
 
@@ -764,15 +774,51 @@ def run_assemble(a):
       <data>/probes_wb97mv.npz   the probes' format: the training split labelled, the test split and trimers not yet
       <data>/job19_{train,valid}.extxyz   for MACE: the training clusters and probes (with each core once), the
                                  validation clusters; energy, forces, dipole (REF_dipole, e A)
-      results/e4_job19/pins.json  the fit's record"""
+      results/e4_job19/pins.json  the fit's record
+    With --tag T (Phase A, A1: --tag a1) the same, to <data>/T_clusters.npz, <data>/T_probes.npz,
+    <data>/T_{train,valid}.extxyz and results/e4_T/pins.json, never over an existing file; without it, as above."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import e4_job17 as J17
     t0 = time.time()
-    Lt, Lm = load_labels("train", a.labels), load_labels("match", a.labels)
+    tag = getattr(a, "tag", "") or ""
+    out_c, out_p, xyz_t, xyz_v = (os.path.join(a.data, f) for f in (
+        (f"{tag}_clusters.npz", f"{tag}_probes.npz", f"{tag}_train.extxyz", f"{tag}_valid.extxyz") if tag else
+        ("job19_clusters.npz", "probes_wb97mv.npz", "job19_train.extxyz", "job19_valid.extxyz")))
+    record = os.path.join(os.path.dirname(os.path.dirname(a.record)), f"e4_{tag}", "pins.json") if tag else a.record
+    pins_only = bool(getattr(a, "pins_only", False))
+    if pins_only and not tag:
+        raise SystemExit("--pins_only needs --tag (job 19's record is never rewritten)")
+    old = None
+    if tag:
+        there = [f for f in ((record,) if pins_only else (out_c, out_p, xyz_t, xyz_v)) if os.path.exists(f)]
+        if not pins_only and os.path.exists(record):
+            old = json.load(open(record))
+            if not old.get("pins_only"):                    # only a pins-only record of this tag is completed
+                there.append(record)
+        if there:
+            raise SystemExit(f"--tag {tag}: {', '.join(there)} already exist(s); nothing is overwritten")
+    Lm = load_labels("match", a.labels)
     E1 = Lm["monomer"]["energy"]
     mono = np.load(os.path.join(a.labels, "match", "monomer.npz"), allow_pickle=False)
     pins, rec = fit_pins(mono)
     rec["monomer_energy_hartree"] = E1
+    if tag:
+        al = np.asarray(mono["alpha"], float) * AU_TO_A3
+        rec["polarisability"] = {"alpha_A3": al.tolist(), "alpha_iso_A3": float(np.trace(al) / 3)}
+    if pins_only:                                           # Phase A's WP4: the pins from the match set alone
+        rec.update(pins_only=True, xc=a.xc, basis=a.basis, seconds=time.time() - t0)
+        os.makedirs(os.path.dirname(record), exist_ok=True)
+        with open(record, "w") as fh:
+            json.dump(rec, fh, indent=1)
+        print(f"pins ({tag}, the match set's monomer): q_H {rec['fit']['q_H']:.4f} e, gamma {rec['fit']['gamma']:.4f}, "
+              f"potential rms error {100 * rec['fit']['esp_rel_rms']:.1f} %; written {record}", flush=True)
+        return rec
+    if old is not None:
+        if any(abs(old["fit"][k] - rec["fit"][k]) > 1e-12 for k in ("q_H", "gamma")) or \
+                old.get("monomer_energy_hartree") != E1:
+            raise SystemExit(f"{record}: its pins are not this fit's; nothing is overwritten")
+        rec = {**old, **rec, "pins_only": False}            # the pins-only record completed, its additions kept
+    Lt = load_labels("train", a.labels)
     d = np.load(a.clusters, allow_pickle=False)
     meta18 = json.loads(str(d["meta"]))
     P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
@@ -802,12 +848,12 @@ def run_assemble(a):
                   calibration_M=nan(ncal, 3), calibration_R=calR, test_energy=nan(nte),
                   test_pair_sum=nan(nte), **{f"test_{t}": nan(nte) for t in J17.TERMS}, **pins)
     digest = J17.arrays_hash({k: v for k, v in arrays.items() if k.endswith(("positions", "energy"))})
-    meta = {**meta18, "hash": digest, "truth": f"{a.xc}/{a.basis} (E4 job 19, stage 1)", "job18_hash": meta18["hash"],
+    meta = {**meta18, "hash": digest, "truth": f"{a.xc}/{a.basis} " + (f"(E4 {tag})" if tag else "(E4 job 19, stage 1)"),
+            "job18_hash": meta18["hash"],
             "energies": "relative to the reference's monomer",
             "calibration": "the whole polarisability R alone (M undefined)" if Lc else "not labelled",
             "test": "positions only, labelled after the registration"}
     os.makedirs(a.data, exist_ok=True)
-    out_c = os.path.join(a.data, "job19_clusters.npz")
     np.savez(out_c + ".tmp.npz", meta=np.array(json.dumps(meta)), **arrays)
     os.replace(out_c + ".tmp.npz", out_c)
     # the probes
@@ -836,7 +882,6 @@ def run_assemble(a):
     pm["meta"] = np.array(json.dumps({**pmeta, "truth": meta["truth"], "mbpol_meta_hash": pmeta.get("hash"),
                                       "energies": "relative to the reference's monomer",
                                       "test": "positions only, labelled after the registration"}))
-    out_p = os.path.join(a.data, "probes_wb97mv.npz")
     np.savez(out_p + ".tmp.npz", **pm)
     os.replace(out_p + ".tmp.npz", out_p)
     # MACE's files: energies in eV relative to the monomer (E0s zero, as for jobs 17P and 18)
@@ -856,12 +901,12 @@ def run_assemble(a):
             core = Lm[f"core/{int(ids[i])}"]
             train_frames.append((pos[:-3], Ec[i] * EV_PER_HARTREE, core["forces"] * EV_ANG_PER_HARTREE_BOHR,
                                  core["dipole"] * BOHR, {"n_mol": len(pos) // 3 - 1, "kind": "probe_core"}))
-    _write_xyz(os.path.join(a.data, "job19_train.extxyz"), train_frames)
-    _write_xyz(os.path.join(a.data, "job19_valid.extxyz"), [fr(k) for k in range(len(P)) if valid[k]])
+    _write_xyz(xyz_t, train_frames)
+    _write_xyz(xyz_v, [fr(k) for k in range(len(P)) if valid[k]])
     rec.update(clusters=out_c, clusters_hash=digest, probes=out_p, train_frames=len(train_frames),
                valid_frames=int(valid.sum()), seconds=time.time() - t0)
-    os.makedirs(os.path.dirname(a.record), exist_ok=True)
-    with open(a.record, "w") as fh:
+    os.makedirs(os.path.dirname(record), exist_ok=True)
+    with open(record, "w") as fh:
         json.dump(rec, fh, indent=1)
     f, m_ = rec["fit"], rec["mbpol"]
     r = rec["reference"]
@@ -873,12 +918,13 @@ def run_assemble(a):
           f"{np.round(f['quadrupole_frame_au'], 3)}, {np.round(m_['quadrupole_frame_au'], 3)} au\n"
           f"  potential at {r['esp_points']} points: rms error {100 * f['esp_rel_rms']:.1f} % (MB-pol's charges "
           f"{100 * m_['esp_rel_rms']:.1f} %)\n"
-          f"  VV10 C6 (au): O-O {rec['dispersion']['c6_OO_au']:.3f}, O-H {rec['dispersion']['c6_OH_au']:.3f}, H-H "
-          f"{rec['dispersion']['c6_HH_au']:.3f}, the molecule {rec['dispersion']['c6_molecule_au']:.3f}\n"
+          + (f"  VV10 C6 (au): O-O {rec['dispersion']['c6_OO_au']:.3f}, O-H {rec['dispersion']['c6_OH_au']:.3f}, "
+             f"H-H {rec['dispersion']['c6_HH_au']:.3f}, the molecule {rec['dispersion']['c6_molecule_au']:.3f}\n"
+             if rec["dispersion"] else "  no VV10 in the functional: the dispersion pins come from D3\n") +
           f"  {out_c} (hash {digest}): {len(P)} clusters ({int(valid.sum())} validation), {nte} test positions\n"
           f"  {out_p}: {len(Ep)} training probes on {len(seen)} cores\n"
           f"  MACE: {len(train_frames)} training frames, {int(valid.sum())} validation frames\n"
-          f"  written {a.record}", flush=True)
+          f"  written {record}", flush=True)
 
 
 # ---------------------------------------------------------------- the test set's files and the readings (v0.0.50) --
@@ -1532,6 +1578,10 @@ def main():
     asm.add_argument("--record", default=os.path.join(OUT_DIR, "pins.json"))
     asm.add_argument("--xc", default="wb97m_v")
     asm.add_argument("--basis", default="def2-tzvppd")
+    asm.add_argument("--tag", default="", help="Phase A (a1): <data>/<tag>_*.npz/extxyz and results/e4_<tag>/pins.json, "
+                                              "never over an existing file; without it job 19's names")
+    asm.add_argument("--pins_only", action="store_true", help="with --tag: the pins from the match set alone, written "
+                                                              "to results/e4_<tag>/pins.json (Phase A's WP4)")
     at = sub.add_parser("assemble-test", help="the test labels into the readings' files (NumPy), counts only")
     at.add_argument("--labels", default=LABEL_DIR)
     at.add_argument("--clusters", default=CLUSTERS)
