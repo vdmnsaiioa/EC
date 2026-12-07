@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 7 Dec 2026 20:45: match done and passed (7.7 h); calibration submitted (11422306); WP3 D3 running (11422307, 6 h: a cell takes 73 s); WP4 done, q_H 0.5532 e, pass; cells 0-5 pass; VASP 17.1 h, PySCF 7.7 h.
 - 7 Dec 2026 19:30: cell 3 done (2.47 h), WP2 check pass at 3 cells but z 4.6 / 4.1 (MAD of 3 values); asked Vadic to start the robust flags at 10 cells; match 360 of 446; VASP 13.3 h, PySCF 6.8 h.
 - 7 Dec 2026 18:30: cell 1 done (2.17 h), WP2 check on cells 0-1 pass; cells 2-5 running; match 320 of 446; VASP 9.3 h, PySCF 5.8 h.
 - 7 Dec 2026 17:30: no change to act on: cells 1-4 running; match 280 of 446; VASP 5.3 h, PySCF 4.8 h.

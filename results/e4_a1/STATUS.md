@@ -2,6 +2,47 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 20:45 CET: match set done and passed; calibration, D3 submitted; WP4 done; cells 2, 4, 5 checked
+
+| WP | state |
+|---|---|
+| WP1 match | **done, check passes** (446 of 446, none failed; 11418278, 7 h 45 min) |
+| WP1 calibration | submitted, 11422306 (pending, Resources) |
+| WP1 train | after calibration |
+| WP2 cells | 6 of 210 done (0–5), checks pass; 6, 7, 8 running; 9–209 pending (array 11419757) |
+| WP3 D3 | running, 11422307: match, calibration and train written in seconds; the 210 cells in about 4.3 h |
+| WP4 pins | **done, check passes** (`results/e4_a1/pins.json`) |
+| WP5 ε_∞ | waits for the stage b read |
+| WP6 | decided at 15:30: LCALCPOL for every cell |
+| WP7 | last |
+
+- **WP1, the match set's check:** none failed.
+  - The monomer's dipole: 0.384266 e Å against A0's 0.384260 (1.6e-5 relative; band 1e-3).
+  - Its isotropic α: 1.43006 Å³ against A0's 1.42977 (2.1e-4; band 1e-2).
+  - The runbook estimated 13 h for this set; it took 7.7 h.
+- **WP2 (cells 0–5): pass.** revPBE0 − MB-pol median +3.968 kcal/mol per molecule (robust SD 0.057, largest |z| 2.2);
+  rms force difference median 1.50 kcal/mol/Å (robust SD 0.08, largest |z| 2.0). Interaction per molecule −5.38 to
+  −6.34 kcal/mol; largest force 36.4 kcal/mol/Å; 2.17–2.64 h a cell. With six cells the robust SDs have settled (the
+  19:30 question stands, but the fragile range is mostly behind).
+- **WP3:** each cell takes 73 s on one core for the four variants (timed on one cell, login node, pinned). The
+  runbook's 1 h could not hold the 210 cells, so the job asks for 6 h (1 core, 4 GB); the script's header says why.
+  The clusters take milliseconds.
+- **WP4** (`assemble --tag a1 --pins_only`, then `e4_a1.py pins`):
+
+  | | A1 (revPBE0/def2-QZVPPD) | job 19 (ωB97M-V/def2-TZVPPD) |
+  |---|---|---|
+  | q_H (e) | **0.5532** (band 0.50–0.62) | 0.5577 |
+  | γ | 0.4072 | 0.4061 |
+  | dipole of the fitted charges (au) | 0.7262 | 0.7334 |
+  | ESP rms (kcal/mol/e) | 0.694 (6.06 %) | 0.732 (6.33 %) |
+
+  D3 in the record: C₆ O–O 10.413, O–H 5.437, H–H 3.093 au, the molecule 44.53. All D3 checks pass: pairs equal the
+  matrix, they sum to 44.5, and the least-squares fit agrees.
+- **Hours:** VASP 17.1 of 1,000 h, PySCF 7.7 of 60 h. Calibration (about 5 h) and train (about 11 h) by the
+  runbook's estimates, which ran high for the match set.
+- **Committed now:** the match set's labels (`labels/match/`, 348 kB), `d3/{match,calibration,train}.npz`,
+  `pins.json`, cells 2, 4, 5.
+
 ## 7 Dec 2026, 19:30 CET: cell 3 done, check passes; the robust rule is fragile at a few cells (for Vadic)
 
 - **Cell 3** (job 11419757_3): revPBE0 20 SCF steps / 7128 s, 2.47 h.
