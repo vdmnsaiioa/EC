@@ -1,0 +1,66 @@
+{
+ "aimnet2-nse_0": {
+  "A1_every_radical_spectator_shifts": true,
+  "A2_R1_H_at_least_1": true,
+  "plateau_1e3_1e4": true,
+  "B1_failure_supported": true,
+  "B2_nonzero_every_N": true
+ },
+ "aimnet2-nse_1": {
+  "A1_every_radical_spectator_shifts": true,
+  "A2_R1_H_at_least_1": true,
+  "plateau_1e3_1e4": true,
+  "B1_failure_supported": true,
+  "B2_nonzero_every_N": true
+ },
+ "aimnet2-nse_2": {
+  "A1_every_radical_spectator_shifts": false,
+  "A2_R1_H_at_least_1": true,
+  "plateau_1e3_1e4": true,
+  "B1_failure_supported": true,
+  "B2_nonzero_every_N": true
+ },
+ "aimnet2-nse_3": {
+  "A1_every_radical_spectator_shifts": true,
+  "A2_R1_H_at_least_1": true,
+  "plateau_1e3_1e4": true,
+  "B1_failure_supported": true,
+  "B2_nonzero_every_N": true
+ },
+ "polar-1-l": {
+  "A1_every_radical_spectator_shifts": true,
+  "A2_R1_H_at_least_1": true,
+  "A3_prop1_reproduces": true,
+  "A3_rms_difference_vs_rms": [
+   0.0005529754150430421,
+   10.147930978751162
+  ],
+  "plateau_1e3_1e4": false,
+  "B1_failure_supported": true,
+  "B2_nonzero_every_N": true
+ },
+ "polar-1-m": {
+  "A1_every_radical_spectator_shifts": true,
+  "A2_R1_H_at_least_1": true,
+  "A3_prop1_reproduces": true,
+  "A3_rms_difference_vs_rms": [
+   0.0009265812935275095,
+   4.163540296503319
+  ],
+  "plateau_1e3_1e4": false,
+  "B1_failure_supported": true,
+  "B2_nonzero_every_N": true
+ },
+ "polar-1-s": {
+  "A1_every_radical_spectator_shifts": true,
+  "A2_R1_H_at_least_1": true,
+  "A3_prop1_reproduces": true,
+  "A3_rms_difference_vs_rms": [
+   0.004135866715594029,
+   4.963497198388778
+  ],
+  "plateau_1e3_1e4": false,
+  "B1_failure_supported": true,
+  "B2_nonzero_every_N": true
+ }
+}

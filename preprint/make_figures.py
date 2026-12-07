@@ -10,11 +10,13 @@ Inputs (all in the EC repository):
   data/e4/job17_wb97mv.npz              wB97M-V on the same cluster pairs, 9 to 30 A (job 19's labels)
   results/e4_job20_results/ours/harness our model (job 20, rs arm): the cluster pairs at 7-30 A; T0 at 1000 A and rotation
 
-  results/preprint/fukui.json           MACE-POLAR-1 S/M/L's sharing steps at 1000 A (preprint_fukui.py)
-  results/preprint/charging.json        the plateau against the fragments' charging energies (preprint_charging.py)
+  results/preprint/prop1.json           Eq. (prop1) tested directly: each fragment alone given its pair share at every
+                                        sharing step (preprint_prop1.py; Fig. 3)
+  results/preprint/fukui.json           MACE-POLAR-1 S/M/L's sharing steps at 1000 A (preprint_fukui.py; Fig. S)
+  results/preprint/spectator/*.json     the spectator test, registered (preprint_spectator.py; B1 in fig_spectator)
 
-Outputs: fig1_separability.pdf, fig2_triplet.pdf, fig3_prop1.pdf, figS_shares.pdf, fig4_rotation.pdf (and .png
-previews).
+Outputs: fig1_separability.pdf, fig2_triplet.pdf, fig3_prop1.pdf, figS_shares.pdf, fig4_rotation.pdf,
+fig_spectator.pdf (and .png previews).
 """
 import argparse
 import json
@@ -33,7 +35,7 @@ HARTREE_KCAL = 627.509474
 COLOR = {"S": "#257de0", "M": "#f47230", "L": "#00b894",
          "PolarMACE": "#f2a600", "MACE-LES": "#ee7fac", "ours": "#6a4ce2"}
 # ours takes the palette's violet (slot 7), not its green (slot 6): green sat too close to L's aqua in Fig. 1.
-# It also carries diamond markers, so it is told apart by shape as well as colour.
+# Every model is a plain line between the distances where it was evaluated (no markers: only the reference has them).
 INK, INK2, GRID = "#191919", "#666666", "#e3e3e3"
 OURS = "Ours (fixed charges per molecule)"   # one name in every figure and table
 MODELS = (("polar-1-s", "S"), ("polar-1-m", "M"), ("polar-1-l", "L"))
@@ -118,8 +120,7 @@ def fig1(out):
         x_ours, y_ours = np.array(x_ours)[o], np.array(y_ours)[o]
         if s == 0:
             print(f"  ours, 16 + 16, seed 0: {len(x_ours)} gaps, {x_ours.min():g} to {x_ours.max():g} A")
-        ax.plot(x_ours, y_ours, color=COLOR["ours"], zorder=6, marker="D", ms=3.5, mec="white", mew=0.6,
-                label=OURS + ", 2 seeds" if s == 0 else None)
+        ax.plot(x_ours, y_ours, color=COLOR["ours"], zorder=6, label=OURS + ", 2 seeds" if s == 0 else None)
     z = np.load(path("data/e4/job17_wb97mv.npz"))
     ti = (z["c16_E_AB"] - z["c16_E_A"][:, None] - z["c16_E_B"][:, None]) * HARTREE_KCAL
     gz, rz = z["gaps"], rms(ti)
@@ -195,53 +196,51 @@ def signed(v):
 
 
 def fig3(out):
-    """Proposition 1 against MACE-POLAR-1's sharing steps (exploratory): (a) the charge the first step moves onto A
-    against the final charge on A; (b) S's charging check (the plateau against the two fragments' charging energies)."""
-    fk = json.load(open(path("results/preprint/fukui.json")))["models"]
-    ch = json.load(open(path("results/preprint/charging.json")))["models"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(6.6, 2.9), constrained_layout=True)
-    lim = 0
-    for m, tag in MODELS:
-        fr = fk[m]["frames"]
-        het = [r for r in fr if r["kind"] == "hetero"]
-        x, y = 1e3 * np.array([r["Q1_A"] for r in het]), 1e3 * np.array([r["Q_A"] for r in het])
-        lim = max(lim, np.abs(x).max(), np.abs(y).max())
-        rr = fk[m]["summary"]["hetero_corr_Q1_final"]
-        a.plot(x, y, MARK[tag], ms=4.5, color=COLOR[tag], mec="white", mew=0.6, linestyle="none",
-               label=f"MACE-POLAR-1 {tag} ($r$ = {signed(rr)})")
-        ctl = [r for r in fr if r["kind"] == "control"]
-        a.plot(1e3 * np.array([r["Q1_A"] for r in ctl]), 1e3 * np.array([r["Q_A"] for r in ctl]), MARK[tag],
-               ms=6, mfc="none", mec=INK2, mew=0.7, linestyle="none", zorder=5)
-    lim *= 1.08
-    a.plot([-lim, lim], [-lim, lim], color=INK, linestyle=":", linewidth=1.0, label="$y = x$")
-    a.plot([], [], "o", ms=6, mfc="none", mec=INK2, mew=0.7, linestyle="none", label="identical pairs (controls)")
-    a.set_xlim(-lim, lim), a.set_ylim(-lim, lim)
-    a.set_aspect("equal")
-    a.set_xlabel(r"first sharing step, $Q_A^{(1)}$ ($10^{-3}\,e$)")
-    a.set_ylabel(r"final charge on A, $Q_A$ ($10^{-3}\,e$)")
-    a.set_title("(a) first step against outcome", loc="left")
+    """Proposition 1's Eq. (prop1) tested directly (exploratory; baselines/mace/preprint_prop1.py): the measured residual
+    against the sum of the two fragments' energy changes, each fragment alone given exactly its share in the pair at
+    every sharing step. (a) the closed-shell pairs at GAP3; (b) the radical pairs in the triplet at 1e4 A."""
+    pr = json.load(open(path("results/preprint/prop1.json")))["models"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.6, 3.0), constrained_layout=True)
+    for ax, key, d, scale in ((a, "molecules", GAP3, 1e3), (b, "radicals", "10000.0", 1.0)):
+        lim = 0.0
+        for m, tag in MODELS:
+            fr = pr[m][key][d]["frames"]
+            het = [r for r in fr if r["kind"] == "hetero"]
+            x, y = scale * np.array([r["predicted"] for r in het]), scale * np.array([r["measured"] for r in het])
+            lim = max(lim, np.abs(x).max(), np.abs(y).max())
+            ax.plot(x, y, MARK[tag], ms=4.5, color=COLOR[tag], mec="white", mew=0.6, linestyle="none",
+                    label=f"MACE-POLAR-1 {tag}")
+            ctl = [r for r in fr if r["kind"] == "control"]
+            ax.plot(scale * np.array([r["predicted"] for r in ctl]), scale * np.array([r["measured"] for r in ctl]),
+                    MARK[tag], ms=6, mfc="none", mec=INK2, mew=0.7, linestyle="none", zorder=5)
+        lim *= 1.15
+        ax.plot([-lim, lim], [-lim, lim], color=INK, linestyle=":", linewidth=1.0, zorder=1,
+                label="$y = x$")
+        ax.plot([], [], "o", ms=6, mfc="none", mec=INK2, mew=0.7, linestyle="none", label="identical pairs")
+        if key == "molecules":                                 # S's residuals are ten times M's and L's
+            lim = 10 ** np.ceil(np.log10(lim))
+            ticks = [-lim, -lim / 10, -lim / 100, -1.0, 0.0, 1.0, lim / 100, lim / 10, lim]
+            ticks = sorted(set(t for t in ticks if t == 0 or abs(t) >= 1))
+            labels = [f"{t:g}".replace("-", "\u2212") for t in ticks]
+            for setter, tk, tl in ((ax.set_xscale, ax.set_xticks, ax.set_xticklabels),
+                                   (ax.set_yscale, ax.set_yticks, ax.set_yticklabels)):
+                setter("symlog", linthresh=1.0, linscale=0.6)
+                tk(ticks), tl(labels)
+            ax.minorticks_off()
+        ax.set_xlim(-lim, lim), ax.set_ylim(-lim, lim)
+        ax.set_aspect("equal")
+        grid(ax)
+    a.set_xlabel("predicted by Proposition 1 ($10^{-3}$ kcal/mol)")
+    a.set_ylabel("measured residual ($10^{-3}$ kcal/mol)")
+    a.set_title(f"(a) closed-shell pairs, {float(GAP3):g} Å", loc="left")
+    b.set_xlabel("predicted by Proposition 1 (kcal/mol)")
+    b.set_ylabel("measured residual (kcal/mol)")
+    b.set_title(r"(b) radicals in the triplet, $10^4$ Å", loc="left")
     a.legend(loc="upper left", frameon=False, fontsize=6.3, handletextpad=0.3, borderaxespad=0.2)
-    grid(a)
-
-    # S only: M's and L's predictions reach 0.16 kcal/mol and would squeeze S into a corner; their r is in the legend.
-    het = [r for r in ch["polar-1-s"]["pairs"] if r["pair"].split("-")[0] != r["pair"].split("-")[1]]
-    x = 1e3 * np.array([r["predicted"] for r in het])
-    y = 1e3 * np.array([r["measured"] for r in het])
-    b.plot(x, y, MARK["S"], ms=4.5, color=COLOR["S"], mec="white", mew=0.6, linestyle="none", zorder=4,
-           label=f"MACE-POLAR-1 S ($r$ = {signed(ch['polar-1-s']['summary']['hetero_corr'])})")
-    for m, tag in MODELS[1:]:
-        b.plot([], [], " ", label=f"{tag}: $r$ = {signed(ch[m]['summary']['hetero_corr'])} (not shown)")
-    lo, hi = b.get_xlim()
-    lo2, hi2 = b.get_ylim()
-    lo, hi = min(lo, lo2), max(hi, hi2)
-    b.plot([lo, hi], [lo, hi], color=INK, linestyle=":", linewidth=1.0)
-    b.set_xlim(lo, hi), b.set_ylim(lo, hi)
-    b.set_xlabel(r"$\Delta E_A(Q_A) + \Delta E_B(-Q_A)$ ($10^{-3}$ kcal/mol)")
-    b.set_ylabel(r"plateau at 1000 Å ($10^{-3}$ kcal/mol)")
-    b.set_title("(b) charging check", loc="left")
-    b.legend(loc="upper left", frameon=False, handletextpad=0.3, borderaxespad=0.2)
-    grid(b)
     save(fig, out, "fig3_prop1")
+
+
+GAP3 = "1000.0"
 
 
 def figS_shares(out):
@@ -304,6 +303,39 @@ def fig4(out):
     save(fig, out, "fig4_rotation")
 
 
+def fig_spectator(out):
+    """The spectator test's B1 (registered, preprint/spectator_prereg.md): one radical among N waters on a 100 A grid,
+    doublet. Top: the unpaired electrons on the radical (exact: 1); bottom: delta_E = E(R + N W) - E(R) - sum E(W)
+    (exact: 0). MACE-POLAR-1 in its colours; AIMNet2-NSE's four members as thin dashed neutral lines, one entity."""
+    d = "results/preprint/spectator"
+    rads = (("OH", "OH"), ("CH3", r"CH$_3$"), ("H", "H"))
+    fig, axes = plt.subplots(2, 3, figsize=(6.6, 3.7), sharex=True, sharey="row", constrained_layout=True)
+    series = [(m, f"MACE-POLAR-1 {t}", dict(color=COLOR[t])) for m, t in MODELS]
+    series += [(f"aimnet2-nse_{i}", "AIMNet2-NSE, 4 members" if i == 0 else None,
+                dict(color=INK2, linewidth=0.9, linestyle=(0, (3, 1.5)))) for i in range(4)]
+    for m, label, style in series:
+        B1 = json.load(open(path(d, f"{m}.json")))["B1"]
+        for j, (key, _) in enumerate(rads):
+            N = np.array([int(n) for n in B1[key]])
+            axes[0, j].plot(N, [B1[key][str(n)]["spin_radical"] for n in N], label=label, **style)
+            axes[1, j].plot(N, [B1[key][str(n)]["delta_E"] for n in N], **style)
+    for j, (_, title) in enumerate(rads):
+        axes[0, j].axhline(1.0, color=INK, linestyle=":", linewidth=1.2, label="exact" if j == 0 else None)
+        axes[1, j].axhline(0.0, color=INK, linestyle=":", linewidth=1.2)
+        axes[0, j].set_title(f"{title} among $N$ waters", loc="left")
+        axes[1, j].set_xlabel("$N$ (water molecules, 100 Å apart)")
+        for ax in axes[:, j]:
+            ax.set_xscale("log", base=2)
+            ax.set_xticks([1, 2, 4, 8, 16, 32, 64], ["1", "2", "4", "8", "16", "32", "64"])
+            ax.minorticks_off()
+            grid(ax)
+    axes[0, 0].set_ylabel("unpaired electrons\non the radical, $s_R$")
+    axes[1, 0].set_ylabel(r"$\delta E$ (kcal/mol)")
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncol=5, frameon=False, columnspacing=1.2)
+    save(fig, out, "fig_spectator")
+
+
 def save(fig, out, name):
     os.makedirs(out, exist_ok=True)
     fig.savefig(os.path.join(out, name + ".pdf"))
@@ -317,7 +349,8 @@ def main():
     ap.add_argument("--out", default=os.path.expanduser("~/6b141f5f4e11bd4b79d9ff74/figures"))
     ap.add_argument("--only", default="", help="comma-separated figure names, e.g. fig3,figS_shares; default all")
     a = ap.parse_args()
-    figs = {"fig1": fig1, "fig2": fig2, "fig3": fig3, "figS_shares": figS_shares, "fig4": fig4}
+    figs = {"fig1": fig1, "fig2": fig2, "fig3": fig3, "figS_shares": figS_shares, "fig4": fig4,
+            "fig_spectator": fig_spectator}
     for name in (a.only.split(",") if a.only else figs):
         figs[name](a.out)
 
