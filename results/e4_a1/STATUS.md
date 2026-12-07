@@ -2,6 +2,13 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 14:30 CET: check, nothing to act on
+
+- **Cell 0:** revPBE0 (with LCALCPOL) at SCF step 13, about 80 min in; A0d's revPBE0 cell took 2.06 h.
+- **The match set:** 120 of 446, none failed; chunk 3 of 12 at 44.3 s a structure. At that pace it ends about 18:30.
+- **Hours:** VASP 1.8 of 1,000 h, PySCF 1.8 of 60 h. **Running:** 1 VASP of 4, 1 PySCF of 1. No stage b read yet.
+- **A0 stage b (not A1's):** 11419080 (b_slab) running since 13:47; 11419079 (b_eps) pending.
+
 ## 7 Dec 2026, 13:30 CET: cell 0's revPBE done; a Slurm trap for WP5
 
 - **Cell 0:** revPBE converged in 23 SCF steps and 1741 s, against A0c's 1711 s on the same settings. The revPBE0 step
