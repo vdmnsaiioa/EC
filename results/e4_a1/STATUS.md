@@ -2,6 +2,26 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 00:30 CET: cells 10–12 done, checks pass; the train set will need a second job
+
+- **WP2 (cells 0–12): pass.**
+  - Cells 10–12 against MB-pol: +3.931, +3.965, +3.914 kcal/mol per molecule; rms ΔF 1.39, 1.46, 1.54 kcal/mol/Å.
+  - Interaction −5.90, −5.85, −6.04 kcal/mol per molecule; 2.28–2.33 h.
+  - Median +3.931, robust SD 0.050. The largest |z| is still cell 2's energy, now 3.3, as the SD narrows.
+- **WP1 train: longer than the runbook's 11 h.** 480 of 2020, none failed.
+  - The pace is 11 s a structure for dimers and 23 s for trimers. The chunks run from 1.5 to 6 molecules.
+  - A0's own scaling (16 → 32 molecules, 748 s → 3312 s, exponent 2.15) gives a 6-mer about 100 s. So about 26.5 h
+    remain, and about 28.5 h in all.
+  - So 11423005 will reach its 24 h limit about 22:35 tonight, with about 4.5 h of clusters left. The labeller
+    resumes chunk by chunk, so I queued the continuation now: **11423222**, the same job,
+    `--dependency=afternotok:11423005`. It starts only if 11423005 ends without success, so never two PySCF jobs at
+    once.
+  - **PySCF hours projected:** 7.7 (match) + 1.8 (calibration) + about 28.5 (train) = about 38 h of 60, under the
+    80 % line (48 h). If the cost grows as N³ instead, train would take about 43 h and the line would be crossed;
+    I would stop then, as §7 says. The real 6-mer pace is known in about 12 h.
+- **Running:** cells 13–16; D3's cells (3 h 57 min of about 4.3 h). 17–209 pending.
+- **Hours:** VASP 33.0 of 1,000 h, PySCF 11.4 of 60 h. No stage b read yet.
+
 ## 7 Dec 2026, 23:30 CET: cell 9 done, check passes; train running
 
 - **WP2 (cells 0–9): pass.** Cell 9: +3.903 kcal/mol per molecule against MB-pol (z −0.37), rms ΔF 1.59 (z +0.79),
