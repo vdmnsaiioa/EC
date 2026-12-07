@@ -2,6 +2,15 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 23:30 CET: cell 9 done, check passes; train running
+
+- **WP2 (cells 0–9): pass.** Cell 9: +3.903 kcal/mol per molecule against MB-pol (z −0.37), rms ΔF 1.59 (z +0.79),
+  interaction −6.06 kcal/mol per molecule, 2.28 h. The largest |z| is cell 2's energy, 3.1, with the median +3.923
+  and robust SD 0.055.
+- **WP1 train:** running since 22:35 (11423005); 280 of 2020, none failed. The small clusters take 11 s each.
+- **Running:** cells 10–13; D3's cells. 14–209 pending.
+- **Hours:** VASP 29.0 of 1,000 h, PySCF 10.4 of 60 h. No stage b read yet.
+
 ## 7 Dec 2026, 22:30 CET: calibration done and passed; train submitted; cells 6–8 checked
 
 - **WP1 calibration: done, check passes.** 60 of 60, none failed (11422306, 1 h 46 min; the runbook guessed 5 h).

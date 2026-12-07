@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 7 Dec 2026 23:30: cell 9 done, cells 0-9 pass (largest |z| 3.1); train 280 of 2020; VASP 29.0 h, PySCF 10.4 h.
 - 7 Dec 2026 22:30: calibration done and passed (1.8 h); train submitted (11423005); cells 0-8 pass; VASP 25.0 h, PySCF 9.5 h.
 - 7 Dec 2026 21:30: no change to act on: calibration 40 of 60; cells 6-9 running; D3 cells running; VASP 21.0 h, PySCF 8.6 h.
 - 7 Dec 2026 20:45: match done and passed (7.7 h); calibration submitted (11422306); WP3 D3 running (11422307, 6 h: a cell takes 73 s); WP4 done, q_H 0.5532 e, pass; cells 0-5 pass; VASP 17.1 h, PySCF 7.7 h.
