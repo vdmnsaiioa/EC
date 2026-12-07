@@ -25,6 +25,9 @@
 #   sbatch --export=ALL,BACKEND=aimnet run_preprint_condensed.sh
 #   sbatch --dependency=afterany:<ids> -p xeon24el9_test --time=00:10:00 --mem=4G --cpus-per-task=1 \
 #          --export=ALL,STAGE=read run_preprint_condensed.sh
+# L's V after 11415202 ran out of time (7 Dec; V reached the JSON only at its end, since fixed), one molecule a job:
+#   sbatch --mem=32G --time=02:00:00 --export=ALL,BACKEND=mace,MODELS=polar-1-l,EXTRA="--tests V --mols HF \
+#          --out results/preprint/condensed/l_split/HF" run_preprint_condensed.sh
 
 set -uo pipefail
 source ~/anaconda3/etc/profile.d/conda.sh
@@ -37,7 +40,7 @@ AN=~/anaconda3/envs/aimnet/bin/python
 case "${STAGE:-run}" in
   run)
     if [ "${BACKEND:-mace}" = mace ]; then
-      $MP -u baselines/mace/preprint_condensed.py run --backend mace --models "${MODELS:-polar-1-s}" --no_big || exit 1
+      $MP -u baselines/mace/preprint_condensed.py run --backend mace --models "${MODELS:-polar-1-s}" --no_big ${EXTRA:-} || exit 1
     else
       $AN -s -u baselines/mace/preprint_condensed.py run --backend aimnet --models "${MODELS:-aimnet2-nse_0,aimnet2-nse_1,aimnet2-nse_2,aimnet2-nse_3}" || exit 1
     fi ;;

@@ -1,0 +1,303 @@
+{
+ "model": "polar-1-l",
+ "offsets": [
+  [
+   "RealSpaceFiniteDifferenceElectrostaticFeatures",
+   0.1
+  ],
+  [
+   "RealSpaceFiniteDiffereneEnergy",
+   0.02
+  ]
+ ],
+ "spreads_kcal": {
+  "H2O|both|1|1": {
+   "total": 0.005739316766266711,
+   "interaction_energy": 3.2009152643155705e-08,
+   "electrostatic_energy": 0.0025252182906426086,
+   "electron_energy": 0.0032140933887353186
+  },
+  "H2O|both|0.1|0.1": {
+   "total": 0.0005741604836657643,
+   "interaction_energy": 3.2009152643155705e-08,
+   "electrostatic_energy": 0.0002525361834844023,
+   "electron_energy": 0.00032161920754868856
+  },
+  "H2O|both|0.01|0.01": {
+   "total": 5.7375087635591626e-05,
+   "interaction_energy": 3.2009152643155705e-08,
+   "electrostatic_energy": 2.5186731335661514e-05,
+   "electron_energy": 3.218325642761345e-05
+  },
+  "H2O|both|0.001|0.001": {
+   "total": 2.3593485821038485e-05,
+   "interaction_energy": 3.2009152643155705e-08,
+   "electrostatic_energy": 2.1042373040316854e-05,
+   "electron_energy": 3.184289143555185e-06
+  },
+  "H2O|feat only|0.01|1": {
+   "total": 0.0026640272481017746,
+   "interaction_energy": 3.2009152643155705e-08,
+   "electrostatic_energy": 0.0026318389047465234,
+   "electron_energy": 3.218325642761345e-05
+  },
+  "H2O|energy only|1|0.01": {
+   "total": 0.003132703175651841,
+   "interaction_energy": 3.2009152643155705e-08,
+   "electrostatic_energy": 8.139529935427042e-05,
+   "electron_energy": 0.0032140933887353186
+  },
+  "NH3|both|1|1": {
+   "total": 0.00832143036677735,
+   "interaction_energy": 5.0545981991233324e-08,
+   "electrostatic_energy": 0.002794173668971797,
+   "electron_energy": 0.0055272435643425365
+  },
+  "NH3|both|0.1|0.1": {
+   "total": 0.0008338850748259574,
+   "interaction_energy": 5.0545981991233324e-08,
+   "electrostatic_energy": 0.0002795064374431413,
+   "electron_energy": 0.0005543655068030613
+  },
+  "NH3|both|0.01|0.01": {
+   "total": 8.334402809850872e-05,
+   "interaction_energy": 5.0545981991233324e-08,
+   "electrostatic_energy": 2.7896048455515532e-05,
+   "electron_energy": 5.543484059417437e-05
+  },
+  "NH3|both|0.001|0.001": {
+   "total": 2.7805377612821758e-05,
+   "interaction_energy": 5.0545981991233324e-08,
+   "electrostatic_energy": 2.3847296328371685e-05,
+   "electron_energy": 5.604691117544149e-06
+  },
+  "NH3|feat only|0.01|1": {
+   "total": 0.0030727828707313165,
+   "interaction_energy": 5.0545981991233324e-08,
+   "electrostatic_energy": 0.003017334895606378,
+   "electron_energy": 5.543484059417437e-05
+  },
+  "NH3|energy only|1|0.01": {
+   "total": 0.005332060762157198,
+   "interaction_energy": 5.0545981991233324e-08,
+   "electrostatic_energy": 0.00019519594250888884,
+   "electron_energy": 0.0055272435643425365
+  },
+  "HF|both|1|1": {
+   "total": 0.00046389593626372516,
+   "interaction_energy": 3.175982670659946e-08,
+   "electrostatic_energy": 0.0002200896489876748,
+   "electron_energy": 0.00024380545158959367
+  },
+  "HF|both|0.1|0.1": {
+   "total": 4.5966196921654046e-05,
+   "interaction_energy": 3.175982670659946e-08,
+   "electrostatic_energy": 2.1919637109878294e-05,
+   "electron_energy": 2.4045733673313543e-05
+  },
+  "HF|both|0.01|0.01": {
+   "total": 4.5647393562830985e-06,
+   "interaction_energy": 3.175982670659946e-08,
+   "electrostatic_energy": 2.1628722244451333e-06,
+   "electron_energy": 2.401043336371083e-06
+  },
+  "HF|both|0.001|0.001": {
+   "total": 1.232964132213965e-05,
+   "interaction_energy": 3.175982670659946e-08,
+   "electrostatic_energy": 1.202211921968024e-05,
+   "electron_energy": 3.215413152512204e-07
+  },
+  "HF|feat only|0.01|1": {
+   "total": 0.00023709263768978417,
+   "interaction_energy": 3.175982670659946e-08,
+   "electrostatic_energy": 0.0002346907599575709,
+   "electron_energy": 2.401043336371083e-06
+  },
+  "HF|energy only|1|0.01": {
+   "total": 0.00023137628886615857,
+   "interaction_energy": 3.175982670659946e-08,
+   "electrostatic_energy": 1.2430001752216327e-05,
+   "electron_energy": 0.00024380545158959367
+  },
+  "CH4|both|1|1": {
+   "total": 0.00029971354524604976,
+   "interaction_energy": 4.4809068588490007e-08,
+   "electrostatic_energy": 8.589981661385301e-05,
+   "electron_energy": 0.00021380836651015316
+  },
+  "CH4|both|0.1|0.1": {
+   "total": 2.9992155759828165e-05,
+   "interaction_energy": 4.4809068588490007e-08,
+   "electrostatic_energy": 8.588822720775343e-06,
+   "electron_energy": 2.1397984582127547e-05
+  },
+  "CH4|both|0.01|0.01": {
+   "total": 3.0053161026444286e-06,
+   "interaction_energy": 4.4809068588490007e-08,
+   "electrostatic_energy": 8.59603766118097e-07,
+   "electron_energy": 2.1403564291333625e-06
+  },
+  "CH4|both|0.001|0.001": {
+   "total": 2.6070047169923782e-06,
+   "interaction_energy": 4.4809068588490007e-08,
+   "electrostatic_energy": 2.6810224115925228e-06,
+   "electron_energy": 2.1150409331143467e-07
+  },
+  "CH4|feat only|0.01|1": {
+   "total": 9.43186714721378e-05,
+   "interaction_energy": 4.4809068588490007e-08,
+   "electrostatic_energy": 9.217296260579999e-05,
+   "electron_energy": 2.1403564291333625e-06
+  },
+  "CH4|energy only|1|0.01": {
+   "total": 0.00020839380158577114,
+   "interaction_energy": 4.4809068588490007e-08,
+   "electrostatic_energy": 5.419924812606287e-06,
+   "electron_energy": 0.00021380836651015316
+  },
+  "CH3OH|both|1|1": {
+   "total": 0.006814262378611602,
+   "interaction_energy": 1.6182277888593756e-07,
+   "electrostatic_energy": 0.0019312844559861231,
+   "electron_energy": 0.004890429314626165
+  },
+  "CH3OH|both|0.1|0.1": {
+   "total": 0.0006814261578256264,
+   "interaction_energy": 1.6182277888593756e-07,
+   "electrostatic_energy": 0.0001929329542208819,
+   "electron_energy": 0.0004889475561179491
+  },
+  "CH3OH|both|0.01|0.01": {
+   "total": 6.82891986798495e-05,
+   "interaction_energy": 1.6182277888593756e-07,
+   "electrostatic_energy": 1.9376646318328418e-05,
+   "electron_energy": 4.884928409696344e-05
+  },
+  "CH3OH|both|0.001|0.001": {
+   "total": 8.921997505240142e-06,
+   "interaction_energy": 1.6182277888593756e-07,
+   "electrostatic_energy": 7.561609830649061e-06,
+   "electron_energy": 4.7859230578154635e-06
+  },
+  "CH3OH|feat only|0.01|1": {
+   "total": 0.002381379177677445,
+   "interaction_energy": 1.6182277888593756e-07,
+   "electrostatic_energy": 0.002335548143600134,
+   "electron_energy": 4.884928409696344e-05
+  },
+  "CH3OH|energy only|1|0.01": {
+   "total": 0.004522632778389379,
+   "interaction_energy": 1.6182277888593756e-07,
+   "electrostatic_energy": 0.0003847545337279648,
+   "electron_energy": 0.004890429314626165
+  },
+  "CH3CN|both|1|1": {
+   "total": 0.007757510247756727,
+   "interaction_energy": 3.7259325538652906e-07,
+   "electrostatic_energy": 0.0009948569795613376,
+   "electron_energy": 0.006762778619642078
+  },
+  "CH3CN|both|0.1|0.1": {
+   "total": 0.0007759583240840584,
+   "interaction_energy": 3.7259325538652906e-07,
+   "electrostatic_energy": 9.935910756570108e-05,
+   "electron_energy": 0.0006767245699777086
+  },
+  "CH3CN|both|0.01|0.01": {
+   "total": 7.765872578602284e-05,
+   "interaction_energy": 3.7259325538652906e-07,
+   "electrostatic_energy": 9.892943027190854e-06,
+   "electron_energy": 6.789112119399798e-05
+  },
+  "CH3CN|both|0.001|0.001": {
+   "total": 2.34643230214715e-05,
+   "interaction_energy": 3.7259325538652906e-07,
+   "electrostatic_energy": 2.315363478397375e-05,
+   "electron_energy": 7.017108267143794e-06
+  },
+  "CH3CN|feat only|0.01|1": {
+   "total": 0.002429613407002762,
+   "interaction_energy": 3.7259325538652906e-07,
+   "electrostatic_energy": 0.002361847641833844,
+   "electron_energy": 6.789112119399798e-05
+  },
+  "CH3CN|energy only|1|0.01": {
+   "total": 0.005405312418588437,
+   "interaction_energy": 3.7259325538652906e-07,
+   "electrostatic_energy": 0.001357340847313498,
+   "electron_energy": 0.006762778619642078
+  },
+  "CH3COCH3|both|1|1": {
+   "total": 0.007730440702289343,
+   "interaction_energy": 3.41399928063739e-07,
+   "electrostatic_energy": 0.0007525655636149594,
+   "electron_energy": 0.007156880188912617
+  },
+  "CH3COCH3|both|0.1|0.1": {
+   "total": 0.0007738838321529329,
+   "interaction_energy": 3.41399928063739e-07,
+   "electrostatic_energy": 7.483390729697263e-05,
+   "electron_energy": 0.0007169266064761463
+  },
+  "CH3COCH3|both|0.01|0.01": {
+   "total": 7.74114450905472e-05,
+   "interaction_energy": 3.41399928063739e-07,
+   "electrostatic_energy": 7.722677068150738e-06,
+   "electron_energy": 7.155413427756719e-05
+  },
+  "CH3COCH3|both|0.001|0.001": {
+   "total": 1.0505289537832141e-05,
+   "interaction_energy": 3.41399928063739e-07,
+   "electrostatic_energy": 9.622795677724468e-06,
+   "electron_energy": 6.994701591212874e-06
+  },
+  "CH3COCH3|feat only|0.01|1": {
+   "total": 0.0018250215071020648,
+   "interaction_energy": 3.41399928063739e-07,
+   "electrostatic_energy": 0.001753467119910863,
+   "electron_energy": 7.155413427756719e-05
+  },
+  "CH3COCH3|energy only|1|0.01": {
+   "total": 0.0059811009268742055,
+   "interaction_energy": 3.41399928063739e-07,
+   "electrostatic_energy": 0.0011757795073272107,
+   "electron_energy": 0.007156880188912617
+  },
+  "C6H6|both|1|1": {
+   "total": 8.833740139380097e-06,
+   "interaction_energy": 1.1216720570435756e-06,
+   "electrostatic_energy": 2.051913749519155e-05,
+   "electron_energy": 1.1204597089090002e-05
+  },
+  "C6H6|both|0.1|0.1": {
+   "total": 1.9220169633626938e-07,
+   "interaction_energy": 1.1216720570435756e-06,
+   "electrostatic_energy": 2.1808811954779587e-07,
+   "electron_energy": 9.459000931505213e-07
+  },
+  "C6H6|both|0.01|0.01": {
+   "total": 1.8469290807843208e-07,
+   "interaction_energy": 1.1216720570435756e-06,
+   "electrostatic_energy": 5.109038478582826e-08,
+   "electron_energy": 9.570923350569875e-07
+  },
+  "C6H6|both|0.001|0.001": {
+   "total": 5.103211151435971e-06,
+   "interaction_energy": 1.1216720570435756e-06,
+   "electrostatic_energy": 5.1139694123693725e-06,
+   "electron_energy": 9.70678663061555e-07
+  },
+  "C6H6|feat only|0.01|1": {
+   "total": 6.0609017964452505e-06,
+   "interaction_energy": 1.1216720570435756e-06,
+   "electrostatic_energy": 5.900099947829127e-06,
+   "electron_energy": 9.570923350569875e-07
+  },
+  "C6H6|energy only|1|0.01": {
+   "total": 1.0881776688620448e-05,
+   "interaction_energy": 1.1216720570435756e-06,
+   "electrostatic_energy": 2.3156402306765975e-05,
+   "electron_energy": 1.1204597089090002e-05
+  }
+ }
+}

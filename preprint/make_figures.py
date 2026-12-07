@@ -14,9 +14,10 @@ Inputs (all in the EC repository):
                                         sharing step (preprint_prop1.py; Fig. 3)
   results/preprint/fukui.json           MACE-POLAR-1 S/M/L's sharing steps at 1000 A (preprint_fukui.py; Fig. S)
   results/preprint/spectator/*.json     the spectator test, registered (preprint_spectator.py; B1 in fig_spectator)
+  results/preprint/condensed/summary.json the condensed-phase test, registered (preprint_condensed.py read; C1, C2)
 
 Outputs: fig1_separability.pdf, fig2_triplet.pdf, fig3_prop1.pdf, figS_shares.pdf, fig4_rotation.pdf,
-fig_spectator.pdf (and .png previews).
+fig_spectator.pdf, fig_condensed.pdf (and .png previews).
 """
 import argparse
 import json
@@ -336,6 +337,43 @@ def fig_spectator(out):
     save(fig, out, "fig_spectator")
 
 
+def fig_condensed(out):
+    """The condensed-phase test's C1 and C2 (registered, preprint/condensed_prereg.md, 8c95450): one OH radical, or
+    R1's path, in a periodic box of liquid water, the 64-molecule cell repeated (1,1,1) to (3,3,3) with the solute in
+    one image only, so that every local environment is unchanged. The unpaired electrons on OH (exact: 1), and the
+    shifts of the O-H bond energy, R1's reaction energy and barrier against the 64-molecule cell (exact: within
+    0.5 kcal/mol, shaded). Two water frames per model, both drawn. MACE-POLAR-1 stops at 512 molecules (memory)."""
+    summ = json.load(open(path("results/preprint/condensed/summary.json")))
+    fig, axes = plt.subplots(1, 4, figsize=(6.9, 2.35), sharex=True, constrained_layout=True)
+    series = [(m, f"MACE-POLAR-1 {t}", dict(color=COLOR[t])) for m, t in MODELS]
+    series += [(f"aimnet2-nse_{i}", "AIMNet2-NSE, 4 members" if i == 0 else None,
+                dict(color=INK2, linewidth=0.9, linestyle=(0, (3, 1.5)))) for i in range(4)]
+    keys = (("spin_radical", "unpaired electrons\non OH, $s_R$"), ("dBDE", r"$\delta$BDE (kcal/mol)"),
+            ("d_rxn", r"$\delta\Delta E$ (kcal/mol)"), ("d_ts", r"$\delta\Delta E^\ddagger$ (kcal/mol)"))
+    for m, label, style in series:
+        for seed, t in summ[m]["C_table"].items():
+            rows = sorted(t["rows"].values(), key=lambda r: r["n_waters"])
+            n = [r["n_waters"] for r in rows]
+            for j, (k, _) in enumerate(keys):
+                axes[j].plot(n, [r[k] for r in rows], label=label if seed == "0" else None, **style)
+    axes[0].axhline(1.0, color=INK, linestyle=":", linewidth=1.2, label="exact")
+    for j, (_, ylab) in enumerate(keys):
+        ax = axes[j]
+        if j:
+            ax.axhspan(-0.5, 0.5, color=GRID, zorder=0, linewidth=0)
+            ax.axhline(0.0, color=INK, linestyle=":", linewidth=1.2)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([64, 128, 256, 512, 1728], ["64", "", "256", "", "1728"])
+        ax.minorticks_off()
+        ax.set_ylabel(ylab)
+        ax.set_title("abcd"[j], loc="left", fontweight="bold")
+        grid(ax)
+    fig.supxlabel("water molecules in the periodic box", fontsize=8, color=INK)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside upper center", ncol=5, frameon=False, columnspacing=1.2)
+    save(fig, out, "fig_condensed")
+
+
 def save(fig, out, name):
     os.makedirs(out, exist_ok=True)
     fig.savefig(os.path.join(out, name + ".pdf"))
@@ -350,7 +388,7 @@ def main():
     ap.add_argument("--only", default="", help="comma-separated figure names, e.g. fig3,figS_shares; default all")
     a = ap.parse_args()
     figs = {"fig1": fig1, "fig2": fig2, "fig3": fig3, "figS_shares": figS_shares, "fig4": fig4,
-            "fig_spectator": fig_spectator}
+            "fig_spectator": fig_spectator, "fig_condensed": fig_condensed}
     for name in (a.only.split(",") if a.only else figs):
         figs[name](a.out)
 

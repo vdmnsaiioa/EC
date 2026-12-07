@@ -219,7 +219,7 @@ def fsum(x, sl):
 
 # ------------------------------------------------------------------------------------------------------------ test C
 def test_C(be, seeds, cells, prev=None, save=None):
-    out = prev or {}
+    out = prev if prev is not None else {}
     for seed in seeds:
         f = first_cells(seed)
         mols, cell = f["mols"], f["cell"]
@@ -336,7 +336,7 @@ def internals(symbols, pos):
 
 
 def test_V(be, mols, spects, dists, prev=None, save=None):
-    out = prev or {}
+    out = prev if prev is not None else {}
     for name in mols:
         if name in out and out[name].get("done"):
             continue
@@ -416,12 +416,15 @@ def run(a):
                               doc.get("C"), save)
             doc["V"] = test_V(be, ("CH4",), ("H",), (max(V_DIST),), doc.get("V"), save)   # CH4: not registered
         else:
+            # results go into doc as they come, so that save() keeps every finished step (7 Dec, after the
+            # registered runs: before this, V's results reached doc only when all three molecules had finished)
+            mols = tuple(a.mols.split(",")) if a.mols else V_MOLS
             if "C" in a.tests:
-                doc["C"] = test_C(be, SEEDS, SMALL, doc.get("C"), save)
+                doc["C"] = test_C(be, SEEDS, SMALL, doc.setdefault("C", {}), save)
             if "V" in a.tests:
-                doc["V"] = test_V(be, V_MOLS, V_SPECT, V_DIST, doc.get("V"), save)
+                doc["V"] = test_V(be, mols, V_SPECT, V_DIST, doc.setdefault("V", {}), save)
             if "C" in a.tests and not a.no_big:
-                doc["C"] = test_C(be, SEEDS, SUPERCELLS, doc.get("C"), save)
+                doc["C"] = test_C(be, SEEDS, SUPERCELLS, doc.setdefault("C", {}), save)
         doc["meta"]["seconds_total"] = doc["meta"].get("seconds_total", 0.0) + time.time() - t0
         save()
         print(f"{model}: written {path} [{time.time() - t0:.0f} s, peak {peak_gb():.1f} GB]", flush=True)
@@ -534,6 +537,7 @@ def main():
     ap.add_argument("--backend", choices=("mace", "aimnet"), default="mace")
     ap.add_argument("--models", default=None)
     ap.add_argument("--tests", default="C,V")
+    ap.add_argument("--mols", default=None, help="V's molecules (default: H2O,NH3,HF); to split a resubmission")
     ap.add_argument("--no_big", action="store_true", help="skip the (3,3,3) supercells")
     ap.add_argument("--out", default=None)
     ap.add_argument("--smoke", action="store_true")

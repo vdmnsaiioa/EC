@@ -13,20 +13,49 @@ checked sources are cited in the LaTeX.
 | Claim of the preprint | Status | Closest prior art |
 |---|---|---|
 | ML-QEq keeps fractional charges on separated fragments | **known** | Vondrák 2025; Baldwin 2026; Han & Kim 2026; Wei 2026; Peeketi 2026 |
-| MACE-POLAR-1 and AIMNet2 do not separate neutral molecules (label-free) | **known numerically** | SO3LR Tauri, Table S8 (8,834 SAPT10k dimers, 10⁴ Å) |
+| MACE-POLAR-1 and AIMNet2 do not separate neutral molecules (label-free) | **known numerically** | SO3LR Tauri, Table S8 (8,834 SAPT10k dimers, 10⁴ Å); Geng & Cao 2026, S1 (300 QM9 pairs, 50 Å) |
 | AIMNet2's fragment charge does not decay | **observed once** | Farmer & Medina 2026 (within the cutoff, blamed on it) |
 | An excess electron split between clusters 1000 Å apart, tens of kcal/mol | **known (charged, QEq)** | Wei 2026 (MPNICE), Sec. 2.3, Table 2 |
 | MACE-POLAR-1 M/L not rotation-invariant (fixed-axis displacements) | **known** | ACEsuit/mace#1719 (Sep 2026) |
 | LES latent charges not neutral per unit; fragments interact | **known (periodic)** | Ibrahim 2026 (arXiv 2611.06575) |
-| Label-free physicality tests in general | **known** | reference-free certification (2610.00585); SO3LR δ∞ |
-| One proposition for equal-weight, learned-weight and QEq sharing; separated limit = fragment energies at their shares | **new** | none found |
+| Label-free physicality tests in general | **known** | reference-free certification (2610.00585); SO3LR δ∞; Geng & Cao 2026 (`comptest`, charge and spin) |
+| One proposition for equal-weight, learned-weight and QEq sharing; separated limit = fragment energies at their shares | **new for neutral structures and attention** | Geng & Cao 2026: whole-system normalisation in MACE-POLAR-1 and AIMNet2-NSE, charged pairs and N copies (N D₊(1/N) → D₊'(0⁺)) |
 | Exact confirmation in a foundation model (Fig. 3) | **new** | none found |
-| Identical fragments separate exactly; published "correct dissociation" tests all used identical fragments | **new** | none found |
-| Spin misallocated between different *neutral* radicals (triplet), even where no charge moves | **new** | closest: Wei 2026 (charged); UMA App. G remark (untested) |
+| Identical fragments separate exactly; published "correct dissociation" tests all used identical fragments | **new** | Geng & Cao 2026 say it for pooled read-outs only; their own radical test used identical radicals |
+| Spin misallocated between different *neutral* radicals (triplet), even where no charge moves | **new** | closest: Geng & Cao 2026 (identical radicals; closed-shell pairs at M = 3); Wei 2026 (charged); UMA App. G remark (untested) |
 | MACELES-OFF in open boundaries; methane droplets not extensive | **new** | none found |
 | Fine-tuning made MACE-POLAR-1 worse | **new** | Wei 2026: augmentation helps one class, hurts another |
 
 ## Prior demonstrations (cite)
+
+**Geng & Cao**, "Charge and spin inconsistencies limit size extrapolation in machine-learned potentials", arXiv
+2612.07113v1 (4 Dec 2026; East China University of Science and Technology / SJTU). *Checked* (arXiv HTML, read 7 Dec
+2026, after our preprint was drafted and before it was posted). The closest prior work: nine public models
+(MACE-OMOL-0, MACE-POLAR-1, AIMNet2-NSE, OrbMol, OrbMol-v2, AceFF-1.0/2.0, DPA4-Plus, UMA), mainly charged splits.
+- Abstract: "Using the exact dissociation limit, we identify size-consistency violations across nine public potentials:
+  errors reach several electronvolts for pairs and hundreds for 64 fragments relative to each model's own integer-state
+  energies"; "adding distant neutral molecules can alter the predicted cost of removing a single electron".
+- Label-free: "We evaluate it internally from each model's isolated fragments at 50 Å (beyond every cutoff) using no
+  external reference." Package `comptest` "runs the black-box composition tests ( S1 , S2 , copies, spectators and the
+  spin tests) for any model wrapped as an ASE calculator".
+- Mechanism (charged): "Smooth charge normalization enforces ∑q_k = Q but accumulates infinitesimal fractional
+  charges." For N copies sharing +1, ΔE_N = N D₊(1/N) + E_C + r_N, limit D₊'(0⁺); "In MACE-POLAR-1 and AIMNet2-NSE the
+  whole-system normalization of each spin channel was ..." (their constrained continuation).
+- Neutral: "The neutral test is S1 = E(A⊔B;0) − E(A;0) − E(B;0)"; Supp. Table 1 (300 QM9 pairs, 50 Å), median |S1|
+  (meV): MACE-POLAR-1-M 1.87, AIMNet2-NSE 6.43 (MACE-OMOL-0's value lost in the HTML); Supp. Table 2: OrbMol 3.58,
+  OrbMol-v2 1.20, AceFF-1.0 0.01, AceFF-2.0 183, DPA4-Plus 0.00, UMA 3.81. Largest distance 200 Å (Supp. Table 16).
+- Identical vs unlike, for pooled read-outs only: "additive for identical copies but not for unlike fragments" (OrbMol);
+  UMA "additive for fragments of the same composition, not for unlike ones". No such statement for neutral structures
+  under normalisation.
+- Radicals: identical only (ethane, H2O2 → 2 CH3, 2 OH): "the normalization models give each radical of the triplet one
+  unpaired electron"; singlet "errs by up to 4.9 eV across the seven spin-aware models" (inadmissible labels). Spin test
+  on closed-shell pairs at Q = 0, M = 3: MACE-POLAR-1-M −0.31 eV, AIMNet2-NSE −0.29 eV (medians).
+- Per-fragment constraint: integer partitioning "for disconnected pairs it cuts MACE-POLAR-1 and AIMNet2-NSE median
+  errors by > 99% (to 1–2 meV"; on their PaiNN backbone, "zero with integer sectors for 16 fragments".
+- Not in it: LES or a 1/R tail, SpookyNet, CELLI, MACE-Field or LO–TO, rotation, AIMNet2 without NSE, models trained
+  on water, anything beyond 200 Å, different radicals, registration.
+- For Vadic, not for the paper (disclosure): "Eliminating fractional-charge delocalization while preserving
+  potential-energy continuity remains open"; hard cutoff-graph sectors give jumps of 1.8 and 13.4 eV.
 
 **SO3LR Tauri.** Kabylda, Brünig, Gallegos, Frank, Moerman, Unke, Chmiela, Müller, Tkatchenko, arXiv 2611.06237
 (4 Nov 2026). *Checked.* SI §S3.2, "Size consistency": "disconnected fragments may still be coupled through global
@@ -116,6 +145,14 @@ separate" was wrong and has been corrected.
 - **SpookyNet**, Nat. Commun. 2021. *Checked.* "since electrons are free to distribute unevenly across atoms, even
   when they are separated (e.g., due to differences in their electronegativity), energy contributions should always
   depend on the presence of other atoms in the structure."
+- **MACE-Field** (Martin, Ganose, Kapil, Li, Butler), PRX Intell. 1, 013006 (2026), doi 10.1103/b116-xy8k (Crossref);
+  arXiv 2508.17870 v3. *Checked* 7 Dec 2026 in the arXiv source (`mace-field.tex`): the enthalpy
+  ℱ({R}, E) = E0({R}) − Ω E·P({R}) with Z* = Ω ∂P/∂u and α = ∂P/∂E, Eqs. (5)–(8); Sec. V: "because the field input is
+  global and no explicit self-consistent long-range Coulomb term is solved, spatially varying depolarising fields,
+  charged defects, and interface electrostatics are outside the present model class. Likewise, bulk phonon effects
+  that depend on explicit long-range Coulomb physics, such as LO-TO splitting, are only learned implicitly from the
+  training data rather than enforced analytically." The SI gives r_max = 5 Å for its shared architecture; the released
+  MH-0 and MH-1 checkpoints have 6 Å (read from the files).
 - **AIMNet2-NSE** (Kalita, …, Isayev), Angew. Chem. Int. Ed. 65, e16763 (2026), doi 10.1002/anie.202516763.
   *Reported:* claims correct homolytic dissociation; the homolyses tested (silylated benzopinacol, dibenzoyl peroxide,
   AIBN, styrene) give two identical radicals (AIBN also N₂); scans mostly stop near 3.5 Å. *Checked:* the SI dataset
