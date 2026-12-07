@@ -1,0 +1,77 @@
+#!/bin/bash
+#SBATCH --job-name=e4_a1_cells
+#SBATCH --mail-type=FAIL
+#SBATCH --mail-user=s234633@dtu.dk
+#SBATCH --partition=xeon24el9_512
+#SBATCH --nodes=1
+#SBATCH --ntasks=12
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=100G
+#SBATCH --time=04:00:00
+#SBATCH --array=0-209%4
+#SBATCH --output=logs/e4_a1_cells_%A_%a.out
+#SBATCH --error=logs_error/e4_a1_cells_%A_%a.err
+
+# Phase A, A1, WP2 (notes/e4-a1-runbook.md section 4): one 64-molecule training cell per array task, VASP 6.5.1, the
+# hard PAW sets at 1000 eV (section 2).  Task K is cell K of the fixed order (scripts/e4_a1.py order):
+#   1. inputs in results/e4_a1/vasp/cell_K/ (scripts/e4_a1.py cell-inputs K);
+#   2. revPBE (writes WAVECAR; about 0.5 h on 12 ranks), kept as OUTCAR.revpbe;
+#   3. revPBE0 from its wavefunctions (about 2.1 h; peak about 60 GB in A0d), with LCALCPOL if WP6 decided so;
+#   4. parsed into results/e4_a1/cells/cell_K.npz (scripts/e4_a1.py cell-parse K), then the WAVECARs deleted.
+# A cell whose npz exists is skipped, so a resubmitted array finishes the rest; a cell whose revPBE run finished
+# starts again at revPBE0.  First cell 0 alone, with WP6's check (LCALCPOL):
+#   sbatch --array=0 run_e4_a1_cells.sh
+# then, after `python scripts/e4_a1.py wp6`:
+#   sbatch --array=1-209%4 run_e4_a1_cells.sh
+
+set -uo pipefail
+cd "$SLURM_SUBMIT_DIR"
+source ~/anaconda3/etc/profile.d/conda.sh
+conda activate ec
+export PYTHONNOUSERSITE=1
+PY=$(which python)
+K=${SLURM_ARRAY_TASK_ID:?an array task}
+D=results/e4_a1/vasp/cell_$K
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Cell: $K  Ranks: $SLURM_NTASKS"
+if [ -f "results/e4_a1/cells/cell_$K.npz" ]; then
+    echo "== cell $K: labelled before, skipped"; exit 0
+fi
+"$PY" scripts/e4_a1.py cell-inputs "$K" || { echo "== cell $K: FAILED to write its inputs"; exit 1; }
+
+module purge
+module use /home/modules/energy/modules/all
+module load VASP/6.5.1-intel-2025b
+export OMP_NUM_THREADS=1
+
+run_vasp () {   # $1: revpbe or revpbe0
+    local t0=$(date +%s)
+    echo "== cell $K: $1, vasp_gam, $(date)"
+    ( cd "$D" && mpiexec -n "$SLURM_NTASKS" vasp_gam > "vasp.$1.log" 2>&1 < /dev/null )
+    local rc=$?
+    echo "== cell $K: $1 exit $rc, $(( $(date +%s) - t0 )) s, $(grep -c 'LOOP:' "$D/OUTCAR" 2>/dev/null) SCF steps"
+    grep -q "General timing and accounting" "$D/OUTCAR" 2>/dev/null
+}
+
+if grep -q "General timing and accounting" "$D/OUTCAR.revpbe" 2>/dev/null && [ -s "$D/WAVECAR.revpbe" ]; then
+    echo "== cell $K: revPBE finished before"
+else
+    rm -f "$D/WAVECAR" "$D/WAVECAR.revpbe" "$D/OUTCAR"
+    cp "$D/INCAR.revpbe" "$D/INCAR"
+    run_vasp revpbe || { echo "== cell $K: revPBE FAILED (see $D/vasp.revpbe.log)"; exit 1; }
+    mv "$D/OUTCAR" "$D/OUTCAR.revpbe"
+    mv "$D/OSZICAR" "$D/OSZICAR.revpbe"
+    mv "$D/WAVECAR" "$D/WAVECAR.revpbe"
+    [ -f "$D/vasprun.xml" ] && mv "$D/vasprun.xml" "$D/vasprun.revpbe.xml"
+fi
+cp "$D/WAVECAR.revpbe" "$D/WAVECAR"
+cp "$D/INCAR.revpbe0" "$D/INCAR"
+rm -f "$D/OUTCAR"
+run_vasp revpbe0 || { echo "== cell $K: revPBE0 FAILED (see $D/vasp.revpbe0.log)"; exit 1; }
+
+module purge
+if "$PY" scripts/e4_a1.py cell-parse "$K"; then
+    rm -f "$D/WAVECAR" "$D/WAVECAR.revpbe"                 # A1's own scratch, 0.3 GB each
+    echo "== cell $K: done, $(date)"
+else
+    echo "== cell $K: parse FAILED (results/e4_a1/cells/cell_$K.failed.json); WAVECARs kept"; exit 2
+fi

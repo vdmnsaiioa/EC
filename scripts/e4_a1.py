@@ -1,0 +1,537 @@
+"""
+e4_a1.py -- Phase A, A1: the training labels (notes/e4-a1-runbook.md, 7 Dec 2026).  NumPy only; VASP runs in the
+batch scripts (run_e4_a1_cells.sh), PySCF in scripts/e4_job19.py label (run_e4_a1_label.sh).
+
+    python scripts/e4_a1.py order                 # the 210 cells' fixed order (train then valid, rng 20261207)
+    python scripts/e4_a1.py cell-inputs K         # results/e4_a1/vasp/cell_K/: POSCAR, KPOINTS, POTCAR, two INCARs
+    python scripts/e4_a1.py cell-parse K          # results/e4_a1/cells/cell_K.npz from its two OUTCARs (or .failed.json)
+    python scripts/e4_a1.py wp6                   # cell 0's Berry phase decides the dipoles (results/e4_a1/wp6.json)
+    python scripts/e4_a1.py check-cells           # WP2's checks, every 30 cells
+    python scripts/e4_a1.py check-labels SET      # WP1's checks on a PySCF set (match, calibration, train)
+    python scripts/e4_a1.py status                # login node: every WP, the hours against the caps
+
+The cells (WP2) are E4's 64-molecule frames from rigid MB-pol MD, the training and validation splits (180 + 30), in
+the order numpy.random.default_rng(20261207).permutation(210) over train then valid: cell K is the K-th of that
+order, so any prefix is a random subset.  Never the test split (runbook section 5).  Each cell runs revPBE (writes the
+wavefunctions), then revPBE0 from them, at section 2's settings (scripts/e4_a0.py's incar(), the hard PAW sets O_h,
+H_h, 1000 eV, PRECFOCK Normal, ALGO Normal, Gamma only).  Its label is E_cell - 64 E_monomer, the monomer VASP's at
+the same settings (results/e4_a0/vasp_hard/monomer/OUTCAR).
+"""
+import argparse
+import glob
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+import e4_a0 as A                                         # noqa: E402
+
+OUT = "results/e4_a1"
+SPLITS = (("train", "data/e4/train_n64.npz"), ("valid", "data/e4/valid_n64.npz"))
+N_SPLIT = {"train": 180, "valid": 30}
+SEED = 20261207
+N_CELLS = 210
+N_MOL = 64
+POTCARS = "/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE"
+SUFFIX = "_h"
+ENCUT = 1000
+NELM = 150
+MONOMER_OUTCAR = "results/e4_a0/vasp_hard/monomer/OUTCAR"
+A0_CELL = ("results/e4_a0/vasp_hard_cell/cell_hyb_algonormal/OUTCAR",          # A0d's revPBE0 cell, ALGO Normal:
+           os.path.expanduser("~/EC/results/e4_a0/vasp_hard_cell/cell_hyb_algonormal/OUTCAR"))   # train frame 0
+A0_PYSCF = "results/e4_a0/pyscf.json"
+A0_STRUCTURES = "results/e4_a0/structures.npz"
+EV_KCAL, HARTREE_KCAL, BOHR = A.EV_KCAL, A.HARTREE_KCAL, A.BOHR
+
+# runbook section 4's checks, fixed before any A1 run
+WP1 = {"dipole_rel": 1e-3, "alpha_iso_rel": 1e-2, "cluster6_kcal": 0.005, "basis": "def2-qzvppd"}
+WP2 = {"every": 30, "sd": 5.0, "force_max_kcal_A": 50.0, "hours": 2.6, "hours_factor": 1.5}
+WP6 = {"added_max": 0.15}
+CAPS = {"vasp_h": 1000.0, "pyscf_h": 60.0, "stop_at": 0.8, "vasp_jobs": 4, "pyscf_jobs": 1}
+JOB_NAMES = {"vasp": ("e4_a1_cells", "e4_a1_eps"), "pyscf": ("e4_a1_label",)}
+SETS = ("match", "calibration", "train")
+
+
+# ------------------------------------------------------------------------------------------------------- the cells
+def cell_order(seed=SEED, n=N_CELLS):
+    """perm[K] is cell K's index into train (0-179) then valid (180-209)."""
+    return np.random.default_rng(seed).permutation(n)
+
+
+def frames(splits=SPLITS):
+    """[(split, file, positions (F, 192, 3), cell (3, 3), time_ps (F,), source (F,))], train then valid."""
+    out = []
+    for name, path in splits:
+        if "test" in os.path.basename(path):
+            raise SystemExit(f"{path}: a test split is never labelled in A1 (runbook section 5)")
+        d = np.load(path, allow_pickle=False)
+        out.append((name, path, np.asarray(d["positions"], float), np.asarray(d["cell"], float),
+                    np.asarray(d["time_ps"], float), np.asarray(d["source"])))
+    return out
+
+
+def cell_source(k, F=None, perm=None):
+    """cell K: {split, file, frame, positions (192, 3) A, cell (3, 3) A, time_ps, source}."""
+    F = F if F is not None else frames()
+    sizes = [len(f[2]) for f in F]
+    if sum(sizes) != N_CELLS or any(len(f[2]) != N_SPLIT.get(f[0], len(f[2])) for f in F):
+        raise SystemExit(f"the splits hold {sizes} frames, not 180 + 30")
+    if not 0 <= k < N_CELLS:
+        raise SystemExit(f"no cell {k}: 0-{N_CELLS - 1}")
+    j = int((perm if perm is not None else cell_order())[k])
+    for name, path, P, cell, t, src in F:
+        if j < len(P):
+            if P.shape[1] != 3 * N_MOL:
+                raise SystemExit(f"{path}: {P.shape[1] // 3} molecules, not {N_MOL}")
+            return {"split": name, "file": path, "frame": j, "positions": P[j], "cell": cell, "time_ps": float(t[j]),
+                    "source": src[j].item()}
+        j -= len(P)
+    raise AssertionError
+
+
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def wp6_decision(out=OUT):
+    p = os.path.join(out, "wp6.json")
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def cell_incars(k, lcalcpol):
+    """section 2's two INCARs, as e4_a0.incar() writes them; LCALCPOL on the revPBE0 run if lcalcpol (WP6)."""
+    g = A.incar(f"a1_cell_{k}_revpbe", False, ENCUT, N_MOL, extra={"LWAVE": ".TRUE."})
+    x = {"PRECFOCK": "Normal", "ISTART": 1, "ALGO": "Normal"}
+    if lcalcpol:
+        x["LCALCPOL"] = ".TRUE."
+    h = A.incar(f"a1_cell_{k}_revpbe0", True, ENCUT, N_MOL, extra=x)
+    return g, h
+
+
+def write_cell_inputs(k, out=OUT, potcars=POTCARS, F=None, replace=False):
+    """results/e4_a1/vasp/cell_K/: POSCAR (O then H), KPOINTS (Gamma), POTCAR (O_h, H_h), INCAR.revpbe,
+    INCAR.revpbe0, cell.json.  Cell 0 carries WP6's LCALCPOL unless wp6.json has decided against it; every other cell
+    waits for wp6.json.  Inputs already there are kept if the same; if not, refused unless replace (the old ones are
+    kept as *.prev)."""
+    dec = wp6_decision(out)
+    if k == 0:
+        pol = True if dec is None else bool(dec["lcalcpol"])
+    elif dec is None:
+        raise SystemExit("WP6 has not been decided on cell 0: run cell 0 and `e4_a1.py wp6` first")
+    else:
+        pol = bool(dec["lcalcpol"])
+    s = cell_source(k, F)
+    g, h = cell_incars(k, pol)
+    text, info = A.potcar(potcars, SUFFIX)
+    files = {"POSCAR": A.poscar(f"a1_cell_{k} {s['split']} frame {s['frame']}", s["positions"], s["cell"]),
+             "KPOINTS": A.GAMMA, "POTCAR": text, "INCAR.revpbe": g, "INCAR.revpbe0": h}
+    d = os.path.join(out, "vasp", f"cell_{k}")
+    os.makedirs(d, exist_ok=True)
+    differ = [f for f, t in files.items() if os.path.exists(os.path.join(d, f)) and open(os.path.join(d, f)).read() != t]
+    if differ and not replace:
+        raise SystemExit(f"{d}: {', '.join(differ)} differ from what would be written now; nothing changed "
+                         "(--replace keeps the old as *.prev)")
+    for f in differ:
+        os.replace(os.path.join(d, f), os.path.join(d, f + ".prev"))
+    for f, t in files.items():
+        p = os.path.join(d, f)
+        if not os.path.exists(p):
+            with open(p, "w") as fh:
+                fh.write(t)
+    rec = {"cell": k, "split": s["split"], "file": s["file"], "frame": s["frame"], "time_ps": s["time_ps"],
+           "source": s["source"], "lcalcpol": pol, "order_seed": SEED, "incar_revpbe_sha": sha(g),
+           "incar_revpbe0_sha": sha(h), "potcars": {e: v["TITEL"] for e, v in info.items()},
+           "order": A.vasp_order(3 * N_MOL).tolist()}
+    with open(os.path.join(d, "cell.json"), "w") as fh:
+        json.dump(rec, fh, indent=1)
+    return rec
+
+
+# ------------------------------------------------------------------------------------------------------ parsing
+_V3 = r"\(\s*(-?[\d.]+(?:[Ee][-+]?\d+)?)\s+(-?[\d.]+(?:[Ee][-+]?\d+)?)\s+(-?[\d.]+(?:[Ee][-+]?\d+)?)\s*\)"
+
+
+def parse_run(path, order=None, nelm=NELM):
+    """e4_a0.parse_outcar plus: converged (EDIFF reached in fewer than NELM steps), the SCF loops' and the ionic
+    step's wall times, the Berry phase's dipoles (LCALCPOL, e A), the largest memory VASP reports (kB)."""
+    r = A.parse_outcar(path, order)
+    text = open(path, errors="replace").read()
+    r["ediff_reached"] = "aborting loop because EDIFF is reached" in text
+    r["converged"] = bool(r["ediff_reached"] and 0 < r["scf_steps"] < nelm)
+    loops = [float(x) for x in re.findall(r"LOOP:\s+cpu time\s+[\d.]+:\s+real time\s+([\d.]+)", text)]
+    plus = re.findall(r"LOOP\+:\s+cpu time\s+[\d.]+:\s+real time\s+([\d.]+)", text)
+    r["loop_s"] = float(sum(loops))
+    r["loop_plus_s"] = float(plus[-1]) if plus else None
+    ion = re.findall(r"p\[ion\]=" + _V3, text)
+    elc = re.findall(r"p\[elc\]=" + _V3, text)
+    r["dipole_ion_eA"] = np.array([float(x) for x in ion[-1]]) if ion else None
+    r["dipole_elc_eA"] = np.array([float(x) for x in elc[-1]]) if elc else None
+    r["lcalcpol"] = bool(re.search(r"^\s*LCALCPOL\s*=\s*T", text, re.M))
+    m = re.search(r"Maximum memory used \(kb\):\s*([\d.]+)", text)
+    r["max_memory_kb"] = float(m.group(1)) if m else None
+    return r
+
+
+def monomer_energy(path=MONOMER_OUTCAR):
+    r = A.parse_outcar(path)
+    if not r["done"] or r["energy_eV"] is None:
+        raise SystemExit(f"{path}: not a finished VASP run")
+    return r["energy_eV"]
+
+
+def parse_cell(k, out=OUT):
+    """cell K's two runs into results/e4_a1/cells/cell_K.npz; a run unfinished or unconverged into cell_K.failed.json
+    instead (returns (ok, record))."""
+    d = os.path.join(out, "vasp", f"cell_{k}")
+    rec = json.load(open(os.path.join(d, "cell.json")))
+    order = rec["order"]
+    runs, why = {}, []
+    for tag, f in (("revpbe", "OUTCAR.revpbe"), ("revpbe0", "OUTCAR")):
+        p = os.path.join(d, f)
+        if not os.path.exists(p):
+            why.append(f"{f} missing")
+            continue
+        r = parse_run(p, order)
+        runs[tag] = r
+        if not r["done"]:
+            why.append(f"{f} unfinished (no 'General timing')")
+        elif not r["converged"]:
+            why.append(f"{f} not converged ({r['scf_steps']} SCF steps, NELM {NELM})")
+        elif r["energy_eV"] is None or r.get("forces_eV_A") is None or r["forces_eV_A"].shape != (3 * N_MOL, 3):
+            why.append(f"{f}: no energy or forces")
+    cdir = os.path.join(out, "cells")
+    os.makedirs(cdir, exist_ok=True)
+    if "revpbe0" in runs and runs["revpbe0"]["lcalcpol"] != rec["lcalcpol"]:
+        why.append(f"OUTCAR's LCALCPOL ({runs['revpbe0']['lcalcpol']}) is not cell.json's ({rec['lcalcpol']})")
+    if why:
+        with open(os.path.join(cdir, f"cell_{k}.failed.json"), "w") as fh:
+            json.dump({"cell": k, "why": why}, fh, indent=1)
+        return False, {"cell": k, "why": why}
+    g, h = runs["revpbe"], runs["revpbe0"]
+    s = cell_source(k)
+    nan3 = np.full(3, np.nan)
+    arrays = {"energy_eV": np.array(h["energy_eV"]), "forces_eV_A": h["forces_eV_A"],
+              "energy_revpbe_eV": np.array(g["energy_eV"]), "forces_revpbe_eV_A": g["forces_eV_A"],
+              "positions": s["positions"], "cell": s["cell"], "split": np.array(s["split"]),
+              "frame": np.array(s["frame"]), "frame_file": np.array(s["file"]), "time_ps": np.array(s["time_ps"]),
+              "source": np.array(s["source"]), "elapsed_revpbe_s": np.array(g["elapsed_s"]),
+              "elapsed_revpbe0_s": np.array(h["elapsed_s"]), "scf_revpbe": np.array(g["scf_steps"]),
+              "scf_revpbe0": np.array(h["scf_steps"]), "loop_revpbe0_s": np.array(h["loop_s"]),
+              "loop_plus_revpbe0_s": np.array(np.nan if h["loop_plus_s"] is None else h["loop_plus_s"]),
+              "lcalcpol": np.array(rec["lcalcpol"]),
+              "dipole_ion_eA": h["dipole_ion_eA"] if h["dipole_ion_eA"] is not None else nan3,
+              "dipole_elc_eA": h["dipole_elc_eA"] if h["dipole_elc_eA"] is not None else nan3,
+              "max_memory_kb": np.array(np.nan if h["max_memory_kb"] is None else h["max_memory_kb"]),
+              "incar_revpbe_sha": np.array(rec["incar_revpbe_sha"]),
+              "incar_revpbe0_sha": np.array(rec["incar_revpbe0_sha"]), "cores": np.array(h["cores"] or 0)}
+    p = os.path.join(cdir, f"cell_{k}.npz")
+    np.savez(p + ".tmp.npz", **arrays)
+    os.replace(p + ".tmp.npz", p)
+    fp = os.path.join(cdir, f"cell_{k}.failed.json")
+    if os.path.exists(fp):
+        os.remove(fp)
+    return True, {"cell": k, "energy_eV": h["energy_eV"], "hours": (g["elapsed_s"] + h["elapsed_s"]) / 3600}
+
+
+def load_cells(out=OUT):
+    """{K: the cell's npz as a dict}."""
+    C = {}
+    for p in glob.glob(os.path.join(out, "cells", "cell_*.npz")):
+        m = re.fullmatch(r"cell_(\d+)\.npz", os.path.basename(p))
+        if m:
+            d = np.load(p, allow_pickle=False)
+            C[int(m.group(1))] = {f: d[f] for f in d.files}
+    return dict(sorted(C.items()))
+
+
+def interaction_per_mol(E_cell, E_mono, n=N_MOL):
+    """kcal/mol per molecule."""
+    return (float(E_cell) / n - E_mono) * EV_KCAL
+
+
+def a0_cell():
+    """A0d's revPBE0 cell (train frame 0, ALGO Normal), parsed, or None."""
+    for p in A0_CELL:
+        if os.path.exists(p):
+            r = parse_run(p, A.vasp_order(3 * N_MOL))
+            r["path"] = p
+            return r
+    return None
+
+
+def check_cells(C, E_mono, ref=None, every=WP2["every"]):
+    """WP2's checks by batch of 30 (cells 0-29, 30-59, ...): converged (a parsed cell is), the interaction per
+    molecule within 5 standard deviations of its batch's (each cell against the batch's other cells), no force above
+    50 kcal/mol/A, the time (revPBE + revPBE0) within 1.5x of 2.6 h; and each batch's mean against A0d's cell."""
+    out = []
+    lo, hi = WP2["hours"] / WP2["hours_factor"], WP2["hours"] * WP2["hours_factor"]
+    ref_int = interaction_per_mol(ref["energy_eV"], E_mono) if ref else None
+    for b in range(0, N_CELLS, every):
+        ks = [k for k in C if b <= k < b + every]
+        if not ks:
+            continue
+        e = np.array([interaction_per_mol(C[k]["energy_eV"], E_mono) for k in ks])
+        fmax = np.array([np.abs(C[k]["forces_eV_A"]).max() * EV_KCAL for k in ks])
+        hours = np.array([(float(C[k]["elapsed_revpbe_s"]) + float(C[k]["elapsed_revpbe0_s"])) / 3600 for k in ks])
+        sd = float(e.std(ddof=1)) if len(e) > 1 else 0.0
+        z = np.zeros_like(e)                     # each cell against the rest of its batch: with itself inside, one
+        if len(e) > 2:                           # outlier in 30 can never sit beyond 29 / sqrt(30) = 5.3 sd
+            for i in range(len(e)):
+                rest = np.delete(e, i)
+                s_ = rest.std(ddof=1)
+                z[i] = abs(e[i] - rest.mean()) / s_ if s_ > 0 else 0.0
+        bad = {"energy": [k for k, zz in zip(ks, z) if zz > WP2["sd"]],
+               "force": [k for k, f in zip(ks, fmax) if f > WP2["force_max_kcal_A"]],
+               "time": [k for k, h in zip(ks, hours) if not lo <= h <= hi]}
+        out.append({"batch": [b, b + every - 1], "cells": len(ks), "complete": len(ks) == every,
+                    "inter_mean": float(e.mean()), "inter_sd": sd, "inter_min": float(e.min()),
+                    "inter_max": float(e.max()), "z_max": float(z.max()), "force_max": float(fmax.max()),
+                    "hours_mean": float(hours.mean()), "hours_min": float(hours.min()), "hours_max": float(hours.max()),
+                    "a0_cell_inter": ref_int, "bad": bad, "pass": not any(bad.values())})
+    return out
+
+
+def run_wp6(out=OUT):
+    """cell 0 decides the dipoles (runbook WP6): LCALCPOL on the revPBE0 run in vasp_gam.  The time it adds is what
+    the run spends after its SCF loops (LOOP+ less the LOOPs: forces and the Berry phase) less the same in A0d's
+    revPBE0 cell (forces alone), against the revPBE0 run's time without it.  At most 15 %: every cell gets it."""
+    d = os.path.join(out, "vasp", "cell_0")
+    p = os.path.join(d, "OUTCAR")
+    if not os.path.exists(p):
+        raise SystemExit(f"{p}: cell 0's revPBE0 run has not run")
+    r = parse_run(p, A.vasp_order(3 * N_MOL))
+    ref = a0_cell()
+    rec = {"cell0_outcar": p, "done": r["done"], "converged": r["converged"], "lcalcpol_in_run": r["lcalcpol"],
+           "dipole_ion_eA": None if r["dipole_ion_eA"] is None else r["dipole_ion_eA"].tolist(),
+           "dipole_elc_eA": None if r["dipole_elc_eA"] is None else r["dipole_elc_eA"].tolist(),
+           "elapsed_s": r["elapsed_s"], "scf_steps": r["scf_steps"], "loop_s": r["loop_s"],
+           "loop_plus_s": r["loop_plus_s"]}
+    works = bool(r["done"] and r["converged"] and r["lcalcpol"] and r["dipole_elc_eA"] is not None
+                 and r["dipole_ion_eA"] is not None)
+    rec["works"] = works
+    if ref is not None and ref["loop_plus_s"] and r["loop_plus_s"]:
+        after0 = ref["loop_plus_s"] - ref["loop_s"]
+        after1 = r["loop_plus_s"] - r["loop_s"]
+        added = after1 - after0
+        rec.update({"a0_outcar": ref["path"], "a0_elapsed_s": ref["elapsed_s"], "a0_scf_steps": ref["scf_steps"],
+                    "a0_after_loops_s": after0, "after_loops_s": after1, "added_s": added,
+                    "added_fraction": added / (r["elapsed_s"] - added),
+                    "per_scf_step_ratio": (r["loop_s"] / r["scf_steps"]) / (ref["loop_s"] / ref["scf_steps"]),
+                    "elapsed_ratio": r["elapsed_s"] / ref["elapsed_s"]})
+        cheap = rec["added_fraction"] <= WP6["added_max"]
+        rec["cheap"] = bool(cheap)
+        rec["lcalcpol"] = bool(works and cheap)
+    else:
+        rec["cheap"] = None
+        rec["lcalcpol"] = False if not works else None          # works, but the cost is unknown: stop and ask
+    if rec["lcalcpol"] is None:
+        print(json.dumps(rec, indent=1))
+        raise SystemExit("WP6: LCALCPOL ran but its cost could not be measured against A0d's cell: stop and ask")
+    rec["rule"] = "runbook WP6: works in vasp_gam and adds at most 15 % to the revPBE0 run's time"
+    with open(os.path.join(out, "wp6.json"), "w") as fh:
+        json.dump(rec, fh, indent=1)
+    return rec
+
+
+# ------------------------------------------------------------------------------------------------- the clusters
+def load_set(which, labels=os.path.join(OUT, "labels")):
+    import e4_job19 as J
+    return J.load_labels(which, labels)
+
+
+def manifest(which, labels=os.path.join(OUT, "labels")):
+    p = os.path.join(labels, which, "manifest.json")
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def check_labels(which, labels=os.path.join(OUT, "labels"), a0=A0_PYSCF, structures=A0_STRUCTURES):
+    """WP1's checks: every structure labelled and none failed; for match, the monomer's dipole within 0.1 % and its
+    isotropic polarisability within 1 % of A0's PySCF def2-QZVPPD values; for train, train/1620's (A0's cluster6)
+    interaction per molecule within 0.005 kcal/mol of A0's (relative to the match set's monomer, the same settings)."""
+    L = load_set(which, labels)
+    man = manifest(which, labels)
+    n = len(man["keys"]) if man else None
+    bad = sorted(k for k, v in L.items() if not np.isfinite(v["energy"]) or v["error"])
+    rec = {"set": which, "structures": n, "labelled": len(L), "failed": bad[:20], "n_failed": len(bad),
+           "complete": bool(n is not None and len(L) == n)}
+    ok = rec["complete"] and not bad
+    Q = json.load(open(a0)) if os.path.exists(a0) else {}
+    b = WP1["basis"]
+    if which == "match":
+        mp = os.path.join(labels, "match", "monomer.npz")
+        if os.path.exists(mp) and f"{b}/monomer" in Q:
+            m = np.load(mp, allow_pickle=False)
+            mu = float(np.linalg.norm(m["dipole"]) * BOHR)
+            al = float(np.trace(m["alpha"]) / 3 * BOHR ** 3)
+            q = Q[f"{b}/monomer"]
+            mu0 = float(np.linalg.norm(q["dipole_au"]) * BOHR)
+            al0 = float(np.trace(np.asarray(q["alpha_au"])) / 3 * BOHR ** 3)
+            rec["monomer"] = {"dipole_eA": mu, "a0_dipole_eA": mu0, "dipole_rel": mu / mu0 - 1,
+                              "alpha_iso_A3": al, "a0_alpha_iso_A3": al0, "alpha_rel": al / al0 - 1,
+                              "vv10_c6": "vv10_c6" in m.files}
+            rec["monomer"]["pass"] = bool(abs(mu / mu0 - 1) <= WP1["dipole_rel"] and
+                                          abs(al / al0 - 1) <= WP1["alpha_iso_rel"])
+            ok = ok and rec["monomer"]["pass"]
+        else:
+            rec["monomer"] = None
+            ok = False
+    if which == "train":
+        S = json.loads(str(np.load(structures, allow_pickle=False)["meta"])) if os.path.exists(structures) else {}
+        k6 = S.get("cluster6_index")
+        Lm = load_set("match", labels)
+        key = f"train/{k6}"
+        if k6 is not None and key in L and "monomer" in Lm and f"{b}/cluster6" in Q:
+            e6 = (L[key]["energy"] - 6 * Lm["monomer"]["energy"]) / 6 * HARTREE_KCAL
+            ref = (Q[f"{b}/cluster6"]["energy_Eh"] - 6 * Q[f"{b}/monomer"]["energy_Eh"]) / 6 * HARTREE_KCAL
+            rec["cluster6"] = {"key": key, "inter_per_mol_kcal": e6, "a0_kcal": ref, "diff": e6 - ref,
+                               "pass": bool(abs(e6 - ref) <= WP1["cluster6_kcal"])}
+            ok = ok and rec["cluster6"]["pass"]
+        else:
+            rec["cluster6"] = None
+            ok = False
+    rec["pass"] = bool(ok)
+    return rec
+
+
+# -------------------------------------------------------------------------------------------------------- status
+def sacct_hours(since="2026-12-07"):
+    """{"vasp": h, "pyscf": h, "jobs": [...]}: A1's jobs' wall time, in units of 12-rank (12-thread) jobs."""
+    try:
+        txt = subprocess.run(["sacct", "-X", "-n", "-P", "-S", since, "--format=JobID,JobName,State,ElapsedRaw,"
+                              "AllocCPUS"], capture_output=True, text=True, timeout=60).stdout
+    except Exception:                                   # noqa: BLE001 -- not on the cluster
+        return None
+    out = {"vasp": 0.0, "pyscf": 0.0, "jobs": []}
+    for line in txt.strip().splitlines():
+        f = line.split("|")
+        if len(f) < 5:
+            continue
+        jid, name, state, el, cpus = f[:5]
+        kind = next((k for k, names in JOB_NAMES.items() if name in names), None)
+        if kind is None or not el.isdigit():
+            continue
+        h = int(el) / 3600 * (int(cpus or 12) / 12)
+        out[kind] += h
+        out["jobs"].append({"id": jid, "name": name, "state": state, "hours": h})
+    return out
+
+
+def squeue_counts():
+    try:
+        txt = subprocess.run(["squeue", "-h", "-r", "-u", os.environ.get("USER", ""), "-o", "%i|%j|%T"],
+                             capture_output=True, text=True, timeout=60).stdout
+    except Exception:                                   # noqa: BLE001
+        return None
+    out = {"vasp": {"RUNNING": 0, "PENDING": 0}, "pyscf": {"RUNNING": 0, "PENDING": 0}}
+    for line in txt.strip().splitlines():
+        jid, name, state = (line.split("|") + ["", ""])[:3]
+        kind = next((k for k, names in JOB_NAMES.items() if name in names), None)
+        if kind:
+            out[kind][state] = out[kind].get(state, 0) + 1
+    return out
+
+
+def status(out=OUT):
+    lines = ["A1 status (scripts/e4_a1.py status)"]
+    labels = os.path.join(out, "labels")
+    for s in SETS:
+        man = manifest(s, labels)
+        if man is None:
+            lines.append(f"  WP1 {s}: not started")
+            continue
+        L = load_set(s, labels)
+        bad = sum(1 for v in L.values() if not np.isfinite(v["energy"]) or v["error"])
+        n = len(man["keys"])
+        lines.append(f"  WP1 {s}: {len(L)} of {n} labelled, {bad} failed")
+    C = load_cells(out)
+    failed = sorted(int(re.search(r"cell_(\d+)", p).group(1)) for p in glob.glob(os.path.join(out, "cells",
+                                                                                              "cell_*.failed.json")))
+    started = sorted(int(os.path.basename(p)[5:]) for p in glob.glob(os.path.join(out, "vasp", "cell_*")))
+    running = [k for k in started if k not in C and k not in failed]
+    lines.append(f"  WP2 cells: {len(C)} of {N_CELLS} done, failed {failed or '-'}, started not done {running or '-'}")
+    if C and os.path.exists(MONOMER_OUTCAR):
+        Em = monomer_energy()
+        ref = a0_cell()
+        e = [interaction_per_mol(c["energy_eV"], Em) for c in C.values()]
+        h = [(float(c["elapsed_revpbe_s"]) + float(c["elapsed_revpbe0_s"])) / 3600 for c in C.values()]
+        lines.append(f"    interaction per molecule {np.mean(e):+.3f} kcal/mol (min {np.min(e):+.3f}, max "
+                     f"{np.max(e):+.3f})" + (f"; A0d's cell {interaction_per_mol(ref['energy_eV'], Em):+.3f}"
+                                             if ref else "") + f"; {np.mean(h):.2f} h a cell")
+        for b in check_cells(C, Em, ref):
+            lines.append(f"    batch {b['batch'][0]}-{b['batch'][1]} ({b['cells']} cells): "
+                         f"{'pass' if b['pass'] else 'FAIL ' + json.dumps(b['bad'])}; z max {b['z_max']:.1f}, "
+                         f"force max {b['force_max']:.1f} kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h")
+    dec = wp6_decision(out)
+    lines.append("  WP6: " + ("not decided" if dec is None else f"LCALCPOL {'on' if dec['lcalcpol'] else 'off'} "
+                              f"(works {dec['works']}, added {dec.get('added_fraction', float('nan')):.1%})"))
+    for wp, p in (("WP3", os.path.join(out, "d3")), ("WP4", os.path.join(out, "pins.json")),
+                  ("WP7", os.path.join(out, "a1_cells_n64.npz"))):
+        lines.append(f"  {wp}: {'present' if os.path.exists(p) else 'not yet'} ({p})")
+    hrs = sacct_hours()
+    if hrs:
+        lines.append(f"  hours: VASP {hrs['vasp']:.1f} of {CAPS['vasp_h']:.0f} h, PySCF {hrs['pyscf']:.1f} of "
+                     f"{CAPS['pyscf_h']:.0f} h (stop at {CAPS['stop_at']:.0%})")
+    q = squeue_counts()
+    if q:
+        lines.append(f"  queue: VASP {q['vasp']}, PySCF {q['pyscf']}")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("order")
+    ci = sub.add_parser("cell-inputs")
+    ci.add_argument("k", type=int)
+    ci.add_argument("--potcars", default=POTCARS)
+    ci.add_argument("--replace", action="store_true", help="replace inputs that differ (the old kept as *.prev)")
+    cp = sub.add_parser("cell-parse")
+    cp.add_argument("k", type=int)
+    sub.add_parser("wp6")
+    sub.add_parser("check-cells")
+    cl = sub.add_parser("check-labels")
+    cl.add_argument("set", choices=SETS)
+    sub.add_parser("status")
+    a = ap.parse_args()
+    os.chdir(REPO)
+    if a.cmd == "order":
+        F = frames()
+        perm = cell_order()
+        for k in range(N_CELLS):
+            s = cell_source(k, F, perm)
+            print(f"cell {k}: {s['split']} frame {s['frame']} (seed {s['source']}, {s['time_ps']:.1f} ps)")
+    elif a.cmd == "cell-inputs":
+        r = write_cell_inputs(a.k, potcars=a.potcars, replace=a.replace)
+        print(f"cell {a.k}: {r['split']} frame {r['frame']}; LCALCPOL {r['lcalcpol']}; POTCARs {r['potcars']}")
+    elif a.cmd == "cell-parse":
+        ok, r = parse_cell(a.k)
+        print(f"cell {a.k}: " + (f"{r['energy_eV']:.6f} eV, {r['hours']:.2f} h" if ok else "FAILED " + "; ".join(
+            r["why"])))
+        sys.exit(0 if ok else 2)
+    elif a.cmd == "wp6":
+        r = run_wp6()
+        print(json.dumps(r, indent=1))
+    elif a.cmd == "check-cells":
+        C = load_cells()
+        rep = check_cells(C, monomer_energy(), a0_cell())
+        print(json.dumps(rep, indent=1))
+        sys.exit(0 if all(b["pass"] for b in rep) else 3)
+    elif a.cmd == "check-labels":
+        r = check_labels(a.set)
+        print(json.dumps(r, indent=1))
+        sys.exit(0 if r["pass"] else 3)
+    else:
+        print(status())
+
+
+if __name__ == "__main__":
+    main()
