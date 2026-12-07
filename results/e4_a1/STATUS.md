@@ -15,9 +15,15 @@ The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py 
   `mpiexec` then starts its proxies through `srun`, which stops with "cpus-per-task set by two different environment
   variables SLURM_CPUS_PER_TASK=2 != SLURM_TRES_PER_TASK=cpu=1". A0's stage b jobs 11418179 and 11418180 (300 G and
   180 G on 12 ranks) died this way in 2 s.
-  - On Vadic's word I resubmitted them from this session as 11419006 (b_eps) and 11419007 (b_slab). They were held,
-    then fixed in place with `scontrol update CPUsPerTask=2 TresPerTask=cpu=2`, then released. They are A0's jobs,
-    not A1's.
+  - On Vadic's word I resubmitted them from this session as 11419006 (b_eps) and 11419007 (b_slab). I held them and
+    changed them in place with `scontrol update CPUsPerTask=2 TresPerTask=cpu=2`. **That did not work:** both died
+    again in 2–5 s at 13:41–13:43, with the same error. `sbatch` writes `SLURM_TRES_PER_TASK` into the job's stored
+    environment at submission, and `scontrol update` changes only the job's record.
+  - **The fix that works:** `--cpus-per-task=2` on the `sbatch` command line. A 2-rank test job (11419075, same
+    module, `mpiexec ... hostname`) got `SLURM_TRES_PER_TASK=cpu=2` and `SLURM_CPUS_PER_TASK=2`, and `mpiexec`
+    exited 0. Resubmitted that way at 13:50: **11419079** (b_eps, xeon24el9_512, 300 G, 36 h) and **11419080**
+    (b_slab, xeon24el9, 180 G, 14 h), 24 CPUs each. The A0 script sets `OMP_NUM_THREADS=1`, so VASP still runs 12
+    ranks. These are A0's jobs, not A1's.
   - A1's cells ask for 100 G over 12 ranks (8.3 GB a rank), under both caps.
   - WP5's script, when written, will ask for `--cpus-per-task=2` whenever its memory over 12 ranks passes 21.5 GB.
 
