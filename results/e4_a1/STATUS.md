@@ -2,9 +2,15 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
-## 7 Dec 2026, 14:15 CET: Vadic's decisions of 7 Dec implemented
+## 7 Dec 2026, 13:00 CET: both jobs running; Vadic's decisions of 7 Dec implemented
 
-Both jobs (11418277_0, 11418278) are still pending (Resources).
+**Running since 12:40 on x174** (the jobs record commit b2dcdb1):
+- **Cell 0:** the revPBE step, at 15 SCF steps.
+- **The match set:** 446 structures. Its monomer gives a dipole of 1.8457 D (0.38426 e Å; A0 0.38426) and an
+  isotropic α of 1.4301 Å³ (A0 1.42975, +0.02 %), both inside WP1's bands; the formal check runs when the set is
+  done. The grids' response moves the forces by at most 8.5e-7 hartree/bohr; not used, as in job 19.
+
+(The two entries below first carried the wrong times, 13:15 and 14:15; corrected.)
 
 **Vadic's decisions (7 Dec, given in this session):**
 1. **D3 C₆:** the far-monomer method is approved. Same library, revPBE0's parameters, damping off, the isolated
@@ -59,7 +65,7 @@ Both jobs (11418277_0, 11418278) are still pending (Resources).
     user, 328 already in use by other sessions. Pinned to 4 cores (`taskset -c 0-3`) it passes every time.
   - `d3`: test_d3 passes. `qm`: the three PySCF tests pass.
 
-## 7 Dec 2026, 13:15 CET: WP3's code and env ready; WP4's path
+## 7 Dec 2026, 12:45 CET: WP3's code and env ready; WP4's path
 
 Both jobs (11418277_0, 11418278) are still pending (Resources).
 
