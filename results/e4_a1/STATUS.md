@@ -2,6 +2,16 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 18:30 CET: cell 1 done, check passes
+
+- **Cell 1** (train frame 15): revPBE 22 SCF steps / 1687 s, revPBE0 17 steps / 6141 s, 2.17 h.
+  - E = −1181.601440 eV; interaction −6.243 kcal/mol per molecule.
+  - Against MB-pol: +3.885 kcal/mol per molecule (cell 0: +3.977); rms force difference 1.51 kcal/mol/Å (cell 0: 1.49).
+- **WP2's check (cells 0–1): pass.** Largest force 31.5 kcal/mol/Å; times 2.17–2.47 h. The robust flags start at 3.
+- **Running:** cells 2–5 (four, the array's limit); 6–209 pending.
+- **The match set:** 320 of 446, none failed. Chunk 8 of 12 ran at 91.6 s a structure; expected done about 22:00.
+- **Hours:** VASP 9.3 of 1,000 h, PySCF 5.8 of 60 h. No stage b read yet.
+
 ## 7 Dec 2026, 17:30 CET: check, nothing to act on
 
 - **Cells:** four running (1 since 15:55, 2 and 3 since 16:58, 4 since 17:19); cell 1's revPBE0 at SCF step 11.
