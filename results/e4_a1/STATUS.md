@@ -2,6 +2,32 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 15:30 CET: cell 0 done and checked; WP6 keeps LCALCPOL; cells 1–209 submitted
+
+- **Cell 0** (train frame 162; job 11418277_0, 2 h 28 min):
+  - revPBE: 23 SCF steps, 1741 s. revPBE0: 20 SCF steps, 7151 s. Total 2.47 h.
+  - E = −1179.945239 eV. Interaction −5.647 kcal/mol per molecule (A0d's cell, train frame 0: −5.773).
+- **WP2's check on cell 0: pass.**
+  - Converged; largest force 24.1 kcal/mol/Å (limit 50); 2.47 h (band 1.73–3.9 h).
+  - revPBE0 − MB-pol: +3.977 kcal/mol per molecule, without D3; rms force difference 1.49 kcal/mol/Å.
+  - The robust flags start at 3 cells.
+- **WP6's decision: LCALCPOL for every cell** (`wp6.json`).
+  - It works in `vasp_gam`: Berry-phase dipoles in the OUTCAR, ionic (−160.84, 93.21, 143.62) and electronic
+    (−7.41, −11.76, −8.80) e Å.
+  - It added 54 s after the SCF loops (297 s against A0d's 243 s, forces only). That is 0.76 % of the revPBE0 run,
+    against the 15 % allowed.
+  - Time per SCF step equals A0d's to 0.2 %.
+- **Cells 1–209 submitted as job 11419757** (`--array=1-209%4`, xeon24el9_512, 12 ranks, 4 h).
+  - Each cell asks for **80 GB** instead of 100 GB. Cell 0's revPBE0 peaked at 58.8 GB (sacct MaxRSS; rank 0 at
+    5.0 GB × 12), and every cell has the same volume (1920.3 Å³).
+  - Cell 1's inputs were written first and match cell 0's but for SYSTEM.
+  - At 2.47 h a cell and 4 at a time, the cells need about 130 h of wall-clock once the four slots run steadily, and
+    about 520 h of the VASP cap.
+- **The match set:** 200 of 446, none failed. Chunks 4–5 ran at 56–66 s a structure, slowing as the clusters grow;
+  expected done about 20:00–21:00.
+- **Hours:** VASP 2.5 of 1,000 h, PySCF 2.8 of 60 h. **Running:** 0 VASP (4 pending in the array), 1 PySCF of 1.
+- **WP5:** no stage b read yet. A0's 11419079 (b_eps) and 11419080 (b_slab) are both running now.
+
 ## 7 Dec 2026, 14:30 CET: check, nothing to act on
 
 - **Cell 0:** revPBE0 (with LCALCPOL) at SCF step 13, about 80 min in; A0d's revPBE0 cell took 2.06 h.

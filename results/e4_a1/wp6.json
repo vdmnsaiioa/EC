@@ -1,0 +1,33 @@
+{
+ "cell0_outcar": "results/e4_a1/vasp/cell_0/OUTCAR",
+ "done": true,
+ "converged": true,
+ "lcalcpol_in_run": true,
+ "dipole_ion_eA": [
+  -160.8423,
+  93.21135,
+  143.62334
+ ],
+ "dipole_elc_eA": [
+  -7.41153,
+  -11.75684,
+  -8.7995
+ ],
+ "elapsed_s": 7150.759,
+ "scf_steps": 20,
+ "loop_s": 6837.283600000001,
+ "loop_plus_s": 7134.3766,
+ "works": true,
+ "a0_outcar": "/home/energy/s234633/EC/results/e4_a0/vasp_hard_cell/cell_hyb_algonormal/OUTCAR",
+ "a0_elapsed_s": 7426.038,
+ "a0_scf_steps": 21,
+ "a0_after_loops_s": 243.3045000000011,
+ "after_loops_s": 297.09299999999894,
+ "added_s": 53.78849999999784,
+ "added_fraction": 0.007579078988703395,
+ "per_scf_step_ratio": 1.0018141659161008,
+ "elapsed_ratio": 0.9629305694368923,
+ "cheap": true,
+ "lcalcpol": true,
+ "rule": "runbook WP6: works in vasp_gam and adds at most 15 % to the revPBE0 run's time"
+}
