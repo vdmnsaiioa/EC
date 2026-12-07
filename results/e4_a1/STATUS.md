@@ -2,6 +2,40 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 19:30 CET: cell 3 done, check passes; the robust rule is fragile at a few cells (for Vadic)
+
+- **Cell 3** (job 11419757_3): revPBE0 20 SCF steps / 7128 s, 2.47 h.
+  - E = −1180.526590 eV; interaction −5.856 kcal/mol per molecule.
+  - Against MB-pol: +3.991 kcal/mol per molecule; rms force difference 1.61 kcal/mol/Å.
+  - Largest force 35.0 kcal/mol/Å.
+- **WP2's check (cells 0, 1, 3): pass**, but close to the line. The robust flags are active from this cell:
+
+  | cell | revPBE0 − MB-pol (kcal/mol/molecule) | z | rms ΔF (kcal/mol/Å) | z |
+  |---|---|---|---|---|
+  | 0 | 3.977 | 0.00 | 1.491 | −0.67 |
+  | 1 | 3.885 | −4.60 | 1.508 | 0.00 |
+  | 3 | 3.991 | +0.67 | 1.613 | +4.14 |
+
+- **Why so close.** With three cells, the MAD is the smaller of the two non-zero distances from the median, so one
+  close pair makes the robust SD tiny (0.020 and 0.025 here). Cell 1's 0.09 kcal/mol is ordinary scatter.
+  - **How often the rule flags well-behaved cells**, simulated as normal scatter, the chance that some cell is
+    flagged at one check: 21 % at 3 cells, 9–11 % at 4–5, 6 % at 6, 4 % at 10, 1 % at 20, 0.3 % at 50. Every new
+    cell re-checks all cells, so a false flag before about 10 cells is likely.
+  - With heavier tails than normal (Student t, 5 degrees of freedom) the chance stays near 10 % and grows to 17 % at
+    50 cells. That part is the rule doing its job: tail cells get a look.
+- **Nothing changed.** The start at 3 cells was my choice, not Vadic's. I keep it until he decides, and a flag still
+  holds the array's pending tasks and is reported here. Running cells are never stopped.
+- **Running:** cells 2, 4, 5, 6; 7–209 pending. The match set: 360 of 446, none failed; chunk 9 at 91 s a
+  structure; expected done about 22:00.
+- **Hours:** VASP 13.3 of 1,000 h, PySCF 6.8 of 60 h. No stage b read yet.
+
+### Needed from Vadic
+
+- **WP2's robust rule, its start.** I propose that the robust flags start at 10 cells. Cells 0–9 are then checked
+  when the tenth is in, since the check always runs over every cell, so none escapes it. Until then only the
+  absolute checks apply (convergence, largest force, time). Or keep the start at 3, and every early flag holds the
+  array until you answer.
+
 ## 7 Dec 2026, 18:30 CET: cell 1 done, check passes
 
 - **Cell 1** (train frame 15): revPBE 22 SCF steps / 1687 s, revPBE0 17 steps / 6141 s, 2.17 h.
