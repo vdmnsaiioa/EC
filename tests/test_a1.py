@@ -96,6 +96,8 @@ def test_assemble_tag(tmp_path):
     with pytest.raises(SystemExit):                         # never over an existing file
         J.run_assemble(a)
     assert os.path.getmtime(data / "a1_clusters.npz") == mt
+    with pytest.raises(SystemExit):                         # --pins_only needs a tag
+        J.run_assemble(SimpleNamespace(**{**vars(a), "tag": "", "pins_only": True}))
     J.run_assemble(SimpleNamespace(**{**vars(a), "tag": ""}))   # job 19's names
     assert {"job19_clusters.npz", "probes_wb97mv.npz", "job19_train.extxyz"} <= set(os.listdir(data))
     assert os.path.exists(a.record)
@@ -337,3 +339,83 @@ def test_check_labels(tmp_path):
     json.dump({"keys": ["monomer", "probe/0", "probe/1"]}, open(lab / "match" / "manifest.json", "w"))
     r = B.check_labels("match", str(lab), a0, st)
     assert not r["complete"] and not r["pass"]
+
+
+def test_assemble_pins_only(tmp_path):
+    """WP4: --tag a1 --pins_only fits the pins from the match set alone (no training labels yet) into pins.json; the
+    full run later completes that record, keeping what was added to it, and only if the fit is the same."""
+    import test_job19_assemble as T
+    rng = np.random.default_rng(0)
+    c, q, lab, e_int, F = T._inputs(tmp_path, rng)
+    mono = {k: v for k, v in dict(np.load(os.path.join(lab, "match", "monomer.npz"))).items()
+            if not k.startswith("vv10_")}
+    mono["alpha"] = np.diag([9.98, 9.34, 9.62])
+    np.savez(os.path.join(lab, "match", "monomer.npz"), **mono)
+    train = os.path.join(lab, "train", "chunk_0000.npz")
+    os.rename(train, train + ".aside")                      # the training labels not there yet
+    a = SimpleNamespace(labels=lab, clusters=c, probes=q, data=str(tmp_path / "data"), xc=REVPBE0, basis="def2-qzvppd",
+                        record=str(tmp_path / "results" / "e4_job19" / "pins.json"), tag="a1", pins_only=True)
+    rec = J.run_assemble(a)
+    path = tmp_path / "results" / "e4_a1" / "pins.json"
+    assert rec["pins_only"] and abs(rec["fit"]["gamma"] - T.GAMMA) < 1e-5 and not (tmp_path / "data").exists()
+    with pytest.raises(SystemExit):                         # never over itself
+        J.run_assemble(a)
+    r = json.load(open(path))
+    r["d3"] = {"c6_OO_au": 12.3}                             # WP4 adds D3's C6
+    json.dump(r, open(path, "w"))
+    full = SimpleNamespace(**{**vars(a), "pins_only": False})
+    with pytest.raises(SystemExit):                         # the full run needs the training labels
+        J.run_assemble(full)
+    os.rename(train + ".aside", train)
+    J.run_assemble(full)
+    r = json.load(open(path))
+    assert not r["pins_only"] and r["d3"] == {"c6_OO_au": 12.3} and r["train_frames"] == 6
+    assert sorted(os.listdir(tmp_path / "data")) == ["a1_clusters.npz", "a1_probes.npz", "a1_train.extxyz",
+                                                     "a1_valid.extxyz"]
+    with pytest.raises(SystemExit):                         # now complete: never again
+        J.run_assemble(full)
+
+
+def test_d3(tmp_path):
+    """WP3: four variants (zero, BJ, each with and without ATM) of revPBE0's D3 for clusters and a periodic cell; the
+    gradient is the energy's; the monomer's C6 and C8 read back the two monomers' dispersion at long range."""
+    pytest.importorskip("dftd3")
+    from dftd3.interface import DispersionModel, ZeroDampingParam
+    L = 9.0
+    cell = np.concatenate([MONO + [x, y, z] for x in (0.5, 3.5, 6.5) for y in (0.5, 4.5) for z in (1.0, 5.0)])
+    dimer = np.concatenate([MONO, MONO + [2.9, 0.3, 0.1]])
+    items = [("monomer", MONO, None), ("dimer", dimer, None), ("cell/0", cell, np.eye(3) * L)]
+    path, r = B.run_d3("match", str(tmp_path), items)
+    assert list(r["variants"]) == ["zero", "zero_atm", "bj", "bj_atm"] and r["energy"].shape == (3, 4)
+    assert np.all(r["energy"] < 0) and np.all(np.isfinite(r["gradient"]))
+    assert not np.allclose(r["energy"][:, 0], r["energy"][:, 2])                  # zero and BJ differ
+    g = r["gradient"][r["offsets"][1]:r["offsets"][2]]                             # the dimer's, (6, 4, 3)
+    assert np.abs(g.sum(axis=0)).max() < 1e-10                                     # no net force
+    h = 1e-4                                                                       # A: the gradient is the energy's
+    plus, minus = dimer.copy(), dimer.copy()
+    plus[3, 0] += h
+    minus[3, 0] -= h
+    _, rp = B.run_d3("match", str(tmp_path / "p"), [("monomer", MONO, None), ("dimer", plus, None)])
+    _, rm = B.run_d3("match", str(tmp_path / "m"), [("monomer", MONO, None), ("dimer", minus, None)])
+    num = (rp["energy"][1] - rm["energy"][1]) / (2 * h / B.BOHR)
+    np.testing.assert_allclose(g[3, :, 0], num, rtol=1e-5, atol=1e-10)
+    # the cell is periodic: a molecule moved by a lattice vector changes nothing
+    c2 = cell.copy()
+    c2[:3] += [L, 0, 0]
+    _, r2 = B.run_d3("match", str(tmp_path / "c"), [("monomer", MONO, None), ("cell/0", c2, np.eye(3) * L)])
+    np.testing.assert_allclose(r2["energy"][1], r["energy"][2], rtol=1e-10)
+    # C6 and C8: two monomers far apart, no damping at that range, read back from them
+    c6, c8 = r["monomer_c6"], r["monomer_c8"]
+    assert np.allclose(c6, c6.T) and 30 < c6.sum() < 60 and np.allclose(c6[1, 1], c6[1, 2])
+    R = 40.0 / B.BOHR
+    P = MONO / B.BOHR
+    two = np.concatenate([P, P + [R, 0, 0]])
+    par = ZeroDampingParam(s6=1.0, s8=0.5, s9=0.0, rs6=1.0, rs8=1.0, alp=14.0)     # damped inside a molecule,
+    # undamped at 40 A (undamped inside, each monomer's own energy is large and the difference all rounding)
+    m2 = DispersionModel(np.array([8, 1, 1, 8, 1, 1]), two)
+    m2.set_realspace_cutoff(disp2=400.0, disp3=40.0, cn=40.0)                     # past the default 60 bohr
+    e = m2.get_dispersion(par, grad=False)["energy"] \
+        - 2 * DispersionModel(np.array([8, 1, 1]), P).get_dispersion(par, grad=False)["energy"]
+    rr = np.linalg.norm(two[:3, None] - two[None, 3:], axis=-1)
+    np.testing.assert_allclose(e, -(c6 / rr ** 6 + 0.5 * c8 / rr ** 8).sum(), rtol=1e-8)
+    assert os.path.exists(path) and "monomer_c_method" in np.load(path).files

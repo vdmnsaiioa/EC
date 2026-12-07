@@ -2,6 +2,37 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 13:15 CET: WP3's code and env ready; WP4's path
+
+Both jobs (11418277_0, 11418278) are still pending (Resources).
+
+- **WP3, ready.** The env `d3` is created as the runbook gives it (simple-dftd3 1.7.0). It knows `revpbe0` for both
+  zero and BJ damping, with and without ATM. `scripts/e4_a1.py d3 SET|all` and `run_e4_a1_d3.sh` (1 core, 4 GB, 1 h)
+  are ready. It runs after the match set, as the runbook orders.
+  - **A deviation to confirm.** simple-dftd3's Python API has **no `get_properties`** (I think the runbook took the
+    name from DFT-D4's API). So the monomer's C₆ and C₈ between atoms are read from the same implementation another
+    way. Two copies of the monomer are placed 200 bohr apart, beyond the coordination numbers' cutoff, so each atom
+    keeps its own monomer's coordination number. Zero damping is switched off, and C_n = −E_ab r_ab^n is read from the
+    pairwise two-body energies (C₆ with s6 = 1, s8 = 0; C₈ with s6 = 0, s8 = 1). D3's coefficients do not depend on
+    the damping parameters.
+    - The readout is the same to 1e-15 whether the copies are 100, 200 or 400 bohr apart.
+    - The two monomers' D3 energy 40 Å apart agrees with ΣC₆/r⁶ + s8 ΣC₈/r⁸ to 1e-8.
+    - The molecule's C₆ comes out at 44.5 au (O–O 10.41, O–H 5.44, H–H 3.09 au).
+    - No parameter is substituted for the labels' D3. Tell me if you want this done differently.
+  - **D3's cutoff.** simple-dftd3's default real-space cutoff takes the two-body term to zero between 60 and 66 bohr
+    (31.7–35 Å). No A1 cluster is wider than 20 Å, so the clusters are complete. The cells use the library's standard
+    periodic cutoff; at this density the missing tail is about −0.001 kcal/mol per molecule, the same for every cell.
+    Recorded in each `d3/<set>.npz`.
+- **WP4's path.** `e4_job19.py assemble` needs the training labels, but WP4 comes after the match set alone. So
+  `assemble --tag a1 --pins_only` fits the pins from the match set's monomer and writes only
+  `results/e4_a1/pins.json`. D3's C₆ is then added to that file. WP7's full `assemble --tag a1` completes the same
+  record, keeping the D3 C₆, and only if the fit is identical. It refuses in every other case. `--pins_only` without
+  `--tag` is refused, so job 19's record is never touched.
+- **Tests.** In `ec`: 26 passed. A test that needs dftd3 is skipped there; it passes in `d3`, run by a small runner
+  (no pytest in that env). Job 19's own `test_job19_assemble::test_assemble` sometimes aborts inside JAX on the login
+  node (once in three runs). The node caps a user at 600 processes and JAX starts many threads, so I take it to be the
+  node, not the code; it passes alone and in two of three full runs.
+
 ## 7 Dec 2026, 12:30 CET: code committed, first jobs submitted
 
 | WP | state | jobs |

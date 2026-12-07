@@ -785,11 +785,19 @@ def run_assemble(a):
         (f"{tag}_clusters.npz", f"{tag}_probes.npz", f"{tag}_train.extxyz", f"{tag}_valid.extxyz") if tag else
         ("job19_clusters.npz", "probes_wb97mv.npz", "job19_train.extxyz", "job19_valid.extxyz")))
     record = os.path.join(os.path.dirname(os.path.dirname(a.record)), f"e4_{tag}", "pins.json") if tag else a.record
+    pins_only = bool(getattr(a, "pins_only", False))
+    if pins_only and not tag:
+        raise SystemExit("--pins_only needs --tag (job 19's record is never rewritten)")
+    old = None
     if tag:
-        there = [f for f in (out_c, out_p, xyz_t, xyz_v, record) if os.path.exists(f)]
+        there = [f for f in ((record,) if pins_only else (out_c, out_p, xyz_t, xyz_v)) if os.path.exists(f)]
+        if not pins_only and os.path.exists(record):
+            old = json.load(open(record))
+            if not old.get("pins_only"):                    # only a pins-only record of this tag is completed
+                there.append(record)
         if there:
             raise SystemExit(f"--tag {tag}: {', '.join(there)} already exist(s); nothing is overwritten")
-    Lt, Lm = load_labels("train", a.labels), load_labels("match", a.labels)
+    Lm = load_labels("match", a.labels)
     E1 = Lm["monomer"]["energy"]
     mono = np.load(os.path.join(a.labels, "match", "monomer.npz"), allow_pickle=False)
     pins, rec = fit_pins(mono)
@@ -797,6 +805,20 @@ def run_assemble(a):
     if tag:
         al = np.asarray(mono["alpha"], float) * AU_TO_A3
         rec["polarisability"] = {"alpha_A3": al.tolist(), "alpha_iso_A3": float(np.trace(al) / 3)}
+    if pins_only:                                           # Phase A's WP4: the pins from the match set alone
+        rec.update(pins_only=True, xc=a.xc, basis=a.basis, seconds=time.time() - t0)
+        os.makedirs(os.path.dirname(record), exist_ok=True)
+        with open(record, "w") as fh:
+            json.dump(rec, fh, indent=1)
+        print(f"pins ({tag}, the match set's monomer): q_H {rec['fit']['q_H']:.4f} e, gamma {rec['fit']['gamma']:.4f}, "
+              f"potential rms error {100 * rec['fit']['esp_rel_rms']:.1f} %; written {record}", flush=True)
+        return rec
+    if old is not None:
+        if any(abs(old["fit"][k] - rec["fit"][k]) > 1e-12 for k in ("q_H", "gamma")) or \
+                old.get("monomer_energy_hartree") != E1:
+            raise SystemExit(f"{record}: its pins are not this fit's; nothing is overwritten")
+        rec = {**old, **rec, "pins_only": False}            # the pins-only record completed, its additions kept
+    Lt = load_labels("train", a.labels)
     d = np.load(a.clusters, allow_pickle=False)
     meta18 = json.loads(str(d["meta"]))
     P = unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
@@ -1558,6 +1580,8 @@ def main():
     asm.add_argument("--basis", default="def2-tzvppd")
     asm.add_argument("--tag", default="", help="Phase A (a1): <data>/<tag>_*.npz/extxyz and results/e4_<tag>/pins.json, "
                                               "never over an existing file; without it job 19's names")
+    asm.add_argument("--pins_only", action="store_true", help="with --tag: the pins from the match set alone, written "
+                                                              "to results/e4_<tag>/pins.json (Phase A's WP4)")
     at = sub.add_parser("assemble-test", help="the test labels into the readings' files (NumPy), counts only")
     at.add_argument("--labels", default=LABEL_DIR)
     at.add_argument("--clusters", default=CLUSTERS)

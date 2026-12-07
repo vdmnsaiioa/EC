@@ -8,6 +8,7 @@ batch scripts (run_e4_a1_cells.sh), PySCF in scripts/e4_job19.py label (run_e4_a
     python scripts/e4_a1.py wp6                   # cell 0's Berry phase decides the dipoles (results/e4_a1/wp6.json)
     python scripts/e4_a1.py check-cells           # WP2's checks, every 30 cells
     python scripts/e4_a1.py check-labels SET      # WP1's checks on a PySCF set (match, calibration, train)
+    python scripts/e4_a1.py d3 SET|all            # WP3 (env d3): D3 in four variants, results/e4_a1/d3/<set>.npz
     python scripts/e4_a1.py status                # login node: every WP, the hours against the caps
 
 The cells (WP2) are E4's 64-molecule frames from rigid MB-pol MD, the training and validation splits (180 + 30), in
@@ -401,6 +402,103 @@ def check_labels(which, labels=os.path.join(OUT, "labels"), a0=A0_PYSCF, structu
     return rec
 
 
+# ------------------------------------------------------------------------------------------------------- D3 (WP3)
+D3_VARIANTS = (("zero", False), ("zero", True), ("bj", False), ("bj", True))     # (damping, the ATM three-body term)
+D3_SETS = SETS + ("cells",)
+
+
+def d3_structures(which, F=None):
+    """[(key, positions A, cell A or None)]: a cluster set's structures as job 19's labeller lists them (keyed as
+    its labels), or the 210 cells (cell/<K>, periodic)."""
+    if which == "cells":
+        F = F if F is not None else frames()
+        perm = cell_order()
+        out = []
+        for k in range(N_CELLS):
+            s = cell_source(k, F, perm)
+            out.append((f"cell/{k}", s["positions"], s["cell"]))
+        return out
+    if which not in SETS:
+        raise SystemExit(f"D3: no set {which!r} (A1 labels {', '.join(D3_SETS)})")
+    import e4_job19 as J
+    return [(k, p, None) for k, p, _ in J.label_items(which, J.CLUSTERS, J.PROBES)]
+
+
+def d3_param(damping, atm):
+    """revPBE0's D3 parameters as simple-dftd3 holds them; never substituted (runbook WP3)."""
+    from dftd3.interface import RationalDampingParam, ZeroDampingParam
+    cls = {"zero": ZeroDampingParam, "bj": RationalDampingParam}[damping]
+    return cls(method="revpbe0", atm=atm)
+
+
+D3_CUTOFFS = ("simple-dftd3's default real-space cutoffs (the two-body term goes to zero between 60 and 66 bohr): "
+              "no A1 cluster is wider than 20 A (38 bohr); the cells' tail beyond is about -0.001 kcal/mol per "
+              "molecule, the same for every cell at one density")
+D3_C_METHOD = ("simple-dftd3 1.7's Python API has no get_properties: the C6 and C8 between the monomer's atoms are "
+               "read from the additive pairwise energies of two copies 200 bohr apart (beyond the coordination "
+               "numbers' cutoff, so each atom keeps its own monomer's), zero damping switched off (rs6 = rs8 = 1e-3), "
+               "s6 = 1, s8 = 0 for C6 and s6 = 0, s8 = 1 for C8: C_n = -E_ab r_ab^n.  D3's coefficients do not "
+               "depend on the damping parameters.")
+
+
+def d3_monomer_coefficients(pos, R=200.0):
+    """D3's C6 and C8 between the monomer's atoms (au, (3, 3)) at its own geometry, from simple-dftd3 (D3_C_METHOD)."""
+    from dftd3.interface import DispersionModel, ZeroDampingParam
+    P = np.asarray(pos, float) / BOHR
+    two = np.concatenate([P, P + np.array([R, 0.0, 0.0])])
+    model = DispersionModel(np.array([8, 1, 1, 8, 1, 1]), two)
+    model.set_realspace_cutoff(disp2=4 * R, disp3=40.0, cn=40.0)
+    r = np.linalg.norm(two[:3, None] - two[None, 3:], axis=-1)
+    out = []
+    for n, (s6, s8) in ((6, (1.0, 0.0)), (8, (0.0, 1.0))):
+        par = ZeroDampingParam(s6=s6, s8=s8, s9=0.0, rs6=1e-3, rs8=1e-3, alp=14.0)
+        pw = np.asarray(model.get_pairwise_dispersion(par)["additive pairwise energy"], float)
+        out.append(-(pw[:3, 3:] + pw[3:, :3].T) * r ** n)
+    return out[0], out[1]
+
+
+def run_d3(which, out=OUT, items=None):
+    """D3 energy (hartree) and gradient (hartree/bohr) of every structure of a set in the four variants; for the match
+    set also the monomer's C6 between atoms (and C8 if the API gives it) at its own geometry: the pins' dispersion.
+    Writes results/e4_a1/d3/<set>.npz."""
+    import dftd3
+    from dftd3.interface import DispersionModel
+    items = items if items is not None else d3_structures(which)
+    try:
+        params = {v: d3_param(*v) for v in D3_VARIANTS}
+    except Exception as e:                              # noqa: BLE001 -- unknown method: stop, never substitute
+        raise SystemExit(f"simple-dftd3 does not give revpbe0's parameters: {type(e).__name__}: {e}")
+    E = np.zeros((len(items), len(D3_VARIANTS)))
+    G, off, keys, pos_all = [], [0], [], []
+    for i, (key, pos, cell) in enumerate(items):
+        nums = np.tile([8, 1, 1], len(pos) // 3)
+        kw = {"lattice": np.asarray(cell, float) / BOHR, "periodic": np.array([True, True, True])} if cell is not None \
+            else {}
+        model = DispersionModel(nums, np.asarray(pos, float) / BOHR, **kw)
+        g = np.zeros((len(pos), len(D3_VARIANTS), 3))
+        for j, v in enumerate(D3_VARIANTS):
+            r = model.get_dispersion(params[v], grad=True)
+            E[i, j] = float(r["energy"])
+            g[:, j] = np.asarray(r["gradient"], float)
+        G.append(g)
+        off.append(off[-1] + len(pos))
+        keys.append(key)
+        pos_all.append(np.asarray(pos, float))
+    arrays = {"keys": np.array(keys), "energy": E, "gradient": np.concatenate(G), "offsets": np.array(off),
+              "variants": np.array([f"{d}{'_atm' if a else ''}" for d, a in D3_VARIANTS]),
+              "positions": np.concatenate(pos_all), "dftd3_version": np.array(getattr(dftd3, "__version__", "?")),
+              "units": np.array("energy hartree, gradient hartree/bohr, positions A"),
+              "cutoffs": np.array(D3_CUTOFFS)}
+    if which == "match":
+        c6, c8 = d3_monomer_coefficients(pos_all[keys.index("monomer")])
+        arrays.update(monomer_c6=c6, monomer_c8=c8, monomer_c_method=np.array(D3_C_METHOD))
+    os.makedirs(os.path.join(out, "d3"), exist_ok=True)
+    path = os.path.join(out, "d3", f"{which}.npz")
+    np.savez(path + ".tmp.npz", **arrays)
+    os.replace(path + ".tmp.npz", path)
+    return path, arrays
+
+
 # -------------------------------------------------------------------------------------------------------- status
 def sacct_hours(since="2026-12-07"):
     """{"vasp": h, "pyscf": h, "jobs": [...]}: A1's jobs' wall time, in units of 12-rank (12-thread) jobs."""
@@ -500,6 +598,8 @@ def main():
     sub.add_parser("check-cells")
     cl = sub.add_parser("check-labels")
     cl.add_argument("set", choices=SETS)
+    dd = sub.add_parser("d3")
+    dd.add_argument("set", choices=D3_SETS + ("all",))
     sub.add_parser("status")
     a = ap.parse_args()
     os.chdir(REPO)
@@ -529,6 +629,13 @@ def main():
         r = check_labels(a.set)
         print(json.dumps(r, indent=1))
         sys.exit(0 if r["pass"] else 3)
+    elif a.cmd == "d3":
+        for which in (D3_SETS if a.set == "all" else (a.set,)):
+            path, r = run_d3(which)
+            print(f"D3 {which}: {len(r['keys'])} structures, {', '.join(r['variants'])}; energy per structure "
+                  f"(hartree) {np.round(r['energy'].mean(0), 6).tolist()}; written {path}"
+                  + (f"; the monomer's C6 (au) O-O {r['monomer_c6'][0, 0]:.3f}, O-H {r['monomer_c6'][0, 1]:.3f}, "
+                     f"H-H {r['monomer_c6'][1, 2]:.3f}" if "monomer_c6" in r else ""), flush=True)
     else:
         print(status())
 
