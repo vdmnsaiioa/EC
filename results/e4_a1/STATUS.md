@@ -6,7 +6,10 @@ The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py 
 
 - **Cell 0:** revPBE converged in 23 SCF steps and 1741 s, against A0c's 1711 s on the same settings. The revPBE0 step
   (with LCALCPOL) started about 13:10. Expected done around 15:30–16:00; then WP6's decision and the array.
-- **The match set:** chunks 1 and 2 of 12 done in 3044 s (31.7 and 42.2 s a structure).
+- **The match set:** chunks 1 and 2 of 12 done in 3044 s (31.7 and 42.2 s a structure). At 13:35, 80 of 446
+  labelled and none failed.
+- **Hours:** VASP 0.9 of 1,000 h, PySCF 0.9 of 60 h. **Running:** 1 VASP of 4, 1 PySCF of 1.
+- **WP5:** no "Stage b read" yet in `results/e4_a0/SUMMARY.md`; it waits.
 - **A trap for WP5's ε_∞ jobs.** Slurm 26.05 on Niflheim caps memory per CPU: 21.5 GB on xeon24el9_512 and
   10.75 GB on xeon24el9. A job asking for more per task gets CPUs/Task = 2, but TresPerTask stays cpu=1. Intel MPI's
   `mpiexec` then starts its proxies through `srun`, which stops with "cpus-per-task set by two different environment

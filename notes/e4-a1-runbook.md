@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 7 Dec 2026 13:35: cell 0's revPBE done (23 steps, 1741 s), revPBE0 running; match 80 of 446, none failed; VASP 0.9 h, PySCF 0.9 h; no stage b read yet (WP5 waits). Slurm's mem-per-CPU trap noted for WP5 (STATUS).
 - 7 Dec 2026 13:00: both jobs running on x174 since 12:40 (match's monomer: dipole 0.38426 e A, alpha 1.4301 A^3); Vadic's decisions of 7 Dec in (D3 C6/C8 per pair from the far pair, with s6/s8 per damping; --pins_only, identical fit or stop; WP2's check against MB-pol, 5 robust SD over all cells).
 - 7 Dec 2026 12:45: WP3's code and env d3 ready (no get_properties in simple-dftd3 1.7: the monomer's C6/C8 read from pairwise energies, to confirm); WP4 via assemble --pins_only; both jobs pending.
 - 7 Dec 2026 12:30: code 96c4ae7 (tests pass); WP2 cell 0 with LCALCPOL (11418277_0) and WP1 match (11418278) submitted, both pending; d3 env being created.
