@@ -2,6 +2,22 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 7 Dec 2026, 13:30 CET: cell 0's revPBE done; a Slurm trap for WP5
+
+- **Cell 0:** revPBE converged in 23 SCF steps and 1741 s, against A0c's 1711 s on the same settings. The revPBE0 step
+  (with LCALCPOL) started about 13:10. Expected done around 15:30–16:00; then WP6's decision and the array.
+- **The match set:** chunks 1 and 2 of 12 done in 3044 s (31.7 and 42.2 s a structure).
+- **A trap for WP5's ε_∞ jobs.** Slurm 26.05 on Niflheim caps memory per CPU: 21.5 GB on xeon24el9_512 and
+  10.75 GB on xeon24el9. A job asking for more per task gets CPUs/Task = 2, but TresPerTask stays cpu=1. Intel MPI's
+  `mpiexec` then starts its proxies through `srun`, which stops with "cpus-per-task set by two different environment
+  variables SLURM_CPUS_PER_TASK=2 != SLURM_TRES_PER_TASK=cpu=1". A0's stage b jobs 11418179 and 11418180 (300 G and
+  180 G on 12 ranks) died this way in 2 s.
+  - On Vadic's word I resubmitted them from this session as 11419006 (b_eps) and 11419007 (b_slab). They were held,
+    then fixed in place with `scontrol update CPUsPerTask=2 TresPerTask=cpu=2`, then released. They are A0's jobs,
+    not A1's.
+  - A1's cells ask for 100 G over 12 ranks (8.3 GB a rank), under both caps.
+  - WP5's script, when written, will ask for `--cpus-per-task=2` whenever its memory over 12 ranks passes 21.5 GB.
+
 ## 7 Dec 2026, 13:00 CET: both jobs running; Vadic's decisions of 7 Dec implemented
 
 **Running since 12:40 on x174** (the jobs record commit b2dcdb1):
