@@ -2,6 +2,35 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 15:10 CET: scouting for CPU openings ("the cracks")
+
+- **Vadic, 8 Dec:** scout continuously for CPU openings where A1's jobs fit, and use them.
+- **The cluster now (15:00):** almost every CPU node is allocated. That covers xeon24el9_512 (16 of 16), xeon24el9
+  (155 allocated, 29 partly used), xeon40el9, xeon56el9 and epyc96el9. Only x063 (xeon24el9) had room for one cell
+  (12 cores, 132 GB free). `sbatch --test-only` put a cell there only on 10 Dec, so it was earmarked for jobs ahead of
+  us. It was gone by 15:07.
+- **The site does not allow changing a queued job's partition** (`scontrol update ... Partition=` is refused: "Change
+  of partition not permitted"). So the pending array (cells 26–209) stays on xeon24el9_512. The train continuation
+  (11423222) stays there too.
+- **Done:**
+  - `run_e4_a1_cells.sh` asks for `xeon24el9_512,xeon24el9` from now on (any resubmission). Both have the same
+    E5-2650 v4 nodes, and 80 GB over 12 cores is under both MaxMemPerCPU, so the Slurm trap does not apply.
+    `--test-only` passes.
+  - **The scout:** `logs/a1_scout.sh`, running in the background in this session. Every 5 min it writes a line to
+    `logs/a1_scout.log`: A1's running VASP jobs, the pending cells, and every CPU node with room for a cell. It wakes
+    the session when a slot of A1's 4 is free on two passes in a row while cells wait, and `--test-only` says a cell
+    starts now on xeon24el9.
+  - **Then:** lower the array's throttle by one (`scontrol update JobId=11419757 ArrayTaskThrottle=3`, checked to be
+    permitted). Hold the lowest pending task K. Submit it as `sbatch --array=K --partition=xeon24el9
+    run_e4_a1_cells.sh`. When it ends, raise the throttle back. Never more than 4 VASP jobs.
+- **For Vadic:**
+  1. **May the cracks go beyond the 4-VASP cap?** For example, extra cells only while xeon24el9 nodes would otherwise
+     sit idle.
+  2. **Other node types (xeon40el9, xeon56el9)?** VASP is one build that runs on all the Intel nodes. But a cell
+     there runs faster than 1.73 h, so it trips the time check (1.5× of 2.6 h both ways). The check would need a band
+     per node type. Not done; they are full now anyway.
+- Cells 22–25 running (x173, x182), 26–209 pending. Train 1680 of 2020.
+
 ## 8 Dec 2026, 15:00 CET: Vadic's decision: WP5 may use all four slots after the cells
 
 - **Vadic, 8 Dec:** WP5 (ε_∞ on 20 cells) may use all four VASP slots once the cells are done. While any WP2 cell

@@ -2,7 +2,7 @@
 #SBATCH --job-name=e4_a1_cells
 #SBATCH --mail-type=FAIL
 #SBATCH --mail-user=s234633@dtu.dk
-#SBATCH --partition=xeon24el9_512
+#SBATCH --partition=xeon24el9_512,xeon24el9
 #SBATCH --nodes=1
 #SBATCH --ntasks=12
 #SBATCH --cpus-per-task=1
@@ -12,6 +12,8 @@
 #SBATCH --output=logs/e4_a1_cells_%A_%a.out
 #SBATCH --error=logs_error/e4_a1_cells_%A_%a.err
 
+# Partitions (Vadic, 8 Dec, fit into the cracks): xeon24el9_512 first (priority factor 5000), xeon24el9 too, the same
+# E5-2650 v4 nodes (80 GB / 12 cores = 6.7 GB a core, under both partitions' MaxMemPerCPU, so no CPU bump).
 # Phase A, A1, WP2 (notes/e4-a1-runbook.md section 4): one 64-molecule training cell per array task, VASP 6.5.1, the
 # hard PAW sets at 1000 eV (section 2).  Task K is cell K of the fixed order (scripts/e4_a1.py order):
 #   1. inputs in results/e4_a1/vasp/cell_K/ (scripts/e4_a1.py cell-inputs K);
