@@ -213,3 +213,31 @@ def test_fit_script_end_to_end(tmp_path, monkeypatch):
     w_true, _ = M.harmonic_frequencies(t)
     np.testing.assert_allclose(rep["minimum"]["harmonic_cm1"], w_true, atol=2.0)
     assert m.in_range(pos).all()
+
+
+def test_mbpol_monomer_rehearsal_truth():
+    """MB-pol's monomer through MBX (skipped without a build): its M-site sits at a fixed gamma on the bisector at every
+    geometry, its induced dipoles vanish for an isolated molecule, and the charges recovered from its dipole are its own
+    exactly -- the construction the flexible model's charges use."""
+    import os
+    import sys
+    from pathlib import Path
+    repo = Path(__file__).resolve().parents[1]
+    root = os.environ.get("MBX_HOME", str(repo / "external" / "mbx" / "build" / "MBX"))
+    if not os.path.isfile(os.path.join(root, "lib", "libmbx.so")):
+        pytest.skip("no MBX build (sh external/mbx/build.sh, or set MBX_HOME)")
+    sys.path.insert(0, str(repo / "scripts"))
+    import flex_monomer as F
+    from sseft.mbpol import MBPol
+    mb = MBPol(root, one_body=True)
+    pos = M.sample_geometries(12, 12, F.R_RANGE, F.THETA_RANGE)
+    rows = [F.mbpol_monomer(mb, p) for p in pos]
+    g = np.array([r["gamma"] for r in rows])
+    assert np.ptp(g) < 1e-12 and abs(g[0] - M.GAMMA_TTM) < 1e-8
+    assert max(r["m_off_bisector"] for r in rows) < 1e-12
+    assert max(np.abs(r["induced"]).max() for r in rows) < 1e-12
+    mu = np.array([r["dipole"] for r in rows])
+    q, res = M.charges_from_dipole(pos, mu, g[0])
+    np.testing.assert_allclose(q, np.array([r["charges"][1:3] for r in rows]), atol=1e-12)
+    np.testing.assert_allclose([r["charges"].sum() for r in rows], 0.0, atol=1e-12)
+    assert res.max() < 1e-12

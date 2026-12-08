@@ -70,15 +70,39 @@ polynomial on), its four sites and charges, the M-site's gamma, the dipole (perm
 external-field response). The fit then has a known answer: the charges recovered from MB-pol's dipole must be MB-pol's
 own, and the fitted surfaces must reproduce MB-pol's monomer.
 
-Results: section 5 (to be filled from the run).
+Results: section 5.
 
 ## 5. Readings
 
-(pending)
+### 5.1 The MB-pol rehearsal (9 Dec, in the cloud session; MBX v1.4.0, its check passed)
+
+The 4000 geometries (`results/flex/geometries.npz`, committed so that every reference sees the same set) labelled by
+MB-pol in 31 s; fitted with degrees chosen on the last 800 (`results/flex/fit_mbpol.json` and `_report.json`):
+
+| surface | degrees tried | chosen | validation rms | validation max |
+| --- | --- | --- | --- | --- |
+| E1 | 6, 8, 10, 12 | 12 | 3.1e-4 kcal/mol | 1.4e-3 kcal/mol |
+| dipole | 4, 6, 8, 10 | 10 | 2.6e-6 D | 1.9e-5 D |
+| alpha | 3, 4, 5, 6, 8 | 8 | 1.6e-3 A^3 (0.1 %) | 1.3e-2 A^3 |
+
+- **The charges.** MB-pol's M-site sits at gamma = 0.426706882 at every geometry (spread 3e-16), on the bisector to
+  2e-16 A; an isolated molecule's induced dipoles are exactly zero. The charges recovered from MB-pol's dipole are
+  MB-pol's own to 1e-15 e: the construction the flexible model uses is the one MB-pol's charges satisfy. The fitted
+  charges match MB-pol's to 1.2e-6 e rms on the validation set.
+- **The vibrations.** The fit's minimum is r = 0.95784 A, 104.509 deg (MB-pol's, by BFGS on MBX: 0.95784 A,
+  104.508 deg). Harmonic frequencies 1648.86, 3832.56, 3944.20 cm^-1 against MB-pol's own by central differences of
+  MBX's gradient, 1649.07, 3832.76, 3944.32: within 0.2 cm^-1.
+- **Where the errors sit.** By energy above the minimum: 0-5 kcal/mol, E1 rms 1.7e-4 kcal/mol and alpha's largest
+  error 0.038 bohr^3 (0.4 %); above 50 kcal/mol (a third of the uniform set: both bonds near 1.4 A), E1 rms
+  1.5e-3 kcal/mol and alpha's largest 0.44 bohr^3 (5 %), at the range's corners. alpha (Thole-coupled atomic
+  polarisabilities in MB-pol) is the hardest surface; its frame form leaves out 1.7e-3 bohr^3, MBX's induced-dipole
+  tolerance.
+- **For the DFT run.** A third of the uniform set lies above 50 kcal/mol, where nothing at 300 K goes. If the timing
+  job makes 4000 PySCF geometries costly, the first 2000 (a random half) are enough for degree 12 (252 coefficients).
 
 ## 6. Next
 
-1. The MB-pol rehearsal's fit (here, MBX built in the cloud session) and the PySCF timing job (Niflheim).
+1. The PySCF timing job (Niflheim), then the full revPBE0 set; its D3 (`flex_monomer.py d3`, env d3) and fit.
 2. v0.0.52 (Phase A): the periodic near-response term, slabs with the dipole correction, the field.
 3. The flexible site model in the harness: charges and the M-site from `MonomerSurfaces` inside the energy (so the
    charge-flux forces come by autodiff), E0 made intermolecular, the read-out's order-zero alpha from the surface, and
