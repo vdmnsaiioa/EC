@@ -2,6 +2,20 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 20:35 CET: 41 cells pass; A0's slab: revPBE converged in 35 steps, revPBE0 started
+
+- **WP2:**
+  - Cells 28, 29, 135, 136 and 137 done; 41 cells pass with D3.
+  - z max: 2.2 for the energy, both dampings; 2.7 (zero) and 2.4 (bj) for the forces.
+  - Largest force: 45.4 kcal/mol/Å, under 50.
+  - The Gold 6348 class has 7 cells, median 1.71 h.
+  - Running: first array 30–33, crack array 174–177, node 134 and 138–141.
+- **WP1 train:** 1920 of 2020. **Hours:** VASP 113.2 h, PySCF 31.4 h. No stage b read.
+- **A0's slab (11427772):**
+  - slab_f0_gga converged in 35 steps (1.7 h). The dipole built up far sooner with revPBE than the 97+ revPBE0 steps
+    of 11419080.
+  - slab_f0 (revPBE0) started at 19:50 from those wavefunctions.
+
 ## 8 Dec 2026, 19:35 CET: 36 cells pass; both node jobs run (16 cells at once); 70–133 moved to the node lane
 
 - **WP2:** cells 26 (2.28 h), 27 (2.27 h), 172 (2.44 h) and 173 (2.32 h) done; 36 cells pass with D3.
