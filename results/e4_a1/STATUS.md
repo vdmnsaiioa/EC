@@ -2,6 +2,30 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 17:30 CET: the test node job runs as designed; two node jobs queued behind it; 26 cells pass
+
+- **Test node job 11427460** (cells 166–169) started 16:51 on d006 (xeon56el9, Gold 6348), 4 × 14 ranks.
+  - **Pinning holds:** the job split the cores 0–13, 14–27, 28–41, 42–55, two cells a socket. Intel MPI's map in
+    `vasp.revpbe.log` shows each rank of cell 169 on its own core, 42 to 55.
+  - **Speed per cell, sharing the node:**
+
+    | stage | test node (Gold 6348, 14 ranks, 4 cells) | E5-2650 v4, 12 ranks |
+    |---|---|---|
+    | revPBE | 1136–1201 s, 22–23 SCF steps | about 1660 s |
+    | revPBE0 | 267–268 s a step | 342 s a step |
+
+  - **Projection:** about 1.85 h for the four cells. That is 1.85 × 56/12 / 4 ≈ 2.2 twelve-rank-equivalent hours a
+    cell, against 2.28 h on the E5 nodes: about the same cost, and four cells a node.
+  - The memory is read when the job ends (expected about 1.9 h, about 18:45).
+- **The two node jobs Vadic allowed after the test:** `scontrol hold 11419757_[134-165]`, then **11427748** =
+  `sbatch --array=134-165:4%2 --dependency=afterok:11427460 --export=ALL,A1_MAIN_ARRAY=11419757
+  run_e4_a1_cells_node.sh`. That is 8 node jobs of 4 cells (134–165), at most 2 at once, on xeon56el9 (the tested
+  layout). They start only if the test ends with every cell done and parsed. Before they run, the test's cells go
+  through the check.
+- **WP2:** cells 22, 24, 25 done (2.47, 2.30, 2.29 h); 26 cells pass (with D3). Running: first array 26–29, crack
+  array 170–173, node 166–169 (12 cells at once).
+- **WP1 train:** 1800 of 2020. **Hours:** VASP 68.8 h, PySCF 28.4 h. No stage b read yet.
+
 ## 8 Dec 2026, 16:50 CET: Vadic: four cells a node on whole xeon56el9/xeon40el9 nodes; the test node job queued
 
 **Vadic, 8 Dec:** use whole xeon56el9/xeon40el9 nodes (they take only whole nodes) to run several cells side by
