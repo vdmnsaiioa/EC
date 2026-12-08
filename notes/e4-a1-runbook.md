@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 07:30: no change; hold stands; train 1240 of 2020, projected ~25 h (PySCF ~35 h of 60); VASP 50.6 h, PySCF 18.4 h.
 - 8 Dec 2026 06:30: cell 21 done, 22 cells pass; hold stands, VASP idle; train 1200 of 2020; VASP 50.6 h, PySCF 17.4 h.
 - 8 Dec 2026 05:30: cells 18-20 done; 21 cells pass as written (cell 2 back to z 4.15); hold kept for Vadic's answer; train 1080 of 2020; VASP 50.4 h, PySCF 16.4 h.
 - 8 Dec 2026 04:30: hold stands, no answer yet; no new cell; A0's b_slab 11419080 TIMEOUT at 14 h in slab_f0 (97 SCF steps, ~10 to go), not resubmitted, reported; train 1000 of 2020; VASP 49.0 h, PySCF 15.4 h.

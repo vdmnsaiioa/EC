@@ -2,6 +2,15 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 07:30 CET: no change; the hold stands; train's projection now about 25 h
+
+- **WP2:** 22 cells, pass; tasks 22–209 held for Vadic (under 03:30); no VASP job runs.
+- **WP1 train:** 1240 of 2020, none failed. Left: 380 pentamers and 400 hexamers. Tetramers took 38 s; the mixed
+  chunk (20 + 20) 48.4 s, so pentamers about 59 s (exponent about 2 from 4 to 5) and hexamers about 86 s. That is
+  about 6.2 + 9.6 = 15.8 h more, about 25 h in all: 11423005 reaches its 24 h about 22:35 and 11423222 finishes
+  the last hexamers. **PySCF projected about 35 h of 60** (was 38).
+- **WP3:** D3's cells running, 5 h of 12. **Hours:** VASP 50.6 h, PySCF 18.4 h. No stage b read yet.
+
 ## 8 Dec 2026, 06:30 CET: cell 21 passes; the hold stands, VASP idle
 
 - **WP2 (22 cells): pass.** Cell 21: +3.856 kcal/mol per molecule against MB-pol (z −1.3), rms ΔF 1.54 (z +0.7),
