@@ -2,6 +2,33 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 19:35 CET: 36 cells pass; both node jobs run (16 cells at once); 70–133 moved to the node lane
+
+- **WP2:** cells 26 (2.28 h), 27 (2.27 h), 172 (2.44 h) and 173 (2.32 h) done; 36 cells pass with D3.
+  - z max: 2.2 (zero damping) and 2.3 (bj).
+  - **Running, 16 cells:**
+    - first array: 28–31;
+    - crack array: 174–177;
+    - node jobs: 134–137 on d006 and 138–141 on d016 (started 19:07).
+- **Rebalance**, so the lanes finish together. At the lanes' rates the cells would end in about 20 h.
+  - **Before:** the node lane (4.3 cells an hour) would have run out of cells in about 7 h. The first array
+    (1.75 cells an hour) still had 102, about 58 h.
+  - **Done:** `scontrol hold 11419757_[70-133]`, then **11428101** = `sbatch --array=70-130:4%2
+    --dependency=afterany:11427748 --export=ALL,A1_MAIN_ARRAY=11419757 run_e4_a1_cells_node.sh`.
+  - That is 16 more node jobs of 4 cells. They start when the first node array is done, so at most 2 node jobs ever
+    run at once.
+  - **Lanes now:**
+
+    | lane | cells | at about |
+    |---|---|---|
+    | first array | 32–69 | 22 h |
+    | crack array | 178–209 | 19 h |
+    | node lane | 142–165, then 70–133 | 20 h |
+
+  - If the node lane stalls, its pending blocks go back to the first array.
+- **WP1 train:** 1880 of 2020. **Hours:** VASP 95.8 h, PySCF 30.4 h. No stage b read.
+- **A0's slab:** slab_f0_gga at step 27 (dE −4.6e-5), 181 s a step.
+
 ## 8 Dec 2026, 18:50 CET: the test node job done, its four cells pass; the node array has started; 32 cells pass
 
 - **Test node job 11427460** (cells 166–169, d006, Gold 6348, 4 × 14 ranks): completed in 1 h 51 min, exit 0, every
