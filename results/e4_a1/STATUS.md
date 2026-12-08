@@ -2,6 +2,34 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 16:50 CET: Vadic: four cells a node on whole xeon56el9/xeon40el9 nodes; the test node job queued
+
+**Vadic, 8 Dec:** use whole xeon56el9/xeon40el9 nodes (they take only whole nodes) to run several cells side by
+side. One test first, then at most 2 node jobs at once. (Also at the end of the runbook's §1.)
+
+**Done:**
+
+- **`run_e4_a1_cells_node.sh`** (job name `e4_a1_cnode`; 56 tasks and 300 GB on xeon56el9, or `--partition=xeon40el9
+  --ntasks=40`):
+  - Array task K runs cells K, K+1, K+2, K+3 at once, each with `CPUS/4` ranks: 14 on xeon56el9, 10 on xeon40el9.
+  - Each cell is pinned to its own cores, one CPU per physical core, two cells a socket (from `lscpu`; on the login
+    node's layout the split gives 2 + 2 a socket).
+  - It uses Intel MPI's local launcher (`I_MPI_HYDRA_BOOTSTRAP=fork`, `I_MPI_PIN_PROCESSOR_LIST`), so four
+    concurrent runs need no Slurm job steps.
+  - Each cell is `run_e4_a1_cells.sh` with `A1_CELL`, `A1_RANKS` and `A1_PIN`; the defaults are unchanged for the
+    arrays. Each cell's log is `logs/e4_a1_cnode_<job>_cell_<K>.out`.
+- **Budget:** `e4_a1_cnode` is counted with A1's VASP jobs. `sacct_hours` already weights a job by allocated CPUs /
+  12, so a node job counts 56/12 (or 40/12) of its hours.
+- **Time class:** CPU model plus rank count when not 12 (for example "Gold 6348, 14 ranks"), each with its own band
+  as decided at 16:15. Tests updated; test_a1: 10 passed, 2 skipped.
+- **The test:** `scontrol hold 11419757_[166-169]`, then **11427460** = `sbatch --array=166
+  --export=ALL,A1_MAIN_ARRAY=11419757 run_e4_a1_cells_node.sh` (cells 166–169, xeon56el9), pending (Resources);
+  `--test-only` put it about 9 Dec 12:40. It will be read for each cell's time against the E5's 2.3 h at 12 ranks,
+  the memory, and the cost per cell (node hours × 56/12 / 4).
+- **Cell 23:** done in 1.98 h, the first cell parsed with the new code. It recorded x173, E5-2650 v4, 12 ranks
+  from inside the job. 23 cells pass (with D3).
+- Running: first array 22, 24–26; crack array 170–173. Train 1760 of 2020. Hours: VASP about 59 h, PySCF 27.6 h.
+
 ## 8 Dec 2026, 16:30 CET: the crack array runs four cells; eight A1 cells at once
 
 - **Crack array 11427119:** cells 170–173 started 16:17–16:24 on x106, x106, x157 and x105 (xeon24el9, E5-2650 v4),

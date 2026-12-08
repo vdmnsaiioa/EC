@@ -62,7 +62,7 @@ WP2 = {"robust_k": 5.0, "mad_scale": 1.4826, "min_cells": 3,       # Vadic, 7 De
 D3_CELLS = os.path.join(OUT, "d3", "cells.npz")
 WP6 = {"added_max": 0.15}
 CAPS = {"vasp_h": 1000.0, "pyscf_h": 60.0, "stop_at": 0.8, "vasp_jobs": 4, "pyscf_jobs": 1}
-JOB_NAMES = {"vasp": ("e4_a1_cells", "e4_a1_eps"), "pyscf": ("e4_a1_label",)}
+JOB_NAMES = {"vasp": ("e4_a1_cells", "e4_a1_cnode", "e4_a1_eps"), "pyscf": ("e4_a1_label",)}   # cnode: 4 cells a node
 SETS = ("match", "calibration", "train")
 
 
@@ -213,13 +213,15 @@ def node_record(d):
 
 
 def cpu_class(c):
-    """A cell's CPU model, short ("E5-2650 v4", "Gold 6348", ...). Cells parsed before 8 Dec have none: all 22 ran on
+    """A cell's timing class: its CPU model, short ("E5-2650 v4", "Gold 6348", ...), and its MPI ranks when not 12
+    ("Gold 6348, 14 ranks": four cells a node, Vadic 8 Dec). Cells parsed before 8 Dec have no model: all 22 ran on
     xeon24el9_512's E5-2650 v4 nodes (sacct), as does every task of the first array (pinned to that partition)."""
-    m = str(c.get("cpu_model", "")) if hasattr(c, "get") else ""
-    if not m or m == "unknown":
-        return WP2["cpu_ref"]
-    m = re.sub(r"\(R\)|\(TM\)|CPU|Intel|Xeon|@.*$", " ", m)
-    return " ".join(m.split()) or WP2["cpu_ref"]
+    get = c.get if hasattr(c, "get") else (lambda *_: None)
+    m = str(get("cpu_model") or "")
+    m = WP2["cpu_ref"] if not m or m == "unknown" else \
+        " ".join(re.sub(r"\(R\)|\(TM\)|CPU|Intel|Xeon|@.*$", " ", m).split()) or WP2["cpu_ref"]
+    r = int(get("cores") or 0)
+    return m if r in (0, 12) else f"{m}, {r} ranks"
 
 
 def parse_cell(k, out=OUT):

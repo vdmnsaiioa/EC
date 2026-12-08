@@ -89,6 +89,10 @@ rules stands.
   before that, only the upper bound of 3.9 h applies. The caps of 1,000 h VASP and the 80 % stop are unchanged.
   `xeon40el9` and `xeon56el9` accept only whole nodes (40 or 56 tasks), not a 12-rank cell, so for now the crack array
   runs on `xeon24el9` only (STATUS, 8 Dec 16:15).
+- **8 Dec: four cells side by side on whole `xeon56el9`/`xeon40el9` nodes** (`run_e4_a1_cells_node.sh`, job name
+  `e4_a1_cnode`): 4 × 14 ranks (or 4 × 10), each cell on its own cores, two a socket, 300 GB. The budget counts the
+  job's hours × cores / 12. Each node job takes 4 cells from a block held in the first array. One test job first,
+  then at most 2 node jobs at once (beyond the 8 cell jobs). The time class is CPU model plus rank count.
 
 ## 2. The reference, fixed by A0 (never change)
 
@@ -283,6 +287,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 16:50: Vadic: node jobs (4 cells a whole node), test first, then at most 2; run_e4_a1_cells_node.sh, time class with ranks, tests 10 passed; first array's 166-169 held, test node job 11427460 (cells 166-169, xeon56el9) pending; cell 23 done (1.98 h), 23 cells pass.
 - 8 Dec 2026 16:30: crack array 11427119 runs cells 170-173 (xeon24el9) within 13 min; 8 A1 cells running; guard held 11419757_170; train 1760 of 2020; VASP 57.8 h, PySCF 27.4 h.
 - 8 Dec 2026 16:15: Vadic: cracks beyond the cap and on other node types; time band per CPU model (code, tests 10 passed); first array's 170-209 held, crack array 11427119 (170-209%4, xeon24el9, 3:15 h) pending; xeon40el9/xeon56el9 take whole nodes only (asked); scout log-only.
 - 8 Dec 2026 15:30: no change; cells 22-25 running, scout finds no openings; train 1720 of 2020; VASP 53.1 h, PySCF 26.4 h.

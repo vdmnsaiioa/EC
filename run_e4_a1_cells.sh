@@ -35,9 +35,11 @@ source ~/anaconda3/etc/profile.d/conda.sh
 conda activate ec
 export PYTHONNOUSERSITE=1
 PY=$(which python)
-K=${SLURM_ARRAY_TASK_ID:?an array task}
+# A1_CELL, A1_RANKS, A1_PIN: set by run_e4_a1_cells_node.sh (four cells on one node, each on its own cores)
+K=${A1_CELL:-${SLURM_ARRAY_TASK_ID:?an array task}}
+NR=${A1_RANKS:-$SLURM_NTASKS}
 D=results/e4_a1/vasp/cell_$K
-echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Cell: $K  Ranks: $SLURM_NTASKS"
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Cell: $K  Ranks: $NR${A1_PIN:+  Cores: $A1_PIN}"
 if [ -f "results/e4_a1/cells/cell_$K.npz" ]; then
     echo "== cell $K: labelled before, skipped"; exit 0
 fi
@@ -59,6 +61,7 @@ fi
 "$PY" scripts/e4_a1.py cell-inputs "$K" || { echo "== cell $K: FAILED to write its inputs"; exit 1; }
 { hostname; grep -m1 "model name" /proc/cpuinfo | sed 's/^[^:]*: *//'; } > "$D/node.txt"   # the time band's CPU
 
+type module > /dev/null 2>&1 || source /usr/share/lmod/lmod/init/bash
 module purge
 module use /home/modules/energy/modules/all
 module load VASP/6.5.1-intel-2025b
@@ -67,7 +70,12 @@ export OMP_NUM_THREADS=1
 run_vasp () {   # $1: revpbe or revpbe0
     local t0=$(date +%s)
     echo "== cell $K: $1, vasp_gam, $(date)"
-    ( cd "$D" && mpiexec -n "$SLURM_NTASKS" vasp_gam > "vasp.$1.log" 2>&1 < /dev/null )
+    if [ -n "${A1_PIN:-}" ]; then                         # a share of the node: Intel MPI's local launcher, own cores
+        ( cd "$D" && I_MPI_HYDRA_BOOTSTRAP=fork I_MPI_PIN_PROCESSOR_LIST="$A1_PIN" \
+              mpiexec -n "$NR" vasp_gam > "vasp.$1.log" 2>&1 < /dev/null )
+    else
+        ( cd "$D" && mpiexec -n "$NR" vasp_gam > "vasp.$1.log" 2>&1 < /dev/null )
+    fi
     local rc=$?
     echo "== cell $K: $1 exit $rc, $(( $(date +%s) - t0 )) s, $(grep -c 'LOOP:' "$D/OUTCAR" 2>/dev/null) SCF steps"
     grep -q "General timing and accounting" "$D/OUTCAR" 2>/dev/null

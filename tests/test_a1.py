@@ -338,16 +338,17 @@ def test_parse_cell_and_checks(tmp_path, monkeypatch):
     # the time band per CPU model (Vadic, 8 Dec): E5-2650 v4 (and cells without a model) within 1.5x of 2.6 h; another
     # model within 1.5x of its own median once it has 3 cells, before that only below 1.5 x 2.6 h
     D = {v: {k: {"energy": 64 * e3[k] / B.HARTREE_KCAL, "gradient": np.zeros((192, 3))} for k in C2} for v in D}
-    fast = lambda c, h: {**c, "cpu_model": np.array("Intel(R) Xeon(R) Gold 6348 CPU @ 2.60GHz"),
+    fast = lambda c, h: {**c, "cpu_model": np.array("Intel(R) Xeon(R) Gold 6348 CPU @ 2.60GHz"), "cores": np.array(14),
                          "elapsed_revpbe_s": np.array(0.2 * h * 3600), "elapsed_revpbe0_s": np.array(0.8 * h * 3600)}
     C3 = {k: dict(C2[k]) for k in C2}
     C3[14], C3[15] = fast(C2[14], 1.2), fast(C2[15], 1.3)                         # two fast cells: no lower bound yet
     rep = B.check_cells(C3, Em, M, d3=D)
-    assert rep["pass"] and rep["time_bands"]["Gold 6348"]["reference_h"] is None and rep["cpu"][14] == "Gold 6348"
+    G = "Gold 6348, 14 ranks"                                                     # four cells a node: 14 ranks each
+    assert rep["pass"] and rep["time_bands"][G]["reference_h"] is None and rep["cpu"][14] == G
     C3[16], C3[17] = fast(C2[16], 1.25), fast(C2[17], 0.5)                        # four: band about their median
     C3[18] = {**C2[18], "elapsed_revpbe0_s": np.array(1.2 * 3600 - 1700.0)}         # an E5 cell at 1.2 h
     rep = B.check_cells(C3, Em, M, d3=D)
-    g = rep["time_bands"]["Gold 6348"]
+    g = rep["time_bands"][G]
     assert g["cells"] == 4 and abs(g["reference_h"] - 1.225) < 1e-6
     assert rep["bad"]["time"] == [17, 18] and rep["time_bands"]["E5-2650 v4"]["band_h"][0] == pytest.approx(2.6 / 1.5)
 
