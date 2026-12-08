@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 05:30: cells 18-20 done; 21 cells pass as written (cell 2 back to z 4.15); hold kept for Vadic's answer; train 1080 of 2020; VASP 50.4 h, PySCF 16.4 h.
 - 8 Dec 2026 04:30: hold stands, no answer yet; no new cell; A0's b_slab 11419080 TIMEOUT at 14 h in slab_f0 (97 SCF steps, ~10 to go), not resubmitted, reported; train 1000 of 2020; VASP 49.0 h, PySCF 15.4 h.
 - 8 Dec 2026 03:30: FLAG: cell 2's revPBE0 - MB-pol at 5.2 robust SD (18 cells); pending tasks 22-209 held, 18-21 run on; diagnosis: dispersion (with two-body D3, z 0.9 zero / 2.4 BJ); asked Vadic; train 880 of 2020; VASP 45.0 h, PySCF 14.4 h.
 - 8 Dec 2026 02:30: cells 14-15 done, 0-15 pass (cell 2's energy z 4.04, rising as the SD narrows); D3 cells 11422307 TIMEOUT at 6 h, rerun 11423276 (12 h) running; train 800 of 2020; VASP 41.0 h, PySCF 13.4 h.

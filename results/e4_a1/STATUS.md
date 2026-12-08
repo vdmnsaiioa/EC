@@ -2,6 +2,19 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 05:30 CET: cells 18–20 pass; at 21 cells cell 2 is back under 5 (z 4.15); the hold kept
+
+- **WP2 (21 cells): the check passes as written.** Cells 18–20 against MB-pol: +4.001, +3.977, +3.928 kcal/mol per
+  molecule (z +2.0, +1.5, +0.3); rms ΔF 1.19, 1.45, 1.53 kcal/mol/Å (z −2.2, 0.0, +0.7); interaction −5.93, −6.14,
+  −6.06 kcal/mol per molecule; 2.27–2.57 h. The robust SD widened from 0.035 to 0.043, so **cell 2 is now at z 4.15**,
+  under 5 again.
+- **The hold is kept** (tasks 22–209). It was set on a flag, and Vadic has not answered. The flag clearing with three
+  more cells is the small-n fragility asked about at 19:30 and 03:30, so I leave the release to him. Every option
+  under 03:30 ends in releasing it: `scontrol release 11419757_[22-209]`. Cell 21 is the last running (ends about
+  05:50); from then the four VASP slots are idle.
+- **WP1 train:** 1080 of 2020, none failed. **WP3:** D3's cells running, 3 h of 12.
+- **Hours:** VASP 50.4 of 1,000 h, PySCF 16.4 of 60 h. No stage b read yet.
+
 ## 8 Dec 2026, 04:30 CET: the hold stands (no answer yet); A0's slab timed out at 14 h
 
 - **WP2:** no new cell (18 of 210). Tasks 22–209 held since 03:30, waiting on Vadic (the questions under 03:30).
