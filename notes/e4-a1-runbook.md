@@ -93,6 +93,12 @@ rules stands.
   `e4_a1_cnode`): 4 × 14 ranks (or 4 × 10), each cell on its own cores, two a socket, 300 GB. The budget counts the
   job's hours × cores / 12. Each node job takes 4 cells from a block held in the first array. One test job first,
   then at most 2 node jobs at once (beyond the 8 cell jobs). The time class is CPU model plus rank count.
+- **8 Dec, after cell 174's flag: a cell above the 50 kcal/mol/Å force limit is kept when MB-pol agrees.**
+  - **The case:** cell 174 (train frame 64) had 50.3 on atom 135, one of the most compressed frames. MB-pol gives the
+    same atom 44.0, its largest force in any frame so far. Its checks against MB-pol: z ≤ 0.57.
+  - **Vadic's decision:** keep cell 174 and release the holds. From now on, a cell above 50 passes if MB-pol's largest
+    |F| on the same frame is on the same atom and the cell passes the checks against MB-pol (option (b)).
+  - **Otherwise it still flags.** `check-cells` lists the cells it passed this way under `force_max_passed`.
 
 ## 2. The reference, fixed by A0 (never change)
 
@@ -287,6 +293,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 23:55: Vadic: keep cell 174, release the holds, option (b) for cells above 50 kcal/mol/A (MB-pol's largest force on the same atom and the checks against MB-pol pass); 83 tasks released; check-cells updated, tests 10 passed; cell 180 done, 67 cells pass (174 by the new rule).
 - 8 Dec 2026 23:45: cells 34, 146-148, 178, 179, 181 pass, 66 parsed; 174's flag still waits (83 held), only 180 runs; xeon24el9_512 filling with higher-priority jobs; A0's slab_f0 at step 16, 800 s a step (shared node), slab_f1 may time out; VASP 151.3 h.
 - 8 Dec 2026 22:35: WP1 done: train 2020 of 2020 (11423005, 23.6 h), check-labels train passes (cluster6 off by 0.0031), committed; cells 31-33, 142-145, 149 pass, 59 parsed; cell 174's flag still waits (83 held); VASP 145.7 h, PySCF 33.1 h.
 - 8 Dec 2026 21:40: FLAG: cell 174's largest |F| 50.3 kcal/mol/A (limit 50; MB-pol 44.0 on the same atom, the largest of 51 frames; relative z <= 0.57); 83 pending cell tasks held (logs/held_for_cell174_flag.txt), Vadic asked; 51 cells parsed; train 1960 of 2020; VASP 130.5 h, PySCF 32.4 h.

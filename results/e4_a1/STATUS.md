@@ -2,6 +2,27 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 23:55 CET: Vadic: keep cell 174, release the holds, option (b); 67 cells pass; lanes refilling
+
+- **Vadic's decision**, recorded at the end of the runbook's §1:
+  - keep cell 174 and release the holds;
+  - from now on, a cell above 50 kcal/mol/Å passes if MB-pol's largest |F| on the same frame is on the same atom and
+    the cell passes the checks against MB-pol;
+  - otherwise it still flags.
+- **Done:**
+  - All 83 tasks in `logs/held_for_cell174_flag.txt` released. The 140 held for the other lanes stay held.
+  - `check_cells` applies the rule and lists the cells it passes this way (`force_max_passed`, and a line in `status`).
+  - New test cases: MB-pol's largest force on the same atom passes; on another atom it flags; far from MB-pol it flags.
+    `taskset -c 0-3 pytest tests/test_a1.py`: 10 passed, 2 skipped.
+- **WP2:**
+  - Cell 180 done (crack array); 67 cells parsed, all pass. Cell 174 passes by the new rule (atom 135 in both
+    revPBE0 and MB-pol).
+  - Node job 11427748_150 (cells 150–153) started on d004 at once.
+  - The first array and the crack array wait for nodes. Their estimated starts (`--test-only`) are far off:
+    xeon24el9_512 15 Dec, xeon24el9 11 Dec. Another user's higher-priority jobs fill xeon24el9_512.
+  - If they stay stuck, the first array's cells (35–69) go to the node lane at the next check.
+- **A0's slab:** slab_f0's revPBE0 at step 17 (dE 1.7e-5).
+
 ## 8 Dec 2026, 23:45 CET: 66 cells parsed, all but 174 pass; the lanes are empty under the flag's hold; slab_f1 at risk of timing out
 
 - **WP2:**

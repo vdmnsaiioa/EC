@@ -352,7 +352,9 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
         MB-pol's (kcal/mol/A); a cell is flagged if either sits more than 5 robust SD (1.4826 MAD) from the median
         over all cells so far, under either damping;
       - the same without D3, reported for information only (it no longer holds the queue);
-      - absolute: converged (a parsed cell is), no atom's |F| (revPBE0's own forces) above 50 kcal/mol/A, the time
+      - absolute: converged (a parsed cell is), no atom's |F| (revPBE0's own forces) above 50 kcal/mol/A (a cell above
+        it passes if MB-pol's largest |F| on the same frame is on the same atom and the cell passes the checks against
+        MB-pol: Vadic, 8 Dec, after cell 174's 50.3, a compressed frame), the time
         (revPBE + revPBE0) within 1.5x of 2.6 h on the E5-2650 v4 nodes; on another CPU model (Vadic, 8 Dec) within
         1.5x of the median of that model's cells once it has 3, and before that only below 1.5 x 2.6 h.
     Also each cell's interaction per molecule (without D3), for the record against A0d's cell (train frame 0)."""
@@ -361,7 +363,7 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
     ks = list(C)
     hi = WP2["hours"] * WP2["hours_factor"]
     damps = WP2["d3_dampings"]
-    inter, fmax, hours = {}, {}, {}
+    inter, fmax, hours, atom, atom_mb = {}, {}, {}, {}, {}
     d_e = {v: {} for v in ("none",) + damps}
     d_f = {v: {} for v in ("none",) + damps}
     for k in ks:
@@ -382,7 +384,9 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
             d_e[v][k] = d_e["none"][k] + t["energy"] / N_MOL * HARTREE_KCAL
             Ft = F - np.asarray(t["gradient"], float) * HARTREE_KCAL / BOHR          # the force is -gradient
             d_f[v][k] = float(np.sqrt(np.mean((Ft - Fm) ** 2)))
-        fmax[k] = float(np.linalg.norm(np.asarray(c["forces_eV_A"], float), axis=1).max() * EV_KCAL)   # an atom's |F|
+        fn = np.linalg.norm(np.asarray(c["forces_eV_A"], float), axis=1)
+        fmax[k] = float(fn.max() * EV_KCAL)                                                  # an atom's |F|
+        atom[k], atom_mb[k] = int(np.argmax(fn)), int(np.argmax(np.linalg.norm(Fm, axis=1)))
         hours[k] = (float(c["elapsed_revpbe_s"]) + float(c["elapsed_revpbe0_s"])) / 3600
     # the time band per CPU model (Vadic, 8 Dec): E5-2650 v4 within 1.5x of 2.6 h; another model within 1.5x of the
     # median of its own cells once it has 3, and before that only below 1.5 x 2.6 h
@@ -400,9 +404,14 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
     summ = lambda r, per: {"median": r["median"], "robust_sd": r["robust_sd"], "z_max": zmax(r), "per_cell": per}
     R_e = {v: robust(d_e[v].values()) for v in d_e}
     R_f = {v: robust(d_f[v].values()) for v in d_f}
+    rel = set().union(*(flag(R_e[v]) for v in damps), *(flag(R_f[v]) for v in damps))
+    over = [k for k in ks if fmax[k] > WP2["force_max_kcal_A"]]
+    # Vadic, 8 Dec (cell 174): above the limit passes when MB-pol's largest force is on the same atom and the
+    # checks against MB-pol pass
+    by_mbpol = [k for k in over if atom[k] == atom_mb[k] and k not in rel]
     bad = {"energy_vs_mbpol": sorted(set().union(*(flag(R_e[v]) for v in damps))),
            "force_vs_mbpol": sorted(set().union(*(flag(R_f[v]) for v in damps))),
-           "force_max": [k for k in ks if fmax[k] > WP2["force_max_kcal_A"]],
+           "force_max": [k for k in over if k not in by_mbpol],
            "time": [k for k in ks if not bands[cls[k]]["band_h"][0] <= hours[k] <= bands[cls[k]]["band_h"][1]]}
     return {"cells": len(ks),
             "rule": "with two-body D3, 5 robust SD (1.4826 MAD) from the median of all cells so far, under either "
@@ -415,7 +424,9 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
                            "force_vs_mbpol": summ(R_f["none"], d_f["none"]),
                            "would_flag": {"energy_vs_mbpol": flag(R_e["none"]), "force_vs_mbpol": flag(R_f["none"])}},
             "inter_per_mol": inter, "a0_cell_inter": interaction_per_mol(ref["energy_eV"], E_mono) if ref else None,
-            "force_max": max(fmax.values(), default=None), "hours_min": min(hours.values(), default=None),
+            "force_max": max(fmax.values(), default=None),
+            "force_max_passed": {k: {"force_max": fmax[k], "atom": atom[k], "mbpol_atom": atom_mb[k]} for k in by_mbpol},
+            "hours_min": min(hours.values(), default=None),
             "hours_max": max(hours.values(), default=None), "time_bands": bands, "cpu": cls,
             "bad": bad, "pass": not any(bad.values())}
 
@@ -818,6 +829,10 @@ def status(out=OUT):
         lines.append(f"    WP2 check ({b['cells']} cells, with D3): "
                      f"{'pass' if b['pass'] else 'FAIL ' + json.dumps(b['bad'])}; force max {b['force_max']:.1f} "
                      f"kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h ({tb})")
+        if b["force_max_passed"]:
+            lines.append("      above 50 kcal/mol/A but passed (MB-pol's largest force on the same atom, checks against "
+                         "MB-pol pass): " + ", ".join(f"{k} ({v['force_max']:.1f})"
+                                                      for k, v in b["force_max_passed"].items()))
         for v in WP2["d3_dampings"]:
             e_, f_ = b["energy_vs_mbpol"][v], b["force_vs_mbpol"][v]
             lines.append(f"      revPBE0-D3({v}) - MB-pol {e_['median']:+.3f} kcal/mol per molecule (robust SD "

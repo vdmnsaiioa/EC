@@ -351,6 +351,26 @@ def test_parse_cell_and_checks(tmp_path, monkeypatch):
     g = rep["time_bands"][G]
     assert g["cells"] == 4 and abs(g["reference_h"] - 1.225) < 1e-6
     assert rep["bad"]["time"] == [17, 18] and rep["time_bands"]["E5-2650 v4"]["band_h"][0] == pytest.approx(2.6 / 1.5)
+    # Vadic, 8 Dec (cell 174): a cell above 50 kcal/mol/A passes if MB-pol's largest force on the same frame is on the
+    # same atom and the checks against MB-pol pass
+    k = 19
+    Fmb2 = Fmb.copy()
+    Fmb2[k, 20] = np.array([30.0, 0.0, 30.0]) * B.BOHR / B.HARTREE_KCAL              # MB-pol 42.4 on atom 20
+    C4 = {j: dict(C2[j]) for j in C2}
+    F4 = np.array(C4[k]["forces_eV_A"], float).copy()
+    F4[20] = np.array([36.0, 0.0, 36.0]) / B.EV_KCAL                                 # revPBE0 50.9 on the same atom
+    C4[k]["forces_eV_A"] = F4
+    rep = B.check_cells(C4, Em, {"train": (Emb, Fmb2), "valid": (Emb[:5], Fmb2[:5])}, d3=D)
+    assert rep["pass"] and list(rep["force_max_passed"]) == [k] and rep["force_max_passed"][k]["atom"] == 20
+    Fmb3 = Fmb2.copy()
+    Fmb3[k, 40] = np.array([32.0, 0.0, 32.0]) * B.BOHR / B.HARTREE_KCAL              # MB-pol's largest elsewhere (45.3)
+    F4 = F4.copy()
+    F4[40] = np.array([32.0, 0.0, 32.0]) / B.EV_KCAL                                 # revPBE0 agrees there (45.3 < 50.9)
+    C4[k]["forces_eV_A"] = F4
+    rep = B.check_cells(C4, Em, {"train": (Emb, Fmb3), "valid": (Emb[:5], Fmb3[:5])}, d3=D)
+    assert rep["bad"]["force_max"] == [k] and rep["force_max_passed"] == {} and not rep["bad"]["force_vs_mbpol"]
+    # above the limit and off from MB-pol (cell 6 above): flagged, whatever the atom
+    assert 6 in B.check_cells(C, Em, M, d3=D0)["bad"]["force_max"]
 
 
 def test_wp6(tmp_path, monkeypatch):
