@@ -311,7 +311,7 @@ def check_cells(C, E_mono, M=None, ref=None):
         d_e[k] = inter[k] - Emb[j] / N_MOL * HARTREE_KCAL
         dF = np.asarray(c["forces_eV_A"], float) * EV_KCAL - Fmb[j] * HARTREE_KCAL / BOHR
         d_f[k] = float(np.sqrt(np.mean(dF ** 2)))
-        fmax[k] = float(np.abs(c["forces_eV_A"]).max() * EV_KCAL)
+        fmax[k] = float(np.linalg.norm(np.asarray(c["forces_eV_A"], float), axis=1).max() * EV_KCAL)   # an atom's |F|
         hours[k] = (float(c["elapsed_revpbe_s"]) + float(c["elapsed_revpbe0_s"])) / 3600
     re_, rf_ = robust(d_e.values()), robust(d_f.values())
     flag = lambda r: [k for k, z in zip(ks, r["z"]) if z is not None and z > WP2["robust_k"]]

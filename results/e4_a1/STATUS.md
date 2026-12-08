@@ -2,6 +2,26 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 01:30 CET: cell 13 checked; D3's cells may outrun 6 h (a rerun queued); the force check uses |F|
+
+- **WP3, D3's cells: probably short of time.** 11422307 has run 4 h 58 min of its 6 h, against my 4.3 h projection.
+  - The 73 s a cell was timed on the login node (Xeon Gold 6348, 2021). The job runs on x170, a Xeon E5-2650 v4
+    (2016), perhaps 1.5–2× slower a core, so 6.5–9 h.
+  - The cells are written only when all 210 are done, so a timeout at 02:32 loses that pass. The three cluster sets
+    are written and committed.
+  - Queued **11423276**: `SETS=cells`, 1 core, 4 GB, **12 h**, `--dependency=afternotok:11422307`. It starts only
+    if the running job ends without success. If the running job finishes, 11423276 is cancelled (A1's own job).
+  - The script now asks for 12 h, and its header says why.
+- **WP2's largest-force check now takes the atom's |F|.** It took the largest Cartesian component before (41.8
+  against cell 13's |F| of 42.4 kcal/mol/Å). The norm is stricter, and it is what "largest force" says. Nothing
+  changes: the largest |F| over cells 0–13 is 43.4, under 50. A test case added (components 33 each, |F| 57, must be
+  flagged); test_a1 gives 10 passed, 2 skipped.
+- **WP2 (cells 0–13): pass.** Cell 13: +3.858 kcal/mol per molecule against MB-pol (z −1.17), rms ΔF 1.61 (z +1.15),
+  interaction −6.00 kcal/mol per molecule, 2.46 h. Largest |z| 3.1 (cell 2's energy).
+- **WP1 train:** 640 of 2020, none failed; trimers at 22.8 s a structure.
+- **A0 stage b (not A1's):** 11419079 (b_eps) completed in 9 h 49 min. 11419080 (b_slab) is still running.
+- **Hours:** VASP 37.0 of 1,000 h, PySCF 12.4 of 60 h. No stage b read yet.
+
 ## 8 Dec 2026, 00:30 CET: cells 10–12 done, checks pass; the train set will need a second job
 
 - **WP2 (cells 0–12): pass.**

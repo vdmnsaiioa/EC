@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 01:30: cell 13 done, 0-13 pass; D3 cells likely past 6 h (slower nodes): cells-only rerun 11423276 queued afternotok, 12 h; force check now uses an atom's |F|; train 640 of 2020; VASP 37.0 h, PySCF 12.4 h.
 - 8 Dec 2026 00:30: cells 10-12 done, 0-12 pass; train 480 of 2020, projected ~28.5 h (24 h limit): continuation 11423222 queued afternotok; PySCF projected ~38 h of 60; VASP 33.0 h, PySCF 11.4 h.
 - 7 Dec 2026 23:30: cell 9 done, cells 0-9 pass (largest |z| 3.1); train 280 of 2020; VASP 29.0 h, PySCF 10.4 h.
 - 7 Dec 2026 22:30: calibration done and passed (1.8 h); train submitted (11423005); cells 0-8 pass; VASP 25.0 h, PySCF 9.5 h.

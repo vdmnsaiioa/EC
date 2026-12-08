@@ -281,10 +281,11 @@ def test_parse_cell_and_checks(tmp_path, monkeypatch):
     C[5]["energy_eV"] = C[5]["energy_eV"] + 64 * 0.5 / B.EV_KCAL                  # 0.5 kcal/mol per molecule off
     C[9]["forces_eV_A"] = C[9]["forces_eV_A"] * 1.0 + rng.normal(scale=3.0 / B.EV_KCAL, size=(192, 3))
     C[6]["forces_eV_A"] = C[6]["forces_eV_A"] + np.eye(192, 3) * 60 / B.EV_KCAL * 3
+    C[8]["forces_eV_A"][10] = np.array([33.0, 33.0, 33.0]) / B.EV_KCAL            # each component < 50, |F| 57
     C[7]["elapsed_revpbe0_s"] = np.array(4 * 3600.0)
     rep = B.check_cells(C, Em, M)
     assert not rep["pass"] and rep["bad"]["energy_vs_mbpol"] == [5] and 9 in rep["bad"]["force_vs_mbpol"]
-    assert rep["bad"]["force_max"] == [6] and rep["bad"]["time"] == [7]
+    assert rep["bad"]["force_max"] == [6, 8] and rep["bad"]["time"] == [7]   # the atom's |F|, not a component
     # a constant offset from MB-pol is no flag; a cell far from the rest of all cells is, whichever batch it is in
     for k in C:
         C[k]["energy_eV"] = C[k]["energy_eV"] + 64 * 2.0 / B.EV_KCAL
