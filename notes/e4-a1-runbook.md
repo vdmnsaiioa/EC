@@ -287,6 +287,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 18:50: test node job done (1.86 h, 4 cells, 2.17 equivalent h a cell, peak 260 GiB of 300G), cells 166-171 pass, 32 pass; node array 11427748 started (134-137); train 1840 of 2020; VASP 84.5 h, PySCF 29.7 h; A0's eps half finished 00:48 (1.717, 9.8 h, 68 GiB), WP5 still waits for the read (Vadic asked).
 - 8 Dec 2026 17:50: Vadic: A0's slab again with a revPBE start: ~/EC run_e4_a0_slab2.sh (slab_f0_gga -> slab_f0 -> slab_f1, seeded WAVECARs kept), 11427772 (xeon24el9_512, 12 ranks, 150G, 20 h, est. start 9 Dec 06:00); timed-out outputs in slab_f0/timeout_11419080/.
 - 8 Dec 2026 17:30: test node job on d006 runs as designed (pinned 4 x 14; revPBE0 268 s a step vs E5's 342; ~2.2 equivalent h a cell); 134-165 held, node array 11427748 (134-165:4%2, afterok the test) queued; cells 22, 24, 25 done, 26 pass; train 1800 of 2020; VASP 68.8 h, PySCF 28.4 h.
 - 8 Dec 2026 16:50: Vadic: node jobs (4 cells a whole node), test first, then at most 2; run_e4_a1_cells_node.sh, time class with ranks, tests 10 passed; first array's 166-169 held, test node job 11427460 (cells 166-169, xeon56el9) pending; cell 23 done (1.98 h), 23 cells pass.

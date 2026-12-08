@@ -2,6 +2,38 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 18:50 CET: the test node job done, its four cells pass; the node array has started; 32 cells pass
+
+- **Test node job 11427460** (cells 166–169, d006, Gold 6348, 4 × 14 ranks): completed in 1 h 51 min, exit 0, every
+  cell parsed.
+
+  | cell | revPBE | revPBE0 |
+  |---|---|---|
+  | 166 | 1192 s, 23 SCF steps | 5228 s, 19 steps |
+  | 167 | 1201 s, 23 steps | 5456 s, 20 steps |
+  | 168 | 1136 s, 22 steps | 4711 s, 17 steps |
+  | 169 | 1172 s, 23 steps | 5487 s, 20 steps |
+
+  - **Cost:** 1.86 h × 56/12 / 4 = 2.17 twelve-rank-equivalent hours a cell, against 2.28 h on the E5 nodes.
+  - **Memory:**
+    - Rank 0 peaked at 4.76 GiB in every cell; the four cells differ by 0.15 %.
+    - The batch step's MaxRSS was 260 GiB of the 300G requested, a 13 % margin.
+    - The cells are the same size, so the request stays.
+- **Node array 11427748:** 134–137 started on d006 within a minute of the test, at 18:43. The next block (138–141)
+  waits for a node (Resources). At most 2 run at once.
+- **WP2:**
+  - 32 cells pass with D3: 166–169, plus the crack array's 170 (2.37 h) and 171 (2.26 h), both on x106.
+  - The Gold 6348 class now has its own time band: 4 cells, median 1.82 h, band 1.21–2.72 h.
+  - z max: 2.0 (zero damping) and 2.3 (bj). Without D3, for information only, the energy z max is 4.4, still under 5.
+  - **Running (14 cells):** first array 26–29, crack array 172–175, node 134–137 (138–165 queued).
+- **WP1 train:** 1840 of 2020. **Hours:** VASP 84.5 h, PySCF 29.7 h.
+- **WP5:** no stage b read yet.
+  - The ε_∞ half of A0's stage b finished on 8 Dec at 00:48 (11419079): ε_∞ 1.717 isotropic, 9 h 49 min on 12
+    ranks, 83 SCF steps (45 ground state, then 32 for the three directions), peak 68 GiB.
+  - Vadic was asked whether WP5 may start on these numbers before the planning session's read.
+- **A0's slab (11427772):** running on x183 since 18:06. slab_f0_gga's revPBE is at step 11, 188 s a step, slower
+  than the 100–155 s estimated. The chain is now expected to take about 12–18 h of its 20 h.
+
 ## 8 Dec 2026, 17:50 CET: A0's slab sent again with a revPBE start (Vadic); the cells run as at 17:30
 
 - **Vadic, 8 Dec:** "resubmit the slab with a revPBE start first". This is A0, not A1. It runs in `~/EC`, the planning
