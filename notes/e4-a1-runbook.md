@@ -276,6 +276,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 15:30: no change; cells 22-25 running, scout finds no openings; train 1720 of 2020; VASP 53.1 h, PySCF 26.4 h.
 - 8 Dec 2026 15:10: crack scout started (logs/a1_scout.log, every 5 min); queued jobs cannot change partition (site policy), so the array stays on xeon24el9_512; the cells script now asks for xeon24el9_512,xeon24el9; cells 22-25 running.
 - 8 Dec 2026 15:00: Vadic's decision: WP5 may use all four VASP slots once the cells are done (1 at a time while any cell runs or waits; gate unchanged); recorded in section 1, WP5 and STATUS.
 - 8 Dec 2026 14:30 (check): released cells pending (all 16 xeon24el9_512 nodes allocated); 22 cells pass with D3; train 1680 of 2020; VASP 50.6 h, PySCF 25.4 h.

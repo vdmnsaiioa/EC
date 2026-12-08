@@ -2,6 +2,11 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 15:30 CET: no change; all four slots full
+
+- WP2: 22 cells, pass (with D3); cells 22–25 running, 26–209 pending. Scout: no CPU node with room for a cell since
+  15:07. WP1 train: 1720 of 2020, none failed. Hours: VASP 53.1 h, PySCF 26.4 h. No stage b read yet.
+
 ## 8 Dec 2026, 15:10 CET: scouting for CPU openings ("the cracks")
 
 - **Vadic, 8 Dec:** scout continuously for CPU openings where A1's jobs fit, and use them.
