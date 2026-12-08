@@ -2,6 +2,11 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 10:30 CET: no change; the hold stands
+
+- WP2: 22 cells, pass; tasks 22–209 held for Vadic (under 03:30). WP1 train: 1440 of 2020, none failed. Hours: VASP
+  50.6 h, PySCF 21.4 h. No stage b read yet.
+
 ## 8 Dec 2026, 09:30 CET: WP3 done (D3's cells in 6 h 45 min); the hold stands
 
 - **WP3 is done.** 11423276 (cells only) completed at 09:17 in 6 h 44 min, so the 6 h job missed by 45 min and the
