@@ -2,6 +2,46 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 21:40 CET: FLAG, cell 174's largest force 50.3 kcal/mol/Å (limit 50); pending cells held; needed from Vadic
+
+- **The flag:** the absolute check, no atom's |F| above 50 kcal/mol/Å (revPBE0's own forces). Cell 174 (train
+  frame 64, 13.5 ps, crack array 11427119) has 50.3 on atom 135, an O. The limit is exceeded by 0.3 (0.6 %).
+  Everything else passes: convergence, time (2.53 h), and 51 cells against MB-pol.
+- **What was done (runbook §6):** every pending A1 cell task not already held was held, 83 tasks:
+  - first array 11419757: 35–69;
+  - crack array 11427119: 182–209;
+  - node array 11427748: 150, 154, 158, 162;
+  - node array 11428101: 70–130 (all 16).
+
+  The list is in `logs/held_for_cell174_flag.txt`, so a release frees only these. The 16 running cells (31–34,
+  142–149, 178–181) go on; the lanes go idle as they finish, from about 22:30.
+- **What the cell shows:**
+
+  | | cell 174 | the 51 cells |
+  |---|---|---|
+  | largest |F|, revPBE0 | 50.3 | median 35.1; next largest 45.4 (cell 136) |
+  | largest |F|, MB-pol, same frame | 44.0, on the same atom | median 30.0; 44.0 is the largest of all 51 |
+  | largest |F|, the revPBE stage | 57.3 | median 47.9 |
+  | the atom's revPBE0 − MB-pol force | 6.4 | |
+  | relative checks, robust z (zero / bj) | energy 0.55 / 0.57, force rms 0.23 / 0.08 | flag at 5 |
+  | shortest intermolecular O···H | 1.543 Å, 4th shortest of 51 | median 1.628 Å |
+
+  - The frame is one of the most compressed. Across the cells the shortest O···H tracks the largest force, r = −0.70.
+  - MB-pol gives the same atom the largest force of any frame. revPBE0 is about 1.15× MB-pol's largest force in
+    this cell, as in the median cell.
+  - So the force is a real feature of the frame, not a failed run. With 210 cells, a few more frames will likely land
+    above 50.
+- **Needed from Vadic:**
+  1. Keep cell 174 and release the holds? I recommend keeping it.
+  2. For the cells still to come, either:
+     - (a) keep the 50 limit and stop on each cell above it;
+     - (b) let a cell above 50 pass when MB-pol's largest force in that frame is on the same atom and the relative
+       checks pass;
+     - (c) raise the limit to 55 or 60.
+- **Otherwise:** cells 30, 134, 138–141 and 174–177 done; 51 cells parsed. Node cells average 1.70 h.
+  **WP1 train:** 1960 of 2020. **Hours:** VASP 130.5 h, PySCF 32.4 h. No stage b read.
+- **A0's slab:** slab_f0's revPBE0 at step 7 (dE 7.6e-4), from the revPBE start.
+
 ## 8 Dec 2026, 20:35 CET: 41 cells pass; A0's slab: revPBE converged in 35 steps, revPBE0 started
 
 - **WP2:**
