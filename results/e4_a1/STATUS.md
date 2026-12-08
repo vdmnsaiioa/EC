@@ -2,6 +2,31 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 23:45 CET: 66 cells parsed, all but 174 pass; the lanes are empty under the flag's hold; slab_f1 at risk of timing out
+
+- **WP2:**
+  - Cells 34, 146–148, 178, 179 and 181 done (1.69–2.26 h; largest |F| 27.9–39.9); 66 parsed.
+  - Every cell but 174 passes. Cell 174 (largest |F| 50.3) still waits for Vadic, and its 83 held tasks stay held.
+  - Only cell 180 runs.
+- **The 512 GB partition is filling** with another user's higher-priority jobs: 21 CPUs and 12 h each, at priority
+  397859 against our 369273.
+  - A fresh 12-rank job there is now estimated to start on 15 Dec.
+  - When the holds are released, the first array's lane (11419757) will likely wait. If it does, I'll move more of its
+    cells to the node lane, which was estimated to start 9 Dec, 18:24.
+- **A0's slab (11427772):**
+  - **Progress:** slab_f0's revPBE0 is at step 16. Its dipole (−0.730 e·Å) already matches the revPBE start's
+    (−0.732), where 11419080 was still building it at step 97 (−0.703).
+  - **The tail:** the energy creeps up about 2e-5 a step and shrinks about 10 % a step. That is about 28 more steps.
+  - **Speed:** about 800 s a step, not 11419080's 517 s. x183 is shared with another 12-CPU job; 11419080 had x106 to
+    itself (24 CPUs).
+  - **Projection:** slab_f0 converges around 06:00. slab_f1 then has about 8 h before the 14:06 limit, which is likely
+    too short for the field's slow tail.
+  - **What I tried and undid:** cutting slab_f1 from the running job's list, so it would get a job of its own. The
+    512 GB partition's queue made a new job wait days, so slab_f1 went back into the list, unchanged, while slab_f0
+    was still running.
+  - **If slab_f1 times out:** it is sent again from slab_f0's wavefunctions, which the script keeps.
+- **WP1:** done. **Hours:** VASP 151.3 h, PySCF 33.1 h. No stage b read.
+
 ## 8 Dec 2026, 22:35 CET: WP1 done (train 2020 of 2020, check passes); cell 174's flag still waits for Vadic
 
 - **WP1 train:**
