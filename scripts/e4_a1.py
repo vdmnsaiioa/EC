@@ -6,7 +6,7 @@ batch scripts (run_e4_a1_cells.sh), PySCF in scripts/e4_job19.py label (run_e4_a
     python scripts/e4_a1.py cell-inputs K         # results/e4_a1/vasp/cell_K/: POSCAR, KPOINTS, POTCAR, two INCARs
     python scripts/e4_a1.py cell-parse K          # results/e4_a1/cells/cell_K.npz from its two OUTCARs (or .failed.json)
     python scripts/e4_a1.py wp6                   # cell 0's Berry phase decides the dipoles (results/e4_a1/wp6.json)
-    python scripts/e4_a1.py check-cells           # WP2's checks on every cell so far (against MB-pol)
+    python scripts/e4_a1.py check-cells           # WP2's checks on every cell so far (against MB-pol, with D3)
     python scripts/e4_a1.py check-labels SET      # WP1's checks on a PySCF set (match, calibration, train)
     python scripts/e4_a1.py d3 SET|all            # WP3 (env d3): D3 in four variants, results/e4_a1/d3/<set>.npz
     python scripts/e4_a1.py pins                  # WP4: D3's C6 into results/e4_a1/pins.json, and its check
@@ -56,7 +56,9 @@ EV_KCAL, HARTREE_KCAL, BOHR = A.EV_KCAL, A.HARTREE_KCAL, A.BOHR
 # runbook section 4's checks, fixed before any A1 run
 WP1 = {"dipole_rel": 1e-3, "alpha_iso_rel": 1e-2, "cluster6_kcal": 0.005, "basis": "def2-qzvppd"}
 WP2 = {"robust_k": 5.0, "mad_scale": 1.4826, "min_cells": 3,       # Vadic, 7 Dec: against MB-pol, all cells so far
-       "force_max_kcal_A": 50.0, "hours": 2.6, "hours_factor": 1.5}
+       "force_max_kcal_A": 50.0, "hours": 2.6, "hours_factor": 1.5,
+       "d3_dampings": ("zero", "bj")}       # Vadic, 8 Dec (after cell 2's flag): with two-body D3, flag under either
+D3_CELLS = os.path.join(OUT, "d3", "cells.npz")
 WP6 = {"added_max": 0.15}
 CAPS = {"vasp_h": 1000.0, "pyscf_h": 60.0, "stop_at": 0.8, "vasp_jobs": 4, "pyscf_jobs": 1}
 JOB_NAMES = {"vasp": ("e4_a1_cells", "e4_a1_eps"), "pyscf": ("e4_a1_label",)}
@@ -291,40 +293,82 @@ def robust(values):
     return {"median": med, "robust_sd": sd, "z": (np.abs(v - med) / sd).tolist() if ok else [None] * len(v)}
 
 
-def check_cells(C, E_mono, M=None, ref=None):
-    """WP2's checks on every cell labelled so far (Vadic, 7 Dec, replacing the batch-of-30 energy rule):
-      - against MB-pol on the same frame: the revPBE0 interaction per molecule less MB-pol's (kcal/mol), and the forces'
-        rms difference (kcal/mol/A); a cell is flagged if either sits more than 5 robust SD (1.4826 MAD) from the
-        median over all cells so far;
-      - absolute: converged (a parsed cell is), no force above 50 kcal/mol/A, the time (revPBE + revPBE0) within 1.5x
-        of 2.6 h.
-    Also each cell's interaction per molecule, for the record against A0d's cell (train frame 0)."""
+def d3_cells(path=D3_CELLS):
+    """{damping: {K: {energy (hartree), gradient (192, 3) hartree/bohr, positions (192, 3) A}}}: WP3's two-body D3
+    (no ATM) of the cells, for WP2's checks."""
+    if not os.path.exists(path):
+        raise SystemExit(f"WP2's checks need D3 for the cells (Vadic, 8 Dec): {path} is missing (scripts/e4_a1.py d3 "
+                         "cells)")
+    d = np.load(path, allow_pickle=False)
+    var, off = [str(v) for v in d["variants"]], d["offsets"]
+    out = {}
+    for damp in WP2["d3_dampings"]:
+        j = var.index(damp)
+        out[damp] = {int(str(key).split("/")[1]): {"energy": float(d["energy"][i, j]),
+                                                   "gradient": np.asarray(d["gradient"][off[i]:off[i + 1], j], float),
+                                                   "positions": np.asarray(d["positions"][off[i]:off[i + 1]], float)}
+                     for i, key in enumerate(d["keys"])}
+    return out
+
+
+def check_cells(C, E_mono, M=None, ref=None, d3=None):
+    """WP2's checks on every cell labelled so far (Vadic, 7 Dec, replacing the batch-of-30 energy rule; D3 added on
+    8 Dec after cell 2's flag, because the gap without D3 tracks D3: r = -0.66 zero, -0.82 BJ over 22 cells):
+      - against MB-pol on the same frame, with two-body D3 (zero and BJ damping, WP3's cells file): the revPBE0-D3
+        interaction per molecule less MB-pol's (kcal/mol), and the rms difference of revPBE0-D3's forces from
+        MB-pol's (kcal/mol/A); a cell is flagged if either sits more than 5 robust SD (1.4826 MAD) from the median
+        over all cells so far, under either damping;
+      - the same without D3, reported for information only (it no longer holds the queue);
+      - absolute, unchanged: converged (a parsed cell is), no atom's |F| (revPBE0's own forces) above 50 kcal/mol/A,
+        the time (revPBE + revPBE0) within 1.5x of 2.6 h.
+    Also each cell's interaction per molecule (without D3), for the record against A0d's cell (train frame 0)."""
     M = M if M is not None else mbpol_frames()
+    d3 = d3 if d3 is not None else d3_cells()
     ks = list(C)
     lo, hi = WP2["hours"] / WP2["hours_factor"], WP2["hours"] * WP2["hours_factor"]
-    inter, d_e, d_f, fmax, hours = {}, {}, {}, {}, {}
+    damps = WP2["d3_dampings"]
+    inter, fmax, hours = {}, {}, {}
+    d_e = {v: {} for v in ("none",) + damps}
+    d_f = {v: {} for v in ("none",) + damps}
     for k in ks:
         c = C[k]
         Emb, Fmb = M[str(c["split"])]
         j = int(c["frame"])
         inter[k] = interaction_per_mol(c["energy_eV"], E_mono)
-        d_e[k] = inter[k] - Emb[j] / N_MOL * HARTREE_KCAL
-        dF = np.asarray(c["forces_eV_A"], float) * EV_KCAL - Fmb[j] * HARTREE_KCAL / BOHR
-        d_f[k] = float(np.sqrt(np.mean(dF ** 2)))
+        F = np.asarray(c["forces_eV_A"], float) * EV_KCAL
+        Fm = Fmb[j] * HARTREE_KCAL / BOHR
+        d_e["none"][k] = inter[k] - Emb[j] / N_MOL * HARTREE_KCAL
+        d_f["none"][k] = float(np.sqrt(np.mean((F - Fm) ** 2)))
+        for v in damps:
+            t = d3[v].get(int(k))
+            if t is None:
+                raise SystemExit(f"WP2: no {v} D3 for cell {k} in WP3's cells file")
+            if "positions" in c and "positions" in t and not np.allclose(t["positions"], c["positions"], atol=1e-6):
+                raise SystemExit(f"WP2: cell {k}'s D3 was computed on other positions than its VASP run")
+            d_e[v][k] = d_e["none"][k] + t["energy"] / N_MOL * HARTREE_KCAL
+            Ft = F - np.asarray(t["gradient"], float) * HARTREE_KCAL / BOHR          # the force is -gradient
+            d_f[v][k] = float(np.sqrt(np.mean((Ft - Fm) ** 2)))
         fmax[k] = float(np.linalg.norm(np.asarray(c["forces_eV_A"], float), axis=1).max() * EV_KCAL)   # an atom's |F|
         hours[k] = (float(c["elapsed_revpbe_s"]) + float(c["elapsed_revpbe0_s"])) / 3600
-    re_, rf_ = robust(d_e.values()), robust(d_f.values())
     flag = lambda r: [k for k, z in zip(ks, r["z"]) if z is not None and z > WP2["robust_k"]]
-    bad = {"energy_vs_mbpol": flag(re_), "force_vs_mbpol": flag(rf_),
+    zmax = lambda r: max((z for z in r["z"] if z is not None), default=None)
+    summ = lambda r, per: {"median": r["median"], "robust_sd": r["robust_sd"], "z_max": zmax(r), "per_cell": per}
+    R_e = {v: robust(d_e[v].values()) for v in d_e}
+    R_f = {v: robust(d_f[v].values()) for v in d_f}
+    bad = {"energy_vs_mbpol": sorted(set().union(*(flag(R_e[v]) for v in damps))),
+           "force_vs_mbpol": sorted(set().union(*(flag(R_f[v]) for v in damps))),
            "force_max": [k for k in ks if fmax[k] > WP2["force_max_kcal_A"]],
            "time": [k for k in ks if not lo <= hours[k] <= hi]}
-    zmax = lambda r: max((z for z in r["z"] if z is not None), default=None)
-    return {"cells": len(ks), "rule": "5 robust SD (1.4826 MAD) from the median of all cells so far",
+    return {"cells": len(ks),
+            "rule": "with two-body D3, 5 robust SD (1.4826 MAD) from the median of all cells so far, under either "
+                    "zero or BJ damping (Vadic, 8 Dec)",
             "robust_active": len(ks) >= WP2["min_cells"],
-            "energy_vs_mbpol": {"median": re_["median"], "robust_sd": re_["robust_sd"], "z_max": zmax(re_),
-                                "per_cell": d_e},
-            "force_vs_mbpol": {"median": rf_["median"], "robust_sd": rf_["robust_sd"], "z_max": zmax(rf_),
-                               "per_cell": d_f},
+            "energy_vs_mbpol": {v: summ(R_e[v], d_e[v]) for v in damps},
+            "force_vs_mbpol": {v: summ(R_f[v], d_f[v]) for v in damps},
+            "without_d3": {"note": "for information only; it no longer holds the queue",
+                           "energy_vs_mbpol": summ(R_e["none"], d_e["none"]),
+                           "force_vs_mbpol": summ(R_f["none"], d_f["none"]),
+                           "would_flag": {"energy_vs_mbpol": flag(R_e["none"]), "force_vs_mbpol": flag(R_f["none"])}},
             "inter_per_mol": inter, "a0_cell_inter": interaction_per_mol(ref["energy_eV"], E_mono) if ref else None,
             "force_max": max(fmax.values(), default=None), "hours_min": min(hours.values(), default=None),
             "hours_max": max(hours.values(), default=None), "bad": bad, "pass": not any(bad.values())}
@@ -724,12 +768,18 @@ def status(out=OUT):
                                              if ref else "") + f"; {np.mean(h):.2f} h a cell")
         b = check_cells(C, Em, ref=ref)
         fz = lambda x: "-" if x is None else f"{x:.1f}"
-        e_, f_ = b["energy_vs_mbpol"], b["force_vs_mbpol"]
-        lines.append(f"    WP2 check ({b['cells']} cells): {'pass' if b['pass'] else 'FAIL ' + json.dumps(b['bad'])}; "
-                     f"revPBE0 - MB-pol {e_['median']:+.3f} kcal/mol per molecule (robust SD "
-                     f"{e_['robust_sd']:.3f}, z max {fz(e_['z_max'])}), force rms difference {f_['median']:.2f} "
-                     f"kcal/mol/A (robust SD {f_['robust_sd']:.2f}, z max {fz(f_['z_max'])}); force max "
-                     f"{b['force_max']:.1f} kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h")
+        lines.append(f"    WP2 check ({b['cells']} cells, with D3): "
+                     f"{'pass' if b['pass'] else 'FAIL ' + json.dumps(b['bad'])}; force max {b['force_max']:.1f} "
+                     f"kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h")
+        for v in WP2["d3_dampings"]:
+            e_, f_ = b["energy_vs_mbpol"][v], b["force_vs_mbpol"][v]
+            lines.append(f"      revPBE0-D3({v}) - MB-pol {e_['median']:+.3f} kcal/mol per molecule (robust SD "
+                         f"{e_['robust_sd']:.3f}, z max {fz(e_['z_max'])}), force rms difference {f_['median']:.2f} "
+                         f"kcal/mol/A (robust SD {f_['robust_sd']:.2f}, z max {fz(f_['z_max'])})")
+        w = b["without_d3"]
+        lines.append(f"      without D3 (information only): {w['energy_vs_mbpol']['median']:+.3f} kcal/mol per "
+                     f"molecule (z max {fz(w['energy_vs_mbpol']['z_max'])}), force z max "
+                     f"{fz(w['force_vs_mbpol']['z_max'])}; would flag {json.dumps(w['would_flag'])}")
     dec = wp6_decision(out)
     lines.append("  WP6: " + ("not decided" if dec is None else f"LCALCPOL {'on' if dec['lcalcpol'] else 'off'} "
                               f"(works {dec['works']}, added {dec.get('added_fraction', float('nan')):.1%})"))

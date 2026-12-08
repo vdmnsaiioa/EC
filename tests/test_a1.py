@@ -275,29 +275,58 @@ def test_parse_cell_and_checks(tmp_path, monkeypatch):
         F = Fmb[k] * B.HARTREE_KCAL / B.BOHR / B.EV_KCAL + rng.normal(scale=1.0 / B.EV_KCAL, size=(192, 3))
         C[k] = {"energy_eV": np.array(e), "forces_eV_A": F, "elapsed_revpbe_s": np.array(1700.0),
                 "elapsed_revpbe0_s": np.array(7400.0), "split": np.array("train"), "frame": np.array(k)}
-    rep = B.check_cells(C, Em, M)
-    assert rep["pass"] and rep["cells"] == 40 and abs(rep["energy_vs_mbpol"]["median"] - 0.3) < 0.02
-    assert abs(rep["force_vs_mbpol"]["median"] - 1.0) < 0.05 and rep["energy_vs_mbpol"]["robust_sd"] < 0.04
+    D0 = {v: {k: {"energy": 0.0, "gradient": np.zeros((192, 3))} for k in range(40)} for v in ("zero", "bj")}
+    rep = B.check_cells(C, Em, M, d3=D0)
+    assert rep["pass"] and rep["cells"] == 40 and abs(rep["energy_vs_mbpol"]["zero"]["median"] - 0.3) < 0.02
+    assert abs(rep["force_vs_mbpol"]["bj"]["median"] - 1.0) < 0.05
+    assert rep["energy_vs_mbpol"]["zero"]["robust_sd"] < 0.04
     C[5]["energy_eV"] = C[5]["energy_eV"] + 64 * 0.5 / B.EV_KCAL                  # 0.5 kcal/mol per molecule off
     C[9]["forces_eV_A"] = C[9]["forces_eV_A"] * 1.0 + rng.normal(scale=3.0 / B.EV_KCAL, size=(192, 3))
     C[6]["forces_eV_A"] = C[6]["forces_eV_A"] + np.eye(192, 3) * 60 / B.EV_KCAL * 3
     C[8]["forces_eV_A"][10] = np.array([33.0, 33.0, 33.0]) / B.EV_KCAL            # each component < 50, |F| 57
     C[7]["elapsed_revpbe0_s"] = np.array(4 * 3600.0)
-    rep = B.check_cells(C, Em, M)
+    rep = B.check_cells(C, Em, M, d3=D0)
     assert not rep["pass"] and rep["bad"]["energy_vs_mbpol"] == [5] and 9 in rep["bad"]["force_vs_mbpol"]
     assert rep["bad"]["force_max"] == [6, 8] and rep["bad"]["time"] == [7]   # the atom's |F|, not a component
     # a constant offset from MB-pol is no flag; a cell far from the rest of all cells is, whichever batch it is in
     for k in C:
         C[k]["energy_eV"] = C[k]["energy_eV"] + 64 * 2.0 / B.EV_KCAL
-    assert B.check_cells(C, Em, M)["bad"]["energy_vs_mbpol"] == [5]
+    assert B.check_cells(C, Em, M, d3=D0)["bad"]["energy_vs_mbpol"] == [5]
     two = {k: C[k] for k in (0, 1)}                                                 # too few cells: no robust flags
-    r2 = B.check_cells(two, Em, M)
+    r2 = B.check_cells(two, Em, M, d3=D0)
     assert not r2["robust_active"] and r2["bad"]["energy_vs_mbpol"] == []
     # the cell's MB-pol frame: valid cells read the valid split
     C[3]["split"] = np.array("valid")
     C[3]["frame"] = np.array(3)
-    assert np.isclose(B.check_cells({3: C[3]}, Em, M)["energy_vs_mbpol"]["per_cell"][3],
-                      B.check_cells({3: C[3]}, Em, {"valid": (Emb, Fmb)})["energy_vs_mbpol"]["per_cell"][3])
+    per = lambda MM: B.check_cells({3: C[3]}, Em, MM, d3=D0)["energy_vs_mbpol"]["zero"]["per_cell"][3]
+    assert np.isclose(per(M), per({"valid": (Emb, Fmb)}))
+    # Vadic, 8 Dec (after cell 2's flag): the checks against MB-pol include two-body D3; a flag under either damping
+    # holds the queue; the versions without D3 are reported for information only
+    C2 = {k: dict(C[k]) for k in range(40) if k not in (3, 5, 6, 7, 8, 9)}          # the clean train cells
+    rng = np.random.default_rng(6)
+    e3 = {k: rng.normal(-4.0, 0.05) for k in C2}                                   # D3, kcal/mol per molecule
+    e3[11] = -4.6                                                                  # cell 2's case: dispersion-heavy
+    for k in C2:                                                                   # revPBE0 lacks D3: its gap tracks it
+        C2[k]["energy_eV"] = C2[k]["energy_eV"] - 64 * e3[k] / B.EV_KCAL
+    D = {v: {k: {"energy": 64 * e3[k] / B.HARTREE_KCAL, "gradient": np.zeros((192, 3))} for k in C2}
+         for v in ("zero", "bj")}
+    rep = B.check_cells(C2, Em, M, d3=D)
+    assert rep["pass"] and rep["without_d3"]["would_flag"]["energy_vs_mbpol"] == [11]   # information only
+    assert abs(rep["energy_vs_mbpol"]["zero"]["per_cell"][11] - rep["energy_vs_mbpol"]["zero"]["median"]) < 0.1
+    D["bj"][12] = {"energy": D["bj"][12]["energy"] + 64 * 0.5 / B.HARTREE_KCAL, "gradient": np.zeros((192, 3))}
+    D["zero"][13] = {"energy": D["zero"][13]["energy"],                            # its D3 forces far from MB-pol's
+                     "gradient": rng.normal(scale=3.0 * B.BOHR / B.HARTREE_KCAL, size=(192, 3))}
+    rep = B.check_cells(C2, Em, M, d3=D)
+    assert rep["bad"]["energy_vs_mbpol"] == [12] and rep["bad"]["force_vs_mbpol"] == [13]   # either damping flags
+    assert 12 not in [k for k, z in zip(C2, B.robust(rep["energy_vs_mbpol"]["zero"]["per_cell"].values())["z"])
+                      if z > 5]
+    # the D3 must be there for every cell, and computed on the cell's own positions
+    with pytest.raises(SystemExit):
+        B.check_cells(C2, Em, M, d3={"zero": {}, "bj": {}})
+    C2[10]["positions"] = np.zeros((192, 3))
+    D["zero"][10]["positions"] = np.ones((192, 3))
+    with pytest.raises(SystemExit):
+        B.check_cells(C2, Em, M, d3=D)
 
 
 def test_wp6(tmp_path, monkeypatch):

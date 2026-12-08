@@ -62,6 +62,21 @@ rules stands.
 - Run heavy compute on the login node (imports, tiny tests, file inspection and `python scripts/e4_a1.py status` only).
 - Spend beyond the caps above, or use more nodes or ranks than written.
 
+**Vadic's decisions after the start** (the details and numbers are in `results/e4_a1/STATUS.md` under each date):
+
+- **7 Dec, WP2's check** (replacing §4's every-30-cells rule): against MB-pol on the same frame, the interaction per
+  molecule and the rms force difference; a cell beyond 5 robust SD (1.4826 MAD) from the median of all cells so far
+  is flagged, the queue held and Vadic asked. The absolute checks stay.
+- **8 Dec, after cell 2's flag: cell 2 kept, the hold released.** It was flagged at 18 cells (z 5.2, robust SD
+  0.035) and was at z 4.0 at 22 cells. The excess is already in the revPBE stage (z 5.7), its forces are ordinary,
+  its trajectory neighbours are high, and it is the 3rd most dispersion-heavy frame of the 210. With D3: z 0.94
+  (zero), 2.38 (BJ).
+- **8 Dec: WP2's checks against MB-pol include D3.** The energy and force checks use revPBE0 + two-body D3 (WP3's
+  cells file; ATM is constant across cells and left out). A cell beyond 5 robust SD under either zero or BJ damping
+  is flagged. The versions without D3 are printed for information only and no longer hold the queue. The reason: the
+  gap without D3 tracks D3 (r = −0.66 zero, −0.82 BJ, over 22 cells). The absolute checks (convergence, largest
+  force, time) are unchanged.
+
 ## 2. The reference, fixed by A0 (never change)
 
 | | setting | fixed by |
@@ -169,7 +184,7 @@ label is E_cell − 64 E_monomer.
 
 **Checks, every 30 cells:** each cell converged; energy per molecule (interaction) within 5 standard deviations of the
 batch's; no force above 50 kcal/mol/Å; times within 1.5× of 2.6 h. A failed check: stop that batch's submissions,
-report, ask.
+report, ask. *(Replaced: Vadic's decisions of 7 and 8 Dec, end of §1.)*
 
 **First cell first:** send cell 0 alone (`--array=0`) with WP6's check before the array (below).
 
@@ -255,6 +270,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 14:30: Vadic's decisions of 8 Dec: cell 2 kept, hold released (tasks 22-209); WP2's checks against MB-pol now with two-body D3, flag under zero or BJ (no-D3 for information); recorded in section 1 and STATUS; 22 cells pass; tests 10 passed; train 1640 of 2020.
 - 8 Dec 2026 13:30: no change; hold stands; train 1600 of 2020; VASP 50.6 h, PySCF 24.4 h.
 - 8 Dec 2026 12:30: no change; hold stands; train 1560 of 2020; VASP 50.6 h, PySCF 23.4 h.
 - 8 Dec 2026 11:30: no change; hold stands; train 1520 of 2020; VASP 50.6 h, PySCF 22.4 h.

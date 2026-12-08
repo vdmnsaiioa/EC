@@ -2,6 +2,43 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 14:30 CET: Vadic's decisions of 8 Dec; cell 2 kept and the hold released; the checks include D3
+
+**Vadic's decisions of 8 Dec** (also at the end of the runbook's §1):
+
+1. **Cell 2: kept, the hold released.** It was flagged at 18 cells (z 5.2, robust SD 0.035) and was at z 4.0 at 22
+   cells. The excess is already in the revPBE stage (z 5.7), its forces are ordinary, its trajectory neighbours are
+   high, and it is the 3rd most dispersion-heavy frame. With D3: z 0.94 (zero), 2.38 (BJ).
+2. **A change made on 8 Dec after cell 2's flag: WP2's energy and force checks against MB-pol include D3.** They use
+   two-body D3 (ATM is constant across cells and left out). A cell beyond 5 robust SD under either zero or BJ damping
+   is flagged. The versions without D3 are printed for information only and no longer hold the queue. The reason: the
+   gap without D3 tracks D3 (r = −0.66 zero, −0.82 BJ, 22 cells). The absolute checks (convergence, largest force,
+   time) are unchanged.
+
+**Done:**
+
+- `scontrol release 11419757_[22-209]` at 14:20; the tasks wait for nodes (Resources). Cells ran last at 05:50.
+- `scripts/e4_a1.py`: `check_cells` reads D3 from `results/e4_a1/d3/cells.npz` (`d3_cells`, the zero and bj
+  two-body variants). Per cell and damping: revPBE0 + D3 − MB-pol per molecule, and the rms of revPBE0's forces less
+  D3's gradient against MB-pol's forces. Flags are the union over the two dampings. It stops if a cell has no D3 or
+  if its D3 positions differ from the VASP run's. `without_d3` (with what it would flag) is reported alongside;
+  `status` prints all three.
+- Test cases added: a dispersion-heavy cell that only the no-D3 version flags; a cell off under BJ only (flagged); a
+  force outlier from zero damping's gradient (flagged); missing D3 and mismatched positions (stop). test_a1: 10
+  passed, 2 skipped (`taskset -c 0-3`).
+- **The new check on 22 cells: pass.**
+
+  | against MB-pol, 22 cells | energy median | robust SD | z max | force rms diff median | robust SD | z max |
+  |---|---|---|---|---|---|---|
+  | revPBE0-D3, zero | +0.001 | 0.045 | 2.2 | 1.35 | 0.11 | 2.4 |
+  | revPBE0-D3, BJ | −0.037 | 0.036 | 2.4 | 1.44 | 0.13 | 2.1 |
+  | without D3 (information) | +3.914 | 0.045 | 4.0 | 1.45 | 0.12 | 2.2 |
+
+- The start of the robust flags (`min_cells` 3, the 10-cell question of 19:30) is unchanged. With 22 cells done it
+  no longer matters.
+- **WP1 train:** 1640 of 2020, none failed (hexamers from 1620). **Hours:** VASP 50.6 h, PySCF 25.3 h. No stage b
+  read yet. A0's slab (04:30) still waits for Vadic or the planning session.
+
 ## 8 Dec 2026, 13:30 CET: no change; the hold stands
 
 - WP2: 22 cells, pass; tasks 22–209 held for Vadic (under 03:30). WP1 train: 1600 of 2020, none failed. Hours: VASP
@@ -117,7 +154,7 @@ The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py 
 - **WP3:** D3's cells (11423276) running, 1 h of 12. **WP1 train:** 880 of 2020, none failed.
 - **Hours:** VASP 45.0 of 1,000 h, PySCF 14.4 of 60 h. No stage b read yet.
 
-### Needed from Vadic (the array waits on this)
+### Needed from Vadic (the array waits on this) — answered 8 Dec, 14:30 (above)
 
 1. **Cell 2: keep it or not?** My reading: a sound label, and the flag is the dispersion MB-pol has and revPBE0 lacks.
    I propose to keep it and release the hold.
