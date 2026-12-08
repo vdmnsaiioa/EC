@@ -2,6 +2,16 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 00:35 CET: lanes full again; no new cell; WP5 cell 0 running
+
+- **Running, 24 cells:**
+  - node jobs 150, 154, 158 and 162 (11427748) and 70 (11428101), on d004, d056, d064, d010 and d049: 20 cells;
+  - crack array 198–201: the crack lane started again despite `--test-only`'s 11 Dec estimate.
+- **Node lane:** 5 of the 10 allowed node jobs run; 27 wait for nodes.
+- **First array:** 67–69 wait on xeon24el9_512.
+- **WP5:** cell 0 (11429915_0) running on x159 since 00:19, at the start of its SCF.
+- **Hours:** VASP 163.5 h. slab_f0 still running.
+
 ## 9 Dec 2026, 00:20 CET: Vadic: WP5 starts now; A0's slab_f1 writes its wavefunctions
 
 - **WP5:** Vadic lifted the gate, so WP5 runs on A0's ε_∞ run (11419079) without the planning session's stage b read.
