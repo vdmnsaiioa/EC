@@ -2,7 +2,7 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
-## 9 Dec 2026, 00:05 CET: Vadic: up to 10 node jobs at once; cells moved to the node lane
+## 8 Dec 2026, 23:55 CET: Vadic: up to 10 node jobs at once; cells moved to the node lane
 
 - **Why:** the 512 GB partition is full of another user's higher-priority jobs. The first array's estimated start is
   15 Dec, the crack array's 11 Dec. Node jobs on xeon56el9 start within minutes.
@@ -24,7 +24,7 @@ The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py 
   At 10 node jobs that is about 21 cells an hour, if nodes free up. xeon56el9 is fully allocated now, so jobs start
   as nodes free.
 
-## 8 Dec 2026, 23:55 CET: Vadic: keep cell 174, release the holds, option (b); 67 cells pass; lanes refilling
+## 8 Dec 2026, 23:50 CET: Vadic: keep cell 174, release the holds, option (b); 67 cells pass; lanes refilling
 
 - **Vadic's decision**, recorded at the end of the runbook's §1:
   - keep cell 174 and release the holds;

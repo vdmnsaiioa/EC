@@ -99,7 +99,7 @@ rules stands.
   - **Vadic's decision:** keep cell 174 and release the holds. From now on, a cell above 50 passes if MB-pol's largest
     |F| on the same frame is on the same atom and the cell passes the checks against MB-pol (option (b)).
   - **Otherwise it still flags.** `check-cells` lists the cells it passed this way under `force_max_passed`.
-- **9 Dec: at most 10 node jobs at once**, in place of 2, after the 512 GB partition filled with another user's
+- **8 Dec (late): at most 10 node jobs at once**, in place of 2, after the 512 GB partition filled with another user's
   higher-priority jobs. The 8 cell jobs (first array and crack array) stay as they were. The sum of the node arrays'
   throttles (`scontrol update JobId=<array> ArrayTaskThrottle=N`) is kept at 10 or less.
   - `xeon40el9` (4 × 10 ranks) stays untested: its free nodes are reserved for maintenance. If it is used, one test
@@ -298,8 +298,8 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
-- 9 Dec 2026 00:05: Vadic: node cap 10; first array's 35-66 and crack array's 182-197 held, node array 11429771 (35-63:4, 182-194:4) submitted; 11428101's dependency lifted; throttles 11427748 4, 11428101 3, 11429771 3; node jobs 150 (d004) and 154 (d056) running.
-- 8 Dec 2026 23:55: Vadic: keep cell 174, release the holds, option (b) for cells above 50 kcal/mol/A (MB-pol's largest force on the same atom and the checks against MB-pol pass); 83 tasks released; check-cells updated, tests 10 passed; cell 180 done, 67 cells pass (174 by the new rule).
+- 8 Dec 2026 23:55: Vadic: node cap 10; first array's 35-66 and crack array's 182-197 held, node array 11429771 (35-63:4, 182-194:4) submitted; 11428101's dependency lifted; throttles 11427748 4, 11428101 3, 11429771 3; node jobs 150 (d004) and 154 (d056) running.
+- 8 Dec 2026 23:50: Vadic: keep cell 174, release the holds, option (b) for cells above 50 kcal/mol/A (MB-pol's largest force on the same atom and the checks against MB-pol pass); 83 tasks released; check-cells updated, tests 10 passed; cell 180 done, 67 cells pass (174 by the new rule).
 - 8 Dec 2026 23:45: cells 34, 146-148, 178, 179, 181 pass, 66 parsed; 174's flag still waits (83 held), only 180 runs; xeon24el9_512 filling with higher-priority jobs; A0's slab_f0 at step 16, 800 s a step (shared node), slab_f1 may time out; VASP 151.3 h.
 - 8 Dec 2026 22:35: WP1 done: train 2020 of 2020 (11423005, 23.6 h), check-labels train passes (cluster6 off by 0.0031), committed; cells 31-33, 142-145, 149 pass, 59 parsed; cell 174's flag still waits (83 held); VASP 145.7 h, PySCF 33.1 h.
 - 8 Dec 2026 21:40: FLAG: cell 174's largest |F| 50.3 kcal/mol/A (limit 50; MB-pol 44.0 on the same atom, the largest of 51 frames; relative z <= 0.57); 83 pending cell tasks held (logs/held_for_cell174_flag.txt), Vadic asked; 51 cells parsed; train 1960 of 2020; VASP 130.5 h, PySCF 32.4 h.
