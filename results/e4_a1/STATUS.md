@@ -2,6 +2,13 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 06:30 CET: cell 21 passes; the hold stands, VASP idle
+
+- **WP2 (22 cells): pass.** Cell 21: +3.856 kcal/mol per molecule against MB-pol (z −1.3), rms ΔF 1.54 (z +0.7),
+  interaction −6.19, 2.17 h. Cell 2 at z 4.04. Tasks 22–209 held for Vadic (under 03:30); no VASP job runs.
+- **WP1 train:** 1200 of 2020, none failed; 38 s a structure now. **WP3:** D3's cells running, 4 h of 12.
+- **Hours:** VASP 50.6 of 1,000 h, PySCF 17.4 of 60 h. No stage b read yet.
+
 ## 8 Dec 2026, 05:30 CET: cells 18–20 pass; at 21 cells cell 2 is back under 5 (z 4.15); the hold kept
 
 - **WP2 (21 cells): the check passes as written.** Cells 18–20 against MB-pol: +4.001, +3.977, +3.928 kcal/mol per
