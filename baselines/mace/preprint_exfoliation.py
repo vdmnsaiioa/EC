@@ -356,6 +356,7 @@ def run(a):
         t0 = time.time()
         be = Backend(a.backend, model, a.device)
         res["id"] = be.id
+        res["device"] = a.device
         res.setdefault("slabs", {})
         res.setdefault("molecules", {})
         res["load_seconds"] = time.time() - t0

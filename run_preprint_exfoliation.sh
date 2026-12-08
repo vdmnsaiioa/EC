@@ -15,13 +15,13 @@
 # only, no labels.  PART selects the backends (default all):
 #   mace:   MACE-POLAR-1 S, M, L (mace-polar env)          aimnet: AIMNet2 and AIMNet2-NSE, members 0-3 (aimnet env)
 #   other:  MACELES-OFF (mace-polar env), MACE-Field (mace-field env), SpookyNet (~/envs/spookynet)
-# SMOKE=1: the systems that are not registered, into $SMOKE_OUT.
+# SMOKE=1: the systems that are not registered, into $SMOKE_OUT.  DEVICE=cuda: MACE-POLAR-1 on the GPU (float64).
 #
 #   sbatch run_preprint_exfoliation.sh            PART=mace sbatch run_preprint_exfoliation.sh
 set -uo pipefail
 cd ~/EC
 export PYTHONNOUSERSITE=1
-export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}
+export OMP_NUM_THREADS=${THREADS:-${SLURM_CPUS_PER_TASK:-4}}
 PART=${PART:-all}
 X="baselines/mace/preprint_exfoliation.py run"
 EXTRA=""
@@ -30,7 +30,7 @@ echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  PART=
 git status --porcelain baselines/mace/preprint_exfoliation.py preprint/exfoliation_prereg.md run_preprint_exfoliation.sh
 FAILED=0
 if [ "$PART" = all ] || [ "$PART" = mace ]; then
-    ~/anaconda3/envs/mace-polar/bin/python -s -W ignore -u $X --backend mace ${MODELS:+--models $MODELS} $EXTRA || FAILED=1
+    ~/anaconda3/envs/mace-polar/bin/python -s -W ignore -u $X --backend mace --device ${DEVICE:-cpu} ${MODELS:+--models $MODELS} $EXTRA || FAILED=1
 fi
 if [ "$PART" = all ] || [ "$PART" = aimnet ]; then
     ~/anaconda3/envs/aimnet/bin/python -s -W ignore -u $X --backend aimnet ${MODELS:+--models $MODELS} $EXTRA || FAILED=1
