@@ -2,6 +2,36 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 17:50 CET: A0's slab sent again with a revPBE start (Vadic); the cells run as at 17:30
+
+- **Vadic, 8 Dec:** "resubmit the slab with a revPBE start first". This is A0, not A1. It runs in `~/EC`, the planning
+  clone, and touches only new or untracked files there.
+  - **Why it failed:** 11419080 timed out at 14 h, in slab_f0's 97th revPBE0 step (dE 1.1e-5 against EDIFF 1e-6,
+    517 s a step).
+    - The dipole across the slab built up over about 100 SCF steps.
+    - Every step was a hybrid step, because the run started from scratch.
+- **The chain:** `results/e4_a0/vasp_hard_cell/stage_b_slab2.list`.
+  1. slab_f0_gga: revPBE on slab_f0's inputs without the hybrid tags. The dipole builds up at about a fifth of the
+     cost a step.
+  2. slab_f0: revPBE0 at 0 V/A, from slab_f0_gga's wavefunctions.
+  3. slab_f1: revPBE0 at 0.1 V/A, from slab_f0's revPBE0 wavefunctions, as first designed. That is a closer start
+     than a revPBE run at 0.1 V/A.
+- **Script:** `~/EC/run_e4_a0_slab2.sh` (new, untracked). It is a copy of `run_e4_a0c_vasp.sh`, except that it keeps
+  a seeded calculation's WAVECAR when its INCAR writes one. The original would have removed slab_f0's own
+  wavefunctions, which slab_f1 starts from.
+- **What was kept:**
+  - the timed-out run's outputs, moved, nothing deleted, to `slab_f0/timeout_11419080/`;
+  - slab_f1's srun failure of 7 Dec, as `slab_f1/vasp.log.srun_fatal_7dec`.
+- **Job 11427772:** xeon24el9_512, 12 ranks, 150G (peak 122 GiB in 11419080), 20 h.
+  - Estimated start 9 Dec, about 06:00. That is the earliest of the four partitions tested: xeon24el9 11 Dec,
+    xeon56el9 9 Dec 09:20, xeon40el9 10 Dec.
+  - **Expected run:** revPBE 100–150 steps at about 100–155 s; then about 20–30 revPBE0 steps for slab_f0 and
+    20–40 for slab_f1, at about 520 s. About 10–16 h in all.
+  - A timeout loses only the calculation that was running: a calculation that finished is skipped when the job is
+    sent again.
+- **The cells:** no change since 17:30. The test node job is at 55 min, and the first array, crack array and
+  training labels are running.
+
 ## 8 Dec 2026, 17:30 CET: the test node job runs as designed; two node jobs queued behind it; 26 cells pass
 
 - **Test node job 11427460** (cells 166–169) started 16:51 on d006 (xeon56el9, Gold 6348), 4 × 14 ranks.
