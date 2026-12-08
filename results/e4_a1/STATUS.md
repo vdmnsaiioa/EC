@@ -2,6 +2,15 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 16:30 CET: the crack array runs four cells; eight A1 cells at once
+
+- **Crack array 11427119:** cells 170–173 started 16:17–16:24 on x106, x106, x157 and x105 (xeon24el9, E5-2650 v4),
+  within 13 min of being queued. Cell 170's log shows `held 11419757_170`. The first array's 170 and 173 are
+  pending as JobHeldUser. `node.txt` is written. Eight A1 VASP jobs are running: 22–25 on xeon24el9_512, 170–173 on
+  xeon24el9.
+- The scout's openings now list CPU partitions only (xeon*, epyc*); GPU nodes no longer show.
+- WP2: 22 cells, pass. WP1 train: 1760 of 2020, none failed. Hours: VASP 57.8 h, PySCF 27.4 h. No stage b read yet.
+
 ## 8 Dec 2026, 16:15 CET: Vadic: cracks beyond the cap and on other node types; a crack array queued
 
 **Vadic's decisions of 8 Dec** (also at the end of the runbook's §1): extra cells may use idle nodes beyond the

@@ -283,6 +283,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 16:30: crack array 11427119 runs cells 170-173 (xeon24el9) within 13 min; 8 A1 cells running; guard held 11419757_170; train 1760 of 2020; VASP 57.8 h, PySCF 27.4 h.
 - 8 Dec 2026 16:15: Vadic: cracks beyond the cap and on other node types; time band per CPU model (code, tests 10 passed); first array's 170-209 held, crack array 11427119 (170-209%4, xeon24el9, 3:15 h) pending; xeon40el9/xeon56el9 take whole nodes only (asked); scout log-only.
 - 8 Dec 2026 15:30: no change; cells 22-25 running, scout finds no openings; train 1720 of 2020; VASP 53.1 h, PySCF 26.4 h.
 - 8 Dec 2026 15:10: crack scout started (logs/a1_scout.log, every 5 min); queued jobs cannot change partition (site policy), so the array stays on xeon24el9_512; the cells script now asks for xeon24el9_512,xeon24el9; cells 22-25 running.
