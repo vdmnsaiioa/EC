@@ -270,6 +270,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 14:30 (check): released cells pending (all 16 xeon24el9_512 nodes allocated); 22 cells pass with D3; train 1680 of 2020; VASP 50.6 h, PySCF 25.4 h.
 - 8 Dec 2026 14:30: Vadic's decisions of 8 Dec: cell 2 kept, hold released (tasks 22-209); WP2's checks against MB-pol now with two-body D3, flag under zero or BJ (no-D3 for information); recorded in section 1 and STATUS; 22 cells pass; tests 10 passed; train 1640 of 2020.
 - 8 Dec 2026 13:30: no change; hold stands; train 1600 of 2020; VASP 50.6 h, PySCF 24.4 h.
 - 8 Dec 2026 12:30: no change; hold stands; train 1560 of 2020; VASP 50.6 h, PySCF 23.4 h.

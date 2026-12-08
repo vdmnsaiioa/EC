@@ -2,6 +2,11 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 14:30 CET (check): the released cells wait for nodes
+
+- WP2: 22 cells, pass (the check with D3). Tasks 22–209 pending (Resources): all 16 xeon24el9_512 nodes are
+  allocated. WP1 train: 1680 of 2020, none failed. Hours: VASP 50.6 h, PySCF 25.4 h. No stage b read yet.
+
 ## 8 Dec 2026, 14:30 CET: Vadic's decisions of 8 Dec; cell 2 kept and the hold released; the checks include D3
 
 **Vadic's decisions of 8 Dec** (also at the end of the runbook's §1):
