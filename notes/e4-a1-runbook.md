@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 13:30: no change; hold stands; train 1600 of 2020; VASP 50.6 h, PySCF 24.4 h.
 - 8 Dec 2026 12:30: no change; hold stands; train 1560 of 2020; VASP 50.6 h, PySCF 23.4 h.
 - 8 Dec 2026 11:30: no change; hold stands; train 1520 of 2020; VASP 50.6 h, PySCF 22.4 h.
 - 8 Dec 2026 10:30: no change; hold stands; train 1440 of 2020; VASP 50.6 h, PySCF 21.4 h.
