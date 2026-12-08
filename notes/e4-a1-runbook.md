@@ -76,6 +76,9 @@ rules stands.
   is flagged. The versions without D3 are printed for information only and no longer hold the queue. The reason: the
   gap without D3 tracks D3 (r = −0.66 zero, −0.82 BJ, over 22 cells). The absolute checks (convergence, largest
   force, time) are unchanged.
+- **8 Dec: WP5 may use all four VASP slots once the cells are done.** While any WP2 cell runs or waits, WP5 runs 1
+  at a time, as §4 says. When no cell is left, up to 4 ε_∞ jobs at once. Never more than 4 VASP jobs in all. WP5's gate
+  (the planning session's "Stage b read") is unchanged.
 
 ## 2. The reference, fixed by A0 (never change)
 
@@ -212,7 +215,7 @@ a q_H outside 0.50–0.62 e is a stop.
 **Wait for** a commit from the planning session that reads A0 stage b (`results/e4_a0/SUMMARY.md`, "Stage b read")
 and says LCALCEPS works at Γ, with its time and memory. Then: the first 20 cells of WP2's order, revPBE0 with
 `LCALCEPS = .TRUE.`, `vasp_std` with a Γ-centred 1×1×1 mesh, the time and memory that read gives (at most 300 GB,
-at most 1.3× its measured time), 1 at a time. If the read says LCALCEPS does not work, skip WP5 and report.
+at most 1.3× its measured time), 1 at a time *(up to 4 once the cells are done: §1, 8 Dec)*. If the read says LCALCEPS does not work, skip WP5 and report.
 
 ### WP6 — the cells' dipoles (decided on cell 0)
 
@@ -270,6 +273,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 15:00: Vadic's decision: WP5 may use all four VASP slots once the cells are done (1 at a time while any cell runs or waits; gate unchanged); recorded in section 1, WP5 and STATUS.
 - 8 Dec 2026 14:30 (check): released cells pending (all 16 xeon24el9_512 nodes allocated); 22 cells pass with D3; train 1680 of 2020; VASP 50.6 h, PySCF 25.4 h.
 - 8 Dec 2026 14:30: Vadic's decisions of 8 Dec: cell 2 kept, hold released (tasks 22-209); WP2's checks against MB-pol now with two-body D3, flag under zero or BJ (no-D3 for information); recorded in section 1 and STATUS; 22 cells pass; tests 10 passed; train 1640 of 2020.
 - 8 Dec 2026 13:30: no change; hold stands; train 1600 of 2020; VASP 50.6 h, PySCF 24.4 h.

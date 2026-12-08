@@ -2,6 +2,20 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 15:00 CET: Vadic's decision: WP5 may use all four slots after the cells
+
+- **Vadic, 8 Dec:** WP5 (ε_∞ on 20 cells) may use all four VASP slots once the cells are done. While any WP2 cell
+  runs or waits, WP5 runs 1 at a time, as the runbook's §4 says. When none is left, up to 4 at once. Never more than
+  4 VASP jobs in all. The gate is unchanged: WP5 starts only after the planning session's "Stage b read". Recorded at
+  the end of the runbook's §1 and in WP5.
+- **How:** WP5's script is not written yet; it waits on the gate's time and memory. It will be an array throttled
+  `%1`. When the cell array has nothing left running or pending, `scontrol update JobId=<WP5 array>
+  ArrayTaskThrottle=4`.
+- **What it changes (estimate, 14:45):** A1's end moves from about 9 days after the gate to about 7. If the gate opens
+  on 9 Dec, A1 ends about 15–16 Dec instead of 18 Dec. The cells still end about 13–14 Dec. VASP stays about 690 h
+  of 1,000.
+- Now: cells 22 and 23 running (x173), 24–209 pending (Resources); train 1680 of 2020.
+
 ## 8 Dec 2026, 14:30 CET (check): the released cells wait for nodes
 
 - WP2: 22 cells, pass (the check with D3). Tasks 22–209 pending (Resources): all 16 xeon24el9_512 nodes are
