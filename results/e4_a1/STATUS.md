@@ -2,7 +2,7 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
-## 9 Dec 2026, 00:30 CET: Vadic: WP5 starts now; A0's slab_f1 writes its wavefunctions
+## 9 Dec 2026, 00:20 CET: Vadic: WP5 starts now; A0's slab_f1 writes its wavefunctions
 
 - **WP5:** Vadic lifted the gate, so WP5 runs on A0's ε_∞ run (11419079) without the planning session's stage b read.
   The decision is at the end of the runbook's §1.
