@@ -2,6 +2,20 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 02:30 CET: cells 14–15 pass; D3's cells timed out at 6 h, the 12 h rerun runs
+
+- **WP3, D3's cells:** 11422307 ended in TIMEOUT at 6 h 00 min, as expected at 01:30. The three cluster sets it wrote
+  at the start are unchanged. **11423276** (cells only, 1 core, 12 h) started at once, again on x170. 12 h covers
+  up to 2.8× the login node's 73 s a cell, against 1.4× that ran out.
+- **WP2 (cells 0–15): pass.** Cells 14–15 against MB-pol: +3.882, +3.901 kcal/mol per molecule; rms ΔF 1.35, 1.36
+  kcal/mol/Å; interaction −6.11, −6.00 kcal/mol per molecule; 2.09 h and 2.18 h.
+  - Median +3.914, robust SD 0.045. **Cell 2's energy is now at z 4.04** (+4.094, 0.18 kcal/mol per molecule above the
+    median), as the SD narrows; it was 3.1 at 13 cells. It may cross 5 as more cells come in. If it does, the rule as
+    written flags it: I hold the array and ask (this is the small-n question already open below).
+  - Force rms difference median 1.45, z max 1.4; largest |F| 43.4 kcal/mol/Å; 2.08–2.64 h a cell.
+- **WP1 train:** 800 of 2020, none failed; still trimers at 23.4 s a structure.
+- **Hours:** VASP 41.0 of 1,000 h, PySCF 13.4 of 60 h. No stage b read yet.
+
 ## 8 Dec 2026, 01:30 CET: cell 13 checked; D3's cells may outrun 6 h (a rerun queued); the force check uses |F|
 
 - **WP3, D3's cells: probably short of time.** 11422307 has run 4 h 58 min of its 6 h, against my 4.3 h projection.
