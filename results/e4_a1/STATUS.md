@@ -2,6 +2,24 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 04:30 CET: the hold stands (no answer yet); A0's slab timed out at 14 h
+
+- **WP2:** no new cell (18 of 210). Tasks 22–209 held since 03:30, waiting on Vadic (the questions under 03:30).
+  Cells 18–21 run on and end by about 05:50.
+- **A0 stage b's slab (A0's job, not A1's; resubmitted from this session on Vadic's word of 7 Dec):** 11419080
+  (`STAGE=b_slab`, 12 ranks, 180 GB, 14 h) ended in **TIMEOUT** at 14 h 00 min, inside its first run, `slab_f0`.
+  - `slab_f0` (revPBE0 from scratch, LDIPOL/IDIPOL 3, EDIFF 1e-6) did 97 SCF steps at 8.7 min each. They converge
+    slowly and smoothly: dE 2e-2 at step 20, 1.5e-3 at 50, 1.5e-4 at 80, 1.1e-5 at 97. So about 10 more steps
+    (≈ 1.5 h) to 1e-6. **The slab costs about 15.5 h a field, not the cell's 2 h** (the cell's revPBE0 takes 22 steps
+    after a revPBE start).
+  - WAVECAR is empty (written only at the end), so a rerun starts over. `slab_f1` (0.1 V/Å) has not started. Peak
+    122 GB of 180.
+  - **Not resubmitted:** A1's runbook does not cover A0, and the cost changes the slab's projection (186 h scaled from
+    the cell). For Vadic or the planning session: the same job with about 34 h for both fields, or a revPBE start
+    before revPBE0 as A1's cells do.
+- **WP1 train:** 1000 of 2020, none failed. **WP3:** D3's cells running, 2 h of 12.
+- **Hours:** VASP 49.0 of 1,000 h, PySCF 15.4 of 60 h. No stage b read yet.
+
 ## 8 Dec 2026, 03:30 CET: FLAG, cell 2's energy against MB-pol at 5.2 robust SD; the array's pending tasks held
 
 - **The flag.** At 18 cells the robust SD of revPBE0 − MB-pol (per molecule) is down to 0.035 kcal/mol, and cell 2
