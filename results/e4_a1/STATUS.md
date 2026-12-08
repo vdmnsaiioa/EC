@@ -2,6 +2,47 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 03:30 CET: FLAG, cell 2's energy against MB-pol at 5.2 robust SD; the array's pending tasks held
+
+- **The flag.** At 18 cells the robust SD of revPBE0 − MB-pol (per molecule) is down to 0.035 kcal/mol, and cell 2
+  (+4.094 against a median of +3.910) is now at **z 5.20**, over the 5 of Vadic's rule. Nothing about cell 2 changed:
+  it was 3.1 at 13 cells and 4.04 at 16. No other cell is above 2.3; the force check (z max 1.5), the largest |F|
+  (43.4) and the times (2.08–2.64 h) all pass.
+- **Done, as the rule says:** `scontrol hold 11419757_[22-209]` at 03:30. Cells 18–21 keep running (they end by about
+  05:50). D3 (11423276) and train (11423005) are not affected. Nothing else is submitted until Vadic answers.
+- **What I looked at (diagnostics only, nothing written to results/):**
+  - **The calculation looks sound.** 22 SCF steps in each stage, like every cell; 2.64 h (the longest, within 1.5×).
+  - **The excess is already in revPBE (the GGA stage): z +5.7.** The hybrid stage pulls it back (revPBE0 − revPBE at
+    z −3.1). So it comes from the structure, not from the exact-exchange step.
+  - **Its neighbours in time are high too.** Cell 2 is train frame 161 (trajectory 2, 32.0 ps). Frames 162 and 165
+    (cells 0 and 3, 0.5 and 2 ps later) are at z +1.9 and +2.3; frame 163 (cell 8) at +0.7. The frame is MB-pol's least
+    bound of the 18 (−9.471 kcal/mol per molecule, about +1.5 SD within its trajectory), with a normal shortest O–O
+    (2.60 Å).
+  - **It is dispersion.** Two-body D3 (simple-dftd3, revPBE0's parameters, no ATM; 0.1 s a cell on the login node)
+    gives cell 2 the largest D3 of the 18: −4.05 kcal/mol per molecule against a median of −3.94. With it added, which
+    is the label we train on:
+
+    | revPBE0 − MB-pol, per molecule | median | robust SD | cell 2 | cell 2's z | largest other z |
+    |---|---|---|---|---|---|
+    | without D3 (the rule as written) | +3.910 | 0.035 | +4.094 | **+5.20** | 2.29 |
+    | with D3, zero damping | +0.001 | 0.045 | +0.043 | +0.94 | 2.20 |
+    | with D3, BJ damping | −0.037 | 0.036 | +0.049 | +2.38 | 1.77 |
+
+    revPBE0 lacks the dispersion MB-pol has; cell 2 is the frame with the most of it. (Aside: revPBE0-D3(0) matches
+    MB-pol's interaction to 0.001 kcal/mol per molecule on the median.)
+- **WP3:** D3's cells (11423276) running, 1 h of 12. **WP1 train:** 880 of 2020, none failed.
+- **Hours:** VASP 45.0 of 1,000 h, PySCF 14.4 of 60 h. No stage b read yet.
+
+### Needed from Vadic (the array waits on this)
+
+1. **Cell 2: keep it or not?** My reading: a sound label, and the flag is the dispersion MB-pol has and revPBE0 lacks.
+   I propose to keep it and release the hold.
+2. **The energy check on revPBE0-D3 instead of revPBE0?** That is the label trained on, and without D3 the check
+   reads dispersion's spread. Two-body D3 is 0.1 s a cell, so the check can add it now (I would pick one damping on
+   your word; the D3 job's arrays replace it when written). Proposed with the 10-cell start asked for at 19:30.
+3. If you prefer the rule as written: release with cell 2 accepted as an explained exception, and it may flag again on
+   other dispersion-rich frames as the SD narrows.
+
 ## 8 Dec 2026, 02:30 CET: cells 14–15 pass; D3's cells timed out at 6 h, the 12 h rerun runs
 
 - **WP3, D3's cells:** 11422307 ended in TIMEOUT at 6 h 00 min, as expected at 01:30. The three cluster sets it wrote

@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 03:30: FLAG: cell 2's revPBE0 - MB-pol at 5.2 robust SD (18 cells); pending tasks 22-209 held, 18-21 run on; diagnosis: dispersion (with two-body D3, z 0.9 zero / 2.4 BJ); asked Vadic; train 880 of 2020; VASP 45.0 h, PySCF 14.4 h.
 - 8 Dec 2026 02:30: cells 14-15 done, 0-15 pass (cell 2's energy z 4.04, rising as the SD narrows); D3 cells 11422307 TIMEOUT at 6 h, rerun 11423276 (12 h) running; train 800 of 2020; VASP 41.0 h, PySCF 13.4 h.
 - 8 Dec 2026 01:30: cell 13 done, 0-13 pass; D3 cells likely past 6 h (slower nodes): cells-only rerun 11423276 queued afternotok, 12 h; force check now uses an atom's |F|; train 640 of 2020; VASP 37.0 h, PySCF 12.4 h.
 - 8 Dec 2026 00:30: cells 10-12 done, 0-12 pass; train 480 of 2020, projected ~28.5 h (24 h limit): continuation 11423222 queued afternotok; PySCF projected ~38 h of 60; VASP 33.0 h, PySCF 11.4 h.
