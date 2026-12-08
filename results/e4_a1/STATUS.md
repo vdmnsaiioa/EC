@@ -2,6 +2,18 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 09:30 CET: WP3 done (D3's cells in 6 h 45 min); the hold stands
+
+- **WP3 is done.** 11423276 (cells only) completed at 09:17 in 6 h 44 min, so the 6 h job missed by 45 min and the
+  12 h rerun was right. `results/e4_a1/d3/cells.npz`: 210 cells, the four variants, energies and gradients all
+  finite, every cell's gradient sums to zero (7.7e-17), and the positions are those of the parsed cells exactly. Its
+  two-body energies agree with the login-node values of 03:30 to 5e-11 hartree. D3 per molecule (kcal/mol): zero
+  −3.94 (−4.07 to −3.82), BJ −3.96; the ATM term adds +0.102 to +0.107 for every cell.
+- **Cell 2 with the full D3 (22 cells):** z +0.94 (zero), +0.98 (zero + ATM), +2.38 (BJ), +2.31 (BJ + ATM), against
+  +4.04 without D3. So 03:30's reading holds with ATM too.
+- **WP2:** 22 cells, pass; tasks 22–209 held for Vadic (under 03:30). **WP1 train:** 1360 of 2020, none failed.
+- **Hours:** VASP 50.6 h, PySCF 20.4 h. No stage b read yet.
+
 ## 8 Dec 2026, 08:30 CET: no change; the hold stands
 
 - WP2: 22 cells, pass; tasks 22–209 held for Vadic (under 03:30). WP1 train: 1320 of 2020, none failed. WP3: D3's

@@ -255,6 +255,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 09:30: WP3 done: D3 cells 11423276 completed in 6 h 44 min, cells.npz verified and committed; cell 2 with D3 z 0.9-2.4; hold stands; train 1360 of 2020; VASP 50.6 h, PySCF 20.4 h.
 - 8 Dec 2026 08:30: no change; hold stands; train 1320 of 2020; VASP 50.6 h, PySCF 19.4 h.
 - 8 Dec 2026 07:30: no change; hold stands; train 1240 of 2020, projected ~25 h (PySCF ~35 h of 60); VASP 50.6 h, PySCF 18.4 h.
 - 8 Dec 2026 06:30: cell 21 done, 22 cells pass; hold stands, VASP idle; train 1200 of 2020; VASP 50.6 h, PySCF 17.4 h.
