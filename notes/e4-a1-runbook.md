@@ -287,6 +287,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 22:35: WP1 done: train 2020 of 2020 (11423005, 23.6 h), check-labels train passes (cluster6 off by 0.0031), committed; cells 31-33, 142-145, 149 pass, 59 parsed; cell 174's flag still waits (83 held); VASP 145.7 h, PySCF 33.1 h.
 - 8 Dec 2026 21:40: FLAG: cell 174's largest |F| 50.3 kcal/mol/A (limit 50; MB-pol 44.0 on the same atom, the largest of 51 frames; relative z <= 0.57); 83 pending cell tasks held (logs/held_for_cell174_flag.txt), Vadic asked; 51 cells parsed; train 1960 of 2020; VASP 130.5 h, PySCF 32.4 h.
 - 8 Dec 2026 20:35: cells 28, 29, 135-137 pass, 41 pass; train 1920 of 2020; VASP 113.2 h, PySCF 31.4 h; no stage b read; A0's slab revPBE converged in 35 steps, revPBE0 running.
 - 8 Dec 2026 19:35: cells 26, 27, 172, 173 pass, 36 pass; both node jobs run (16 cells at once); 70-133 held in 11419757 and sent as node array 11428101 (70-130:4%2, afterany 11427748); train 1880 of 2020; VASP 95.8 h, PySCF 30.4 h; no stage b read.

@@ -2,6 +2,22 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 22:35 CET: WP1 done (train 2020 of 2020, check passes); cell 174's flag still waits for Vadic
+
+- **WP1 train:**
+  - Job 11423005 labelled all 2020 structures in 23 h 34 min, none failed, finishing at 22:09.
+  - Its continuation 11423222 was not needed; Slurm cancelled it as its dependency ended.
+  - `check-labels train` passes: train/1620 (cluster6) at −1.79429 kcal/mol per molecule against A0's −1.79734, a
+    difference of 0.0031 (limit 0.005).
+  - Committed: `results/e4_a1/labels/train/` (51 chunks and the manifest). **WP1 is done:** match, calibration and
+    train, 2526 structures, none failed.
+- **WP2:**
+  - Cells 31, 32, 33, 142–145 and 149 done (1.56–2.38 h; largest |F| 30.8–46.1); 59 parsed.
+  - Every cell but 174 passes. Cell 174 is still flagged (largest |F| 50.3, 21:40) and the 83 held tasks stay held.
+  - Running: 34, 146–148, 178–181 (8 cells).
+- **Hours:** VASP 145.7 h, PySCF 33.1 h (WP1's total). No stage b read.
+- **A0's slab:** slab_f0's revPBE0 at step 11 (dE 5.8e-5).
+
 ## 8 Dec 2026, 21:40 CET: FLAG, cell 174's largest force 50.3 kcal/mol/Å (limit 50); pending cells held; needed from Vadic
 
 - **The flag:** the absolute check, no atom's |F| above 50 kcal/mol/Å (revPBE0's own forces). Cell 174 (train
