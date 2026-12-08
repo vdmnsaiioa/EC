@@ -2,6 +2,28 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 00:05 CET: Vadic: up to 10 node jobs at once; cells moved to the node lane
+
+- **Why:** the 512 GB partition is full of another user's higher-priority jobs. The first array's estimated start is
+  15 Dec, the crack array's 11 Dec. Node jobs on xeon56el9 start within minutes.
+- **Done:**
+  - `scontrol hold 11419757_[35-66] 11427119_[182-197]`.
+  - **11429771** = `sbatch --array=35-63:4,182-194:4%3 --export=ALL,A1_MAIN_ARRAY=11419757
+    run_e4_a1_cells_node.sh`: 12 node jobs of 4 cells.
+  - 11428101's dependency on 11427748 lifted.
+  - Throttles: 11427748 4, 11428101 3, 11429771 3, so 10 node jobs at most. They are raised as 11427748 drains.
+  - xeon40el9 is not used: its 11 idle nodes are reserved for maintenance and powered down (estimated start 10 Dec).
+- **Lanes:**
+
+  | lane | cells left |
+  |---|---|
+  | node jobs, at most 10 at once (40 cells) | 150–165 (150–157 running on d004, d056), 70–133, 35–66, 182–197 |
+  | first array | 67–69 |
+  | crack array | 198–209 |
+
+  At 10 node jobs that is about 21 cells an hour, if nodes free up. xeon56el9 is fully allocated now, so jobs start
+  as nodes free.
+
 ## 8 Dec 2026, 23:55 CET: Vadic: keep cell 174, release the holds, option (b); 67 cells pass; lanes refilling
 
 - **Vadic's decision**, recorded at the end of the runbook's §1:
