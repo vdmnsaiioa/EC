@@ -57,7 +57,8 @@ EV_KCAL, HARTREE_KCAL, BOHR = A.EV_KCAL, A.HARTREE_KCAL, A.BOHR
 WP1 = {"dipole_rel": 1e-3, "alpha_iso_rel": 1e-2, "cluster6_kcal": 0.005, "basis": "def2-qzvppd"}
 WP2 = {"robust_k": 5.0, "mad_scale": 1.4826, "min_cells": 3,       # Vadic, 7 Dec: against MB-pol, all cells so far
        "force_max_kcal_A": 50.0, "hours": 2.6, "hours_factor": 1.5,
-       "d3_dampings": ("zero", "bj")}       # Vadic, 8 Dec (after cell 2's flag): with two-body D3, flag under either
+       "d3_dampings": ("zero", "bj"),       # Vadic, 8 Dec (after cell 2's flag): with two-body D3, flag under either
+       "cpu_ref": "E5-2650 v4", "cpu_min_cells": 3}   # Vadic, 8 Dec (other node types): the time band per CPU model
 D3_CELLS = os.path.join(OUT, "d3", "cells.npz")
 WP6 = {"added_max": 0.15}
 CAPS = {"vasp_h": 1000.0, "pyscf_h": 60.0, "stop_at": 0.8, "vasp_jobs": 4, "pyscf_jobs": 1}
@@ -192,6 +193,35 @@ def monomer_energy(path=MONOMER_OUTCAR):
     return r["energy_eV"]
 
 
+def node_record(d):
+    """(node, CPU model) of the run in cell directory d: its node.txt (hostname, model name; written by the batch
+    script) if there, else this process's node when inside a Slurm job (cell-parse runs at the end of the job), else
+    unknown."""
+    p = os.path.join(d, "node.txt")
+    if os.path.exists(p):
+        lines = [x.strip() for x in open(p).read().splitlines() if x.strip()]
+        if len(lines) >= 2:
+            return lines[0], lines[1]
+    if os.environ.get("SLURM_JOB_ID"):
+        node = os.environ.get("SLURMD_NODENAME") or os.uname().nodename
+        try:
+            model = next(x.split(":", 1)[1].strip() for x in open("/proc/cpuinfo") if x.startswith("model name"))
+        except (OSError, StopIteration):
+            model = "unknown"
+        return node, model
+    return "unknown", "unknown"
+
+
+def cpu_class(c):
+    """A cell's CPU model, short ("E5-2650 v4", "Gold 6348", ...). Cells parsed before 8 Dec have none: all 22 ran on
+    xeon24el9_512's E5-2650 v4 nodes (sacct), as does every task of the first array (pinned to that partition)."""
+    m = str(c.get("cpu_model", "")) if hasattr(c, "get") else ""
+    if not m or m == "unknown":
+        return WP2["cpu_ref"]
+    m = re.sub(r"\(R\)|\(TM\)|CPU|Intel|Xeon|@.*$", " ", m)
+    return " ".join(m.split()) or WP2["cpu_ref"]
+
+
 def parse_cell(k, out=OUT):
     """cell K's two runs into results/e4_a1/cells/cell_K.npz; a run unfinished or unconverged into cell_K.failed.json
     instead (returns (ok, record))."""
@@ -237,6 +267,7 @@ def parse_cell(k, out=OUT):
               "max_memory_kb": np.array(np.nan if h["max_memory_kb"] is None else h["max_memory_kb"]),
               "incar_revpbe_sha": np.array(rec["incar_revpbe_sha"]),
               "incar_revpbe0_sha": np.array(rec["incar_revpbe0_sha"]), "cores": np.array(h["cores"] or 0)}
+    arrays["node"], arrays["cpu_model"] = (np.array(x) for x in node_record(d))
     p = os.path.join(cdir, f"cell_{k}.npz")
     np.savez(p + ".tmp.npz", **arrays)
     os.replace(p + ".tmp.npz", p)
@@ -319,13 +350,14 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
         MB-pol's (kcal/mol/A); a cell is flagged if either sits more than 5 robust SD (1.4826 MAD) from the median
         over all cells so far, under either damping;
       - the same without D3, reported for information only (it no longer holds the queue);
-      - absolute, unchanged: converged (a parsed cell is), no atom's |F| (revPBE0's own forces) above 50 kcal/mol/A,
-        the time (revPBE + revPBE0) within 1.5x of 2.6 h.
+      - absolute: converged (a parsed cell is), no atom's |F| (revPBE0's own forces) above 50 kcal/mol/A, the time
+        (revPBE + revPBE0) within 1.5x of 2.6 h on the E5-2650 v4 nodes; on another CPU model (Vadic, 8 Dec) within
+        1.5x of the median of that model's cells once it has 3, and before that only below 1.5 x 2.6 h.
     Also each cell's interaction per molecule (without D3), for the record against A0d's cell (train frame 0)."""
     M = M if M is not None else mbpol_frames()
     d3 = d3 if d3 is not None else d3_cells()
     ks = list(C)
-    lo, hi = WP2["hours"] / WP2["hours_factor"], WP2["hours"] * WP2["hours_factor"]
+    hi = WP2["hours"] * WP2["hours_factor"]
     damps = WP2["d3_dampings"]
     inter, fmax, hours = {}, {}, {}
     d_e = {v: {} for v in ("none",) + damps}
@@ -350,6 +382,17 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
             d_f[v][k] = float(np.sqrt(np.mean((Ft - Fm) ** 2)))
         fmax[k] = float(np.linalg.norm(np.asarray(c["forces_eV_A"], float), axis=1).max() * EV_KCAL)   # an atom's |F|
         hours[k] = (float(c["elapsed_revpbe_s"]) + float(c["elapsed_revpbe0_s"])) / 3600
+    # the time band per CPU model (Vadic, 8 Dec): E5-2650 v4 within 1.5x of 2.6 h; another model within 1.5x of the
+    # median of its own cells once it has 3, and before that only below 1.5 x 2.6 h
+    cls = {k: cpu_class(C[k]) for k in ks}
+    bands = {}
+    for m in sorted(set(cls.values())):
+        hm = [hours[k] for k in ks if cls[k] == m]
+        h0 = WP2["hours"] if m == WP2["cpu_ref"] else float(np.median(hm)) if len(hm) >= WP2["cpu_min_cells"] \
+            else None
+        band = [h0 / WP2["hours_factor"], h0 * WP2["hours_factor"]] if h0 is not None else [0.0, hi]
+        bands[m] = {"cells": len(hm), "reference_h": h0, "band_h": band}
+        bands[m]["median_h"] = float(np.median(hm))
     flag = lambda r: [k for k, z in zip(ks, r["z"]) if z is not None and z > WP2["robust_k"]]
     zmax = lambda r: max((z for z in r["z"] if z is not None), default=None)
     summ = lambda r, per: {"median": r["median"], "robust_sd": r["robust_sd"], "z_max": zmax(r), "per_cell": per}
@@ -358,7 +401,7 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
     bad = {"energy_vs_mbpol": sorted(set().union(*(flag(R_e[v]) for v in damps))),
            "force_vs_mbpol": sorted(set().union(*(flag(R_f[v]) for v in damps))),
            "force_max": [k for k in ks if fmax[k] > WP2["force_max_kcal_A"]],
-           "time": [k for k in ks if not lo <= hours[k] <= hi]}
+           "time": [k for k in ks if not bands[cls[k]]["band_h"][0] <= hours[k] <= bands[cls[k]]["band_h"][1]]}
     return {"cells": len(ks),
             "rule": "with two-body D3, 5 robust SD (1.4826 MAD) from the median of all cells so far, under either "
                     "zero or BJ damping (Vadic, 8 Dec)",
@@ -371,7 +414,8 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
                            "would_flag": {"energy_vs_mbpol": flag(R_e["none"]), "force_vs_mbpol": flag(R_f["none"])}},
             "inter_per_mol": inter, "a0_cell_inter": interaction_per_mol(ref["energy_eV"], E_mono) if ref else None,
             "force_max": max(fmax.values(), default=None), "hours_min": min(hours.values(), default=None),
-            "hours_max": max(hours.values(), default=None), "bad": bad, "pass": not any(bad.values())}
+            "hours_max": max(hours.values(), default=None), "time_bands": bands, "cpu": cls,
+            "bad": bad, "pass": not any(bad.values())}
 
 
 def run_wp6(out=OUT):
@@ -768,9 +812,10 @@ def status(out=OUT):
                                              if ref else "") + f"; {np.mean(h):.2f} h a cell")
         b = check_cells(C, Em, ref=ref)
         fz = lambda x: "-" if x is None else f"{x:.1f}"
+        tb = "; ".join(f"{m} {v['cells']} cells, median {v['median_h']:.2f} h" for m, v in b["time_bands"].items())
         lines.append(f"    WP2 check ({b['cells']} cells, with D3): "
                      f"{'pass' if b['pass'] else 'FAIL ' + json.dumps(b['bad'])}; force max {b['force_max']:.1f} "
-                     f"kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h")
+                     f"kcal/mol/A, {b['hours_min']:.2f}-{b['hours_max']:.2f} h ({tb})")
         for v in WP2["d3_dampings"]:
             e_, f_ = b["energy_vs_mbpol"][v], b["force_vs_mbpol"][v]
             lines.append(f"      revPBE0-D3({v}) - MB-pol {e_['median']:+.3f} kcal/mol per molecule (robust SD "

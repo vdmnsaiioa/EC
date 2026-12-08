@@ -25,6 +25,9 @@
 #   sbatch --array=0 run_e4_a1_cells.sh
 # then, after `python scripts/e4_a1.py wp6`:
 #   sbatch --array=1-209%4 run_e4_a1_cells.sh
+# Extra cells in the cracks (Vadic, 8 Dec), a block whose tasks in the first array are held:
+#   sbatch --array=A-B%4 --partition=xeon24el9,xeon40el9,xeon56el9 --time=03:15:00 \
+#       --export=ALL,A1_MAIN_ARRAY=<first array id> run_e4_a1_cells.sh
 
 set -uo pipefail
 cd "$SLURM_SUBMIT_DIR"
@@ -38,7 +41,23 @@ echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Cell:
 if [ -f "results/e4_a1/cells/cell_$K.npz" ]; then
     echo "== cell $K: labelled before, skipped"; exit 0
 fi
+# Never two jobs on one cell (Vadic, 8 Dec: extra cells run in the cracks as a second array, on other partitions):
+# skip if an older e4_a1_cells job is running this cell. A crack array, submitted with A1_MAIN_ARRAY=<the first
+# array's id>, also holds the first array's task K before it starts, and skips if that task is running.
+ME=${SLURM_ARRAY_JOB_ID:-$SLURM_JOB_ID}
+if squeue -h -u "$USER" -t R,CG -n e4_a1_cells -o "%A %K" \
+        | awk -v k="$K" -v me="$ME" '$2 == k && $1 + 0 < me + 0 {f = 1} END {exit !f}'; then
+    echo "== cell $K: an older job is running it, skipped"; exit 0
+fi
+if [ -n "${A1_MAIN_ARRAY:-}" ]; then
+    ST=$(squeue -h -r -j "${A1_MAIN_ARRAY}_$K" -o "%T" 2>/dev/null)
+    case "$ST" in
+        RUNNING|COMPLETING) echo "== cell $K: running in ${A1_MAIN_ARRAY}_$K, skipped"; exit 0 ;;
+        PENDING) scontrol hold "${A1_MAIN_ARRAY}_$K" && echo "== cell $K: held ${A1_MAIN_ARRAY}_$K" ;;
+    esac
+fi
 "$PY" scripts/e4_a1.py cell-inputs "$K" || { echo "== cell $K: FAILED to write its inputs"; exit 1; }
+{ hostname; grep -m1 "model name" /proc/cpuinfo | sed 's/^[^:]*: *//'; } > "$D/node.txt"   # the time band's CPU
 
 module purge
 module use /home/modules/energy/modules/all

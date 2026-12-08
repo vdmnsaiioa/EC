@@ -82,6 +82,13 @@ rules stands.
 - **8 Dec: fit A1's jobs into the cracks.** Scout CPU openings continuously and use them. Done within the 4-VASP cap
   so far: the cells may also run on `xeon24el9`, the same E5-2650 v4 nodes as `xeon24el9_512`. The cap and the move to
   other node types are open (STATUS, 8 Dec 15:10).
+- **8 Dec: the cracks may go beyond the 4-VASP cap, and onto other node types.** Extra cells run as a second array
+  ("crack array") on low-priority partitions, so they start only in gaps, at most 4 at once. That makes at most 8 VASP
+  jobs in all. Each crack array takes a block of cells whose tasks are held in the first array, so no cell runs twice.
+  On a CPU model other than E5-2650 v4, the time check's band is 1.5× of that model's own median once it has 3 cells;
+  before that, only the upper bound of 3.9 h applies. The caps of 1,000 h VASP and the 80 % stop are unchanged.
+  `xeon40el9` and `xeon56el9` accept only whole nodes (40 or 56 tasks), not a 12-rank cell, so for now the crack array
+  runs on `xeon24el9` only (STATUS, 8 Dec 16:15).
 
 ## 2. The reference, fixed by A0 (never change)
 
@@ -276,6 +283,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 8 Dec 2026 16:15: Vadic: cracks beyond the cap and on other node types; time band per CPU model (code, tests 10 passed); first array's 170-209 held, crack array 11427119 (170-209%4, xeon24el9, 3:15 h) pending; xeon40el9/xeon56el9 take whole nodes only (asked); scout log-only.
 - 8 Dec 2026 15:30: no change; cells 22-25 running, scout finds no openings; train 1720 of 2020; VASP 53.1 h, PySCF 26.4 h.
 - 8 Dec 2026 15:10: crack scout started (logs/a1_scout.log, every 5 min); queued jobs cannot change partition (site policy), so the array stays on xeon24el9_512; the cells script now asks for xeon24el9_512,xeon24el9; cells 22-25 running.
 - 8 Dec 2026 15:00: Vadic's decision: WP5 may use all four VASP slots once the cells are done (1 at a time while any cell runs or waits; gate unchanged); recorded in section 1, WP5 and STATUS.

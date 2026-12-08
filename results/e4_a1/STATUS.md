@@ -2,6 +2,55 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 8 Dec 2026, 16:15 CET: Vadic: cracks beyond the cap and on other node types; a crack array queued
+
+**Vadic's decisions of 8 Dec** (also at the end of the runbook's §1): extra cells may use idle nodes beyond the
+4-VASP cap, and may run on other node types, with the time check's band set per node type.
+
+**Done:**
+
+- **The time band per CPU model** (`scripts/e4_a1.py`):
+  - Each cell now records its node and CPU model. The batch script writes them to `node.txt`; `cell-parse` falls back
+    on the job's own node and CPU.
+  - E5-2650 v4 keeps 1.5× of 2.6 h. Cells without a recorded model count as E5-2650 v4: all 22 so far ran on
+    xeon24el9_512's E5-2650 v4 nodes (sacct), and the first array is pinned there.
+  - Another model gets 1.5× of its own median once it has 3 cells; before that, only the upper bound of 3.9 h.
+  - `status` prints each model's count and median.
+  - Tests: the node record, two then four fast cells, an E5 cell at 1.2 h flagged. test_a1: 10 passed, 2 skipped.
+- **`run_e4_a1_cells.sh`** (new submissions only):
+  - A cell is skipped if an older `e4_a1_cells` job is running it.
+  - A crack task (`A1_MAIN_ARRAY` set) holds the first array's task for its cell before it starts, and skips if
+    that task is running.
+  - It writes `node.txt`.
+- **The crack array:** `scontrol hold 11419757_[170-209]` (the first array's top 40 cells), then **11427119** =
+  `sbatch --array=170-209%4 --partition=xeon24el9 --time=03:15:00 --export=ALL,A1_MAIN_ARRAY=11419757
+  run_e4_a1_cells.sh`.
+  - Our priority there is low (factor 1, against 5000 on xeon24el9_512), so it starts only where nobody ahead
+    of us can use the nodes.
+  - At most 4 at once, so at most 8 A1 VASP jobs in all.
+  - 3 h 15 min asked (the slowest cell so far took 2.64 h): a shorter request fits more gaps.
+- **The scout** (`logs/a1_scout.sh`, every 5 min, `logs/a1_scout.log`) now only logs: the running cells by
+  partition, the pending cells not held, and the nodes with room for a cell. The queued crack array catches the
+  openings itself.
+- **Balancing at each check:**
+  - If the first array runs out of unheld cells while some of 170–209 have not started, release those in the first
+    array and hold them in the crack array.
+  - If the crack array finishes its block first, hold the next block from the top of the first array's remainder and
+    queue it as a new crack array.
+
+**Not done: xeon40el9 and xeon56el9 take only whole nodes.** `sbatch --test-only` refuses 8–28 tasks there ("Task
+count specification invalid") and accepts 40 or 56. A cell there would run on 40 or 56 ranks, not the runbook's
+12. INCAR sets no NCORE/NPAR/KPAR, so VASP's defaults work at any rank count, and the result is the same calculation.
+
+### Needed from Vadic
+
+- **Cells on whole xeon40el9 or xeon56el9 nodes (40 or 56 ranks)?** If yes, the VASP budget would count those jobs
+  in 12-rank-equivalent hours (elapsed × ranks / 12). `status` counts plain elapsed hours now, and I would change
+  it. The time band per model covers the speed.
+
+- Now: cells 22–25 running (xeon24el9_512), 26–169 pending in the first array, 170–209 in the crack array. Train
+  1720 of 2020.
+
 ## 8 Dec 2026, 15:30 CET: no change; all four slots full
 
 - WP2: 22 cells, pass (with D3); cells 22–25 running, 26–209 pending. Scout: no CPU node with room for a cell since
