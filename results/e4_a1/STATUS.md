@@ -2,6 +2,31 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 00:30 CET: Vadic: WP5 starts now; A0's slab_f1 writes its wavefunctions
+
+- **WP5:** Vadic lifted the gate, so WP5 runs on A0's ε_∞ run (11419079) without the planning session's stage b read.
+  The decision is at the end of the runbook's §1.
+  - **Code:** `e4_a1.py eps-inputs K` writes `results/e4_a1/eps/cell_K/`. Its INCAR is identical to A0's
+    cell_eps but for SYSTEM: the cells' revPBE0 INCAR without ISTART and LCALCPOL, plus LCALCEPS. POSCAR and POTCAR
+    are the cell's; KPOINTS is Γ.
+  - `e4_a1.py eps-parse K` writes `eps/eps_K.json`: the tensor, its isotropic mean, the energy against the cell's,
+    time, memory and node.
+  - `status` has a WP5 line. A new test covers the inputs, a parsed tensor and a run without one.
+    `taskset -c 0-3 pytest tests/test_a1.py`: 11 passed, 2 skipped.
+  - **Job 11429915:** `run_e4_a1_eps.sh`, an array of cells 0–19, 1 at a time. 12 ranks, 90G, 12 h 44 min
+    (1.3 × 9.82 h), on xeon24el9 and xeon24el9_512.
+    - `--test-only` estimates its start at 11 Dec 12:57; the crack array's tasks started far sooner than such
+      estimates.
+    - Once the cells are done, up to 4 at once.
+- **A0's slab (Vadic):**
+  - `slab_f1/INCAR`: LWAVE = .TRUE. The original is kept as `INCAR.orig_lwave_false`, so a timeout keeps the run's
+    progress.
+  - **The clean stop:** a watcher (`logs/slab_f1_stopcar.sh`, in the background) writes `slab_f1/STOPCAR` with LABORT
+    at 13:10, if 11427772 is then still in slab_f1. VASP stops after its current step, writing the WAVECAR, before the
+    14:06 limit. A follow-up job then continues slab_f1 from it.
+  - **Progress:** slab_f0's revPBE0 is at step 20 (dE 6.0e-6) and converging faster. slab_f1 may start around 01:30,
+    with about 12 h.
+
 ## 8 Dec 2026, 23:55 CET: Vadic: up to 10 node jobs at once; cells moved to the node lane
 
 - **Why:** the 512 GB partition is full of another user's higher-priority jobs. The first array's estimated start is

@@ -8,6 +8,8 @@ batch scripts (run_e4_a1_cells.sh), PySCF in scripts/e4_job19.py label (run_e4_a
     python scripts/e4_a1.py wp6                   # cell 0's Berry phase decides the dipoles (results/e4_a1/wp6.json)
     python scripts/e4_a1.py check-cells           # WP2's checks on every cell so far (against MB-pol, with D3)
     python scripts/e4_a1.py check-labels SET      # WP1's checks on a PySCF set (match, calibration, train)
+    python scripts/e4_a1.py eps-inputs K          # WP5: results/e4_a1/eps/cell_K/ (revPBE0, LCALCEPS, vasp_std)
+    python scripts/e4_a1.py eps-parse K           # WP5: results/e4_a1/eps/eps_K.json (or .failed.json)
     python scripts/e4_a1.py d3 SET|all            # WP3 (env d3): D3 in four variants, results/e4_a1/d3/<set>.npz
     python scripts/e4_a1.py pins                  # WP4: D3's C6 into results/e4_a1/pins.json, and its check
     python scripts/e4_a1.py status                # login node: every WP, the hours against the caps
@@ -61,6 +63,10 @@ WP2 = {"robust_k": 5.0, "mad_scale": 1.4826, "min_cells": 3,       # Vadic, 7 De
        "cpu_ref": "E5-2650 v4", "cpu_min_cells": 3}   # Vadic, 8 Dec (other node types): the time band per CPU model
 D3_CELLS = os.path.join(OUT, "d3", "cells.npz")
 WP6 = {"added_max": 0.15}
+# WP5 (Vadic, 9 Dec: start on A0's ε_∞ run before the planning session's stage b read): A0's cell_eps (11419079),
+# revPBE0 with LCALCEPS from scratch, vasp_std at Γ, 12 ranks: 9.82 h, peak 68.1 GiB, ε_∞ 1.717
+WP5 = {"cells": 20, "a0_hours": 9.82, "time_factor": 1.3, "a0_peak_gib": 68.1, "a0_eps_iso": 1.7166,
+       "a0_outcar": os.path.expanduser("~/EC/results/e4_a0/vasp_hard_cell/cell_eps/OUTCAR")}
 CAPS = {"vasp_h": 1000.0, "pyscf_h": 60.0, "stop_at": 0.8, "vasp_jobs": 4, "pyscf_jobs": 1}
 JOB_NAMES = {"vasp": ("e4_a1_cells", "e4_a1_cnode", "e4_a1_eps"), "pyscf": ("e4_a1_label",)}   # cnode: 4 cells a node
 SETS = ("match", "calibration", "train")
@@ -159,6 +165,85 @@ def write_cell_inputs(k, out=OUT, potcars=POTCARS, F=None, replace=False):
     with open(os.path.join(d, "cell.json"), "w") as fh:
         json.dump(rec, fh, indent=1)
     return rec
+
+
+def eps_incar(k):
+    """WP5's INCAR: section 2's revPBE0 with LCALCEPS, from scratch, as A0's cell_eps (11419079): the revPBE0 cell's
+    INCAR without ISTART and LCALCPOL."""
+    return A.incar(f"a1_eps_{k}", True, ENCUT, N_MOL,
+                   extra={"PRECFOCK": "Normal", "ALGO": "Normal", "LCALCEPS": ".TRUE."})
+
+
+def write_eps_inputs(k, out=OUT, potcars=POTCARS, F=None, replace=False):
+    """results/e4_a1/eps/cell_K/ (WP5, the first 20 cells of WP2's order): POSCAR as the cell's, KPOINTS Γ (one
+    point, run with vasp_std), POTCAR (O_h, H_h), INCAR (eps_incar), eps.json.  Inputs already there are kept if the
+    same; if not, refused unless replace (the old kept as *.prev)."""
+    if not 0 <= k < WP5["cells"]:
+        raise SystemExit(f"WP5 labels the first {WP5['cells']} cells of WP2's order, not cell {k}")
+    s = cell_source(k, F)
+    text, info = A.potcar(potcars, SUFFIX)
+    inc = eps_incar(k)
+    files = {"POSCAR": A.poscar(f"a1_cell_{k} {s['split']} frame {s['frame']}", s["positions"], s["cell"]),
+             "KPOINTS": A.GAMMA, "POTCAR": text, "INCAR": inc}
+    d = os.path.join(out, "eps", f"cell_{k}")
+    os.makedirs(d, exist_ok=True)
+    differ = [f for f, t in files.items() if os.path.exists(os.path.join(d, f)) and open(os.path.join(d, f)).read() != t]
+    if differ and not replace:
+        raise SystemExit(f"{d}: {', '.join(differ)} differ from what would be written now; nothing changed "
+                         "(--replace keeps the old as *.prev)")
+    for f in differ:
+        os.replace(os.path.join(d, f), os.path.join(d, f + ".prev"))
+    for f, t in files.items():
+        p = os.path.join(d, f)
+        if not os.path.exists(p):
+            with open(p, "w") as fh:
+                fh.write(t)
+    rec = {"cell": k, "split": s["split"], "file": s["file"], "frame": s["frame"], "time_ps": s["time_ps"],
+           "source": s["source"], "order_seed": SEED, "incar_sha": sha(inc),
+           "potcars": {e: v["TITEL"] for e, v in info.items()}}
+    with open(os.path.join(d, "eps.json"), "w") as fh:
+        json.dump(rec, fh, indent=1)
+    return rec
+
+
+def parse_eps(k, out=OUT):
+    """WP5: results/e4_a1/eps/eps_K.json from cell_K/OUTCAR: ε_∞ (3x3, with local field effects), its isotropic mean,
+    the run's energy against the cell's revPBE0 label (vasp_std against vasp_gam, for the record), time, memory, node.
+    A run that did not finish, did not converge or printed no tensor: eps_K.failed.json."""
+    d = os.path.join(out, "eps", f"cell_{k}")
+    p = os.path.join(d, "OUTCAR")
+    why = []
+    r = parse_run(p, A.vasp_order(3 * N_MOL)) if os.path.exists(p) else None
+    if r is None:
+        why.append("no OUTCAR")
+    else:
+        if not r["done"]:
+            why.append("OUTCAR has no 'General timing' (did not finish)")
+        if not r["ediff_reached"]:
+            why.append("EDIFF never reached")
+        if r["eps_inf"] is None:
+            why.append("no dielectric tensor")
+    os.makedirs(os.path.join(out, "eps"), exist_ok=True)
+    if why:
+        with open(os.path.join(out, "eps", f"eps_{k}.failed.json"), "w") as fh:
+            json.dump({"cell": k, "why": why}, fh, indent=1)
+        return False, {"cell": k, "why": why}
+    e = np.asarray(r["eps_inf"], float)
+    node, model = node_record(d)
+    rec = {"cell": k, "eps_inf": e.tolist(), "eps_iso": float(np.trace(e) / 3), "energy_eV": r["energy_eV"],
+           "elapsed_s": r["elapsed_s"], "hours": r["elapsed_s"] / 3600 if r["elapsed_s"] else None,
+           "scf_steps": r["scf_steps"], "max_memory_kb": r["max_memory_kb"], "cores": r["cores"], "node": node,
+           "cpu_model": model, "incar_sha": sha(open(os.path.join(d, "INCAR")).read())}
+    cp = os.path.join(out, "cells", f"cell_{k}.npz")
+    if os.path.exists(cp):
+        rec["cell_energy_eV"] = float(np.load(cp)["energy_eV"])
+        rec["energy_minus_cell_eV"] = rec["energy_eV"] - rec["cell_energy_eV"]
+    with open(os.path.join(out, "eps", f"eps_{k}.json"), "w") as fh:
+        json.dump(rec, fh, indent=1)
+    f = os.path.join(out, "eps", f"eps_{k}.failed.json")
+    if os.path.exists(f):
+        os.remove(f)
+    return True, rec
 
 
 # ------------------------------------------------------------------------------------------------------ parsing
@@ -845,6 +930,23 @@ def status(out=OUT):
     dec = wp6_decision(out)
     lines.append("  WP6: " + ("not decided" if dec is None else f"LCALCPOL {'on' if dec['lcalcpol'] else 'off'} "
                               f"(works {dec['works']}, added {dec.get('added_fraction', float('nan')):.1%})"))
+    E = {}
+    for p in glob.glob(os.path.join(out, "eps", "eps_*.json")):
+        m = re.search(r"eps_(\d+)\.json$", p)
+        if m:
+            E[int(m.group(1))] = json.load(open(p))
+    ef = sorted(int(re.search(r"eps_(\d+)\.failed", p).group(1))
+                for p in glob.glob(os.path.join(out, "eps", "eps_*.failed.json")))
+    es = sorted(int(os.path.basename(p)[5:]) for p in glob.glob(os.path.join(out, "eps", "cell_*")))
+    line = (f"  WP5 eps_inf: {len(E)} of {WP5['cells']} done, failed {ef or '-'}, started not done "
+            f"{[k for k in es if k not in E and k not in ef] or '-'}")
+    if E:
+        iso = [e["eps_iso"] for e in E.values()]
+        hs = [e["hours"] for e in E.values() if e.get("hours")]
+        line += (f"; eps_inf {np.mean(iso):.4f} (min {min(iso):.4f}, max {max(iso):.4f}; A0's {WP5['a0_eps_iso']})"
+                 + (f", {min(hs):.2f}-{max(hs):.2f} h (limit {WP5['a0_hours'] * WP5['time_factor']:.1f} h)" if hs
+                    else ""))
+    lines.append(line)
     for wp, p in (("WP3", os.path.join(out, "d3")), ("WP4", os.path.join(out, "pins.json")),
                   ("WP7", os.path.join(out, "a1_cells_n64.npz"))):
         lines.append(f"  {wp}: {'present' if os.path.exists(p) else 'not yet'} ({p})")
@@ -869,6 +971,12 @@ def main():
     ci.add_argument("--replace", action="store_true", help="replace inputs that differ (the old kept as *.prev)")
     cp = sub.add_parser("cell-parse")
     cp.add_argument("k", type=int)
+    ei = sub.add_parser("eps-inputs")
+    ei.add_argument("k", type=int)
+    ei.add_argument("--potcars", default=POTCARS)
+    ei.add_argument("--replace", action="store_true")
+    ep = sub.add_parser("eps-parse")
+    ep.add_argument("k", type=int)
     sub.add_parser("wp6")
     sub.add_parser("check-cells")
     cl = sub.add_parser("check-labels")
@@ -891,6 +999,14 @@ def main():
     elif a.cmd == "cell-parse":
         ok, r = parse_cell(a.k)
         print(f"cell {a.k}: " + (f"{r['energy_eV']:.6f} eV, {r['hours']:.2f} h" if ok else "FAILED " + "; ".join(
+            r["why"])))
+        sys.exit(0 if ok else 2)
+    elif a.cmd == "eps-inputs":
+        r = write_eps_inputs(a.k, potcars=a.potcars, replace=a.replace)
+        print(f"eps cell {a.k}: {r['split']} frame {r['frame']}; INCAR {r['incar_sha']}")
+    elif a.cmd == "eps-parse":
+        ok, r = parse_eps(a.k)
+        print(f"eps cell {a.k}: " + (f"eps_inf {r['eps_iso']:.4f}, {r['hours']:.2f} h" if ok else "FAILED " + "; ".join(
             r["why"])))
         sys.exit(0 if ok else 2)
     elif a.cmd == "wp6":

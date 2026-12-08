@@ -373,6 +373,42 @@ def test_parse_cell_and_checks(tmp_path, monkeypatch):
     assert 6 in B.check_cells(C, Em, M, d3=D0)["bad"]["force_max"]
 
 
+def test_wp5_eps(tmp_path, monkeypatch):
+    """WP5 (Vadic, 9 Dec): the first 20 cells, A0's cell_eps settings (revPBE0 + LCALCEPS from scratch, vasp_std at
+    Gamma); the tensor parsed, a run without it failed."""
+    Fr = B.frames(_frames(tmp_path))
+    monkeypatch.setattr(B, "frames", lambda splits=None: Fr)
+    pot = _pot(tmp_path)
+    out = str(tmp_path / "a1")
+    r = B.write_eps_inputs(3, out, pot, Fr)
+    d = os.path.join(out, "eps", "cell_3")
+    inc = open(os.path.join(d, "INCAR")).read()
+    assert "LCALCEPS = .TRUE." in inc and "LHFCALC = .TRUE." in inc and "PRECFOCK = Normal" in inc
+    assert "ISTART" not in inc and "LCALCPOL" not in inc and "ALGO = Normal" in inc and "NBANDS = 272" in inc
+    assert open(os.path.join(d, "KPOINTS")).read() == A.GAMMA and r["frame"] == B.cell_source(3, Fr)["frame"]
+    assert B.write_eps_inputs(3, out, pot, Fr)["incar_sha"] == r["incar_sha"]          # the same again: kept
+    with pytest.raises(SystemExit):
+        B.write_eps_inputs(20, out, pot, Fr)                                            # only the first 20 cells
+    F = np.zeros((192, 3))
+    eps = ("\n MACROSCOPIC STATIC DIELECTRIC TENSOR (including local field effects)\n"
+           " ------------------------------------------------------\n"
+           "           1.716719    -0.000205     0.005281\n"
+           "          -0.000098     1.716314     0.004062\n"
+           "           0.005182     0.004033     1.716763\n"
+           " ------------------------------------------------------\n")
+    text = _outcar(-1180.2, F, steps=83, elapsed=35341.4)
+    i = text.index("     LOOP+")
+    open(os.path.join(d, "OUTCAR"), "w").write(text[:i] + eps + text[i:])
+    ok, rec = B.parse_eps(3, out)
+    assert ok and abs(rec["eps_iso"] - 1.716599) < 1e-6 and abs(rec["hours"] - 9.817) < 1e-3
+    assert json.load(open(os.path.join(out, "eps", "eps_3.json")))["eps_inf"][0][2] == 0.005281
+    B.write_eps_inputs(4, out, pot, Fr)
+    open(os.path.join(out, "eps", "cell_4", "OUTCAR"), "w").write(_outcar(-1180.2, F, steps=83))   # no tensor
+    ok, rec = B.parse_eps(4, out)
+    assert not ok and "no dielectric tensor" in rec["why"] and os.path.exists(os.path.join(out, "eps",
+                                                                                         "eps_4.failed.json"))
+
+
 def test_wp6(tmp_path, monkeypatch):
     out = str(tmp_path / "a1")
     d = os.path.join(out, "vasp", "cell_0")
