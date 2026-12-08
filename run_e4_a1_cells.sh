@@ -71,7 +71,7 @@ run_vasp () {   # $1: revpbe or revpbe0
     local t0=$(date +%s)
     echo "== cell $K: $1, vasp_gam, $(date)"
     if [ -n "${A1_PIN:-}" ]; then                         # a share of the node: Intel MPI's local launcher, own cores
-        ( cd "$D" && I_MPI_HYDRA_BOOTSTRAP=fork I_MPI_PIN_PROCESSOR_LIST="$A1_PIN" \
+        ( cd "$D" && I_MPI_HYDRA_BOOTSTRAP=fork I_MPI_PIN_PROCESSOR_LIST="$A1_PIN" I_MPI_DEBUG=4 \
               mpiexec -n "$NR" vasp_gam > "vasp.$1.log" 2>&1 < /dev/null )
     else
         ( cd "$D" && mpiexec -n "$NR" vasp_gam > "vasp.$1.log" 2>&1 < /dev/null )
