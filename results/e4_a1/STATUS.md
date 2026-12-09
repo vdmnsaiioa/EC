@@ -2,6 +2,35 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 03:35 CET: 114 cells pass; 44 running; the slab's field run converging slowly
+
+- **WP2:**
+  - Cells 35, 36, 38, 44, 67–69, 79 and 199 are done, 114 in all, and pass.
+  - z max: 2.6 for the energy; 3.8 (zero damping) and 3.1 (bj) for the forces.
+  - The first array's last three cells (67–69) are done. Its other tasks stay held for the node and crack lanes.
+- **Running, 44 cells:**
+  - 10 node jobs (11428101: 82–101; 11429771: 47–66);
+  - crack array 202–205.
+
+  12 node jobs and 4 crack tasks wait. No job failed.
+- **WP5:**
+  - Cell 0 is at step 23 after 3.2 h.
+  - Steps take 492 s against A0's 393 s; x159 is shared with another user's job.
+  - A0's run took 83 steps. At this rate cell 0 would take 11.3 h, inside its 12.7 h limit.
+- **Hours:** VASP 306.1 h. 51 h an hour with 10 node jobs.
+  - **Projection:** the cells about 170 h more, WP5 about 220 h at cell 0's speed, so about 700 h in all. That is
+    under the 80 % stop (800 h).
+- **A0's slab, slab_f1 at step 12:**
+  - Its energy change falls by only about 7 % a step (4.3e-4 eV at step 12). slab_f0 converged in 22 steps.
+  - At this rate it needs about 80 more steps, about 20 h, so it won't finish before the job's limit (14:06).
+  - The watcher stops it cleanly at 13:10 with its wavefunctions; a follow-up job continues it.
+  - Reported to Vadic.
+- **Flex monomer:**
+  - The two full runs (11430010 and 11430012) work in step: about 1320 geometries computed for 803 distinct files.
+    So about 40 % of the CPU time is duplicated.
+  - The 803 files all read cleanly.
+  - Vadic was asked again whether to cancel this session's duplicate, 11430012.
+
 ## 9 Dec 2026, 02:35 CET: 105 cells pass (cell 37 at 50.4 passes by rule (b)); node throttles 5 + 5
 
 - **WP2:**

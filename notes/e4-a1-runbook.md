@@ -305,6 +305,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 03:35: cells 35, 36, 38, 44, 67-69, 79, 199 pass, 114 pass; 44 running (10 node jobs, crack 202-205); WP5 cell 0 step 23 (11.3 h projected); VASP 306.1 h (~700 h projected); slab_f1 slow (step 12, 4.3e-4).
 - 9 Dec 2026 02:35: 32 more cells, 105 pass (cell 37 at 50.4 passes by rule b); 11427748 done, node throttles 11428101 5 + 11429771 5; WP5 cell 0 running; VASP 254.6 h; slab_f1 step 7.
 - 9 Dec 2026 01:35: cells 150, 151, 153, 155-157 pass, 73 pass; 10 node jobs + first array 67-69 + crack 198-201 running (39 cells); WP5 cell 0 running; VASP 212.9 h (projected ~710 h); A0 slab_f0 converged, slab_f1 running.
 - 9 Dec 2026 00:35: no new cell (67 pass); 24 cells running (5 node jobs, crack 198-201); WP5 cell 0 running; VASP 163.5 h.
