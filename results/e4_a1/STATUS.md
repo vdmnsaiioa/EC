@@ -2,6 +2,26 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 05:35 CET: 158 cells pass; 40 running, 12 not started
+
+- **WP2:**
+  - Cells 59, 64 and 202–205 are done, 158 in all, and pass.
+  - z max: 2.8 for the energy; 3.6 (zero damping) and 3.2 (bj) for the forces.
+- **Running, 40 cells:**
+  - 10 node jobs;
+  - the crack array's last tasks, 206–209.
+
+  The 12 cells not started are in 3 node jobs that wait. No job failed. WP5 goes to 4 slots once every cell has
+  started and the crack lane is empty.
+- **WP5:** cell 0 is at step 36 (dE 4.6e-6), near the end of its ground state. Steps are back to 505–512 s.
+  - **Projection:** about 12.0 h in all, against its 12.7 h limit.
+- **Hours:** VASP 405.0 h.
+- **A0's slab, slab_f1 at step 20 (3.1e-4 eV):** a correction to 04:35's estimate.
+  - The energy change has fallen by a nearly constant 1.3e-5 eV a step since step 13, not by a constant fraction.
+  - If that holds, it converges in about 25 more steps, at about 11:00, before the watcher (13:10). If it slows the way
+    a geometric decline would, it doesn't.
+- **Flex monomer:** 1654 files.
+
 ## 9 Dec 2026, 04:35 CET: 152 cells pass; WP5's pending tasks raised to 16 h; the slab's field run slower still
 
 - **WP2:**
