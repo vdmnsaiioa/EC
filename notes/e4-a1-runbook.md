@@ -132,6 +132,13 @@ rules stands.
   `e4_a1.py assemble` ran once on the login node, 4 cores, 6 s. The rule is unchanged. Any rerun of the fit uses a
   6348 (`run_e4_a1_assemble.sh` asks for one).
 
+- **10 Dec, 00:50: fit in all that fits** (Vadic: "if we can fit more stuff do it, you can also use the 3090 devel
+  partition even tho gpu is not used"). WP5's cap is lifted to the cells left (17: 12 running, cells 11–15
+  waiting). The scout keeps the main array's throttle at 17 − cell 0's rerun − 4 × node jobs, so cells 11–15 start in
+  any opening. Total hours are unchanged; the 1,000 h cap and the 80 % stop stand. sm3090el9_devel is allowed for A1
+  (CPUs only), but its 4 h limit is shorter than one ε_∞ cell (10–14 h), so WP5 does not use it; splitting a cell's
+  run across jobs is not in this runbook. No second node job: xeon56el9's earliest start was 11 Dec 03:10.
+
 ## 2. The reference, fixed by A0 (never change)
 
 | | setting | fixed by |
@@ -325,6 +332,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 10 Dec 2026 00:55: Vadic: fit in all that fits; scout restarted with cap 17 (pid 1500912), throttle 7 -> 12, cells 11-15 now on Resources; devel (4 h limit) and a second node job (start 11 Dec) not usable for a 10-14 h cell.
 - 10 Dec 2026 00:15: no change since 22:55 (3 of 20, 12 running, 11-15 on the cap); hourly loop started (cron :07); STATUS updated; VASP 568.2 h (~690 projected).
 - 9 Dec 2026 22:55: WP5 3 of 20; 12 running (cap full; 11-15 wait on the cap); each run = ground state 37-48 steps + ~38 response steps; projected ends Thu 02:30 (node 16-19, cell 4) to 07:10 (cells 8, 10), cell 0 ~05:40 at 81 steps (2.2 h margin), all >= 2 h inside 16 h; 11-15 then ~03:00 to ~16:30; slab_f1 step 30 (1.8e-4 eV, ratio 0.94 and falling).
 - 9 Dec 2026 17:40: WP5 3 of 20 parsed (eps_inf 1.7136-1.7173, 10.5-11.0 h); 11 running (0, 4-9 at 12 ranks, projected 11.8-14.5 h, slower than cells 1-3 by x1.1-1.3; node test 16-19 at x0.95, ~10.3 h for all four); 10-15 waiting on resources; scout alive; VASP 515.6 h.

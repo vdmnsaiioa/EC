@@ -2,6 +2,21 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 10 Dec 2026, 00:55 CET: WP5's cap lifted to every cell left
+
+- **Vadic (00:50):** "if we can fit more stuff do it, you can also use the 3090 devel partition even tho gpu is not
+  used" (the runbook's §1).
+- **Done:** the scout was stopped on its stop file at 00:53 and restarted with a cap of 17 (pid 1500912, still
+  `setsid`). It raised the main array's throttle from 7 to 12 at once. Cells 11–15 now wait on Resources, no longer on
+  our throttle, so each starts in the first 12-core opening on xeon24el9 or xeon24el9_512; the scout logged several
+  such openings an hour last night. Total hours are unchanged.
+- **Not used:**
+  - **sm3090el9_devel (s001: 80 CPUs, idle):** its limit is 4 h and one ε_∞ cell takes 10–14 h. Splitting a cell's
+    run across jobs is not in the runbook.
+  - **A second node job:** xeon56el9's earliest start was 11 Dec 03:10, later than the 12-rank lane.
+- **Effect:** if cells 11–15 find openings in the next hours rather than at 02:40–03:00, WP5, and with it A1, ends that
+  much sooner than the 16:00–17:00 projected at 00:15.
+
 ## 10 Dec 2026, 00:15 CET: WP5 3 of 20, 12 running, all projected inside 16 h; A1 due Thursday afternoon
 
 - **WP1–WP4, WP6, WP7:** done and pushed (WP7 at 16:35, 0e414dd).

@@ -18,7 +18,7 @@ set -u
 cd /home/energy/s234633/EC-a1 || exit 1
 LOG=logs/a1_scout_eps.log
 STATE=logs/a1_scout_eps.state
-CAP=12
+CAP=17                           # Vadic 10 Dec 00:50: every cell left (was 12)
 MAIN=11429915                    # the main ε_∞ array
 RERUN=11438293                   # cell 0's one rerun
 SLAB0=11438296                   # A0's slab_f1 as first submitted
