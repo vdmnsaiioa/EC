@@ -125,6 +125,13 @@ rules stands.
   - **A0's slab_f1** may be moved by the scout to xeon24el9 (cancelled and resubmitted, once) when Slurm says it would
     start there within 10 min.
 
+- **9 Dec, 16:25: WP7's assemble on the login node** (Vadic). The full fit must reproduce the pins-only record
+  exactly (7 Dec). WP4 wrote that record on the login node (Xeon Gold 6348). On xeon24el9_test's E5-2650 v4 BLAS
+  rounds differently: the monomer's dipole and quadrupoles move by 1e-16, q_H and γ do not, and the check stopped
+  (11439402). On a 6348 it reproduces bit for bit, and xeon56el9 (the only 6348 nodes) gave a start 35 h away. So
+  `e4_a1.py assemble` ran once on the login node, 4 cores, 6 s. The rule is unchanged. Any rerun of the fit uses a
+  6348 (`run_e4_a1_assemble.sh` asks for one).
+
 ## 2. The reference, fixed by A0 (never change)
 
 | | setting | fixed by |
@@ -318,6 +325,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 16:35: WP7 done: `e4_a1.py assemble` (fb7dc62) on the login node (Vadic; the 6348 that wrote the pins-only record; on x007's E5-2650 v4 the fit moved by 1e-16 in the dipole and stopped, 11439402): pins.json complete and identical (q_H 0.5532, γ 0.4072), a1_clusters 2020 + a1_probes 384 with D3 (~/EC/data/e4), a1_cells_n64.npz 210 cells (-5.890 kcal/mol per molecule without D3; dipoles worst 0.078 L), verify and tests pass; WP5 8 running.
 - 9 Dec 2026 15:45: Vadic: WP5 up to 12 at once, node lane (test 11438900_16, cells 16-19 held in 11429915), scout a1_scout_eps.sh (setsid, pid 477288 on surt) keeps the throttle (now 7) and may move A0's slab; cell 0's rerun's dependency cleared; flex read pushed in ~/EC (70e3f5d).
 - 9 Dec 2026 14:40: session restarted (tmux killed after 09:00; its background watcher and scout died); WP5 cell 0 TIMEOUT at 12.7 h in z's response, rerun once with 16 h (Vadic) as 11438293_0 after 11429915_1, throttle 4 -> 3; 188 held cell tasks cancelled (Vadic); A0's slab_f1 killed at step 60 without WAVECAR, rerun 11438296 with the STOPCAR in the job (Vadic); VASP 496.4 h.
 - 9 Dec 2026 09:00: correction: WP2's D3 means left in the monomer's own D3; now zero -0.001, BJ +0.507 kcal/mol per molecule vs MB-pol (z and flags unchanged); check_cells fixed, test added.

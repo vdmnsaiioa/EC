@@ -1,0 +1,40 @@
+{
+ "steps": {
+  "assemble": "written",
+  "d3": {
+   "a1_clusters.npz": "written",
+   "a1_probes.npz": "written"
+  },
+  "cells": "written"
+ },
+ "verify": {
+  "cells": {
+   "file": "results/e4_a1/a1_cells_n64.npz",
+   "frames": 210,
+   "atoms": 192,
+   "energy_per_mol_kcal": -5.8903706093628125,
+   "dipole": true
+  },
+  "clusters": {
+   "file": "data/e4/a1_clusters.npz",
+   "structures": 2020,
+   "d3": true,
+   "site_model_same_as_cells": true
+  },
+  "probes": {
+   "file": "data/e4/a1_probes.npz",
+   "structures": 384,
+   "d3": true
+  }
+ },
+ "pins_complete": true,
+ "pins": {
+  "q_H": 0.5532208738114719,
+  "gamma": 0.407220393773828
+ },
+ "train_frames": 2250,
+ "valid_frames": 202,
+ "clusters_hash": "29ca715d5f143e0c",
+ "commit": "fb7dc62b21092109e51e73eb2bdb8cdb66fd4b65",
+ "seconds": 6.2290730476379395
+}

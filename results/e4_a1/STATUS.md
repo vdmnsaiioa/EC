@@ -2,6 +2,54 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 16:35 CET: WP7 done, the training files assembled and checked
+
+- **Run:** `python scripts/e4_a1.py assemble` (code fb7dc62), once, on the login node, 4 cores, 6 s; log
+  `logs/e4_a1_assemble_login_20261209_1630.out`; record `results/e4_a1/wp7.json`.
+- **Why the login node (Vadic, 16:25):**
+  - The first try, batch job 11439402 on xeon24el9_test's x007, stopped on the 7 Dec rule: the full fit must reproduce
+    the pins-only record exactly. Nothing was written.
+  - On that E5-2650 v4, BLAS rounds differently from the login node's Xeon Gold 6348, where WP4 wrote the record. The
+    monomer's dipole moves by 1.1e-16 au and the quadrupoles by 2.2e-16; q_H, γ, the energy and α do not move.
+  - On a 6348 the fit reproduces bit for bit, with 1 or 4 threads. xeon56el9's 6348 nodes gave a start 35 h away.
+  - The rule is unchanged. `run_e4_a1_assemble.sh` now asks for a 6348.
+- **Written:**
+  - `results/e4_a1/pins.json`: complete (`pins_only` false), fit identical: q_H = +0.5532 e, γ = 0.4072. WP4's D3 and
+    check sections are kept. The pins-only record is copied to `pins.pins_only.json`.
+  - `data/e4/a1_clusters.npz` (2020 clusters, 202 validation, hash 29ca715d5f143e0c), `a1_probes.npz` (384 probes on
+    48 cores), MACE `a1_train.extxyz` and `a1_valid.extxyz` (2250 + 202 frames). Through the `data` symlink these are in
+    `~/EC/data/e4` and are not committed.
+    - Their energies are revPBE0 without D3, in the usual fields.
+    - WP3's D3 is added as `train_<V>_energy` and `train_<V>_forces`, and for the probes' cores `train_<V>_E_core` and
+      `train_<V>_F_core`.
+    - The test arrays are positions only; every test energy is NaN (§5).
+  - `results/e4_a1/a1_cells_n64.npz`: 210 cells (180 train, 30 valid) in WP2's order, E4's frame format; units in its meta.
+    - Energy E_cell − 64 E_monomer, revPBE0 without D3: −5.890 kcal/mol per molecule, sd 0.194.
+    - D3 per molecule: zero −3.924, zero+ATM −3.821, BJ −3.417, BJ+ATM −3.314.
+    - The largest net force is 2.5e-7 hartree/bohr.
+- **Checks:** `verify_wp7` passes.
+  - `sseft.water.e4_structures` loads the cells.
+  - Energies, forces and positions agree with every `cell_K.npz`.
+  - D3 agrees with WP3's files: the cells exactly, the clusters summed apart.
+  - The cells' and the clusters' site models are the same.
+  - `tests/test_a1.py`: 16 pass. The test on the real files now runs and passes.
+- **Choices where the runbook leaves room (for Vadic to confirm):**
+  1. **site_q and site_gamma in the cells' file:** A1's own revPBE0 pins (q = [0, 0.5532, 0.5532, −1.1064],
+     γ = 0.4072), not MB-pol's. `e4_structures` cannot read a file without them, and these are the same pins the
+     clusters' file carries. There is no site_alpha.
+  2. **D3:** all four variants are stored, so A2 can choose the damping and ATM. Each energy is relative to the monomer,
+     as the revPBE0 energy is: the structure's D3 less n × the rigid monomer's own D3. Forces are stored as minus WP3's
+     gradient. The total is `energy + <V>_energy`.
+  3. **The cells' dipole** (`dipole`, e Å), with the raw `dipole_ion` and `dipole_elc` kept beside it.
+     - VASP's p[ion] + p[elc] is defined only modulo one lattice vector; it is put on the branch nearest s × the
+       point-charge dipole of the pins.
+     - The scale fitted to s = 1.486. The worst cell sits 0.078 lattice lengths from its model; above 0.25 the assemble
+       would have stopped.
+  4. **The MACE extxyz** carries the revPBE0 energy without D3, as job 19's assemble writes it.
+- **WP5:** 8 running (7 of the main array, cell 0's rerun); the scout (pid 477288) holds the throttle at 7.
+  - A0's slab 11438296 started about 16:00.
+- **Next:** WP5's parsing at each check. When all 20 ε_∞ are parsed, A1's last WP is done and A1 is ready to close.
+
 ## 9 Dec 2026, 15:45 CET: WP5 squeezed into the openings: up to 12 at once, a node lane, a scout
 
 - **Vadic's decisions (15:40, given in this session; the runbook's §1):**

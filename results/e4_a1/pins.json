@@ -59,10 +59,10 @@
   ],
   "alpha_iso_A3": 1.4300643096518062
  },
- "pins_only": true,
+ "pins_only": false,
  "xc": "0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE",
  "basis": "def2-qzvppd",
- "seconds": 3.4589431285858154,
+ "seconds": 2.0231821537017822,
  "d3": {
   "c6_au": {
    "O-O": 10.412736798163305,
@@ -177,5 +177,10 @@
    "pass": true
   },
   "pass": true
- }
+ },
+ "clusters": "data/e4/a1_clusters.npz",
+ "clusters_hash": "29ca715d5f143e0c",
+ "probes": "data/e4/a1_probes.npz",
+ "train_frames": 2250,
+ "valid_frames": 202
 }
