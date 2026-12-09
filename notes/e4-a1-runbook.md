@@ -305,6 +305,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 06:35: 36 more cells, 194 pass; the last 16 running, none waiting; WP5 throttle 1 -> 4, cell 0 in its response steps (~12.2 h projected); VASP 443.7 h; slab_f1 step 25.
 - 9 Dec 2026 05:35: cells 59, 64, 202-205 pass, 158 pass; 40 running, 12 not started; WP5 cell 0 step 36, ~12.0 h projected; VASP 405.0 h; slab_f1 step 20, dE falling ~linearly (converges ~11:00 if it holds).
 - 9 Dec 2026 04:35: 38 more cells, 152 pass; 38 running, 20 not started; WP5 cell 0 step 29 (may exceed 12.7 h), pending eps tasks' limit raised to 16 h; VASP 357.8 h (~690 h projected); slab_f1 step 16, slower.
 - 9 Dec 2026 03:35: cells 35, 36, 38, 44, 67-69, 79, 199 pass, 114 pass; 44 running (10 node jobs, crack 202-205); WP5 cell 0 step 23 (11.3 h projected); VASP 306.1 h (~700 h projected); slab_f1 slow (step 12, 4.3e-4).

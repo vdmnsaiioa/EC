@@ -2,6 +2,26 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 06:35 CET: 194 cells pass; every cell started; WP5 throttle raised to 4
+
+- **WP2:**
+  - 36 cells done since 05:35: 102–121 and 182–197. 194 cells pass.
+  - z max: 2.9 for the energy; 3.5 (zero damping) and 3.4 (bj) for the forces.
+- **Running, the last 16 cells:**
+  - 3 node jobs (122–133);
+  - the crack array (206–209).
+
+  Every cell has started and none waits. No job failed.
+- **WP5:**
+  - Cell 0's ground state converged at step 41, after 6.1 h. The response steps started; A0's took 38.
+  - **Projection:** about 12.2 h in all, against its limit of 12.7 h.
+  - **Throttle raised from 1 to 4:** Vadic's decision that WP5 may use 4 slots after the cells. With every cell started
+    and no cell waiting, WP5 can no longer delay one. Tasks 1–3 wait for resources on xeon24el9.
+- **Hours:** VASP 443.7 h.
+- **A0's slab, slab_f1 at step 25 (2.44e-4 eV):** still falling by about 1.33e-5 eV a step. If that holds, it converges
+  at about step 43, about 10:45.
+- **Flex monomer:** 2084 files.
+
 ## 9 Dec 2026, 05:35 CET: 158 cells pass; 40 running, 12 not started
 
 - **WP2:**
