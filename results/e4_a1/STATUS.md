@@ -46,8 +46,10 @@ The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py 
   - **Projection:** about 700 h with cell 0's rerun (cells 1–4 about 20 h more, cell 0 about 12 h, tasks 5–19 about
     170 h). That is under the 80 % stop.
   - PySCF 33.1 h of 60, no more PySCF planned.
-- **Flex monomer (Phase B, `~/EC`):** 11430012 completed; 11430010 timed out at 9 h. Phase B's read of it is committed
-  in `~/EC` (98b3b77), so this file stops reporting it.
+- **Flex monomer (Phase B, `~/EC`):** 11430012 completed at 10:52 with all 4000 geometries (every file loads; the rigid
+  monomer 0.3843 e Å, 1.4298 Å³); 11430010 timed out at 9 h, harmlessly, on the same files. *(Corrected 14:55: this
+  line first said the read was committed as 98b3b77. That commit is the MB-pol rehearsal's read, from before the
+  PySCF run; the revPBE0 read, `collect`, `d3`, `fit`, is not done.)*
 - **Next:** WP7 (`e4_a1.py assemble`); at each check, WP5's parsing and the throttle.
 - **Needed from Vadic:** nothing now. The hourly checks need the session to be woken again, e.g. a `/loop`.
 
