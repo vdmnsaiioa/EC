@@ -596,3 +596,136 @@ def test_pins(tmp_path):
     rec["fit"]["q_H"] = 0.65
     json.dump(rec, open(out / "pins.json", "w"))
     assert not B.run_pins(str(out), str(j19))["wp4_check"]["pass"]
+
+
+# ------------------------------------------------------------------------------------------- the training files (WP7)
+VAR = ("zero", "zero_atm", "bj", "bj_atm")
+
+
+def _d3_file(path, items, rng):
+    """a WP3-like file: per structure four energies and gradients (random), its positions."""
+    E = rng.normal(scale=1e-3, size=(len(items), len(VAR)))
+    G = [rng.normal(scale=1e-4, size=(len(p), len(VAR), 3)) for _, p in items]
+    off = np.concatenate([[0], np.cumsum([len(p) for _, p in items])])
+    np.savez(path, keys=np.array([k for k, _ in items]), energy=E, gradient=np.concatenate(G), offsets=off,
+             variants=np.array(VAR), positions=np.concatenate([np.asarray(p, float) for _, p in items]))
+    return E, G
+
+
+def test_wp7_d3_clusters(tmp_path):
+    """WP7: WP3's D3 into assemble --tag a1's clusters and probes files, relative to the monomer as their energies
+    are, forces = -gradient in the files' atom order; once (equal arrays leave the file alone, different ones stop);
+    the revPBE0 fields untouched; positions that are not the structure's stop."""
+    import test_job19_assemble as T
+    rng = np.random.default_rng(3)
+    c, q, lab, e_int, F = T._inputs(tmp_path, rng)
+    mono = {k: v for k, v in dict(np.load(os.path.join(lab, "match", "monomer.npz"))).items()
+            if not k.startswith("vv10_")}
+    mono["alpha"] = np.diag([9.98, 9.34, 9.62])
+    np.savez(os.path.join(lab, "match", "monomer.npz"), **mono)
+    data = tmp_path / "data"
+    J.run_assemble(SimpleNamespace(labels=lab, clusters=c, probes=q, data=str(data), xc=REVPBE0, basis="def2-qzvppd",
+                                   record=str(tmp_path / "results" / "e4_job19" / "pins.json"), tag="a1"))
+    z = np.load(data / "a1_clusters.npz")
+    P = J.unragged(z["train_positions"], z["train_offsets"])
+    n = np.array([len(p) // 3 for p in P])
+    qq = np.load(data / "a1_probes.npz")
+    off = qq["train_offsets"]
+    Pp = [qq["train_positions"][off[i]:off[i + 1]] for i in range(len(off) - 1)]
+    d3 = tmp_path / "d3"
+    d3.mkdir()
+    Et, Gt = _d3_file(d3 / "train.npz", [(f"train/{k}", p) for k, p in enumerate(P)], rng)
+    Em, Gm = _d3_file(d3 / "match.npz", [("monomer", T.MONO), ("probe/0", Pp[0]), ("probe/1", Pp[1]),
+                                         ("core/7", Pp[0][:-3])], rng)
+    r = B.add_d3_clusters(str(data), str(d3), "a1")
+    assert all(r.values())
+    z = np.load(data / "a1_clusters.npz")
+    for j, v in enumerate(VAR):
+        np.testing.assert_allclose(z[f"train_{B.D3_NAME[v]}_energy"], Et[:, j] - n * Em[0, j], rtol=0, atol=1e-15)
+        np.testing.assert_array_equal(z[f"train_{B.D3_NAME[v]}_forces"], -np.concatenate([g[:, j] for g in Gt]))
+    np.testing.assert_allclose(z["train_energy"], e_int, atol=1e-12)          # revPBE0 without D3, as before
+    assert "d3" in json.loads(str(z["meta"])) and z["train_d3bj_forces"].shape == z["train_forces"].shape
+    p = np.load(data / "a1_probes.npz")
+    np.testing.assert_allclose(p["train_d3zero_energy"], Em[1:3, 0] - 3 * Em[0, 0], rtol=0, atol=1e-15)
+    np.testing.assert_allclose(p["train_d3bj_atm_E_core"], [Em[3, 3] - 2 * Em[0, 3]] * 2, rtol=0, atol=1e-15)
+    np.testing.assert_array_equal(p["train_d3zero_F_core"], -np.concatenate([Gm[3][:, 0], Gm[3][:, 0]]))
+    np.testing.assert_array_equal(p["train_d3bj_forces"], -np.concatenate([Gm[1][:, 2], Gm[2][:, 2]]))
+    mt = os.path.getmtime(data / "a1_clusters.npz")
+    assert not any(B.add_d3_clusters(str(data), str(d3), "a1").values())      # once
+    assert os.path.getmtime(data / "a1_clusters.npz") == mt
+    _d3_file(d3 / "train.npz", [(f"train/{k}", p) for k, p in enumerate(P)], np.random.default_rng(9))
+    with pytest.raises(SystemExit, match="different"):
+        B.add_d3_clusters(str(data), str(d3), "a1")
+    _d3_file(d3 / "train.npz", [(f"train/{k}", p + 0.01) for k, p in enumerate(P)], rng)
+    with pytest.raises(SystemExit, match="not the structure's"):
+        B.add_d3_clusters(str(data), str(d3), "a1")
+
+
+def _cells(rng, n_cells=3, L=9.0, s=1.4):
+    base = np.concatenate([MONO + np.array(x) for x in ((1, 1, 1), (5, 1, 1), (1, 5, 5), (5, 5, 1))])
+    pins = {"q_H": 0.55, "q_M": -1.10, "gamma": 0.41}
+    C, true = {}, []
+    for k in range(n_cells):
+        P = base + rng.normal(scale=0.05, size=base.shape)
+        X = P.reshape(-1, 3, 3)
+        M = X[:, 0] + pins["gamma"] / 2 * (X[:, 1] + X[:, 2] - 2 * X[:, 0])
+        model = (pins["q_H"] * (X[:, 1] + X[:, 2]) + pins["q_M"] * M).sum(0)
+        t = s * model + rng.normal(scale=0.05, size=3)
+        p_ion = rng.normal(scale=50.0, size=3)
+        C[k] = {"positions": P, "cell": np.eye(3) * L, "energy_eV": 4 * -470.0 - 0.3 * k,
+                "forces_eV_A": rng.normal(size=(12, 3)), "source": 2, "time_ps": 1.5 * k, "split": "train",
+                "frame": 10 + k, "incar_revpbe_sha": "a", "incar_revpbe0_sha": "b", "lcalcpol": True,
+                "dipole_ion_eA": p_ion, "dipole_elc_eA": t - p_ion + L * rng.integers(-3, 4, size=3)}
+        true.append(t)
+    return C, pins, np.array(true)
+
+
+def test_wp7_cells(tmp_path):
+    """WP7: the cells' file in E4's frame format, read by sseft.water.e4_structures: the interaction energy in hartree
+    (E_cell - n E_monomer), forces in hartree/bohr, D3 relative to the monomer; the Berry-phase dipole on the branch
+    nearest the scaled point-charge model; never over itself; an unclear branch stops; verify_wp7 passes."""
+    pytest.importorskip("jax")
+    from sseft.water import e4_structures
+    rng = np.random.default_rng(5)
+    C, pins, true = _cells(rng)
+    d3 = tmp_path / "d3"
+    d3.mkdir()
+    Ec, Gc = _d3_file(d3 / "cells.npz", [(f"cell/{k}", C[k]["positions"]) for k in range(3)], rng)
+    Em, _ = _d3_file(d3 / "match.npz", [("monomer", MONO)], rng)
+    mono = dict(zip(VAR, Em[0]))
+    path = str(tmp_path / "a1_cells.npz")
+    kw = dict(cells=C, E_mono=-470.0, d3_path=str(d3 / "cells.npz"), d3_mono=mono, pins=pins, n_cells=3,
+              incars=False)
+    B.assemble_cells(path, **kw)
+    S = e4_structures(path)
+    assert len(S) == 3 and S[1].pbc and S[1].info["time_ps"] == 1.5
+    assert abs(S[1].energy - (-0.3 / J.EV_PER_HARTREE)) < 1e-14
+    np.testing.assert_allclose(S[2].forces, C[2]["forces_eV_A"] / J.EV_ANG_PER_HARTREE_BOHR, rtol=1e-14)
+    np.testing.assert_allclose(S[0].positions * B.BOHR, C[0]["positions"], atol=1e-12)
+    z = np.load(path)
+    for j, v in enumerate(VAR):
+        np.testing.assert_allclose(z[f"{B.D3_NAME[v]}_energy"], Ec[:, j] - 4 * Em[0, j], rtol=0, atol=1e-15)
+        np.testing.assert_array_equal(z[f"{B.D3_NAME[v]}_forces"], -np.stack([g[:, j] for g in Gc]))
+    np.testing.assert_allclose(z["dipole"], true, atol=1e-9)
+    meta = json.loads(str(z["meta"]))
+    assert abs(meta["dipole"]["s"] - 1.4) < 0.05 and meta["dipole"]["worst_lattice_lengths"] < 0.05
+    np.testing.assert_allclose(z["site_q"], [0, 0.55, 0.55, -1.10])
+    assert list(z["cell_index"]) == [0, 1, 2] and list(z["split"]) == ["train"] * 3
+    with pytest.raises(SystemExit, match="exists"):
+        B.assemble_cells(path, **kw)
+    rec = B.verify_wp7(path, data=str(tmp_path / "no_data"), tag="a1", d3dir=str(d3), C=C, E_mono=-470.0)
+    assert rec["cells"]["frames"] == 3 and rec["cells"]["dipole"]
+    C[0]["dipole_elc_eA"] = C[0]["dipole_elc_eA"] + np.array([4.5, 0.0, 0.0])    # half a lattice length off
+    with pytest.raises(SystemExit, match="branch"):
+        B.assemble_cells(str(tmp_path / "b.npz"), **kw)
+
+
+def test_wp7_files(monkeypatch):
+    """WP7's files themselves, once `e4_a1.py assemble` has written them on Niflheim: they load and agree with the
+    per-item files."""
+    if not os.path.exists(os.path.join(REPO, B.WP7["cells"])) or not os.path.exists(os.path.join(REPO, B.MONOMER_OUTCAR)):
+        pytest.skip("WP7's files (or A0's monomer OUTCAR) are not here")
+    pytest.importorskip("jax")
+    monkeypatch.chdir(REPO)
+    rec = B.verify_wp7()
+    assert rec["cells"]["frames"] == 210 and rec["cells"]["atoms"] == 192

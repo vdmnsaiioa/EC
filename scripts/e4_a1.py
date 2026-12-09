@@ -12,6 +12,8 @@ batch scripts (run_e4_a1_cells.sh), PySCF in scripts/e4_job19.py label (run_e4_a
     python scripts/e4_a1.py eps-parse K           # WP5: results/e4_a1/eps/eps_K.json (or .failed.json)
     python scripts/e4_a1.py d3 SET|all            # WP3 (env d3): D3 in four variants, results/e4_a1/d3/<set>.npz
     python scripts/e4_a1.py pins                  # WP4: D3's C6 into results/e4_a1/pins.json, and its check
+    python scripts/e4_a1.py assemble              # WP7: the training files (clusters, probes, cells) and their check
+    python scripts/e4_a1.py verify                # WP7's check alone, on the files written
     python scripts/e4_a1.py status                # login node: every WP, the hours against the caps
 
 The cells (WP2) are E4's 64-molecule frames from rigid MB-pol MD, the training and validation splits (180 + 30), in
@@ -29,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 import numpy as np
 
@@ -860,6 +863,332 @@ def run_pins(out=OUT, job19=JOB19_PINS):
     return rec
 
 
+# ----------------------------------------------------------------------------------------- the training files (WP7)
+WP7 = {"tag": "a1", "data": "data/e4", "cells": os.path.join(OUT, "a1_cells_n64.npz"),
+       "record": os.path.join(OUT, "wp7.json"), "xc": "0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE", "basis": "def2-qzvppd",
+       "pos_tol": 1e-6,                 # A: a D3 file's positions against the structure's
+       "dipole_frac": 0.25}             # the folded cell dipole's largest distance from its model, in lattice lengths
+D3_NAME = {"zero": "d3zero", "zero_atm": "d3zero_atm", "bj": "d3bj", "bj_atm": "d3bj_atm"}
+D3_NOTE = ("WP3's D3 (simple-dftd3, revPBE0's parameters), four variants d3zero, d3zero_atm, d3bj, d3bj_atm (the "
+           "damping and ATM chosen at A2): <V>_energy hartree, relative to the monomer as the revPBE0 energy is (the "
+           "structure's D3 less n times the rigid monomer's own, results/e4_a1/d3/match.npz 'monomer'), and "
+           "<V>_forces hartree/bohr, minus WP3's gradient, in the file's atom order. The total is energy + <V>_energy "
+           "and forces + <V>_forces.")
+
+
+def d3_table(path):
+    """{key: (energy (V,) hartree, gradient (n, V, 3) hartree/bohr, positions (n, 3) A)} and the variants of a WP3
+    file."""
+    d = np.load(path, allow_pickle=False)
+    off, var = np.asarray(d["offsets"]), [str(v) for v in d["variants"]]
+    E, G, P = np.asarray(d["energy"]), np.asarray(d["gradient"]), np.asarray(d["positions"])
+    return {str(k): (E[i], G[off[i]:off[i + 1]], P[off[i]:off[i + 1]]) for i, k in enumerate(d["keys"])}, var
+
+
+def d3_arrays(table, var, keys, n_mol, positions, mono, tol=WP7["pos_tol"]):
+    """WP3's D3 of the structures `keys` (n_mol molecules each; their positions in A, checked against WP3's), relative
+    to the monomer as the files' energies are: {D3_NAME[v]: (energy (N,) hartree, E_D3 - n E_D3(monomer), forces
+    (sum 3 n, 3) hartree/bohr, minus the gradient, concatenated in the structures' atom order)}."""
+    out = {D3_NAME[v]: ([], []) for v in var}
+    for key, n, pos in zip(keys, n_mol, positions):
+        if key not in table:
+            raise SystemExit(f"WP7: no D3 for {key} (results/e4_a1/d3)")
+        e, g, p = table[key]
+        if p.shape != np.shape(pos) or np.abs(p - np.asarray(pos)).max() > tol:
+            raise SystemExit(f"WP7: {key}'s D3 positions are not the structure's")
+        for j, v in enumerate(var):
+            out[D3_NAME[v]][0].append(float(e[j]) - n * mono[v])
+            out[D3_NAME[v]][1].append(-np.asarray(g[:, j], float))
+    return {name: (np.array(es), np.concatenate(fs)) for name, (es, fs) in out.items()}
+
+
+def _put(path, new, meta_add=None):
+    """add arrays to an npz (written atomically); arrays already there must be equal (then nothing is written).
+    meta_add: keys added to the file's meta json. Returns whether the file was written."""
+    d = dict(np.load(path, allow_pickle=False))
+    there = [k for k in new if k in d]
+    differ = [k for k in there if np.shape(d[k]) != np.shape(new[k]) or not np.array_equal(d[k], new[k])]
+    if differ:
+        raise SystemExit(f"WP7: {path} has {', '.join(differ)} already, different from now; nothing written")
+    if len(there) == len(new):
+        return False
+    d.update(new)
+    if meta_add:
+        d["meta"] = np.array(json.dumps({**json.loads(str(d["meta"])), **meta_add}))
+    np.savez(path + ".tmp.npz", **d)
+    os.replace(path + ".tmp.npz", path)
+    return True
+
+
+def add_d3_clusters(data=WP7["data"], d3dir=os.path.join(OUT, "d3"), tag=WP7["tag"]):
+    """WP3's D3 into the clusters' and probes' files that `e4_job19.py assemble --tag a1` wrote (the runbook's WP7):
+    train_<V>_energy and train_<V>_forces for the training clusters and the probes, and the probes' cores'
+    train_<V>_E_core and train_<V>_F_core (D3_NOTE); the revPBE0 energy without D3 stays in its usual field. Once:
+    arrays already there are checked equal. The calibration clusters carry their polarisability only, which D3 does not
+    change. Returns {file: written}."""
+    import e4_job19 as J
+    mono = d3_monomer(os.path.join(d3dir, "match.npz"))
+    tr, var = d3_table(os.path.join(d3dir, "train.npz"))
+    mt, var_m = d3_table(os.path.join(d3dir, "match.npz"))
+    if var != var_m or set(var) != set(D3_NAME):
+        raise SystemExit(f"WP7: D3 variants {var} / {var_m}, not {list(D3_NAME)}")
+    meta = {"d3": {"note": D3_NOTE, "monomer_d3_hartree": mono,
+                   "sources": [os.path.join(d3dir, f) for f in ("train.npz", "match.npz")]}}
+    c_path, p_path = (os.path.join(data, f"{tag}_{f}.npz") for f in ("clusters", "probes"))
+    d = np.load(c_path, allow_pickle=False)
+    P = J.unragged(np.asarray(d["train_positions"]), np.asarray(d["train_offsets"]))
+    A_ = d3_arrays(tr, var, [f"train/{k}" for k in range(len(P))], [len(p) // 3 for p in P], P, mono)
+    if A_["d3zero"][1].shape != d["train_forces"].shape:
+        raise SystemExit("WP7: the clusters' D3 forces do not match train_forces in shape")
+    new_c = {}
+    for name, (e, f) in A_.items():
+        new_c[f"train_{name}_energy"], new_c[f"train_{name}_forces"] = e, f
+    q = np.load(p_path, allow_pickle=False)
+    off, ids = np.asarray(q["train_offsets"], int), np.asarray(q["train_core_id"])
+    Pp = [np.asarray(q["train_positions"][off[i]:off[i + 1]], float) for i in range(len(off) - 1)]
+    m = [len(p) // 3 for p in Pp]
+    Ap = d3_arrays(mt, var, [f"probe/{i}" for i in range(len(Pp))], m, Pp, mono)
+    Ac = d3_arrays(mt, var, [f"core/{int(ids[i])}" for i in range(len(Pp))], [x - 1 for x in m],
+                   [p[:-3] for p in Pp], mono)
+    if Ap["d3zero"][1].shape != q["train_forces"].shape or Ac["d3zero"][1].shape != q["train_F_core"].shape:
+        raise SystemExit("WP7: the probes' D3 forces do not match train_forces / train_F_core in shape")
+    new_p = {}
+    for name in Ap:
+        new_p[f"train_{name}_energy"], new_p[f"train_{name}_forces"] = Ap[name]
+        new_p[f"train_{name}_E_core"], new_p[f"train_{name}_F_core"] = Ac[name]
+    return {c_path: _put(c_path, new_c, meta), p_path: _put(p_path, new_p, meta)}
+
+
+def cell_dipoles(P, cell, p_ion, p_elc, q_H, q_M, gamma):
+    """the cells' dipoles (e A) from VASP's Berry phase (WP6): p[ion] + p[elc] as OUTCAR gives them, each defined only
+    up to a lattice vector (one electron's charge times L along each axis), put on the branch nearest s times the
+    point-charge dipole of the whole molecules (O, H, H per molecule; the reference's own charges q_H, q_M at the
+    M-site gamma), s fitted by least squares (the liquid's induced enhancement). On A1's 210 cells (9 Dec) the sum
+    tracks the model with correlation 0.998 and s = 1.49, the residual 0.33 e A rms, at most 0.97, against L / 2 =
+    6.2: the branch is unambiguous (the other sign conventions correlate 0.58-0.69). Returns (dipoles (F, 3), s,
+    the largest |dipole - s model| in lattice lengths, the model (F, 3))."""
+    cell = np.asarray(cell, float)
+    if np.abs(cell - np.diag(np.diag(cell))).max() > 1e-9:
+        raise SystemExit("WP7: the cell dipoles' branch assumes an orthorhombic cell")
+    L = np.diag(cell)
+    X = np.asarray(P, float).reshape(len(P), -1, 3, 3)
+    O, H1, H2 = X[:, :, 0], X[:, :, 1], X[:, :, 2]
+    model = (q_H * (H1 + H2) + q_M * (O + gamma / 2 * (H1 + H2 - 2 * O))).sum(1)
+    T = np.asarray(p_ion, float) + np.asarray(p_elc, float)
+    s = 1.0
+    for _ in range(20):
+        D = T - L * np.round((T - s * model) / L)
+        s_new = float((D * model).sum() / (model * model).sum())
+        if abs(s_new - s) < 1e-12:
+            break
+        s = s_new
+    D = T - L * np.round((T - s * model) / L)
+    return D, s, float((np.abs(D - s * model) / L).max()), model
+
+
+def _commit():
+    try:
+        return subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except Exception:                                   # noqa: BLE001
+        return None
+
+
+def assemble_cells(path=WP7["cells"], cells=None, E_mono=None, d3_path=D3_CELLS, d3_mono=None, pins=None,
+                   n_cells=N_CELLS, out=OUT, incars=True):
+    """results/e4_a1/a1_cells_n64.npz (the runbook's WP7), E4's frame format (scripts/e4_data.py), the 210 cells in
+    WP2's order (any prefix a random subset):
+      - positions (F, 192, 3) A and cell (3, 3) A, the E4 frames';
+      - energy (F,) hartree, revPBE0 without D3, interaction: E_cell - 64 E_monomer (VASP's monomer, A0's hard set);
+      - forces (F, 192, 3) hartree/bohr, revPBE0's;
+      - source and time_ps from the E4 frame, split and frame (which E4 file and frame), cell_index (WP2's K);
+      - d3zero_*, d3zero_atm_*, d3bj_*, d3bj_atm_* energy (F,) and forces (F, 192, 3) (D3_NOTE);
+      - dipole (F, 3) e A (WP6, cell_dipoles) and the raw dipole_ion, dipole_elc (OUTCAR's p[ion], p[elc]);
+      - site_q (4,) e (O, H, H, M) and site_gamma: the reference's own pins (results/e4_a1/pins.json's fit, revPBE0),
+        not MB-pol's, which sseft.water.e4_structures needs to read the file; no site_alpha;
+      - meta, a json string: the reference's settings, the INCARs, POTCARs, the monomer, D3, the dipoles, the commit.
+    Never over an existing file."""
+    import e4_job19 as J
+    if os.path.exists(path):
+        raise SystemExit(f"WP7: {path} exists; nothing is overwritten")
+    C = cells if cells is not None else load_cells(out)
+    ks = list(range(n_cells))
+    missing = [k for k in ks if k not in C]
+    if missing:
+        raise SystemExit(f"WP7: {len(missing)} cells not labelled ({missing[:5]} ...)")
+    E_mono = monomer_energy() if E_mono is None else E_mono
+    pins = pins if pins is not None else json.load(open(os.path.join(out, "pins.json")))["fit"]
+    d3_mono = d3_mono if d3_mono is not None else d3_monomer()
+    P = np.stack([np.asarray(C[k]["positions"], float) for k in ks])
+    n = P.shape[1] // 3
+    cell = np.asarray(C[0]["cell"], float)
+    if any(not np.array_equal(C[k]["cell"], cell) for k in ks):
+        raise SystemExit("WP7: the cells' boxes differ (E4's frame format has one cell)")
+    E = np.array([float(C[k]["energy_eV"]) - n * E_mono for k in ks]) / J.EV_PER_HARTREE
+    F = np.stack([np.asarray(C[k]["forces_eV_A"], float) for k in ks]) / J.EV_ANG_PER_HARTREE_BOHR
+    table, var = d3_table(d3_path)
+    D3 = d3_arrays(table, var, [f"cell/{k}" for k in ks], [n] * len(ks), list(P), d3_mono)
+    arrays = {"positions": P, "cell": cell, "energy": E, "forces": F,
+              "source": np.array([int(C[k]["source"]) for k in ks]),
+              "time_ps": np.array([float(C[k]["time_ps"]) for k in ks]),
+              "split": np.array([str(C[k]["split"]) for k in ks]), "frame": np.array([int(C[k]["frame"]) for k in ks]),
+              "cell_index": np.array(ks),
+              "incar_revpbe_sha": np.array([str(C[k]["incar_revpbe_sha"]) for k in ks]),
+              "incar_revpbe0_sha": np.array([str(C[k]["incar_revpbe0_sha"]) for k in ks]),
+              "site_q": np.array([0.0, pins["q_H"], pins["q_H"], pins["q_M"]]), "site_gamma": np.array(pins["gamma"])}
+    for name, (e, f) in D3.items():
+        arrays[f"{name}_energy"], arrays[f"{name}_forces"] = e, f.reshape(F.shape)
+    dip = None
+    if all(bool(C[k]["lcalcpol"]) for k in ks):
+        pi = np.stack([np.asarray(C[k]["dipole_ion_eA"], float) for k in ks])
+        pe = np.stack([np.asarray(C[k]["dipole_elc_eA"], float) for k in ks])
+        D, s, worst, _ = cell_dipoles(P, cell, pi, pe, pins["q_H"], pins["q_M"], pins["gamma"])
+        if worst > WP7["dipole_frac"]:
+            raise SystemExit(f"WP7: a cell dipole sits {worst:.2f} lattice lengths from its model (limit "
+                             f"{WP7['dipole_frac']}): the branch is not clear; stop and report")
+        arrays.update(dipole=D, dipole_ion=pi, dipole_elc=pe)
+        dip = {"units": "e A", "method": cell_dipoles.__doc__.split(" Returns")[0], "s": s,
+               "worst_lattice_lengths": worst, "charges": {k: pins[k] for k in ("q_H", "q_M", "gamma")}}
+    info = A.potcar(POTCARS, SUFFIX)[1] if incars and os.path.isdir(POTCARS) else {}
+    gga, hyb = cell_incars(0, True) if incars else (None, None)
+    meta = {"what": "Phase A, A1: the 210 training and validation cells (E4's 64-molecule rigid MB-pol frames), "
+                    "labelled with revPBE0 in VASP (notes/e4-a1-runbook.md, WP2, WP3, WP6, WP7)",
+            "units": {"positions": "A", "cell": "A", "energy": "hartree", "forces": "hartree/bohr", "dipole": "e A"},
+            "energy": f"interaction: E_cell - {n} E_monomer, revPBE0 without D3",
+            "monomer": {"source": MONOMER_OUTCAR, "energy_eV": E_mono,
+                        "note": "VASP at the cells' settings, 20 A box, dipole correction"},
+            "reference": {"functional": "revPBE0 (25 % exact exchange, revPBE exchange, PBE correlation)",
+                          "code": "VASP 6.5.1-intel-2025b, vasp_gam", "paw": "O_h, H_h (potpaw_PBE)",
+                          "potcars": {e: v.get("TITEL") for e, v in info.items()}, "encut_eV": ENCUT,
+                          "settings": "PREC Accurate, PRECFOCK Normal, ALGO Normal, EDIFF 1e-6, NELM 150, Gamma only, "
+                                      "ISMEAR 0 SIGMA 0.01, LASPH, LREAL False, ISYM 0, NBANDS 272; revPBE start, "
+                                      "then revPBE0 from its wavefunctions, LCALCPOL on (WP6)",
+                          "incar_cell_0": {"revpbe": gga, "revpbe0": hyb}, "a0": "notes/e4-a0-plan.md"},
+            "d3": {"note": D3_NOTE, "source": d3_path, "monomer_d3_hartree": d3_mono},
+            "dipole": dip, "site_model": "site_q, site_gamma: results/e4_a1/pins.json's fit (revPBE0's own charges), so "
+                                         "that sseft.water.e4_structures reads the file; not MB-pol's",
+            "order": {"seed": SEED, "note": "WP2's order: default_rng(seed).permutation(210) over train (180) then "
+                                            "valid (30); split and frame give each cell's E4 file and frame"},
+            "frames": dict(SPLITS), "commit": _commit(), "written": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    arrays["meta"] = np.array(json.dumps(meta))
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    np.savez(path + ".tmp.npz", **arrays)
+    os.replace(path + ".tmp.npz", path)
+    return arrays
+
+
+def verify_wp7(cells_path=WP7["cells"], data=WP7["data"], tag=WP7["tag"], d3dir=os.path.join(OUT, "d3"), out=OUT,
+               C=None, E_mono=None):
+    """the runbook's WP7 test: the files load (sseft.water.e4_structures for the cells) and their arrays agree with the
+    per-item files (cell_K.npz, WP3's D3 by an independent sum). Returns a record; raises on a difference."""
+    import e4_job19 as J
+    sys.path.insert(0, REPO)
+    from sseft.water import e4_structures
+    rec = {}
+    d = np.load(cells_path, allow_pickle=False)
+    S = e4_structures(cells_path)
+    C = C if C is not None else load_cells(out)
+    E_mono = monomer_energy() if E_mono is None else E_mono
+    n = d["positions"].shape[1] // 3
+    assert len(S) == len(d["cell_index"])
+    for i, k in enumerate(d["cell_index"]):
+        c = C[int(k)]
+        assert abs(S[i].energy - (float(c["energy_eV"]) - n * E_mono) / J.EV_PER_HARTREE) < 1e-12
+        np.testing.assert_allclose(np.asarray(S[i].forces), c["forces_eV_A"] / J.EV_ANG_PER_HARTREE_BOHR, atol=1e-12)
+        np.testing.assert_array_equal(d["positions"][i], c["positions"])
+    tab, var = d3_table(os.path.join(d3dir, "cells.npz"))
+    mono = d3_monomer(os.path.join(d3dir, "match.npz"))
+    for j, v in enumerate(var):
+        e = np.array([tab[f"cell/{int(k)}"][0][j] for k in d["cell_index"]]) - n * mono[v]
+        np.testing.assert_allclose(d[f"{D3_NAME[v]}_energy"], e, rtol=0, atol=1e-14)
+        g = np.stack([tab[f"cell/{int(k)}"][1][:, j] for k in d["cell_index"]])
+        np.testing.assert_array_equal(d[f"{D3_NAME[v]}_forces"], -g)
+    rec["cells"] = {"file": cells_path, "frames": len(S), "atoms": int(d["positions"].shape[1]),
+                    "energy_per_mol_kcal": float(d["energy"].mean() / n * HARTREE_KCAL),
+                    "dipole": "dipole" in d.files}
+    for f in ("clusters", "probes"):
+        p = os.path.join(data, f"{tag}_{f}.npz")
+        if not os.path.exists(p):
+            continue
+        z = np.load(p, allow_pickle=False)
+        xs = ("energy", "forces") + (("E_core", "F_core") if f == "probes" else ())
+        missing = [f"train_{D3_NAME[v]}_{x}" for v in var for x in xs if f"train_{D3_NAME[v]}_{x}" not in z.files]
+        assert not missing, f"{p}: no {missing}"
+        for v in var:
+            assert z[f"train_{D3_NAME[v]}_energy"].shape == z["train_energy"].shape
+            assert z[f"train_{D3_NAME[v]}_forces"].shape == z["train_forces"].shape
+        rec[f] = {"file": p, "structures": int(len(z["train_energy"])), "d3": True}
+    if "clusters" in rec:                                # the clusters' D3 against WP3's file, summed apart
+        tr, _ = d3_table(os.path.join(d3dir, "train.npz"))
+        z = np.load(os.path.join(data, f"{tag}_clusters.npz"), allow_pickle=False)
+        nm = np.diff(np.asarray(z["train_offsets"])) // 3
+        for j, v in enumerate(var):
+            e = np.array([tr[f"train/{k}"][0][j] for k in range(len(nm))]) - nm * mono[v]
+            np.testing.assert_allclose(z[f"train_{D3_NAME[v]}_energy"], e, rtol=0, atol=1e-14)
+        if "site_q" in z.files:                          # one site model in every A1 file: the reference's own pins
+            np.testing.assert_allclose(d["site_q"], z["site_q"], rtol=0, atol=1e-12)
+            assert abs(float(d["site_gamma"]) - float(z["site_gamma"])) < 1e-12
+            rec["clusters"]["site_model_same_as_cells"] = True
+    return rec
+
+
+def run_wp7(out=OUT, data=WP7["data"], tag=WP7["tag"]):
+    """WP7: the assembled training files, in order, each step only once:
+      1. checks before anything is written: every cell labelled and WP2's checks passing; WP3's files there;
+      2. `e4_job19.py assemble --tag a1` (the clusters, the probes, MACE's extxyz; it completes pins.json and stops if
+         its fit is not identical to the pins-only record's, Vadic 7 Dec); skipped when its files and record exist;
+         pins.json is first copied to pins.pins_only.json;
+      3. WP3's D3 into the clusters' and probes' files (add_d3_clusters);
+      4. the cells' file (assemble_cells);
+      5. verify_wp7; results/e4_a1/wp7.json."""
+    import e4_job19 as J
+    t0 = time.time()
+    C = load_cells(out)
+    if len(C) != N_CELLS:
+        raise SystemExit(f"WP7: {len(C)} of {N_CELLS} cells labelled")
+    rep = check_cells(C, monomer_energy(), ref=a0_cell())
+    if not rep["pass"]:
+        raise SystemExit(f"WP7: WP2's checks do not pass: {rep['bad']}")
+    for f in ("train", "match", "cells"):
+        if not os.path.exists(os.path.join(out, "d3", f"{f}.npz")):
+            raise SystemExit(f"WP7: {out}/d3/{f}.npz missing")
+    record = os.path.join(out, "pins.json")
+    pins = json.load(open(record))
+    files = [os.path.join(data, f"{tag}_{f}") for f in ("clusters.npz", "probes.npz", "train.extxyz", "valid.extxyz")]
+    steps = {}
+    if pins.get("pins_only"):
+        there = [f for f in files if os.path.exists(f)]
+        if there:
+            raise SystemExit(f"WP7: {there} exist but pins.json is still pins-only: a run stopped half way; look")
+        backup = os.path.join(out, "pins.pins_only.json")
+        if not os.path.exists(backup):
+            with open(backup, "w") as fh:
+                json.dump(pins, fh, indent=1)
+        J.run_assemble(argparse.Namespace(labels=os.path.join(out, "labels"), clusters=J.CLUSTERS, probes=J.PROBES,
+                                          data=data, record=os.path.join(J.OUT_DIR, "pins.json"), xc=WP7["xc"],
+                                          basis=WP7["basis"], tag=tag, pins_only=False))
+        steps["assemble"] = "written"
+    elif all(os.path.exists(f) for f in files):
+        steps["assemble"] = "done before"
+    else:
+        raise SystemExit("WP7: pins.json is complete but the a1 files are not all there; look")
+    steps["d3"] = {os.path.basename(k): ("written" if v else "there") for k, v in add_d3_clusters(data, tag=tag).items()}
+    if os.path.exists(WP7["cells"]):
+        steps["cells"] = "done before"
+    else:
+        assemble_cells(WP7["cells"], cells=C, out=out)
+        steps["cells"] = "written"
+    v = verify_wp7(WP7["cells"], data, tag, C=C)
+    pins = json.load(open(record))
+    rec = {"steps": steps, "verify": v, "pins_complete": not pins.get("pins_only"),
+           "pins": {k: pins["fit"][k] for k in ("q_H", "gamma")}, "train_frames": pins.get("train_frames"),
+           "valid_frames": pins.get("valid_frames"), "clusters_hash": pins.get("clusters_hash"),
+           "commit": _commit(), "seconds": time.time() - t0}
+    with open(WP7["record"], "w") as fh:
+        json.dump(rec, fh, indent=1)
+    return rec
+
+
 # -------------------------------------------------------------------------------------------------------- status
 def sacct_hours(since="2026-12-07"):
     """{"vasp": h, "pyscf": h, "jobs": [...]}: A1's jobs' wall time, in units of 12-rank (12-thread) jobs."""
@@ -1000,6 +1329,8 @@ def main():
     sub.add_parser("pins")
     dd = sub.add_parser("d3")
     dd.add_argument("set", choices=D3_SETS + ("all",))
+    sub.add_parser("assemble")
+    sub.add_parser("verify")
     sub.add_parser("status")
     a = ap.parse_args()
     os.chdir(REPO)
@@ -1053,6 +1384,11 @@ def main():
             print(f"D3 {which}: {len(r['keys'])} structures, {', '.join(r['variants'])}; energy per structure "
                   f"(hartree) {np.round(r['energy'].mean(0), 6).tolist()}; written {path}"
                   + (f"; the monomer's D3: {str(r['monomer_d3'])[:400]}" if "monomer_d3" in r else ""), flush=True)
+    elif a.cmd == "assemble":
+        r = run_wp7()
+        print(json.dumps(r, indent=1))
+    elif a.cmd == "verify":
+        print(json.dumps(verify_wp7(), indent=1))
     else:
         print(status())
 
