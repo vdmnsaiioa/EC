@@ -2,6 +2,36 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 04:35 CET: 152 cells pass; WP5's pending tasks raised to 16 h; the slab's field run slower still
+
+- **WP2:**
+  - 38 cells done since 03:35: 47–58, 60–63, 65, 66 and 82–101. 152 cells pass.
+  - z max: 2.7 for the energy; 3.7 (zero damping) and 3.3 (bj) for the forces.
+  - The Gold 6348 class has 98 cells, median 1.71 h.
+- **Running, 38 cells:**
+  - 10 node jobs (11428101: 102–121; 11429771: 59, 63, 182–193);
+  - crack array 202–205.
+
+  20 cells have not started: 4 node jobs and the crack array's 4 tasks wait. No job failed.
+- **WP5:**
+  - Cell 0 is at step 29 after 4.2 h. Its steps now take 550–570 s, 1.5× A0's; x159 is shared with another user's
+    12-CPU job.
+  - A0's run took 83 steps: 45 to converge the ground state, 38 for the response, at 1.2× the time a step.
+  - On that pattern cell 0 needs 12.1–13.3 h, against its limit of 12.7 h, so it may time out.
+  - **Done:** the 19 pending tasks' limit raised from 12.7 h to 16 h (A0's 9.82 h × 1.6). The partition allows 50 h,
+    and the limit doesn't change what a run uses.
+  - If cell 0 times out, it is resubmitted once with 16 h, as the rule for a stopped item says.
+- **Hours:** VASP 357.8 h.
+  - **Projection:** the cells about 85 h more, WP5 about 250 h at cell 0's speed, so about 690 h in all. That is under
+    the 80 % stop (800 h).
+- **A0's slab, slab_f1 at step 16 (3.6e-4 eV):** the energy change now falls by only about 4 % a step.
+  - At this rate it needs about 150 more steps, about 37 h. That is beyond NELM = 150 and two 20 h jobs.
+  - **Checked:** the field's drop is 1.35 V across the 13.5 Å vacuum and 2.74 V across the cell. That is far below
+    water's gap, so electrons spilling into the vacuum is not the cause.
+  - The watcher still stops it at 13:10.
+  - Vadic was asked whether a follow-up should continue it unchanged.
+- **Flex monomer:** the two full runs are at 1228 files. Vadic's answer on cancelling 11430012 is still awaited.
+
 ## 9 Dec 2026, 03:35 CET: 114 cells pass; 44 running; the slab's field run converging slowly
 
 - **WP2:**
