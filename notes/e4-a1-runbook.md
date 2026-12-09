@@ -113,6 +113,17 @@ rules stands.
     (`run_e4_a1_eps.sh`, `e4_a1.py eps-inputs / eps-parse`).
   - **9 Dec, 14:35: the limit is 16 h** (Vadic, after cell 0 timed out at 12.7 h on a shared node): for cell 0's one
     rerun and every pending task.
+- **9 Dec, 15:40: squeeze WP5 into the openings** (Vadic: "constantly scout if there are cpu openings where we can
+  squeeze in our pending jobs").
+  - **Up to 12 ε_∞ jobs at once**, in place of 4, across every lane. Total hours are unchanged; the 1,000 h cap and the
+    80 % stop stand.
+  - **A node lane:** 4 cells side by side on a whole xeon56el9 node, 4 × 14 ranks, 400G, 16 h
+    (`run_e4_a1_eps_node.sh`, job name `e4_a1_enode`). One test job goes first. A node job counts as 4 of the 12, and
+    the budget counts its hours × 56 / 12.
+  - **The scout** (`a1_scout_eps.sh`, detached from any terminal, log `logs/a1_scout_eps.log`) keeps the main array's
+    throttle at 12 − cell 0's rerun − 4 × node jobs not finished.
+  - **A0's slab_f1** may be moved by the scout to xeon24el9 (cancelled and resubmitted, once) when Slurm says it would
+    start there within 10 min.
 
 ## 2. The reference, fixed by A0 (never change)
 
@@ -307,6 +318,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 15:45: Vadic: WP5 up to 12 at once, node lane (test 11438900_16, cells 16-19 held in 11429915), scout a1_scout_eps.sh (setsid, pid 477288 on surt) keeps the throttle (now 7) and may move A0's slab; cell 0's rerun's dependency cleared; flex read pushed in ~/EC (70e3f5d).
 - 9 Dec 2026 14:40: session restarted (tmux killed after 09:00; its background watcher and scout died); WP5 cell 0 TIMEOUT at 12.7 h in z's response, rerun once with 16 h (Vadic) as 11438293_0 after 11429915_1, throttle 4 -> 3; 188 held cell tasks cancelled (Vadic); A0's slab_f1 killed at step 60 without WAVECAR, rerun 11438296 with the STOPCAR in the job (Vadic); VASP 496.4 h.
 - 9 Dec 2026 09:00: correction: WP2's D3 means left in the monomer's own D3; now zero -0.001, BJ +0.507 kcal/mol per molecule vs MB-pol (z and flags unchanged); check_cells fixed, test added.
 - 9 Dec 2026 08:35: WP2 done, all 210 cells pass (cells 122-133 last); WP5 cells 0-3 running; VASP 472.2 h; slab_f1 step 34; WP7 next.

@@ -2,6 +2,51 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 15:45 CET: WP5 squeezed into the openings: up to 12 at once, a node lane, a scout
+
+- **Vadic's decisions (15:40, given in this session; the runbook's §1):**
+  - Up to 12 ε_∞ jobs at once, across every lane.
+  - A node lane on whole xeon56el9 nodes, with a test job first.
+  - The scout may move A0's slab_f1 to xeon24el9 if that is sooner.
+- **Why 4 was the limit, not the cluster:** the 16 waiting ε_∞ tasks waited on WP5's own throttle. The tasks already
+  accept xeon24el9 and xeon24el9_512, so with room under the cap Slurm starts one in any opening by itself. There are
+  none now: Niflheim is in a rolling OS update (8 h maintenance reservations node by node). About 60 % of the CPU nodes
+  are draining for a reboot, and the only idle nodes are the two of xeon24el9_test (10 min limit).
+- **The lanes now:**
+
+  | lane | jobs | counts |
+  |---|---|---|
+  | main array 11429915 | cells 1–4 running; 5–15 waiting; throttle 7 | up to 7 |
+  | cell 0's rerun 11438293_0 | waiting for resources; the dependency on task 1 is cleared | 1 |
+  | node test 11438900_16 | cells 16–19 on one whole xeon56el9 node (4 × 14 ranks, 400G, 16 h); 11429915_[16-19] held | 4 |
+
+  7 + 1 + 4 = 12. `--test-only` puts the node job at 11 Dec 01:53, but on 8 Dec node jobs started far sooner than
+  such estimates.
+- **Code** (`bash -n` and `--test-only` pass; `e4_a1.py` unchanged):
+  - **`run_e4_a1_eps.sh`:**
+    - It takes A1_CELL, A1_RANKS and A1_PIN, as the cells' script does; without them it runs as before.
+    - A per-cell `LOCK` holds the job id, so it skips a cell another running job holds.
+    - With A1_MAIN_ARRAY, it holds that array's task, or skips if the task runs.
+    - Its default time is now 16 h.
+  - **`run_e4_a1_eps_node.sh`:** the cells' node script for ε_∞.
+- **The scout, `a1_scout_eps.sh`:**
+  - **How it runs:** `setsid nohup` on surt, pid 477288, in its own session, so a killed tmux does not stop it. The
+    pid is in `logs/a1_scout_eps.pid`. `touch logs/a1_scout_eps.stop` stops it.
+  - **Every 3 min:**
+    - It sets the main array's throttle to 12 − (cell 0's rerun, if not finished) − 4 × (node jobs not finished,
+      not held). It never sets 0, which Slurm reads as no limit.
+    - It logs the openings: nodes with 12 cores and 90 GB free, and idle whole nodes.
+    - It moves A0's slab when `--test-only` on xeon24el9 says it would start within 10 min. It submits the new job
+      held first, cancels the old one only if that is still pending, then releases the new one. It does this once at
+      most.
+  - **It exits** when no WP5 job is left and the slab is not pending.
+  - **First pass, 15:44:** 4 of 12 running, 11 waiting, throttle 7, no openings, slab 11438296 pending.
+  - A reboot of the login node would stop it, so each check sees that its pid is alive.
+- **Rule for more node jobs:** before sending one, the main array's running tasks must already fit under the lower
+  throttle (12 − rerun − 4 × node jobs), so that nothing can start over the cap.
+- **Next:** at each check, the scout's log and pid; WP5's parsing; the node test's first cells (time per step, memory)
+  before any second node job.
+
 ## 9 Dec 2026, 14:40 CET: the session restarted; WP5 cell 0 timed out and is rerun with 16 h; A0's slab_f1 lost to the dead watcher, rerun
 
 - **The gap:** the tmux session running this Claude session was killed after the 09:00 check. Nothing was checked
