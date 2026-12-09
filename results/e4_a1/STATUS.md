@@ -2,6 +2,26 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 02:35 CET: 103 cells pass (cell 37 at 50.4 passes by rule (b)); node throttles 5 + 5
+
+- **WP2:**
+  - 30 cells done since 01:35: 37, 39–43, 45, 70–78, 80, 81, 152, 154, 158–165, 198 and 200. 103 cells pass.
+  - Cell 37's largest |F| is 50.4 on atom 84, the same atom as MB-pol's largest, with the checks against MB-pol
+    passed. So it passes by Vadic's rule (b) of 8 Dec, like cell 174.
+  - z max: 2.8 for the energy; 3.7 (zero damping) and 3.2 (bj) for the forces.
+  - The Gold 6348 class has 54 cells, median 1.71 h.
+- **Node lane:** 11427748 is done. 11428101 and 11429771 are raised to 5 each, so at most 10 node jobs. 6 run now.
+- **Running:**
+  - first array 67–69;
+  - crack array 199 and 201–203;
+  - WP5 cell 0, at 2 h 10 min.
+- **Hours:** VASP 254.6 h.
+- **A0's slab:** slab_f1 at step 7 (dE 7.6e-4).
+- **Flex monomer:** two full runs are going at once on the same files.
+  - 11430010 (FIRST=4000, 9 h) was submitted at 01:38 from `~/EC`, not by this session.
+  - 11430012 is this session's, at 01:49, submitted without first checking the queue: a duplicate.
+  - Vadic was asked whether to cancel 11430012.
+
 ## 9 Dec 2026, 01:35 CET: 73 cells pass; 10 node jobs and every lane running; slab_f0 converged, slab_f1 running
 
 - **WP2:** cells 150, 151, 153 and 155–157 done (1.47–1.71 h on d004 and d056; largest |F| 28.0–35.8); 73 cells pass.
