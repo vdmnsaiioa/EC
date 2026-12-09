@@ -2,6 +2,32 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 08:35 CET: WP2 done, all 210 cells pass; WP7 next
+
+- **WP2 done:** cells 122–133 finished at about 08:00, so all 210 cells are labelled and pass.
+  - **Energy:** revPBE0 interaction −5.890 kcal/mol per molecule (min −6.335, max −5.372); A0d's cell −5.773.
+  - **Against MB-pol:**
+
+    | | energy, per molecule | force rms difference |
+    |---|---|---|
+    | revPBE0-D3(zero) | −0.012 kcal/mol, z max 2.8 | 1.31 kcal/mol/Å, z max 3.5 |
+    | revPBE0-D3(bj) | −0.038 kcal/mol, z max 2.9 | 1.42 kcal/mol/Å, z max 3.5 |
+
+  - **Time:** 1.47–2.65 h a cell. E5-2650 v4: 62 cells, median 2.29 h. Gold 6348 with 14 ranks: 148 cells, median
+    1.71 h.
+  - **Above 50 kcal/mol/Å:** two cells, passed by Vadic's rule (b): 37 (50.4) and 174 (50.3).
+  - **Cost:** about 260 h of VASP.
+  - The first array's 188 held tasks are for cells done in the other lanes. Vadic was asked whether to cancel them.
+- **WP5:** cells 0–3 running.
+  - Cell 0 is at loop 54, 13 of about 38 response steps; still about 12.4 h against its 12.7 h.
+  - Cells 1–3 are at loops 18–20 after 2 h, so about 9.5–10 h each.
+- **Hours:** VASP 472.2 h.
+- **A0's slab, slab_f1 at step 34 (1.40e-4 eV):** the fall a step now shrinks by about 4 % a step. Extrapolated, it
+  converges at about step 56 (about 13:40), so the watcher stops it at 13:10, a few steps short, and a follow-up job
+  finishes it.
+- **Flex monomer:** 2951 files.
+- **Next: WP7**, writing `e4_a1.py assemble` (the cells' frame file and the clusters' files with D3, §4).
+
 ## 9 Dec 2026, 07:35 CET: 198 cells pass; WP5 cells 0–3 running; cell 0 tight on its limit
 
 - **WP2:**
