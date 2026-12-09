@@ -429,7 +429,17 @@ def d3_cells(path=D3_CELLS):
     return out
 
 
-def check_cells(C, E_mono, M=None, ref=None, d3=None):
+def d3_monomer(path=os.path.join(OUT, "d3", "match.npz")):
+    """{variant: the rigid monomer's own D3 energy (hartree)}: WP3's monomer, at the harness's geometry, which every
+    cell's molecules share (A1's frames are rigid MB-pol MD). BJ damping leaves -0.544 kcal/mol inside one molecule."""
+    d = np.load(path, allow_pickle=False)
+    keys = [str(k) for k in d["keys"]]
+    if "monomer" not in keys:
+        raise SystemExit(f"{path}: no monomer")
+    return {str(v): float(e) for v, e in zip(d["variants"], d["energy"][keys.index("monomer")])}
+
+
+def check_cells(C, E_mono, M=None, ref=None, d3=None, d3_mono=None):
     """WP2's checks on every cell labelled so far (Vadic, 7 Dec, replacing the batch-of-30 energy rule; D3 added on
     8 Dec after cell 2's flag, because the gap without D3 tracks D3: r = -0.66 zero, -0.82 BJ over 22 cells):
       - against MB-pol on the same frame, with two-body D3 (zero and BJ damping, WP3's cells file): the revPBE0-D3
@@ -442,8 +452,13 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
         MB-pol: Vadic, 8 Dec, after cell 174's 50.3, a compressed frame), the time
         (revPBE + revPBE0) within 1.5x of 2.6 h on the E5-2650 v4 nodes; on another CPU model (Vadic, 8 Dec) within
         1.5x of the median of that model's cells once it has 3, and before that only below 1.5 x 2.6 h.
-    Also each cell's interaction per molecule (without D3), for the record against A0d's cell (train frame 0)."""
+    Also each cell's interaction per molecule (without D3), for the record against A0d's cell (train frame 0).
+    The D3 energy is the interaction's: the cell's less 64 times the monomer's own (d3_mono, hartree per damping; until
+    9 Dec it was left in, which shifted the means by the monomer's D3, -0.010 zero, -0.544 BJ kcal/mol per molecule,
+    and left every z and flag unchanged). With d3 given and d3_mono not, the monomer's D3 is taken as zero (tests)."""
     M = M if M is not None else mbpol_frames()
+    if d3_mono is None:
+        d3_mono = d3_monomer() if d3 is None else {v: 0.0 for v in WP2["d3_dampings"]}
     d3 = d3 if d3 is not None else d3_cells()
     ks = list(C)
     hi = WP2["hours"] * WP2["hours_factor"]
@@ -466,7 +481,7 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
                 raise SystemExit(f"WP2: no {v} D3 for cell {k} in WP3's cells file")
             if "positions" in c and "positions" in t and not np.allclose(t["positions"], c["positions"], atol=1e-6):
                 raise SystemExit(f"WP2: cell {k}'s D3 was computed on other positions than its VASP run")
-            d_e[v][k] = d_e["none"][k] + t["energy"] / N_MOL * HARTREE_KCAL
+            d_e[v][k] = d_e["none"][k] + (t["energy"] / N_MOL - d3_mono[v]) * HARTREE_KCAL
             Ft = F - np.asarray(t["gradient"], float) * HARTREE_KCAL / BOHR          # the force is -gradient
             d_f[v][k] = float(np.sqrt(np.mean((Ft - Fm) ** 2)))
         fn = np.linalg.norm(np.asarray(c["forces_eV_A"], float), axis=1)
@@ -508,6 +523,7 @@ def check_cells(C, E_mono, M=None, ref=None, d3=None):
                            "energy_vs_mbpol": summ(R_e["none"], d_e["none"]),
                            "force_vs_mbpol": summ(R_f["none"], d_f["none"]),
                            "would_flag": {"energy_vs_mbpol": flag(R_e["none"]), "force_vs_mbpol": flag(R_f["none"])}},
+            "d3_monomer_kcal": {v: d3_mono[v] * HARTREE_KCAL for v in damps},
             "inter_per_mol": inter, "a0_cell_inter": interaction_per_mol(ref["energy_eV"], E_mono) if ref else None,
             "force_max": max(fmax.values(), default=None),
             "force_max_passed": {k: {"force_max": fmax[k], "atom": atom[k], "mbpol_atom": atom_mb[k]} for k in by_mbpol},

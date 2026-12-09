@@ -2,6 +2,33 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 09:00 CET: correction, the D3 means against MB-pol left in each monomer's own D3
+
+- **The bug:** WP2's check added the cell's whole D3 energy to the revPBE0 interaction. That whole energy includes each
+  rigid monomer's own D3: −0.010 kcal/mol per molecule with zero damping, −0.544 with BJ, the same in every cell.
+- **What it changed:**
+  - Every z score and every flag is unchanged, because a common shift leaves the median and MAD's distance alone.
+  - Only the reported means were off.
+- **Corrected, over all 210 cells:**
+
+  | | energy, per molecule | earlier reports |
+  |---|---|---|
+  | revPBE0-D3(zero) − MB-pol | −0.001 kcal/mol | −0.012 |
+  | revPBE0-D3(bj) − MB-pol | **+0.507 kcal/mol** | −0.038 |
+
+  - z max 2.8 and 2.9, as before.
+  - The force differences (1.31 and 1.42 kcal/mol/Å) are unchanged by this. Like the forces, though, they include each
+    monomer's own part.
+- **Fix:** `check_cells` now subtracts 64 × the monomer's D3 (`d3_monomer`, from WP3's match file). Every cell's
+  molecules have the D3 monomer's geometry to 3e-13 Å. There is a test for it.
+- **For A2's damping choice:** with the monomer's part removed, zero damping matches MB-pol's liquid energy, and BJ
+  binds 0.5 kcal/mol per molecule less.
+- **Also for A2, and for WP7:**
+  - revPBE0's own force on the rigid monomer at the harness's geometry (VASP, A0's hard set) is 1.3 kcal/mol/Å on O
+    and 1.6 on each H.
+  - That is the same size as the force rms difference from MB-pol. It is in every cell's forces: within each molecule
+    it has no net force or torque, so it doesn't drive rigid-body motion.
+
 ## 9 Dec 2026, 08:35 CET: WP2 done, all 210 cells pass; WP7 next
 
 - **WP2 done:** cells 122–133 finished at about 08:00, so all 210 cells are labelled and pass.

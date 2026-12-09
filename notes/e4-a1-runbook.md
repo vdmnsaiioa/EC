@@ -305,6 +305,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 09:00: correction: WP2's D3 means left in the monomer's own D3; now zero -0.001, BJ +0.507 kcal/mol per molecule vs MB-pol (z and flags unchanged); check_cells fixed, test added.
 - 9 Dec 2026 08:35: WP2 done, all 210 cells pass (cells 122-133 last); WP5 cells 0-3 running; VASP 472.2 h; slab_f1 step 34; WP7 next.
 - 9 Dec 2026 07:35: cells 206-209 pass, 198 pass; last 12 in 3 node jobs; WP5 cells 0-3 running, cell 0 ~12.4 h of its 12.7 h; VASP 464.4 h; slab_f1 step 29.
 - 9 Dec 2026 06:35: 36 more cells, 194 pass; the last 16 running, none waiting; WP5 throttle 1 -> 4, cell 0 in its response steps (~12.2 h projected); VASP 443.7 h; slab_f1 step 25.

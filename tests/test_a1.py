@@ -307,6 +307,17 @@ def test_parse_cell_and_checks(tmp_path, monkeypatch):
     C[3]["frame"] = np.array(3)
     per = lambda MM: B.check_cells({3: C[3]}, Em, MM, d3=D0)["energy_vs_mbpol"]["zero"]["per_cell"][3]
     assert np.isclose(per(M), per({"valid": (Emb, Fmb)}))
+    # the D3 energy is the interaction's: 64 times the monomer's own D3 comes off, a shift of every cell by the same
+    # amount, so the means move by exactly the monomer's D3 and no z or flag changes
+    D1 = {v: {k: {"energy": 64 * e, "gradient": np.zeros((192, 3))} for k in range(40)}
+          for v, e in (("zero", -1.6e-5), ("bj", -8.7e-4))}
+    r0, r1 = B.check_cells(C, Em, M, d3=D0), B.check_cells(C, Em, M, d3=D1, d3_mono={"zero": -1.6e-5, "bj": -8.7e-4})
+    r2 = B.check_cells(C, Em, M, d3=D1)                                          # the monomer's D3 left in
+    for v, e in (("zero", -1.6e-5), ("bj", -8.7e-4)):
+        assert np.isclose(r1["energy_vs_mbpol"][v]["median"], r0["energy_vs_mbpol"][v]["median"])
+        assert np.isclose(r2["energy_vs_mbpol"][v]["median"] - r0["energy_vs_mbpol"][v]["median"], e * B.HARTREE_KCAL)
+        assert np.isclose(r2["energy_vs_mbpol"][v]["z_max"], r0["energy_vs_mbpol"][v]["z_max"])
+    assert r1["bad"] == r0["bad"] == r2["bad"]
     # Vadic, 8 Dec (after cell 2's flag): the checks against MB-pol include two-body D3; a flag under either damping
     # holds the queue; the versions without D3 are reported for information only
     C2 = {k: dict(C[k]) for k in range(40) if k not in (3, 5, 6, 7, 8, 9)}          # the clean train cells
