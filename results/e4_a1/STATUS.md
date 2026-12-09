@@ -2,6 +2,38 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 01:35 CET: 73 cells pass; 10 node jobs and every lane running; slab_f0 converged, slab_f1 running
+
+- **WP2:** cells 150, 151, 153 and 155–157 done (1.47–1.71 h on d004 and d056; largest |F| 28.0–35.8); 73 cells pass.
+  The Gold 6348 class has 26 cells, median 1.70 h.
+- **Running, 39 cells:**
+
+  | lane | running |
+  |---|---|
+  | node jobs (10 of 10) | 11427748: 150, 154, 158, 162; 11428101: 70, 74, 78; 11429771: 35, 39, 43 |
+  | first array | 67–69, on xeon24el9_512 after all |
+  | crack array | 198–201 |
+
+  22 node jobs wait (throttles).
+- **WP5:** cell 0 at 1 h 10 min.
+- **Hours:** VASP 212.9 h.
+  - **Projection:** the 137 cells left take about 300 h, WP5 about 200 h, so about 710 h in all. That is under the 80 %
+    stop (800 h).
+- **A0's slab:**
+  - slab_f0 converged at 00:47: 22 revPBE0 steps, 4.95 h.
+  - slab_f1 (0.1 V/Å, LWAVE on) started at 00:47 from its wavefunctions. It is at step 3, dE 9.0e-5, with about 13 h
+    before the limit.
+- **Flex monomer (Phase B, `~/EC`, on Vadic's word):**
+  - The first timing run (11429992) lost process 0: the rigid-monomer check imports `sseft`, which needs JAX, absent
+    from the qm env.
+  - **Fixed:** `scripts/flex_monomer.py` builds the same geometry in NumPy, identical to `sseft.water`'s (max
+    difference 0.0). Uncommitted in `~/EC`.
+  - **Rerun:** on xeon24el9_test (11430008), 1 min 37 s. The rigid monomer gives dipole 0.3843 e·Å (−0.009 %) and
+    α_iso 1.4298 Å³ (+0.003 %), as A1's WP1.
+  - **Timing:** 27.4 s a geometry with four processes sharing the node, so 4000 geometries take about 7.6 h on one
+    12-CPU job.
+  - 11430006, the timing run's copy on xeon24el9, is held. Vadic was asked whether to cancel it.
+
 ## 9 Dec 2026, 00:35 CET: lanes full again; no new cell; WP5 cell 0 running
 
 - **Running, 24 cells:**

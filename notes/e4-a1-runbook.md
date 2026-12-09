@@ -305,6 +305,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 01:35: cells 150, 151, 153, 155-157 pass, 73 pass; 10 node jobs + first array 67-69 + crack 198-201 running (39 cells); WP5 cell 0 running; VASP 212.9 h (projected ~710 h); A0 slab_f0 converged, slab_f1 running.
 - 9 Dec 2026 00:35: no new cell (67 pass); 24 cells running (5 node jobs, crack 198-201); WP5 cell 0 running; VASP 163.5 h.
 - 9 Dec 2026 00:20: Vadic: WP5 now on A0's eps run (gate lifted): eps-inputs/eps-parse + run_e4_a1_eps.sh (A0's cell_eps INCAR, vasp_std, 12 ranks, 90G, 12:44), tests 11 passed; array 11429915 (0-19%1) pending; A0's slab_f1 INCAR LWAVE on (Vadic), STOPCAR watcher for 13:10.
 - 8 Dec 2026 23:55: Vadic: node cap 10; first array's 35-66 and crack array's 182-197 held, node array 11429771 (35-63:4, 182-194:4) submitted; 11428101's dependency lifted; throttles 11427748 4, 11428101 3, 11429771 3; node jobs 150 (d004) and 154 (d056) running.
