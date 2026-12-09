@@ -325,6 +325,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 22:55: WP5 3 of 20; 12 running (cap full; 11-15 wait on the cap); each run = ground state 37-48 steps + ~38 response steps; projected ends Thu 02:30 (node 16-19, cell 4) to 07:10 (cells 8, 10), cell 0 ~05:40 at 81 steps (2.2 h margin), all >= 2 h inside 16 h; 11-15 then ~03:00 to ~16:30; slab_f1 step 30 (1.8e-4 eV, ratio 0.94 and falling).
 - 9 Dec 2026 17:40: WP5 3 of 20 parsed (eps_inf 1.7136-1.7173, 10.5-11.0 h); 11 running (0, 4-9 at 12 ranks, projected 11.8-14.5 h, slower than cells 1-3 by x1.1-1.3; node test 16-19 at x0.95, ~10.3 h for all four); 10-15 waiting on resources; scout alive; VASP 515.6 h.
 - 9 Dec 2026 16:35: WP7 done: `e4_a1.py assemble` (fb7dc62) on the login node (Vadic; the 6348 that wrote the pins-only record; on x007's E5-2650 v4 the fit moved by 1e-16 in the dipole and stopped, 11439402): pins.json complete and identical (q_H 0.5532, γ 0.4072), a1_clusters 2020 + a1_probes 384 with D3 (~/EC/data/e4), a1_cells_n64.npz 210 cells (-5.890 kcal/mol per molecule without D3; dipoles worst 0.078 L), verify and tests pass; WP5 8 running.
 - 9 Dec 2026 15:45: Vadic: WP5 up to 12 at once, node lane (test 11438900_16, cells 16-19 held in 11429915), scout a1_scout_eps.sh (setsid, pid 477288 on surt) keeps the throttle (now 7) and may move A0's slab; cell 0's rerun's dependency cleared; flex read pushed in ~/EC (70e3f5d).
