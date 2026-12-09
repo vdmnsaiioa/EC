@@ -2,10 +2,10 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
-## 9 Dec 2026, 02:35 CET: 103 cells pass (cell 37 at 50.4 passes by rule (b)); node throttles 5 + 5
+## 9 Dec 2026, 02:35 CET: 105 cells pass (cell 37 at 50.4 passes by rule (b)); node throttles 5 + 5
 
 - **WP2:**
-  - 30 cells done since 01:35: 37, 39–43, 45, 70–78, 80, 81, 152, 154, 158–165, 198 and 200. 103 cells pass.
+  - 32 cells done since 01:35: 37, 39–43, 45, 46, 70–78, 80, 81, 152, 154, 158–165, 198, 200 and 201. 105 cells pass.
   - Cell 37's largest |F| is 50.4 on atom 84, the same atom as MB-pol's largest, with the checks against MB-pol
     passed. So it passes by Vadic's rule (b) of 8 Dec, like cell 174.
   - z max: 2.8 for the energy; 3.7 (zero damping) and 3.2 (bj) for the forces.
