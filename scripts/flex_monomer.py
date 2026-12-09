@@ -148,9 +148,11 @@ def run_pyscf(a):
                  conv_tol=a.conv_tol, **r)
         print(f"rigid monomer: dipole {np.linalg.norm(r['dipole']) * BOHR:.4f} e A, alpha_iso "
               f"{np.trace(r['alpha']) / 3 * BOHR ** 3:.4f} A^3 (A1's WP1 check values: 0.3843, 1.4298)", flush=True)
+    skipped = 0
     for k in todo:
         path = os.path.join(a.out_dir, f"geom_{k}.npz")
-        if os.path.exists(path):
+        if os.path.exists(path) or not claim(path):
+            skipped += not os.path.exists(path)
             continue
         t = time.time()
         try:
@@ -160,14 +162,50 @@ def run_pyscf(a):
             print(f"geometry {k}: FAILED {e!r}", flush=True)
             continue
         rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
-        np.savez(path, index=k, positions=pos[k], xc=a.xc, basis=a.basis, grid=a.grid, conv_tol=a.conv_tol,
+        tmp = path[:-4] + f".tmp{os.getpid()}.npz"                 # written whole, then moved: never a half file
+        np.savez(tmp, index=k, positions=pos[k], xc=a.xc, basis=a.basis, grid=a.grid, conv_tol=a.conv_tol,
                  max_rss_gb=rss, **r)
+        os.replace(tmp, path)
+        release(path)
         print(f"geometry {k}: {time.time() - t:.1f} s (SCF {r['t_scf']:.1f} s, alpha {r['t_alpha']:.1f} s), "
               f"{r['nao']} basis functions, max RSS {rss:.2f} GB", flush=True)
+    if skipped:
+        print(f"{skipped} geometries skipped: another process holds them (a second job on the same files)", flush=True)
+
+
+CLAIM_TTL = 3600.0          # s: a claim older than this is a stopped job's, taken over (a geometry takes about a minute)
+
+
+def claim(path):
+    """True if this process may compute the geometry: its claim file made exclusively, or an old one taken over -- so
+    that two jobs on the same folder (9 Dec: 11430010 and 11430012) split the work instead of doing it twice."""
+    c = path + ".claim"
+    try:
+        fd = os.open(c, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        try:
+            if time.time() - os.path.getmtime(c) < CLAIM_TTL:
+                return False
+            os.utime(c)                                     # a stale claim: take it over
+            return True
+        except FileNotFoundError:                           # released meanwhile: the file exists or the claim is free
+            return claim(path) if not os.path.exists(path) else False
+    with os.fdopen(fd, "w") as f:
+        f.write(f"{os.environ.get('SLURM_JOB_ID', '-')} {os.getpid()} {time.time():.0f}\n")
+    return True
+
+
+def release(path):
+    try:
+        os.remove(path + ".claim")
+    except FileNotFoundError:
+        pass
 
 
 def load_pyscf(out_dir):
-    files = sorted(glob.glob(os.path.join(out_dir, "geom_*.npz")), key=lambda f: int(f.split("_")[-1][:-4]))
+    import re
+    files = [f for f in glob.glob(os.path.join(out_dir, "geom_*.npz")) if re.search(r"geom_\d+\.npz$", f)]
+    files.sort(key=lambda f: int(re.search(r"geom_(\d+)\.npz$", f).group(1)))    # never a file still being written
     return [dict(np.load(f)) for f in files]
 
 
@@ -195,7 +233,8 @@ def run_timing(a):
     print(f"{len(rows)} geometries, {int(rows[0]['nao'])} basis functions: SCF {ts.mean():.1f} s, alpha {ta.mean():.1f} s,"
           f" total {per.mean():.1f} s a geometry (max {per.max():.1f}); max RSS {rss:.2f} GB")
     for n in (2000, 4000):
-        print(f"  {n} geometries: {n * per.mean() / 3600:.1f} h on this job's threads")
+        print(f"  {n} geometries: {n * per.mean() / 3600:.1f} h for one process, {n * per.mean() / 3600 / a.shards:.1f} h "
+              f"of wall time with {a.shards} in parallel (run_flex_monomer.sh's layout)")
     rigid = os.path.join(a.out_dir, "rigid.npz")
     if os.path.exists(rigid):
         r = np.load(rigid)
@@ -325,6 +364,7 @@ def main():
     c.add_argument("--out", default=os.path.join(OUT, "pyscf.npz"))
     t = sub.add_parser("timing")
     t.add_argument("--out_dir", default=os.path.join(OUT, "pyscf"))
+    t.add_argument("--shards", type=int, default=4, help="processes in parallel, as run_flex_monomer.sh's SHARDS")
     d = sub.add_parser("d3")
     d.add_argument("--data", required=True)
     f = sub.add_parser("fit")

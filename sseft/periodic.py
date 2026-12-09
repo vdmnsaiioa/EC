@@ -366,6 +366,31 @@ def own_fragment(b, P=None):
     return own_idx, own_on, slots_on
 
 
+# ---------------------------------------------------------------- the range-separated response, in a cell -------
+def near_sources_pbc(points, atom_frag, mask, src_X, src_q, src_on, cell, r_on, r_off):
+    """v0.0.52: the near sources of the range-separated response (model.Rung.bf_near_on / bf_near_off) in a cell, for
+    bandfields.band_field_tensors_from with a source set per point: at every atom, every other fragment's sources at the
+    fragment's image nearest the atom (the minimum image of its first source, an atom, as local_field_pbc), weighted
+    whole by the product of its sources' tapers over (r_on, r_off) -- bandfields.fragment_weights in a cell.  Returns
+    (X (N, F P, 3), q (N, F P), src (N, F P) bool, w (N, F P)).  Holds for cells at least 2 r_off wide (a fragment
+    within reach through one image only)."""
+    from .bandfields import taper
+    N = points.shape[0]
+    F, P = src_q.shape
+    ref = src_X[:, 0, :]
+    n_img = jnp.round((points[:, None, :] - ref[None, :, :]) @ jnp.linalg.inv(cell))          # (N, F, 3)
+    shift = jax.lax.stop_gradient(n_img) @ cell
+    X = src_X[None, :, :, :] + shift[:, :, None, :]                                            # (N, F, P, 3)
+    other = atom_frag[:, None] != jnp.arange(F)[None, :]
+    act = mask[:, None, None] & other[:, :, None] & src_on[None, :, :]                       # (N, F, P)
+    d = jnp.where(act[..., None], points[:, None, None, :] - X, 1.0)
+    r = jnp.sqrt(jnp.sum(d * d, axis=-1))
+    tf = jnp.prod(jnp.where(act, taper(r, r_on, r_off), 1.0), axis=-1)                        # (N, F)
+    w = act.astype(points.dtype) * tf[..., None]
+    q = jnp.broadcast_to(src_q[None, :, :], (N, F, P))
+    return X.reshape(N, F * P, 3), q.reshape(N, F * P), act.reshape(N, F * P), w.reshape(N, F * P)
+
+
 # ---------------------------------------------------------------- E_0's view of the pinned field, in a cell ------
 def local_field_pbc(points, atom_frag, mask, src_X, src_q, src_on, cell, l, r_on, r_off, per_frag=False, self_taper=None):
     """bandfields.local_field_tensors with every fragment whole (frag_src) in a cell: at every atom the potential,

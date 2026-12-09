@@ -130,6 +130,10 @@ alpha 8, each the highest tried, so the validation still falls at the top of eve
 | dipole | all three | 4.9e-6 D | 5.4e-5 D |
 | alpha | all three | 4.8e-5 A^3 (0.003 %) | 4.9e-4 A^3 |
 
+- **The validation is optimistic by about tenfold (checked 9 Dec, the planning session).** The last 800 geometries
+  happen to miss most of the high-energy corners (up to 235 kcal/mol above the minimum). Holding out the first 800
+  instead gives E1 (revPBE0) 2.4e-4 kcal/mol rms and 4.8e-3 max; the fit on all 4000 has 7.8e-5 rms on them. All under
+  0.01 kcal/mol, so nothing changes physically.
 - **D3 makes E1 harder to fit.** The monomer's own D3 spans -6.9e-4 to -2.3e-7 hartree (zero damping) and -1.64e-3
   to -8.6e-4 hartree (BJ) over the set. It raises E1's validation rms 13-fold (zero) and 54-fold (BJ). BJ's largest
   error is 3.9 times the MB-pol rehearsal's.

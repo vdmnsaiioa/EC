@@ -37,8 +37,9 @@ on the clusters' interaction, the monomer's dipole and α_zz within bands fixed 
   hard sets for the periodic labels and the clusters in PySCF. Awaiting his decision. The hard sets cost about 3× on
   cluster6 (peak 110 GB). Stage b (ε_∞, the slab) has not run: 11407254 was cancelled.
 - **D3** is added after, from one implementation for both codes; its damping is still to be fixed.
-- **Next in the code:** the range-separated near term in periodic cells (it is open-boundary only now) and slabs under
-  a field with the dipole correction (v0.0.52).
+- **Next in the code:** v0.0.52 (9 Dec) puts the range-separated near term in periodic cells
+  (`notes/e4-a1-code.md`); next, slabs under a field with the dipole correction (v0.0.53, after A0's stage b is read),
+  then the ion pins and the charged slab.
 - **A0c** (Vadic's decisions of 6 Dec: the hard sets for the periodic labels, the clusters in PySCF, def2-TZVPPD with
   a check on a 16-molecule cluster; `notes/e4-a0-plan.md` §6, rules fixed before its runs): `vasp-inputs --variant
   hard_cell` (`run_e4_a0c_vasp.sbatch`, stage a then `STAGE=b`), `pyscf --only monomer_df,cut16_df`

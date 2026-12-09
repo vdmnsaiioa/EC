@@ -241,3 +241,25 @@ def test_mbpol_monomer_rehearsal_truth():
     np.testing.assert_allclose(q, np.array([r["charges"][1:3] for r in rows]), atol=1e-12)
     np.testing.assert_allclose([r["charges"].sum() for r in rows], 0.0, atol=1e-12)
     assert res.max() < 1e-12
+
+
+def test_pyscf_claims_split_two_jobs(tmp_path):
+    """flex_monomer.py's claims: a geometry is claimed once; a second process skips it; a claim older than CLAIM_TTL (a
+    stopped job's) is taken over; a finished geometry is released; a file still being written is never read."""
+    import os
+    import sys
+    import time
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import flex_monomer as F
+    p = str(tmp_path / "geom_7.npz")
+    assert F.claim(p) and not F.claim(p)
+    old = time.time() - F.CLAIM_TTL - 10
+    os.utime(p + ".claim", (old, old))
+    assert F.claim(p) and not F.claim(p)
+    F.release(p)
+    assert not os.path.exists(p + ".claim") and F.claim(p)
+    np.savez(tmp_path / "geom_3.npz", index=3)
+    np.savez(tmp_path / "geom_3.tmp123.npz", index=3)
+    np.savez(tmp_path / "geom_10.npz", index=10)
+    assert [int(r["index"]) for r in F.load_pyscf(str(tmp_path))] == [3, 10]

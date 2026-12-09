@@ -56,14 +56,19 @@ def band_field_tensors_from(points, sources, q, src, l, order, rs=0.0, weights=N
     i where src[i, j] (N,S): the atoms' fields of a source set that holds more than the atoms (a site model's virtual
     sites).  weights (N,S), v0.0.51: every source's share at a point times weights[i, j], held while the tensors are
     taken (the shares weighted, not the potential: the field of the weighted sources, as local_field_tensors; the
-    weights' own dependence on the positions enters the forces through them)."""
+    weights' own dependence on the positions enters the forces through them).  v0.0.52: sources (N,S,3) and q (N,S),
+    a source set of each point's own (in a cell, every fragment at its image nearest the point:
+    periodic.near_sources_pbc)."""
+    per_point = sources.ndim == 3
     def V(x, i):
-        d = jnp.where(src[i][:, None], x[None, :] - sources, 1.0)        # excluded pairs get a finite dummy vector
+        X = sources[i] if per_point else sources
+        Q = q[i] if per_point else q
+        d = jnp.where(src[i][:, None], x[None, :] - X, 1.0)               # excluded pairs get a finite dummy vector
         rr = jnp.sqrt(jnp.sum(d * d, axis=-1))                              # so that no derivative is taken at r = 0
         w = src[i].astype(x.dtype) * near_weight(rr, rs)
         if weights is not None:
             w = w * weights[i]
-        return jnp.sum(w * q * kn.g_long(rr, l))
+        return jnp.sum(w * Q * kn.g_long(rr, l))
     def E(x, i):
         return -jax.grad(V)(x, i)
     idx = jnp.arange(points.shape[0])
@@ -174,7 +179,11 @@ def local_field_tensors(points, sources, q, src, l, r_on, r_off, frag_src=None, 
 def band_dipole_tensor(positions, pmask, l):
     """T (N,N,3,3): the field at i of a unit dipole at j through the band kernel, grad grad g(r_ij), on the pairs of
     pmask (N,N) and zero elsewhere."""
-    D = positions[:, None, :] - positions[None, :, :]
+    return band_dipole_tensor_D(positions[:, None, :] - positions[None, :, :], pmask, l)
+
+
+def band_dipole_tensor_D(D, pmask, l):
+    """band_dipole_tensor from the pair vectors D (N,N,3) r_i - r_j (v0.0.52: in a cell, the minimum image's)."""
     r = jnp.sqrt(jnp.sum(D * D, axis=-1) + 1e-300)
     r = jnp.where(pmask, r, 1.0)
     n = D / r[..., None]

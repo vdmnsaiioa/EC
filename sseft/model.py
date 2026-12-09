@@ -495,8 +495,10 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
                                    parts=parts)
         E = E + jnp.sum(eps_f); aux["E_field"] = jnp.sum(eps_f)
     if rung.periodic:
-        # E_0's minimum image (and the field term's, the read-out's pair geometry) holds in cells at least 2 r_c wide
-        E = jnp.where(jnp.min(PB.cell_widths(b["cell"])) >= 2.0 * cfg["r_cut"], E, jnp.nan)
+        # E_0's minimum image (and the field term's, the read-out's pair geometry) holds in cells at least 2 r_c wide;
+        # the range-separated response's near sources (v0.0.52) in cells at least 2 bf_near_off wide
+        reach = max(float(cfg["r_cut"]), float(rung.bf_near_off))
+        E = jnp.where(jnp.min(PB.cell_widths(b["cell"])) >= 2.0 * reach, E, jnp.nan)
     return E, aux
 
 
@@ -507,14 +509,25 @@ def _near_response(params, rung: Rung, cfg, b, pos, mask, sites, s_ro, unit, r, 
     molecule's share weighted whole by bandfields.fragment_weights over (bf_near_on, bf_near_off); with a mutual response
     the induced dipoles coupled through the dipole tensor tapered over the same distances (atom pairs), so that the term
     is local: it vanishes between molecules farther apart than bf_near_off, and the interaction of two such clusters is
-    the response's whole.  No external field enters it."""
-    assert sites is not None and not rung.periodic and "frag_mask" in b, \
-        "the range-separated response is set up for open structures on a site model with fragments"
-    X_src, q_src, on_src, frag_src = sites
-    same_src = (b["frag_mask"].astype(pos.dtype).T @ frag_src.astype(pos.dtype)) > 0.5      # (N, N+V)
-    src_m = mask[:, None] & on_src[None, :] & ~same_src
-    w = BF.fragment_weights(pos, X_src, src_m, rung.bf_near_on, rung.bf_near_off, frag_src)
-    En, gEn, ggEn = BF.band_field_tensors_from(pos, X_src, q_src, src_m, l_bf, rung.band_fields, rung.bf_rs, weights=w)
+    the response's whole.  No external field enters it.
+    v0.0.52, in a cell (Phase A's periodic labels): every other fragment whole at its image nearest the atom
+    (periodic.near_sources_pbc) and the dipole tensor on the minimum image's pair vectors (D, r: E_0's pair geometry),
+    so that the term is the open one's on the cell's environment; it holds in cells at least 2 bf_near_off wide
+    (_total_energy's guard)."""
+    assert sites is not None and "frag_mask" in b, \
+        "the range-separated response is set up on a site model with fragments"
+    if rung.periodic:
+        assert "frag_atoms" in b, "the range-separated response in a cell needs the fragment grouping"
+        sX, sq, son = PB.grouped_sources(pos, b)
+        Xn, qn, src_m, w = PB.near_sources_pbc(pos, b["atom_frag"], mask, sX, sq, son, b["cell"],
+                                               rung.bf_near_on, rung.bf_near_off)
+        En, gEn, ggEn = BF.band_field_tensors_from(pos, Xn, qn, src_m, l_bf, rung.band_fields, rung.bf_rs, weights=w)
+    else:
+        X_src, q_src, on_src, frag_src = sites
+        same_src = (b["frag_mask"].astype(pos.dtype).T @ frag_src.astype(pos.dtype)) > 0.5      # (N, N+V)
+        src_m = mask[:, None] & on_src[None, :] & ~same_src
+        w = BF.fragment_weights(pos, X_src, src_m, rung.bf_near_on, rung.bf_near_off, frag_src)
+        En, gEn, ggEn = BF.band_field_tensors_from(pos, X_src, q_src, src_m, l_bf, rung.band_fields, rung.bf_rs, weights=w)
     if rung.bf_mutual == 0:
         return BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pmask, mask, En, gEn, ggEn,
                                        l_bf, E_ref=rung.bf_E_ref, e_scale=unit)
@@ -522,7 +535,8 @@ def _near_response(params, rung: Rung, cfg, b, pos, mask, sites, s_ro, unit, r, 
                                         l_bf, E_ref=rung.bf_E_ref, e_scale=unit, tensor=True)
     l_mut = rung.bf_l_mutual if rung.bf_l_mutual > 0 else l_bf
     Tmask = pmask if same_frag is None else (pmask & ~same_frag)
-    T = BF.band_dipole_tensor(pos, Tmask, l_mut) * BF.taper(r, rung.bf_near_on, rung.bf_near_off)[..., None, None]
+    T0 = BF.band_dipole_tensor_D(D, Tmask, l_mut) if rung.periodic else BF.band_dipole_tensor(pos, Tmask, l_mut)
+    T = T0 * BF.taper(r, rung.bf_near_on, rung.bf_near_off)[..., None, None]
     _, mu = BF.mutual_response(C, T, En, rung.bf_mutual)
     return eps_hi - 0.5 * jnp.sum(En * mu, axis=-1)
 
