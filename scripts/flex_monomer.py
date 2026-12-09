@@ -140,7 +140,9 @@ def run_pyscf(a):
           f"(shard {a.shard} of the first {a.first})", flush=True)
     rigid = os.path.join(a.out_dir, "rigid.npz")
     if i == 0 and not os.path.exists(rigid):            # the rigid E4 monomer: against A1's WP1 numbers (timing)
-        from sseft.water import monomer_positions
+        def monomer_positions():   # sseft.water's, in NumPy: importing sseft needs JAX, which the qm env lacks
+            s, c = np.sin(np.radians(104.52) / 2), np.cos(np.radians(104.52) / 2)
+            return np.array([[0.0, 0.0, 0.0], [0.9572 * s, 0.0, 0.9572 * c], [-0.9572 * s, 0.0, 0.9572 * c]])
         r = pyscf_monomer(monomer_positions() / BOHR, b)
         np.savez(rigid, positions=monomer_positions() / BOHR, xc=a.xc, basis=a.basis, grid=a.grid,
                  conv_tol=a.conv_tol, **r)

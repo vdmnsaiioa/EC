@@ -100,9 +100,61 @@ MB-pol in 31 s; fitted with degrees chosen on the last 800 (`results/flex/fit_mb
 - **For the DFT run.** A third of the uniform set lies above 50 kcal/mol, where nothing at 300 K goes. If the timing
   job makes 4000 PySCF geometries costly, the first 2000 (a random half) are enough for degree 12 (252 coefficients).
 
+### 5.2 The revPBE0 read (9 Dec, on Niflheim; PySCF 2.15.1, simple-dftd3 1.7.0)
+
+**The labels:** all 4000 geometries, none failed, by `run_flex_monomer.sh` (11430012, `FIRST=4000`, 40.2 s a geometry on
+3 threads). A second full run, 11430010, worked through the same files and timed out at 9 h; every file loads. Its check
+on the rigid E4 monomer: 0.3843 e A (-0.009 %) and alpha_iso 1.4298 A^3 (+0.003 %), A1's WP1 values. `run_flex_read.sh`
+(11438342, test partition, 4 cores, 2 min) then wrote three files:
+- `results/flex/pyscf.npz`, from `collect`;
+- `results/flex/pyscf_d3.npz`, the monomer's own D3 in four variants;
+- three fits, `results/flex/fit_revpbe0{,_d3zero,_d3bj}.json`, each with its `_report.json`.
+
+**The three targets** (Vadic, 9 Dec: the damping is A2's choice, so all three are fitted side by side):
+- revPBE0 alone;
+- revPBE0 plus the monomer's own two-body D3 with zero damping. With D3, E1's target is section 1's.
+- the same with Becke-Johnson damping.
+
+**gamma = 0.40722,** A1's revPBE0 ESP-fitted M-site fraction (`results/e4_a1/pins.json`). revPBE0 has no sites of its
+own, so the fit is not left at TTM's default. With gamma fixed, the dipole, E1 and alpha surfaces do not depend on it;
+only the stored charges do.
+
+**The fits,** with degrees chosen on the last 800. They pick the same degrees as the rehearsal: E1 12, dipole 10,
+alpha 8, each the highest tried, so the validation still falls at the top of every range.
+
+| surface | target | validation rms | validation max |
+| --- | --- | --- | --- |
+| E1 | revPBE0 | 2.7e-5 kcal/mol | 2.1e-4 kcal/mol |
+| E1 | + D3 (zero) | 3.6e-4 kcal/mol | 1.4e-3 kcal/mol |
+| E1 | + D3 (BJ) | 1.4e-3 kcal/mol | 5.3e-3 kcal/mol |
+| dipole | all three | 4.9e-6 D | 5.4e-5 D |
+| alpha | all three | 4.8e-5 A^3 (0.003 %) | 4.9e-4 A^3 |
+
+- **D3 makes E1 harder to fit.** The monomer's own D3 spans -6.9e-4 to -2.3e-7 hartree (zero damping) and -1.64e-3
+  to -8.6e-4 hartree (BJ) over the set. It raises E1's validation rms 13-fold (zero) and 54-fold (BJ). BJ's largest
+  error is 3.9 times the MB-pol rehearsal's.
+- **alpha** is far smoother than MB-pol's (Thole-coupled atomic polarisabilities): rms 35 times smaller. The part
+  outside the frame form, which the molecular plane's symmetry makes zero, is at most 2.1e-3 bohr^3 (0.02 %): the
+  finite-field noise.
+
+**The minimum and the harmonic frequencies,** with the MB-pol rehearsal's fit beside them:
+
+| fit | r (A) | theta (deg) | bend, sym., antisym. stretch (cm^-1) | dipole (D) | alpha_iso (A^3) |
+| --- | --- | --- | --- | --- | --- |
+| revPBE0 | 0.95776 | 104.734 | 1643.47, 3862.39, 3966.62 | 1.8428 | 1.4312 |
+| + D3 (zero) | 0.95778 | 104.750 | 1642.80, 3861.24, 3965.97 | 1.8426 | 1.4313 |
+| + D3 (BJ) | 0.95776 | 104.731 | 1643.55, 3860.54, 3964.27 | 1.8428 | 1.4312 |
+| MB-pol | 0.95784 | 104.509 | 1648.86, 3832.56, 3944.20 | 1.8643 | 1.4072 |
+
+- **Against MB-pol** (whose monomer is the Partridge-Schwenke surface): revPBE0's stretches are 30 and 22 cm^-1
+  higher, its bend 5 cm^-1 lower, its angle 0.23 deg wider.
+- **D3's effect** is at most 2.4 cm^-1 on a frequency, 2e-5 A on r and 0.02 deg on the angle.
+- **The charges.** At E4's rigid geometry, all three fits give q_H = 0.5532 e from the dipole, A1's ESP-fitted pin to
+  four digits. The MB-pol fit gives 0.5776 there, against its pin's 0.5777.
+
 ## 6. Next
 
-1. The PySCF timing job (Niflheim), then the full revPBE0 set; its D3 (`flex_monomer.py d3`, env d3) and fit.
+1. Done (section 5.2): the full revPBE0 set, its D3 and the three fits.
 2. v0.0.52 (Phase A): the periodic near-response term, slabs with the dipole correction, the field.
 3. The flexible site model in the harness: charges and the M-site from `MonomerSurfaces` inside the energy (so the
    charge-flux forces come by autodiff), E0 made intermolecular, the read-out's order-zero alpha from the surface, and
