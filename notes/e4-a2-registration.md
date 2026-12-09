@@ -1,0 +1,172 @@
+# Phase A, A2a: the registration of the neutral battery — DRAFT
+
+*Draft of 9 Dec 2026, the planning session, for Vadic. **Not registered.** It is registered by the commit that turns
+this line into "Registered <date>" after §10's list is done; that commit's time is the registration. Until then
+anything here can change; after it, nothing in §§2–8 changes, and anything added later is labelled exploratory.*
+
+## 1. What A2 is
+
+A2 fixes, before any test label exists, what Phase A's battery measures, what passes and fails, and what we expect
+(`programme-plan.md` §4; the order rule: after the training labels, before any test label). Vadic's decisions of
+9 Dec:
+
+- **Two parts.** A2a (this note): T0-T5, T7, T8, the tests on neutral water. A2b: T6 (ions, unconditional since
+  7 Dec) and the charged slab, registered later, before any of their test labels. A3 starts on A2a's tests.
+- **D3 with zero damping** in every label: revPBE0-D3(0), two-body, simple-dftd3 1.7.0's revpbe0 parameters
+  (s6 1.0, s8 0.792, rs6 0.949, rs8 1.0, alpha 14). ATM left out: on the 22 A1 cells checked on 8 Dec it was
+  +0.102 to +0.107 kcal/mol per molecule, a near-constant. BJ numbers are kept beside, for information.
+- **The plan's nine arms**, five seeds each.
+- **The registered text** is this note; a short Claude Doc summarises it for the supervisor.
+
+## 2. The truth and the labels
+
+| | clusters (PySCF 2.15.1) | cells, slabs (VASP 6.5.1) |
+| --- | --- | --- |
+| functional | revPBE0, `0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE` | GGA = RE, AEXX 0.25 |
+| basis / PAW | def2-QZVPPD, density fitted (def2-universal-jkfit), grid 4, conv_tol 1e-9 | O_h, H_h, 1000 eV, PRECFOCK Normal, ALGO Normal, Gamma |
+| dispersion | D3(0), two-body, added after (simple-dftd3) | the same |
+
+The training labels are A1's (`notes/e4-a1-runbook.md`): job 18's 2020 clusters of 1-6 molecules (energy, forces,
+dipole); the far probes' matching set and the monomer; the 60 calibration clusters' polarisability; 210 cells of 64
+molecules (180 training, 30 validation; energy, forces, the Berry-phase dipole where WP6 gave it); epsilon_inf on 20
+training cells (WP5). The pins are A1's (`results/e4_a1/pins.json`): site charges and gamma from the monomer's
+electrostatic potential, its alpha, D3's C6 and C8.
+
+## 3. The arms
+
+| arm | long range | told | code |
+| --- | --- | --- | --- |
+| **ours** (rs) | pins; the range-separated response matched on the far probes (job 20's form) | monomer, far probes | v0.0.52 |
+| **ours, calibrated** (rs_calibrated) | the same, then calibrated on the calibration clusters' polarisability (job 20) [D1: and the 20 cells' epsilon_inf] | + calibration set | v0.0.52 |
+| the dagger | pins, no response | monomer | exists |
+| our learned charges | learned, each molecule neutral, no response | — | exists |
+| MACE | none | — | exists |
+| MACE-LES, as deployed | LES's defaults | — | exists |
+| MACE-LES, patched | dl = 1 A; latent charges constrained to zero per structure | — | **to build** |
+| MACE-LES with dipoles | `baselines/mace/train_dipole.py` | dipoles | exists |
+| PolarMACE | learned charges, polarisability, field response; job 17P's better of polarmace and polarmace1 | dipoles | exists |
+
+**The headline arm** [D2]: ours, calibrated, the Phase B candidate (job 20). The gate reads it; ours is read beside.
+
+## 4. Training
+
+Every arm on the same structures: the 2020 clusters and the 180 training cells; the 30 validation cells for the
+MACE arms' checkpoint choice and nowhere else. Seeds 0-4. Our arms: job 20's protocol (Adam 3000 steps, then L-BFGS
+500, rigid-body forces, the read-out held after matching), its loss weights per structure as job 20's with the cells
+added at the clusters' per-atom weight. The MACE arms: job 19's settings (`results/e4_job19_mace/`). Rigid molecules
+throughout, as in E4.
+
+## 5. The test sets (never trained on; labelled in A3, after the registration)
+
+| test | structures | labels | where from |
+| --- | --- | --- | --- |
+| T0 | job 19's label-free checks | none | job 19's definitions |
+| T1 | job 17's pairs: 8 + 8 molecules at 7-30 A (84), 16 + 16 at 9-30 A (72), and their singles | energy | `e4_job19.py label --set test_medium, test_large` at §2's settings |
+| T2, T8 | job 18's test clusters: 16 each of 6, 16 and 32 molecules | energy, dipole; polarisability (6 and 16 all, 32 the first 8) | `--set test_small, test_medium, test_large` |
+| T3a | 10 of the 30 `test_n64` cells (the first 10) | epsilon_inf (LCALCEPS, WP5's settings) | VASP |
+| T3b | the 30 `test_n64` and the 15 `test_n128` cells | energy, forces | VASP |
+| T4 | liquid-vapour slabs, 64 and 128 molecules, gaps 9-24 A, at 0 and one normal field | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD [numbers after A0's slab read] |
+| T5 | bulk cells under a uniform field, 0.05-0.2 V/A | energy, forces | VASP [D3: method] |
+
+## 6. The tests
+
+**Definitions.** Every observable is defined without any model's charges: energies, forces, the total dipole of a
+neutral system, polarisabilities, epsilon_inf. Read per seed; the verdict on seed means, with T7's spread beside.
+Errors in kcal/mol per molecule unless stated. chi = epsilon_inf - 1.
+
+| | reading | pass | qualitative failure |
+| --- | --- | --- | --- |
+| **T0** | job 19's T0a, T0b (separability at 1000 A; a lone molecule's orientation) | T0a <= 1e-3, T0b <= 1e-6 | either exceeded |
+| **T1** | far field: E_AB - E_A - E_B of job 17's pairs, relative error of the mean at each gap >= 12 A | <= 10 % at every gap | at any gap: zero, the wrong sign, or outside 0.5-2x; or a decay exponent off by >= 1 between 12 and 30 A |
+| **T2** | clusters' clamped-nuclei polarisability, alpha_iso, mean relative error per size | <= 5 % at every size | no response, or > 25 % at any size |
+| **T3a** | epsilon_inf of the test cells: chi's mean relative error | <= 5 % | chi = 0, or > 25 % |
+| **T3b** | the bulk: energy error per molecule at 128 less at 64 (the drift) | abs <= 0.01 | abs > 0.05 |
+| **T4** | slabs: (a) energy against the gap, (b) the dipole's response to the normal field | (a) <= 0.01 [provisional], (b) <= 10 % | (b) the wrong sign or outside 0.5-2x; (a) a drift > 5x the band |
+| **T5** | bulk under a field: field-induced energy and torques | <= 10 % | no field dependence, or outside 0.5-2x |
+| **T7** | seeds: T1-T3 and T8, the spread over five seeds | reported | — |
+| **T8** | control: job 18's test clusters, interaction rms per size (and T8b) | read, not banded | — |
+
+T3b's two sizes are what DFT reaches (D5); a 1/L law cannot be read from two points, so the drift is banded as a
+number.
+
+**Predictions** (seed means; the probabilities are ours, before any label):
+
+| | ours, cal. | ours | dagger | learned q | MACE | LES | LES patched | LES + dipoles | PolarMACE |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T0 | pass | pass | pass | pass | pass | pass (85 %) | pass (85 %) | pass (85 %) | fail (90 %) |
+| T1 | pass (85 %) | pass (75 %) | fail (85 %) | fail (60 %) | qual. fail | qual. fail (85 %) | fail (60 %) | fail (60 %) | qual. fail (70 %) |
+| T2 | pass (85 %) | fail (85 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (90 %) |
+| T3a | pass (60 %) | fail (70 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (60 %) |
+| T3b | pass (60 %) | pass (55 %) | pass (60 %) | pass (55 %) | pass (60 %) | fail (55 %) | pass (55 %) | pass (50 %) | pass (50 %) |
+| T4b, T5 | pass (60 %) | pass (55 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (55 %) |
+
+**Why:**
+
+- **Ours.** T0 and T1 carry over from jobs 17-20 by construction and measurement:
+  - the far field to 1 % in vacuum (job 17);
+  - at wB97M-V (jobs 19 and 20): the calibrated read-out's T1 at 0.038-0.044 and T2 within 1 %; the matched one's T1
+    within 10 % and its T2 just over 10 % (K19.4 failed by 0.003), so it fails T2's 5 % band here.
+- **The dagger** has the pins' permanent far field without induction: T1 at least 0.15 at wB97M-V (K19.2).
+- **Ours on the bulk.** Matched on far probes, the response over-polarises dense environments by about 16 % in chi
+  (jobs 1 and 18); hence ours fails T3a and the calibrated arm is the headline. T3a for the calibrated arm is its
+  first condensed-phase test. If D1 adds the training cells' epsilon_inf, T3a becomes a transfer to other frames and
+  its prediction rises to about 85 %.
+- **The arms without a response.** A model without a polarisability cannot answer T2, T3a, T4b or T5: a qualitative
+  failure by construction, recorded as such, not as a finding.
+- **The learned long range.**
+  - MACE-LES as deployed: net latent charges, 1.9-24x off at range (job 17), yet separable to 3.5e-5 to 1.6e-4 at
+    1000 A on job 19's arms (T0a holds).
+  - PolarMACE: a distance-independent offset (job 17Q); fails T0a and T0b on every seed (job 19); its response
+    differs 4-43x between seeds (job 17P) and fails T2's 10 % band (K19.5).
+  - The patched MACE-LES is the open case: it pre-empts the obvious fix, and its T1 is the most uncertain reading
+    here.
+
+## 7. Effect sizes, before registering
+
+`programme-plan.md` §4.4: a test whose signal is below 3x its noise is dropped. Computed from labels that exist and
+from MB-pol, never from a test label:
+
+| test | signal | noise | from |
+| --- | --- | --- | --- |
+| T1 | the far field's share of E_AB at each gap | PySCF's convergence (1e-9 hartree a calculation) and D3's share | job 19's wB97M-V pair labels; the pins' multipoles |
+| T2 | alpha_iso's spread between models | the finite-field step and convergence (WP1's check: 0.003 %) | A1's calibration set |
+| T3a | chi (about 0.75) | LCALCEPS's convergence, and its spread over the 20 training cells | WP5 |
+| T3b | the drift between 64 and 128 for a model with a 1/L error (job 16's MACE-LES) | the frames' spread (30 and 15 frames) | MB-pol's 64 and 128 frames, job 16's arms |
+| T4, T5 | the field-induced dipole and energy | VASP's convergence at the field | A0's slab at 0 and 0.1 V/A |
+
+## 8. The gate (`programme-plan.md` §4.6, read after A2b's tests too)
+
+- **Go to B** if ours, calibrated passes T1-T5 and every learned arm, the patched one included, fails at least two of
+  them qualitatively.
+- **Pivot** (`programme-plan.md` §3) if PolarMACE passes the same tests within the bands.
+- **Between the two:** A2b's tests (ions, the charged slab) decide.
+
+## 9. A3's test labels and their cost (estimates, to be measured on the first of each)
+
+| set | calculations | estimate |
+| --- | --- | --- |
+| test_small (PySCF) | 16 clusters of 6 with alpha; 24 singles of 8; probes, trimers | about 5 node-hours |
+| test_medium | 16 clusters of 16 with alpha (112 SCFs), 84 pairs, 24 singles | about 45 node-hours (A0: 748 s an SCF) |
+| test_large | 16 clusters of 32 (8 with alpha), 72 pairs: about 136 SCFs | about 125 h of 512 GB nodes (A0d: 0.92 h an SCF) [D4] |
+| T3a (VASP) | 10 cells, LCALCEPS | about 100-160 h of 12 cores (WP5's first cell outran its first limit; reruns get 16 h) |
+| T3b | 30 cells of 64, 15 of 128 | about 60 h + 180 h (128 to be measured on one cell) |
+| T4 | about 30 slabs | about 137 h (A0's projection; stage b measures it) |
+| T5 | about 20 cells | about 41 h (projection) [D3] |
+
+About 520-580 h of 12-core VASP and 175 node-hours of PySCF. GPU only if D4 says so.
+
+## 10. Before registering
+
+1. A1 done and pushed (WP5's epsilon_inf, WP7's assembled files): the training labels complete.
+2. A0's slab read: T4's sizes, gaps and field, and their numbers in §6.
+3. The effect-size job (§7, NumPy, `scripts/e4_a2.py effect-sizes`, to be written): bands adjusted or tests dropped by
+   its numbers, before registration.
+4. Vadic's decisions:
+   - **D1:** does the calibrated arm also take the 20 training cells' epsilon_inf?
+   - **D2:** the headline arm (proposed: ours, calibrated).
+   - **D3:** T5's DFT method. A finite field in a periodic bulk needs VASP's Berry-phase field (EFIELD_PEAD), which A0
+     did not try: a one-cell dry run first. The alternative is to drop T5, leaving T3a and T4b to carry the field.
+   - **D4:** test_large on CPU (about 125 h of 512 GB nodes) or a GPU (job 19: about 5 A100-hours).
+   - **D5:** T3b at 64 and 128 molecules only.
+5. The patched MACE-LES built and checked on a training cluster (it changes no label).
+6. Vadic's go. The commit that marks this note registered is the registration.
