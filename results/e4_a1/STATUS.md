@@ -2,6 +2,39 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 10 Dec 2026, 00:15 CET: WP5 3 of 20, 12 running, all projected inside 16 h; A1 due Thursday afternoon
+
+- **WP1–WP4, WP6, WP7:** done and pushed (WP7 at 16:35, 0e414dd).
+- **WP5, 3 of 20 parsed:** cells 1–3, ε_∞ 1.714–1.717 (A0's 1.7166), 10.5–11.0 h each on 12 ranks.
+- **How a run goes:** a ground state of 37–48 steps, then about 38 response steps in blocks of 3–4, 10, 2, 10, 2 and
+  10. Response steps take about 1.25× as long as ground-state steps. Each projection below uses the cell's own step
+  times.
+- **Running (12, the cap):**
+
+  | cells | lane | projected end (Thu) | margin to 16 h |
+  |---|---|---|---|
+  | 16–19 | node test 11438900_16, 4 × 14 ranks on d076 | 02:30–02:50 | ~6 h |
+  | 4 | 11429915_4 | 02:40 | 2.4 h |
+  | 5 | 11429915_5 | 03:10 | 4.6 h |
+  | 6, 7 | 11429915_6, _7 | 04:40 | 3.1 h |
+  | 0 | rerun 11438293_0, needs ~81 steps (its first run stopped at 75) | 05:40 | 2.2 h |
+  | 8, 9, 10 | 11429915_8–10, finishing their ground states | 06:20–07:10 | ~2.4 h |
+
+  The 12-rank runs are 1.1–1.3× slower than cells 1–3. The node test's cells run at cells 1–3's speed, so one node
+  does four cells in about 10 h.
+- **Waiting:** cells 11–15 wait on the cap only; the scout keeps seeing single xeon24el9 openings. They start as the
+  node test and cell 4 end (02:40–02:50), when the scout raises the throttle 7 → 11. At 12.5–14 h each, they end about
+  16:00–17:00 Thursday. That is A1's end if no cell fails; a rerun costs about 13 h more.
+- **The scout:** pid 477288, alive, 171 log lines, nothing moved.
+- **A0's slab_f1 (11438296):** step 30 at 22:55, energy change 1.8e-4 eV. The ratio of one step's change to the last
+  is 0.94 and falling, which would reach EDIFF 1e-6 about 10:00–12:00 Thursday, before the job's own clean stop at
+  14:59.
+- **Hours:** VASP 568.2 of 1,000, projected about 690 at WP5's end; PySCF 33.1 of 60.
+- **Checks:** hourly, by this session's loop (cron at :07, session-only, in tmux).
+- **Next:** parse each cell as it ends (the job parses it itself; check `eps_K.json`). Watch cell 0 against its limit
+  (Thu 07:56). When all 20 are parsed: WP5's summary, the closing STATUS, push, and stop the scout.
+- **Needed from Vadic:** nothing.
+
 ## 9 Dec 2026, 16:35 CET: WP7 done, the training files assembled and checked
 
 - **Run:** `python scripts/e4_a1.py assemble` (code fb7dc62), once, on the login node, 4 cores, 6 s; log
