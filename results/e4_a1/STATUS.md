@@ -2,6 +2,55 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 14:40 CET: the session restarted; WP5 cell 0 timed out and is rerun with 16 h; A0's slab_f1 lost to the dead watcher, rerun
+
+- **The gap:** the tmux session running this Claude session was killed after the 09:00 check. Nothing was checked
+  from 09:00 to 14:30, and every background process of that session died with it: the hourly checks, the crack scout
+  (`logs/a1_scout.sh`; no longer needed, every cell is done) and the slab's STOPCAR watcher (below). No A1 file was
+  lost: WP7 had not been started.
+- **Vadic's decisions (9 Dec, 14:35, given in this session):**
+  1. WP5's limit is 16 h, both for cell 0's one rerun and for the pending tasks. The 04:35 raise from 12.7 h to 16 h
+     was this session's own and above the runbook's 1.3 × 9.82 h; it is now approved.
+  2. A0's slab_f1 is resubmitted, with the clean stop inside the batch job instead of on the login node.
+  3. The held cell tasks are cancelled.
+- **WP5, cell 0 (11429915_0): TIMEOUT at 12 h 44 min, at 13:03.**
+  - It had converged the ground state (42 steps) and the response to the field along x (13 steps) and y (12 steps). It
+    was at step 8 of z's response when it was stopped, with about 4 steps left (≈40 min at x159's 610 s a step). No
+    WAVECAR (LWAVE off), so the rerun starts from scratch.
+  - Its outputs are kept in `eps/cell_0/timeout_11429915_0/`.
+  - **Rerun: 11438293_0** (`run_e4_a1_eps.sh`, `--array=0 --time=16:00:00 --dependency=afterany:11429915_1`). This
+    is cell 0's one allowed resubmission. A second failure is a stop.
+  - **The 4-VASP cap:** 11429915's throttle is lowered from 4 to 3, and the rerun waits for task 1. So at most 4 run
+    at once. **Raise 11429915's throttle back to 4 when 11438293_0 ends.**
+- **WP5, the others:**
+  - Cells 1–3 (since 06:30) are in the response along y, about 10.5 h each, so they end about 17:00.
+  - Cell 4 started at 13:04 on x178 (xeon24el9_512), at step 12.
+  - Tasks 5–19 wait, all at 16 h.
+- **The held cell tasks: cancelled.** These were the 188 pending tasks of 11419757 and 11427119, all for cells done in
+  the other lanes. Nothing ran in either array.
+- **A0's slab: 11427772 TIMEOUT at 14:06 (20 h), slab_f1's work lost.**
+  - The watcher (`logs/slab_f1_stopcar.sh`) ran in the background of the killed tmux session, so it never wrote the
+    13:10 STOPCAR. No log was written.
+  - VASP was killed at slab_f1's step 60 (dE 1.58e-5 eV, falling about 10 % a step, faster than the 4 % at 04:35),
+    without writing a WAVECAR. About 13.3 h of slab_f1 is lost.
+  - slab_f1's WAVECAR is still slab_f0's converged one (byte-identical). The killed run's outputs are in
+    `slab_f1/timeout_11427772/`.
+  - **Rerun: 11438296** (`~/EC/run_e4_a0_slab3.sh`, slab_f1 alone, xeon24el9_512, 12 ranks, 150G, 24 h;
+    `--test-only` estimate 21:55 tonight).
+    - **The clean stop is in the job:** a timer inside the batch job writes the LABORT STOPCAR 1 h before the job's
+      EndTime.
+    - **The restart:** it starts from slab_f1's own WAVECAR when there is one, never overwriting it with the seed's, so
+      sending it again continues a stopped run.
+    - **Projected:** about 85 steps from slab_f0's start, 12–19 h at 520–800 s a step.
+- **Hours:** VASP 496.4 h of 1,000.
+  - **Projection:** about 700 h with cell 0's rerun (cells 1–4 about 20 h more, cell 0 about 12 h, tasks 5–19 about
+    170 h). That is under the 80 % stop.
+  - PySCF 33.1 h of 60, no more PySCF planned.
+- **Flex monomer (Phase B, `~/EC`):** 11430012 completed; 11430010 timed out at 9 h. Phase B's read of it is committed
+  in `~/EC` (98b3b77), so this file stops reporting it.
+- **Next:** WP7 (`e4_a1.py assemble`); at each check, WP5's parsing and the throttle.
+- **Needed from Vadic:** nothing now. The hourly checks need the session to be woken again, e.g. a `/loop`.
+
 ## 9 Dec 2026, 09:00 CET: correction, the D3 means against MB-pol left in each monomer's own D3
 
 - **The bug:** WP2's check added the cell's whole D3 energy to the revPBE0 interaction. That whole energy includes each

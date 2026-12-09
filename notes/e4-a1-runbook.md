@@ -111,6 +111,8 @@ rules stands.
     `vasp_std` at Γ, 12 ranks.
   - **Request:** 90 GB and 12 h 44 min (1.3 × 9.82 h), the first 20 cells of WP2's order, 1 at a time while cells run
     (`run_e4_a1_eps.sh`, `e4_a1.py eps-inputs / eps-parse`).
+  - **9 Dec, 14:35: the limit is 16 h** (Vadic, after cell 0 timed out at 12.7 h on a shared node): for cell 0's one
+    rerun and every pending task.
 
 ## 2. The reference, fixed by A0 (never change)
 
@@ -305,6 +307,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 9 Dec 2026 14:40: session restarted (tmux killed after 09:00; its background watcher and scout died); WP5 cell 0 TIMEOUT at 12.7 h in z's response, rerun once with 16 h (Vadic) as 11438293_0 after 11429915_1, throttle 4 -> 3; 188 held cell tasks cancelled (Vadic); A0's slab_f1 killed at step 60 without WAVECAR, rerun 11438296 with the STOPCAR in the job (Vadic); VASP 496.4 h.
 - 9 Dec 2026 09:00: correction: WP2's D3 means left in the monomer's own D3; now zero -0.001, BJ +0.507 kcal/mol per molecule vs MB-pol (z and flags unchanged); check_cells fixed, test added.
 - 9 Dec 2026 08:35: WP2 done, all 210 cells pass (cells 122-133 last); WP5 cells 0-3 running; VASP 472.2 h; slab_f1 step 34; WP7 next.
 - 9 Dec 2026 07:35: cells 206-209 pass, 198 pass; last 12 in 3 node jobs; WP5 cells 0-3 running, cell 0 ~12.4 h of its 12.7 h; VASP 464.4 h; slab_f1 step 29.
