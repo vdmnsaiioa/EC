@@ -2,6 +2,26 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 9 Dec 2026, 07:35 CET: 198 cells pass; WP5 cells 0–3 running; cell 0 tight on its limit
+
+- **WP2:**
+  - Cells 206–209 are done, the crack array's last; 198 cells pass.
+  - The last 12 (122–133) run in 3 node jobs, due about 08:30.
+- **WP5:** cells 1–3 started at 06:30 on x053, x192 and x029, at 407–480 s a step.
+  - **Cell 0:** at loop 48, 41 ground-state steps and 7 response steps.
+    - A0 took 38 response steps at 462 s. Cell 0's take 610 s on the shared x159.
+    - About 31 remain, so about 12.4 h in all, against its limit of 12.7 h (13:03).
+    - If it times out, it is resubmitted once with 16 h at the 13:17 check.
+  - **Cells 1–3:** about 10.5 h each, inside their 16 h.
+- **Hours:** VASP 464.4 h.
+  - **Projection:** about 700 h in all, about 715 h if cell 0 is rerun. That is under the 80 % stop (800 h).
+- **A0's slab, slab_f1 at step 29 (1.94e-4 eV):** the fall a step is shrinking slightly, 1.31e-5 down to 1.20e-5.
+  Extrapolated, it converges in about 23 steps, about 12:50, just before the watcher (13:10).
+- **Flex monomer:** 2507 files; the geometries take 37–39 s, not the timing run's 27.4 s.
+  - On its own, 11430010 (9 h) would end at 10:39 with about 500 geometries left.
+  - With both runs, about 3860 are done by 10:39, and 11430012 finishes the rest by about 11:05.
+  - So this session no longer proposes cancelling 11430012.
+
 ## 9 Dec 2026, 06:35 CET: 194 cells pass; every cell started; WP5 throttle raised to 4
 
 - **WP2:**
