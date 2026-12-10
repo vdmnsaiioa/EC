@@ -332,6 +332,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 10 Dec 2026 19:05: A1 done: WP5 20 of 20 (eps_inf mean 1.7168, 1.7136-1.7193; ground states vs WP2 <= 1.4e-6 eV; 10.0-13.9 h); 11-15 parsed 14:01-15:02 (no checks 09:20-18:50, session stopped); held 11429915_16-19 cancelled (Vadic); queue empty; slab_f1 converged step 77; VASP 677.3 h, PySCF 33.1 h.
 - 10 Dec 2026 08:20: WP5 15 of 20 (10 1.7176, 13.7 h); 11-15 response steps 6-11, on course for 13:40-14:30; slab_f1 step 74, 2.0e-6; VASP 646.4 h.
 - 10 Dec 2026 07:20: WP5 14 of 20 (8 1.7182, 9 1.7172); 10 ~07:40; 11-15 ground state done in 39-43 steps, response steps match cell 4's (6.66 h), end 13:40-14:30 (15 margin 2.6 h); A1 ~14:30; slab_f1 step 69, 5.2e-6; VASP 641.2 h.
 - 10 Dec 2026 06:20: WP5 12 of 20 (0's rerun 1.7148 13.75 h, 6 1.7193, 7 1.7177; ground states vs WP2 <= 8e-7 eV); 9 ~06:40, 8 and 10 ~07:15; 11-15 1-6 steps from the ground state's EDIFF, end 14:15-15:40; slab_f1 step 64, 1.0e-5; VASP 634.0 h.

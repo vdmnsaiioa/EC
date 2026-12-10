@@ -2,6 +2,44 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 10 Dec 2026, 19:05 CET: A1 done. WP5 20 of 20, nothing left running
+
+- **A1 is done:** WP1–WP7 are all done and pushed, with no A1 job running or queued (runbook §0).
+- **Gap in the checks:** the session stopped after its 08:20 check, so no checks ran from 09:20 to 18:50. The scout
+  (pid 1500912) also ended. Nothing failed meanwhile. The jobs parsed cells 11–15 themselves (14:01–15:02), but
+  nothing was committed. A new session at 18:52 (Vadic: "do the wrap-up") wrote this entry.
+- **Held tasks 11429915_16–19:** cancelled at 18:57 (Vadic, 18:57). They duplicated cells 16–19, which the node job
+  11438900_16 had already run and parsed.
+- **WP5, ε_∞ on 20 training cells:** 20 of 20 parsed, none failed, none rerun except cell 0 (its 12.7 h timeout of
+  9 Dec; the 16 h rerun 11438293_0 completed).
+  - **ε_∞ (isotropic):** mean 1.7168, SD 0.0017 (SEM 0.0004), range 1.7136–1.7193. A0's single cell gave 1.7166.
+    Each cell's tensor is near-isotropic: diagonal elements 1.7050–1.7274, off-diagonal elements at most 0.013
+    (cell 16). Per cell, in `eps/eps_K.json`:
+
+    | cells | ε_∞ (isotropic) |
+    |---|---|
+    | 0–4 | 1.7148, 1.7173, 1.7136, 1.7144, 1.7150 |
+    | 5–9 | 1.7177, 1.7193, 1.7177, 1.7182, 1.7172 |
+    | 10–14 | 1.7176, 1.7144, 1.7159, 1.7172, 1.7190 |
+    | 15–19 | 1.7182, 1.7150, 1.7177, 1.7176, 1.7173 |
+
+  - **Ground state against WP2:** for every cell, the last ground-state SCF step (OSZICAR's last `DAV` line) matches
+    WP2's cell energy (`cells/cell_K.npz`) to 1.4e-6 eV or better (EDIFF 1e-6). The ground states took 37–48 steps
+    and the whole runs 75–86 (NELM 150, never reached). `eps_K.json`'s `energy_minus_cell_eV` compares the last
+    finite-field step instead (03:20 entry). `parse_eps` was not edited.
+  - **Times:**
+    - Cells 0–15 on E5-2650 v4 at 12 ranks: 10.52–13.93 h.
+    - Cells 16–19 on Gold 6348 (node job on d076, 14 cores each): 10.02–10.78 h.
+    - The longest, cell 15, took 1.42× A0's 9.82 h, inside §7's 1.5×. Twelve of the E5-2650 v4 cells took longer
+      than WP5's first limit (1.3×, 12.8 h); the limit has been 16 h since 9 Dec, and no cell came within 2 h of it.
+  - **Memory:** Slurm's MaxRSS was 67.9 GiB for cells 11 and 15, against A0's 68.1 GiB. VASP's own
+    maximum was 5.79–5.97 GiB per rank in all 20 runs.
+- **Hours:** VASP 677.3 of 1,000 (68 %); PySCF 33.1 of 60 (55 %).
+- **Committed now:** `eps/eps_11.json`–`eps_15.json`. The per-cell run directories stay untracked, as before.
+- **A0's slab_f1 (not A1's), 11438296:** completed 08:55 after 16.9 h. EDIFF reached at SCF step 77; the STOPCAR was
+  not used. It is left for the planning session's stage b read.
+- **Next:** nothing for A1. A2 (the registration) belongs to the planning session and Vadic.
+
 ## 10 Dec 2026, 08:20 CET: WP5 15 of 20; the last five on course for 13:40–14:30
 
 - **WP5:** 15 of 20 parsed; mean ε_∞ 1.7167 (range 1.7136–1.7193; A0's 1.7166); none failed.
