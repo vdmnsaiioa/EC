@@ -38,12 +38,25 @@ Vadic's decisions of 10 Dec, evening:
 
 - **D2:** the headline arm is ours, calibrated; ours is read beside.
 - **D5:** T3b on 30 cells of 128 molecules (the 15 `test_n128` and the 15 `valid_n128`), its band max(0.01, 3 x the
-  drift's standard error) from the effect-size job; 15 cells if the cost probe shows more than 10 h a cell.
+  drift's standard error) from the effect-size job; 15 cells if the cost probe shows more than 10 h a cell. Moot since
+  the effect-size job dropped T3b (below).
 - **Seeds:** 0-2 for every arm; seeds 3 and 4 added for an arm whose seed mean on a banded test lies within 2 standard
   errors of the band's edge (`notes/e4-a2-new-decisions.md` §1). Our arms' long range is pinned and matched before
   training, so their T1 and T2 do not depend on the seed.
 - **L-BFGS:** a stopping rule instead of the clock: stop when the training loss falls by less than 0.1 % over 10 steps,
   at most 500 steps. The same on any hardware. The hardware follows the CPU timing (11462185, 11462186).
+
+The effect-size job (10 Dec, late; §7), applied by the rules written before it ran:
+
+- **T3b dropped** by §7's 3x rule. The artefact it was there to catch, MACE-LES's drift between 64 and 128 molecules
+  (job 16's models on MB-pol's Phase A frames), is -0.0037 kcal/mol per molecule against a standard error of 0.0053 on
+  30 + 30 frames: a ratio of 0.7. D5's band, 3 standard errors (0.016), is wider than the artefact. Reaching 3x would
+  take about 20 times the cells. With it go the 128-molecule cells and their cost probe (about 360 h of VASP). The 30
+  `test_n64` cells stay, read beside: the bulk's energy and force errors, not banded.
+- **T4a on frames 3 and 2**, the two of T4b's 8 with the largest |M_z| from the pins' charges (5.6 and 5.0 e A;
+  positions only, never a label), as the draft allowed before the job ran. On frames 0 and 1 (|M_z| 1.2-1.3 e A) a
+  wrong boundary condition moves the energy by 0.006-0.007 kcal/mol per molecule between 9 and 24 A, inside the 0.01
+  band; on frames 3 and 2 by 0.127 and 0.103. The band stays 0.01.
 
 ## 2. The truth and the labels
 
@@ -92,8 +105,8 @@ throughout, as in E4.
 | T1 | job 17's pairs: 8 + 8 molecules at 7-30 A (84), 16 + 16 at 9-30 A (72), and their singles | energy | `e4_job19.py label --set test_medium, test_large` at §2's settings |
 | T2, T8 | job 18's test clusters: 16 each of 6, 16 and 32 molecules | energy, dipole; polarisability (6 and 16 all, 32 the first 8) | `--set test_small, test_medium, test_large` |
 | T3a | 10 of the 30 `test_n64` cells (the first 10) | epsilon_inf (LCALCEPS, WP5's settings) | VASP |
-| T3b | the 30 `test_n64` cells and 30 of 128 molecules: the 15 `test_n128` and the 15 `valid_n128` (no arm trains on 128) [D5] | energy, forces | VASP |
-| T4 | liquid-vapour slabs of 64 molecules, A0's construction (a cell's frame with vacuum added along z): the first 8 `test_n64` frames at a 15 A gap, at 0 and 0.1 V/A (T4b); frames 0 and 1 also at 9 and 24 A, at zero field (T4a; the effect-size job may name the two with the largest |M_z| instead) | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD (A0's slab) |
+| T3b (read beside) | the 30 `test_n64` cells (the 128-molecule cells dropped with T3b's band, §7) | energy, forces | VASP |
+| T4 | liquid-vapour slabs of 64 molecules, A0's construction (a cell's frame with vacuum added along z): the first 8 `test_n64` frames at a 15 A gap, at 0 and 0.1 V/A (T4b); frames 3 and 2, the two of the 8 with the largest |M_z| from the pins' charges (§7), also at 9 and 24 A, at zero field (T4a) | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD (A0's slab) |
 | T5 | T3a's 10 `test_n64` cells under a uniform field along z, at most 0.05 V/A (the dry run sets it) | forces, energy, the Berry-phase dipole | VASP, EFIELD_PEAD, vasp_std at Gamma (§10's dry run) |
 
 ## 6. The tests
@@ -108,20 +121,22 @@ Errors in kcal/mol per molecule unless stated. chi = epsilon_inf - 1.
 | **T1** | far field: E_AB - E_A - E_B of job 17's pairs, relative error of the mean at each gap >= 12 A | <= 10 % at every gap | at any gap: zero, the wrong sign, or outside 0.5-2x; or a decay exponent off by >= 1 between 12 and 30 A |
 | **T2** | clusters' clamped-nuclei polarisability, alpha_iso, mean relative error per size | <= 5 % at every size | no response, or > 25 % at any size |
 | **T3a** | epsilon_inf of the test cells: chi's mean relative error | <= 5 % | chi = 0, or > 25 % |
-| **T3b** | the bulk: energy error per molecule at 128 less at 64 (the drift) | abs <= 0.01 | abs > 0.05 |
-| **T4** | slabs: (b) the dipole's change dmu_z at 0.1 V/A, mean relative error over the 8 slabs; (a) the energy per molecule at 9 and 24 A less at 15 A, the model's change less DFT's | (b) <= 10 %; (a) abs <= 0.01 [the effect-size job sets it] | (b) the wrong sign or outside 0.5-2x; (a) more than 5x the band |
+| **T3b** | read beside: the bulk's energy error per molecule and force error (rms) on the 30 `test_n64` cells | read, not banded (§7 dropped the drift's band) | — |
+| **T4** | slabs: (b) the dipole's change dmu_z at 0.1 V/A, mean relative error over the 8 slabs; (a) on frames 3 and 2, the energy per molecule at 9 and 24 A less at 15 A, the model's change less DFT's | (b) <= 10 %; (a) abs <= 0.01 | (b) the wrong sign or outside 0.5-2x; (a) more than 5x the band |
 | **T5** | bulk under a field: each molecule's field-induced torque, from F(E) - F(0), rms relative error | <= 10 % | no field dependence, or outside 0.5-2x |
-| **T7** | seeds: T1-T3 and T8, the spread over the seeds (three, five where topped up) | reported | — |
+| **T7** | seeds: T1, T2, T3a, the bulk read beside and T8, the spread over the seeds (three, five where topped up) | reported | — |
 | **T8** | control: job 18's test clusters, interaction rms per size (and T8b) | read, not banded | — |
 
 T2 tests a missing or mis-scaled response, not the local field: on the calibration clusters alpha_iso is additive per
-molecule within 1.2 % (the effect-size job), so a model without local-field effects would still pass its 5 % band.
-The models read T4 and T5 with v0.0.53: slabs with `Rung.slab_dipole_correction`, the bulk field with
-`Rung.field_on_permanent` (the field acts on the permanent charges too, as VASP's Berry-phase field does). T3b's two
-sizes are what DFT reaches (D5); a 1/L law cannot be read from two points, so the drift is banded as a
-number. T5's field is capped by VASP's Zener condition: in a 12.4 A cell at Gamma, e E a < E_gap / 10 allows about
-0.065 V/A, so the plan's 0.05-0.2 V/A cannot be reached. T5 reads torques, not energies: a uniform field puts no net
-force on a neutral molecule to first order, and the field's energy -Omega E.P depends on the Berry phase's branch.
+molecule within 1.2 % (the effect-size job), so a model without local-field effects would still pass its 5 % band. The
+models read T4 and T5 with v0.0.53: slabs with `Rung.slab_dipole_correction`, the bulk field with
+`Rung.field_on_permanent` (the field acts on the permanent charges too, as VASP's Berry-phase field does). T4a is
+void, reported and not banded, if DFT's own readings (either gap, either frame) exceed a third of the band, 0.0033
+kcal/mol per molecule: VASP's own gap dependence with the dipole correction on is T4a's noise (§7), measured only in
+A3, and a correct boundary condition must pass by a margin. T5's field is capped by VASP's Zener condition: in a 12.4
+A cell at Gamma, e E a < E_gap / 10 allows about 0.065 V/A, so the plan's 0.05-0.2 V/A cannot be reached. T5 reads
+torques, not energies: a uniform field puts no net force on a neutral molecule to first order, and the field's energy
+-Omega E.P depends on the Berry phase's branch.
 
 **Predictions** (seed means; the probabilities are ours, before any label):
 
@@ -131,7 +146,7 @@ force on a neutral molecule to first order, and the field's energy -Omega E.P de
 | T1 | pass (85 %) | pass (75 %) | fail (85 %) | fail (60 %) | qual. fail | qual. fail (85 %) | fail (60 %) | fail (60 %) | qual. fail (70 %) |
 | T2 | pass (85 %) | fail (85 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (90 %) |
 | T3a | pass (65 %) | fail (70 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (60 %) |
-| T3b | pass (60 %) | pass (55 %) | pass (60 %) | pass (55 %) | pass (60 %) | fail (55 %) | pass (55 %) | pass (50 %) | pass (50 %) |
+| T4a | pass (85 %) | pass (85 %) | pass (85 %) | pass (80 %) | pass (80 %) | fail (60 %) | fail (55 %) | fail (60 %) | fail (50 %) |
 | T4b, T5 | pass (60 %) | pass (55 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (55 %) |
 
 **Why:**
@@ -154,21 +169,25 @@ force on a neutral molecule to first order, and the field's energy -Omega E.P de
     differs 4-43x between seeds (job 17P) and fails T2's 10 % band (K19.5).
   - The patched MACE-LES is the open case: it pre-empts the obvious fix, and its T1 is the most uncertain reading
     here.
+- **T4a.** Our harness reads every slab with the dipole correction (v0.0.53), so its four arms carry the right boundary
+  condition; MACE has nothing across 9 A of vacuum. The LES arms sum their latent charges in the 3D-periodic box without
+  a slab correction, so any latent M_z moves their energy with the gap; how much depends on how large their latent
+  dipoles are, hence the low confidence. PolarMACE's boundary condition is the least known.
 
 ## 7. Effect sizes, before registering
 
 `programme-plan.md` §4.4: a test whose signal is below 3x its noise is dropped. Computed from labels that exist and
-from MB-pol, never from a test label:
+from MB-pol, never from a test label: `scripts/e4_a2.py effect-sizes`, run on Niflheim on 10 Dec.
 
-| test | signal | noise | from |
-| --- | --- | --- | --- |
-| T1 | the far field's share of E_AB at each gap | PySCF's convergence (1e-9 hartree a calculation) and D3's share | job 19's wB97M-V pair labels; the pins' multipoles |
-| T2 | alpha_iso's spread between models | the finite-field step and convergence (WP1's check: 0.003 %) | A1's calibration set |
-| T3a | chi (about 0.75) | LCALCEPS's convergence, and its spread over the 20 training cells | WP5 |
-| T3b | the drift between 64 and 128 for a model with a 1/L error (job 16's MACE-LES) | the frames' spread (30 and 15 frames) | MB-pol's 64 and 128 frames, job 16's arms |
-| T4b | dmu_z = 0.375 e A at 0.1 V/A (A0's slab; eps_perp,eff 1.56 against the bulk's 1.72) | the dipole's convergence, below 1e-3 e A | measured: kept |
-| T4a | the energy's change with the gap for a model with a net charge or a wrong boundary condition | VASP's own change with the gap (A0's slab, the dipole correction on) | the models on MB-pol slabs |
-| T5 | the field-induced torques | vasp_std against vasp_gam at zero field | §10's dry run |
+| test | signal | noise | from | measured | verdict |
+| --- | --- | --- | --- | --- | --- |
+| T1 | the far field's share of E_AB at each gap | PySCF's convergence (1e-9 hartree a calculation) and D3's share | job 19's wB97M-V pair labels; the pins' multipoles | 59.8x at 12 A, the worst gap: 3x the noise is 5 % of the signal there, less beyond | kept, 10 % |
+| T2 | alpha_iso's spread between models | the finite-field step and convergence (WP1's check: 0.003 %) | A1's calibration set | 3.3e4x; alpha_iso additive per molecule within 1.2 % (non-additive 0.11-0.24 %) | kept, 5 % (§6: it tests a missing or mis-scaled response) |
+| T3a | chi | LCALCEPS's convergence, and its spread over the 20 training cells | WP5 | chi 0.7168, sd 0.0017: 430x | kept, 5 % |
+| T3b | the drift between 64 and 128 for a model with a 1/L error (job 16's MACE-LES) | the drift's standard error on 30 + 30 frames | MB-pol's 64 and 128 frames, job 16's arms | -0.0037 against 0.0053: 0.7x | **dropped**; the 30 cells of 64 read beside |
+| T4b | dmu_z at 0.1 V/A (A0's slab; eps_perp,eff 1.56 against the bulk's 1.72) | the dipole's convergence, below 1e-3 e A | A0's slab | 0.375 e A: above 300x | kept, 10 % |
+| T4a | the energy's change with the gap for a model with a net charge or a wrong boundary condition: 2 pi M_z^2 / V from the pins' site dipoles | VASP's own change with the gap, the dipole correction on | test_n64's positions; A1's pins | 9 less 24 A: frames 0, 1 0.006-0.007 (inside the band); frames 3, 2 0.127, 0.103 (2.2x more with the liquid's electronic enhancement); the noise in A3 (§6's void rule) | kept on frames 3 and 2, 0.01 |
+| T5 | the field-induced torques | vasp_std against vasp_gam at zero field | §10's dry run | pending | kept or dropped by the dry run |
 
 ## 8. The gate: not registered (Vadic, 10 Dec)
 
@@ -185,23 +204,21 @@ the readings are reported against §6's bands as registered, and the paper does 
 | test_medium | 16 clusters of 16 with alpha (112 SCFs), 84 pairs, 24 singles | about 45 node-hours (A0: 748 s an SCF) |
 | test_large | 16 clusters of 32 (8 with alpha), 72 pairs: about 136 SCFs | about 5 A100-hours (job 19's; D4) |
 | T3a (VASP) | 10 cells, LCALCEPS | about 100-160 h of 12 cores (WP5's first cell outran its first limit; reruns get 16 h) |
-| T3b | 30 cells of 64, 30 of 128 | about 60 h + 360 h (128 to be measured on one cell first) |
+| T3b, read beside | 30 cells of 64 | about 60 h (A1's cells: 2.2-2.6 h each) |
 | T4 | 20 slab runs of 64 molecules (8 slabs at 0 and 0.1 V/A; 2 at two more gaps) | about 340 h (A0's slab: 16.9 h a run) |
 | T5 | 10 cells under a field | about 140 h if the dry run takes WP5's 14 h [D3] |
 
-About 880-1060 h of 12-core VASP (the 128-molecule cells the largest uncertainty: one is measured first, and T3b
-falls back to the 15 `test_n128` cells if they cost more than 10 h each), about 50 node-hours of CPU PySCF, and about
-5 A100-hours.
+About 640-700 h of 12-core VASP (500-560 h if T5 is dropped), about 50 node-hours of CPU PySCF, and about 5
+A100-hours. Dropping T3b's 128-molecule cells saved about 360 h.
 
 ## 10. Before registering
 
 1. ~~A1 done~~ (10 Dec, 552ffcd): WP5's epsilon_inf 1.7168 on 20 cells; the training labels complete.
 2. ~~A0's slab read~~ (10 Dec, `results/e4_a0/SUMMARY.md`): dmu_z 0.375 e A at 0.1 V/A, a slab run 16.9 h; T4 resized
    to 64 molecules and 20 runs.
-3. The effect-size job (§7): written (`scripts/e4_a2.py effect-sizes`, NumPy, env d3, the login node). Bands
-   adjusted or tests dropped by its numbers, before registration. Expected issues: T4a's signal may sit below its band
-   on some frames, and MACE-LES's drift for T3b (about 0.0045) is below 0.01.
-4. ~~D2, D5~~ (decided 10 Dec, §1). Still open:
+3. ~~The effect-size job~~ (10 Dec, §7): T1, T2, T3a and T4b kept at their bands; T3b dropped (0.7x) and the
+   128-molecule cells with it; T4a moved to frames 3 and 2 (§1). T5 waits for its dry run (item 4).
+4. ~~D2, D5~~ (decided 10 Dec, §1; D5 moot). Still open:
    - **T5's dry run (D3):** `scripts/e4_a2.py t5-dry-inputs`, `run_e4_a2_t5_dry.sh`: A1's training cell 0 (never a
      test cell) at 0.03 V/A along z, WP5's INCAR with EFIELD_PEAD in place of LCALCEPS. It reads: whether it
      converges with the hybrid, and its cost; chi_zz from the field-induced dipole against WP5's own for cell 0

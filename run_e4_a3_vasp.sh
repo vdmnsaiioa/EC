@@ -1,7 +1,6 @@
 #!/bin/bash
 # Phase A, A3 (notes/e4-a2-registration.md section 5): the VASP part of every A3 VASP batch script.  run_e4_a3_t3a.sh,
-# _t3b64.sh, _t3b128.sh, _t4.sh, _t5.sh and _probe.sh hold the Slurm request and exec this with A3_SET; it is not sent
-# on its own.  One unit a job (array task):
+# _t3b64.sh, _t4.sh and _t5.sh hold the Slurm request and exec this with A3_SET; it is not sent on its own.  One unit a job (array task):
 #   1. its inputs in results/e4_a3/vasp/<set>/unit_K/ (scripts/e4_a3.py inputs SET K).  For a test set this is the
 #      registration guard: before the registration is committed it refuses, and nothing below runs;
 #   2. its stages in order (stages.list: stage, executable, the seed stage whose wavefunctions it starts from, or -).
@@ -11,7 +10,7 @@
 #      deleted (A3's own scratch); a failed parse keeps them and writes unit_K.failed.json.
 # A unit whose npz exists is skipped, and a unit another running job holds (LOCK) too, so a resubmitted array finishes
 # the rest.  Environment:
-#   A3_SET         t3a, t3b64, t3b128, t4, t5 or probe (the wrapper sets it)
+#   A3_SET         t3a, t3b64, t4 or t5 (the wrapper sets it)
 #   A3_UNIT        the unit (default: the array task)
 #   A3_FIELD       T5's field, V/A along z (required for t5; at most 0.05, from the dry run)
 #   A3_T5_DRY_READ T5's dry run's read.json (default results/e4_a2/t5_dry/read.json)
@@ -22,7 +21,7 @@
 
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
-SET=${A3_SET:?A3_SET: t3a, t3b64, t3b128, t4, t5 or probe}
+SET=${A3_SET:?A3_SET: t3a, t3b64, t4 or t5}
 K=${A3_UNIT:-${SLURM_ARRAY_TASK_ID:?an array task, or A3_UNIT}}
 if [ -z "${A3_PY:-}" ]; then
     source ~/anaconda3/etc/profile.d/conda.sh

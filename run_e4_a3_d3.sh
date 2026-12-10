@@ -28,7 +28,7 @@ source ~/anaconda3/etc/profile.d/conda.sh
 conda activate d3
 export PYTHONNOUSERSITE=1
 export OMP_NUM_THREADS=1
-SETS=${SETS:-t3b64 t3b128 t4 t5 test_small test_medium test_large}
+SETS=${SETS:-t3b64 t4 t5 test_small test_medium test_large}
 echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Sets: $SETS"
 FAILED=0
 for s in $SETS; do

@@ -17,23 +17,21 @@ The guard.  The registration is the commit that turns the note's first lines fro
 pyscf-label, d3 and assemble on a test set) first asks registration(): the note's first lines (up to its first section)
 must say "Registered <date>" and neither DRAFT nor "Not registered", in the working copy and in the commit at HEAD
 both; otherwise it refuses and writes nothing.  The batch scripts reach VASP and PySCF only through these commands, so
-no test label can start early.  Exempt: the cost probe (a train_n128 frame) and --dry (a set's inputs on training
-frames, to check the scripts).
+no test label can start early.  Exempt: --dry (a set's inputs on training frames, to check the scripts).
 
 The sets (section 5; VASP at section 2's settings: revPBE0, O_h and H_h, 1000 eV, PRECFOCK Normal, ALGO Normal, Gamma;
 the clusters in PySCF at A1's: def2-QZVPPD, def2-universal-jkfit, grid 4, conv_tol 1e-9):
   t3a     epsilon_inf by LCALCEPS (WP5's INCAR), vasp_std at Gamma: test_n64 frames 0-9 ("the first 10")
-  t3b64   energy, forces: revPBE, then revPBE0 from its wavefunctions (A1's cells' INCARs): test_n64 frames 0-29
-  t3b128  the same at 128 molecules: test_n128 frames 0-14, then valid_n128 frames 0-14 (D5, proposed); the 15
-          test_n128 cells are the prefix, section 9's fallback if a 128-molecule cell costs more than 10 h
+  t3b64   energy, forces: revPBE, then revPBE0 from its wavefunctions (A1's cells' INCARs): test_n64 frames 0-29;
+          read beside, not banded (T3b's 64-to-128 drift was dropped by section 7's rule on 10 Dec, and with it the
+          128-molecule cells and their cost probe)
   t4      slabs of 64 molecules by A0's construction (the frame, the box lengthened along z by the gap and the molecules
           moved up by half of it; LDIPOL, IDIPOL = 3, DIPOL at the box's centre), run as A0's slab chain of 8 Dec:
           revPBE, revPBE0 at EFIELD 0 from it, then revPBE0 at 0.1 V/A from the zero-field wavefunctions.  Units 0-7:
-          test_n64 frames 0-7 at 15 A (T4b, and T4a's reference); units 8-11: frames 0 and 1 at 9 and 24 A, zero field
-          only (T4a)
+          test_n64 frames 0-7 at 15 A (T4b, and T4a's reference); units 8-11: frames 3 and 2 at 9 and 24 A, zero field
+          only (T4a: the two of the 8 with the largest |M_z| from the pins' charges, section 7)
   t5      a uniform field along z by the Berry phase (EFIELD_PEAD; the dry run's INCAR), vasp_std at Gamma: test_n64
           frames 0-9, T3a's, whose LCALCEPS runs give the same cells' zero-field forces in vasp_std (T3b's in vasp_gam)
-  probe   the cost of a 128-molecule cell: train_n128 frame 0 at t3b128's INCARs (no arm trains on 128)
   test_small, test_medium, test_large   job 19's test sets (e4_job19.py label --set), the last on an A100 (D4)
 
 Labels' units as A1's: energies in hartree, relative to the monomer at the same settings (VASP's, A0's hard set, for the
@@ -63,9 +61,8 @@ import e4_a2 as A2                                        # noqa: E402
 
 OUT = "results/e4_a3"
 REGISTRATION = "notes/e4-a2-registration.md"
-FILES = {k: f"data/e4/{k}.npz" for k in ("test_n64", "test_n128", "valid_n128", "train_n64", "train_n128")}
-EXPECT = {"test_n64": (30, 64), "test_n128": (15, 128), "valid_n128": (15, 128), "train_n64": (None, 64),
-          "train_n128": (None, 128)}                        # (frames, molecules); the test files' are section 5's
+FILES = {k: f"data/e4/{k}.npz" for k in ("test_n64", "train_n64")}
+EXPECT = {"test_n64": (30, 64), "train_n64": (None, 64)}  # (frames, molecules); the test file's are section 5's
 POTCARS, SUFFIX, ENCUT = A1.POTCARS, A1.SUFFIX, A1.ENCUT
 EV_PER_HARTREE = 27.211386245988
 EV_ANG_PER_HARTREE_BOHR = EV_PER_HARTREE / A.BOHR
@@ -74,21 +71,19 @@ AU_TO_A3 = A.BOHR ** 3
 # section 5's structures, fixed before the registration
 T3A_FRAMES = tuple(range(10))                              # "the first 10" of the 30 test_n64 cells
 T3B_N64 = tuple(range(30))
-T3B_N128 = tuple(("test_n128", j) for j in range(15)) + tuple(("valid_n128", j) for j in range(15))
 T4_FRAMES = tuple(range(8))                                # 8 test_n64 frames: the first 8, as T3a takes its prefix
 T4_GAP = A.SLAB_GAP                                        # 15 A, A0's slab
-T4A = ((0, 9.0), (0, 24.0), (1, 9.0), (1, 24.0))           # 2 of those frames (the first 2) at 9 and 24 A, zero field
+T4A = ((3, 9.0), (3, 24.0), (2, 9.0), (2, 24.0))           # 2 of those frames at 9 and 24 A, zero field: the largest
+                                                           # |M_z| (5.6, 5.0 e A from the pins; section 7, positions only)
 T4_FIELD = A.FIELD_SLAB                                    # 0.1 V/A, A0's slab
 T5_FRAMES = T3A_FRAMES                                     # 10 test_n64 cells: T3a's (their zero-field vasp_std forces)
 T5_FIELD_MAX = 0.05                                        # V/A, section 5 (VASP's Zener limit, section 6)
 T5_DRY_READ = os.path.join(A2.OUT, "t5_dry", "read.json")
-PROBE = ("train_n128", 0)
-DRY_FILE = {"test_n64": "train_n64", "test_n128": "train_n128", "valid_n128": "train_n128"}
-DRY_OFFSET = {"valid_n128": 15}                            # --dry t3b128: train_n128 frames 0-29, no two alike
+DRY_FILE = {"test_n64": "train_n64"}
 SLAB = {"LDIPOL": ".TRUE.", "IDIPOL": 3, "DIPOL": "0.5 0.5 0.5"}
-VASP_SETS = ("t3a", "t3b64", "t3b128", "t4", "t5", "probe")
-TEST_VASP = ("t3a", "t3b64", "t3b128", "t4", "t5")
-D3_SETS = ("t3b64", "t3b128", "t4", "t5", "test_small", "test_medium", "test_large")   # t3a: D3 leaves eps_inf alone
+VASP_SETS = ("t3a", "t3b64", "t4", "t5")
+TEST_VASP = VASP_SETS
+D3_SETS = ("t3b64", "t4", "t5", "test_small", "test_medium", "test_large")   # t3a: D3 leaves eps_inf alone
 
 # the clusters: A1's settings (run_e4_a1_label.sh), job 19's sets and routes
 PYSCF = {"xc": A.XC, "basis": "def2-qzvppd", "auxbasis": "def2-universal-jkfit", "grid": 4, "conv_tol": "1e-9"}
@@ -99,10 +94,9 @@ BACKEND = {"test_small": "cpu", "test_medium": "cpu", "test_large": "gpu"}      
 LABELS = os.path.join(OUT, "labels")
 A1_LABELS = os.path.join(A1.OUT, "labels")
 
-# status: A3's jobs by name (the batch scripts' --job-name), and the probe's rule (section 9)
-JOBS = {"vasp": ("e4_a3_t3a", "e4_a3_t3b64", "e4_a3_t3b128", "e4_a3_t4", "e4_a3_t5", "e4_a3_probe"),
+# status: A3's jobs by name (the batch scripts' --job-name)
+JOBS = {"vasp": ("e4_a3_t3a", "e4_a3_t3b64", "e4_a3_t4", "e4_a3_t5"),
         "pyscf": ("e4_a3_pyscf",), "gpu": ("e4_a3_gpu",), "d3": ("e4_a3_d3",)}
-PROBE_RULE = {"fallback_h": 10.0, "time_factor": 1.3, "mem_factor": 1.3}
 
 
 # --------------------------------------------------------------------------------------------- the registration
@@ -205,15 +199,11 @@ def unit_defs(which):
         return [{"key": "test_n64", "frame": f} for f in T3A_FRAMES]
     if which == "t3b64":
         return [{"key": "test_n64", "frame": f} for f in T3B_N64]
-    if which == "t3b128":
-        return [{"key": k, "frame": j} for k, j in T3B_N128]
     if which == "t4":
         return ([{"key": "test_n64", "frame": f, "gap": T4_GAP, "fields": (0.0, T4_FIELD)} for f in T4_FRAMES] +
                 [{"key": "test_n64", "frame": f, "gap": g, "fields": (0.0,)} for f, g in T4A])
     if which == "t5":
         return [{"key": "test_n64", "frame": f} for f in T5_FRAMES]
-    if which == "probe":
-        return [{"key": PROBE[0], "frame": PROBE[1]}]
     raise SystemExit(f"no VASP set {which!r} ({', '.join(VASP_SETS)})")
 
 
@@ -231,17 +221,14 @@ def slab(positions, cell, gap):
 
 def unit_structure(which, k, files=None, dry=False):
     """unit K of a set: its definition with {set, unit, key, file, split, frame, positions (3n, 3) A, cell (3, 3) A,
-    n_mol, time_ps, source}; --dry takes the training file of the same size (valid_n128's frames offset by 15)."""
+    n_mol, time_ps, source}; --dry takes the training file of the same size."""
     defs = unit_defs(which)
     if not 0 <= k < len(defs):
         raise SystemExit(f"{which}: no unit {k} (0-{len(defs) - 1})")
     u = dict(defs[k], set=which, unit=int(k))
     key, j = u["key"], int(u["frame"])
     if dry:
-        if which == "probe":
-            raise SystemExit("the probe is a training frame already: no --dry")
-        key, j = DRY_FILE[key], j + DRY_OFFSET.get(key, 0)
-    if which == "probe" or dry:
+        key = DRY_FILE[key]
         assert key.startswith("train_"), key                # never a test or validation frame without the guard
     F = load_frames(key, files)
     if j >= len(F["positions"]):
@@ -311,7 +298,7 @@ def stages(which, u, field=None):
     n = u["n_mol"]
     if which == "t3a":
         return [("eps", "std", None, eps_incar(f"{name}_eps"))]
-    if which in ("t3b64", "t3b128", "probe"):
+    if which == "t3b64":
         g, h = cell_incars(name, n)
         return [("revpbe", "gam", None, g), ("revpbe0", "gam", "revpbe", h)]
     if which == "t4":
@@ -339,7 +326,7 @@ def a0_slab_incars():
 
 def references(which, field=None):
     """{stage: the INCAR it is compared with}: A1's cells, WP5's, A0's slab, the T5 dry run's."""
-    if which in ("t3b64", "t3b128", "probe"):
+    if which == "t3b64":
         g, h = A1.cell_incars(0, True)
         return {"revpbe": g, "revpbe0": h}
     if which == "t3a":
@@ -708,7 +695,7 @@ def a1_dipole_scale(path=A1.WP7["cells"]):
 
 def assemble_vasp(which, out=OUT, repo=REPO, prefix=None, E_mono=None, d3_mono=None, pins=None, path=None):
     """one file a VASP test set, results/e4_a3/a3_<set>.npz, from its parsed units (all of them, or the first
-    `prefix`: section 9's fallback for t3b128); energies in hartree relative to n VASP monomers (A0's hard set, A1's
+    `prefix`); energies in hartree relative to n VASP monomers (A0's hard set, A1's
     reference), forces in hartree/bohr in our atom order, D3 from results/e4_a3/d3/<set>.npz when there.  Guarded."""
     reg = require_registered(repo, f"assemble {which}")
     if which not in TEST_VASP:
@@ -733,13 +720,13 @@ def assemble_vasp(which, out=OUT, repo=REPO, prefix=None, E_mono=None, d3_mono=N
               "hours": np.array([float(U[k]["hours"]) for k in ks])}
     sha = {k: json.loads(str(U[k]["incar_sha"])) for k in ks}
     note = {}
-    if which in ("t3b64", "t3b128", "t5"):
+    if which in ("t3b64", "t5"):
         if np.abs(C - C[0]).max() > 1e-12:
             raise SystemExit(f"{which}: the cells' boxes differ (E4's frame format has one cell)")
         arrays["cell"] = C[0]
     else:
         arrays["cell"] = C
-    if which in ("t3b64", "t3b128"):
+    if which == "t3b64":
         arrays["energy"] = np.array([eh(U[k]["revpbe0_energy_eV"]) for k in ks])
         arrays["forces"] = np.stack([fh(U[k]["revpbe0_forces_eV_A"]) for k in ks])
         pi = np.stack([U[k]["revpbe0_dipole_ion_eA"] for k in ks])
@@ -888,28 +875,6 @@ def _hours(tag, out=OUT):
     return h
 
 
-def probe_record(out=OUT):
-    """the probe's cost (a training frame: its numbers may be shown), section 9's projection and the resources it
-    gives t3b128's array, or None before it is parsed."""
-    p = os.path.join(out, "probe", "unit_0.npz")
-    if not os.path.exists(p):
-        return None
-    d = np.load(p, allow_pickle=False)
-    h0, h1 = float(d["revpbe_elapsed_s"]) / 3600, float(d["revpbe0_elapsed_s"]) / 3600
-    rank = max(float(d["revpbe_max_memory_kb"]), float(d["revpbe0_max_memory_kb"])) / 2 ** 20   # GiB, VASP's: a rank's
-    cores = int(d["revpbe0_cores"]) or 12
-    h = h0 + h1
-    n = len(T3B_N128)
-    fallback = h > PROBE_RULE["fallback_h"]
-    return {"revpbe_h": h0, "revpbe0_h": h1, "hours": h, "scf": [int(d["revpbe_scf"]), int(d["revpbe0_scf"])],
-            "rank_memory_gib": rank, "cores": cores, "node": str(d["node"]), "cpu_model": str(d["cpu_model"]),
-            "t3b128_cells": 15 if fallback else n, "t3b128_hours": h * (15 if fallback else n),
-            "fallback": bool(fallback),
-            "sbatch_time": f"{int(np.ceil(PROBE_RULE['time_factor'] * h)):02d}:00:00",
-            # A1's 4-cell node job: rank 0's 4.76 GiB x 14 ranks = 67 GiB a cell against sacct's 65: ranks x a rank's
-            "sbatch_mem": f"{int(np.ceil(PROBE_RULE['mem_factor'] * rank * cores))}G"}
-
-
 def sacct_hours(since="2026-12-10"):
     """{kind: hours}: A3's jobs' wall time, VASP and PySCF in units of 12-rank (12-thread) jobs, the GPU in hours."""
     try:
@@ -964,19 +929,7 @@ def status(out=OUT, repo=REPO, labels=LABELS):
     lines = ["A3 status (scripts/e4_a3.py status): counts and hours only",
              "  registration: " + (f"REGISTERED, {reg['why']} (commit {str(reg['commit'])[:10]}, {reg['time']})"
                                    if reg["registered"] else f"not registered: {reg['why']}")]
-    pr = probe_record(out)
-    if pr:
-        lines.append(f"  probe (train_n128 frame 0): revPBE {pr['revpbe_h']:.2f} h + revPBE0 {pr['revpbe0_h']:.2f} h = "
-                     f"{pr['hours']:.2f} h on {pr['cores']} ranks ({pr['cpu_model']}), SCF steps {pr['scf']}, VASP's "
-                     f"largest memory {pr['rank_memory_gib']:.2f} GiB a rank; t3b128: "
-                     + (f"above {PROBE_RULE['fallback_h']:.0f} h a cell, section 9's fallback: the 15 test_n128 cells "
-                        f"(--array=0-14), " if pr["fallback"] else f"{pr['t3b128_cells']} cells, ")
-                     + f"about {pr['t3b128_hours']:.0f} h; sbatch --time={pr['sbatch_time']} --mem={pr['sbatch_mem']} "
-                       "(1.3x; check the memory against sacct's MaxRSS)")
-    else:
-        d, f, s = _counts_vasp("probe", out)
-        lines.append(f"  probe: {'failed' if f else 'started' if s else 'not started'}")
-    for which in VASP_SETS[:-1] + tuple(f"dry_{w}" for w in VASP_SETS[:-1]):
+    for which in VASP_SETS + tuple(f"dry_{w}" for w in VASP_SETS):
         base = which[4:] if which.startswith("dry_") else which
         n = len(unit_defs(base))
         d, f, s = _counts_vasp(which, out)
@@ -1008,7 +961,7 @@ def plan(field=None):
     lines = [f"A3's sets (notes/e4-a2-registration.md section 5); registration: {registration()['why']}"]
     for which in VASP_SETS:
         defs = unit_defs(which)
-        u = dict(defs[0], set=which, unit=0, n_mol=128 if defs[0]["key"].endswith("128") else 64)
+        u = dict(defs[0], set=which, unit=0, n_mol=64)
         st = stages(which, u, field if field is not None else (A2.FIELD if which == "t5" else None))
         ref = references(which, field)
         fr = ", ".join(f"{d['key']}[{d['frame']}]" + (f"@{d['gap']:g}A" if "gap" in d else "") for d in defs)
@@ -1051,7 +1004,7 @@ def main():
     dd.add_argument("--replace", action="store_true")
     aa = sub.add_parser("assemble")
     aa.add_argument("set", choices=TEST_VASP + PYSCF_SETS)
-    aa.add_argument("--prefix", type=int, default=None, help="the first N units only (t3b128's fallback: 15)")
+    aa.add_argument("--prefix", type=int, default=None, help="the first N units only")
     sub.add_parser("status")
     a = ap.parse_args()
     os.chdir(REPO)

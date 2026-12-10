@@ -22,7 +22,7 @@ import e4_a1 as A1                                        # noqa: E402
 import e4_a2 as A2                                        # noqa: E402
 import e4_a3 as T                                         # noqa: E402
 
-L64, L128 = 12.42, 15.65
+L64 = 12.42
 # the draft's first lines as they stand before the registration (notes/e4-a2-registration.md, 9-10 Dec)
 DRAFT = """# Phase A, A2a: the registration of the neutral battery — DRAFT
 
@@ -70,8 +70,7 @@ def _molecules(rng, n, L):
     return np.concatenate([O[:, None], O[:, None] + 0.9572 * u], axis=1).reshape(3 * n, 3)
 
 
-SYNTH = {"test_n64": (30, 64, L64, 1000), "test_n128": (15, 128, L128, 3000), "valid_n128": (15, 128, L128, 2000),
-         "train_n64": (40, 64, L64, 0), "train_n128": (30, 128, L128, 500)}
+SYNTH = {"test_n64": (30, 64, L64, 1000), "train_n64": (40, 64, L64, 0)}
 
 
 def _frames(tmp_path, short=None):
@@ -167,8 +166,7 @@ def test_registered_text():
 
 def test_guard_refuses_until_committed(tmp_path):
     """every command on a test structure refuses while the note is a draft, and while it is registered in the working
-    copy only; once committed, inputs are written and carry the registration's commit.  The probe and --dry never
-    ask."""
+    copy only; once committed, inputs are written and carry the registration's commit.  --dry never asks."""
     repo = _repo(tmp_path)
     files, pot, out = _frames(tmp_path), _pot(tmp_path), str(tmp_path / "out")
     r = T.registration(repo)
@@ -190,9 +188,9 @@ def test_guard_refuses_until_committed(tmp_path):
         with pytest.raises(SystemExit, match="REFUSED"):
             T.run_d3(which, out, repo, files)
     assert not os.path.exists(out)                                                       # nothing written
-    assert T.write_inputs("probe", 0, out, pot, files, repo)["registration"] is None     # exempt: a training frame
-    assert T.write_inputs("t4", 0, out, pot, files, repo, dry=True)["key"] == "train_n64"   # exempt: --dry
-    assert sorted(os.listdir(os.path.join(out, "vasp"))) == ["dry_t4", "probe"]
+    rec = T.write_inputs("t4", 0, out, pot, files, repo, dry=True)                      # exempt: --dry
+    assert rec["key"] == "train_n64" and rec["registration"] is None
+    assert sorted(os.listdir(os.path.join(out, "vasp"))) == ["dry_t4"]
     _register(repo, commit=False)
     r = T.registration(repo)
     assert not r["registered"] and "working copy only" in r["why"]
@@ -222,7 +220,7 @@ def test_incars_against_a1_wp5_a0_and_the_dry_run(tmp_path):
     keep = _keep_read(tmp_path)
     diff = lambda a, b: set(T.incar_diff(a, b))                                          # noqa: E731
     g1, h1 = A1.cell_incars(0, True)                                                     # A1's cells
-    for which, k, n in (("t3b64", 0, 64), ("t3b128", 0, 128), ("t3b128", 15, 128), ("probe", 0, 128)):
+    for which, k, n in (("t3b64", 0, 64), ("t3b64", 29, 64)):
         T.write_inputs(which, k, out, pot, files, repo)
         w = _written(out, which, k)
         assert w["stages.list"] == "revpbe gam -\nrevpbe0 gam revpbe\n"
@@ -292,7 +290,7 @@ def test_slab_geometry_has_the_gap(tmp_path):
         T.slab(np.zeros((3, 3)), [[L64, 1.0, 0], [0, L64, 0], [0, 0, L64]], 15.0)
     repo = _repo(tmp_path, REGISTERED)
     out = str(tmp_path / "out")
-    T.write_inputs("t4", 9, out, _pot(tmp_path), files, repo)                            # frame 0 at 24 A
+    T.write_inputs("t4", 9, out, _pot(tmp_path), files, repo)                            # frame 3 at 24 A
     cell = T._poscar_cell(os.path.join(out, "vasp", "t4", "unit_9", "POSCAR"))
     assert np.allclose(cell, np.diag([L64, L64, L64 + 24.0]))
 
@@ -302,27 +300,25 @@ def test_frame_selection(tmp_path):
     defs = {w: [(d["key"], d["frame"]) for d in T.unit_defs(w)] for w in T.VASP_SETS}
     assert defs["t3a"] == [("test_n64", j) for j in range(10)]                           # "the first 10"
     assert defs["t3b64"] == [("test_n64", j) for j in range(30)]                         # all 30
-    assert defs["t3b128"] == [("test_n128", j) for j in range(15)] + [("valid_n128", j) for j in range(15)]
-    assert defs["t3b128"][:15] == [("test_n128", j) for j in range(15)]                  # the fallback is the prefix
+    assert T.VASP_SETS == T.TEST_VASP == ("t3a", "t3b64", "t4", "t5")                    # T3b at 128 dropped (s. 7)
+    assert "t3b128" not in T.D3_SETS and not any("128" in k for k in T.FILES)
     t4 = T.unit_defs("t4")
     assert [(d["frame"], d["gap"], d["fields"]) for d in t4[:8]] == [(j, 15.0, (0.0, 0.1)) for j in range(8)]
-    assert [(d["frame"], d["gap"], d["fields"]) for d in t4[8:]] == [(0, 9.0, (0.0,)), (0, 24.0, (0.0,)),
-                                                                      (1, 9.0, (0.0,)), (1, 24.0, (0.0,))]
+    assert [(d["frame"], d["gap"], d["fields"]) for d in t4[8:]] == [(3, 9.0, (0.0,)), (3, 24.0, (0.0,)),
+                                                                      (2, 9.0, (0.0,)), (2, 24.0, (0.0,))]
     assert {d["frame"] for d in t4[8:]} <= {d["frame"] for d in t4[:8]}                  # 2 of those 8
+    assert {d["frame"] for d in t4[8:]} == set(A2.T4A_FRAMES)                             # the effect-size job's
     assert sum(len(T.stages("t4", {**d, "unit": k, "n_mol": 64})) - 1 for k, d in enumerate(t4)) == 20   # revPBE0 runs
     assert defs["t5"] == defs["t3a"] and len(defs["t5"]) == 10
-    assert defs["probe"] == [("train_n128", 0)]
     files = _frames(tmp_path)
     for which in T.VASP_SETS:                                                            # the right file and frame
         for k, (key, j) in enumerate(defs[which]):
             u = T.unit_structure(which, k, files)
             assert u["time_ps"] == SYNTH[key][3] + j and u["n_mol"] == SYNTH[key][1]
             assert u["split"] == key.split("_")[0] and u["key"] == key
-    hidden = {**files, "test_n64": "/no/such.npz", "test_n128": "/no/such.npz", "valid_n128": "/no/such.npz"}
-    assert [T.unit_structure("t3b128", k, hidden, dry=True)["time_ps"] for k in (0, 14, 15, 29)] == [500, 514, 515, 529]
+    hidden = {**files, "test_n64": "/no/such.npz"}
     assert T.unit_structure("t4", 9, hidden, dry=True)["key"] == "train_n64"              # --dry: training frames
-    with pytest.raises(SystemExit):
-        T.unit_structure("probe", 0, files, dry=True)
+    assert [T.unit_structure("t3b64", k, hidden, dry=True)["time_ps"] for k in (0, 29)] == [0, 29]
     with pytest.raises(SystemExit):
         T.unit_structure("t3a", 10, files)
     (tmp_path / "x").mkdir()
@@ -421,21 +417,6 @@ def test_parse_and_assemble_vasp(tmp_path):
     assert "t3b64: 2 of 30 done, failed [2]" in s and "REGISTERED" in s and "-1000" not in s
 
 
-def test_probe_record(tmp_path):
-    repo = _repo(tmp_path)                                                                # a draft: the probe runs
-    files, pot, out = _frames(tmp_path), _pot(tmp_path), str(tmp_path / "out")
-    T.write_inputs("probe", 0, out, pot, files, repo)
-    F = np.zeros((384, 3))
-    g = _outcar(-1900.0, F).replace("3600.000", str(3.0 * 3600))
-    h = _outcar(-2000.0, F, pol=True).replace("3600.000", str(11.0 * 3600)).replace("5018176.", str(16 * 2 ** 20) + ".")
-    _run_unit(out, "probe", 0, {"revpbe": g, "revpbe0": h})
-    assert T.parse_unit("probe", 0, out, repo)[0]
-    p = T.probe_record(out)
-    assert p["hours"] == 14.0 and p["fallback"] and p["t3b128_cells"] == 15 and p["sbatch_time"] == "19:00:00"
-    assert p["sbatch_mem"] == f"{int(np.ceil(1.3 * 16 * 12))}G"
-    assert "section 9's fallback" in T.status(out, repo, str(tmp_path / "labels"))
-
-
 # ----------------------------------------------------------------------------------------------------------- PySCF
 def test_pyscf_command_is_a1s(tmp_path):
     """job 19's labeller at A1's settings, as run_e4_a1_label.sh ran it, into results/e4_a3/labels; the set's shards,
@@ -507,8 +488,7 @@ def test_assemble_pyscf(tmp_path):
 
 # --------------------------------------------------------------------------------------------- the batch scripts
 SCRIPTS = sorted(f for f in os.listdir(REPO) if f.startswith("run_e4_a3_") and f.endswith(".sh"))
-WRAPPERS = {"run_e4_a3_t3a.sh": "t3a", "run_e4_a3_t3b64.sh": "t3b64", "run_e4_a3_t3b128.sh": "t3b128",
-            "run_e4_a3_t4.sh": "t4", "run_e4_a3_t5.sh": "t5", "run_e4_a3_probe.sh": "probe"}
+WRAPPERS = {"run_e4_a3_t3a.sh": "t3a", "run_e4_a3_t3b64.sh": "t3b64", "run_e4_a3_t4.sh": "t4", "run_e4_a3_t5.sh": "t5"}
 
 
 def test_batch_scripts():

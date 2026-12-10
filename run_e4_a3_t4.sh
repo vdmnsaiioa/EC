@@ -16,7 +16,8 @@
 # (a test_n64 frame, its box lengthened along z by the gap, the molecules moved up by half of it; LDIPOL, IDIPOL = 3,
 # DIPOL 0.5 0.5 0.5, EFIELD), run as A0's slab chain of 8 Dec: revPBE (gga), revPBE0 at 0 V/A from it (f0), revPBE0
 # at 0.1 V/A from f0's wavefunctions (f1).  Units 0-7: test_n64 frames 0-7 at 15 A, both fields (T4b); units 8-11:
-# frames 0 and 1 at 9 and 24 A, zero field only (T4a: 0@9, 0@24, 1@9, 1@24).  vasp_gam, 12 ranks.
+# frames 3 and 2 at 9 and 24 A, zero field only (T4a: 3@9, 3@24, 2@9, 2@24; the largest |M_z|, section 7).
+# vasp_gam, 12 ranks.
 #
 # A0's slab measured (8-10 Dec): gga 1.7 h (35 steps), f0 4.95 h (22 steps), f1 16.9 h (77 steps), peak 122 GiB:
 # 150 GB, 12.5 GB a core, so xeon24el9_512 only (MaxMemPerCPU 21.5 GB; xeon24el9's 10.75 would trip the Slurm trap of

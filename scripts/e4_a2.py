@@ -230,7 +230,7 @@ T3B_MODELS = (
 )
 # T4: the slabs are test_n64's first 8 frames (A0's construction); T4a reads two of them at 9, 15 and 24 A
 T4_FRAMES = 8
-T4A_FRAMES = (0, 1)                                        # into the 8; the registration does not name them yet
+T4A_FRAMES = (3, 2)                                        # into the 8: the largest |M_z| (the 10 Dec job; was 0, 1)
 T4_GAPS = (9.0, 15.0, 24.0)
 T4A_BAND_FRACTION = 0.2                                    # the band from the signal: a fifth of the smallest
 T4B = {"dmu_z_eA": 0.375, "noise_eA": 1e-3, "source": "results/e4_a0/SUMMARY.md (A0 stage b, read 10 Dec)",

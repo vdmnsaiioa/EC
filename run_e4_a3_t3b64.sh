@@ -12,8 +12,8 @@
 #SBATCH --output=logs/e4_a3_t3b64_%A_%a.out
 #SBATCH --error=logs_error/e4_a3_t3b64_%A_%a.err
 
-# Phase A, A3, T3b at 64 molecules (notes/e4-a2-registration.md section 5): energy and forces of the 30 test_n64
-# cells, one array task a cell, as A1's cells (run_e4_a1_cells.sh): revPBE writing its wavefunctions, then revPBE0
+# Phase A, A3, the bulk read beside (notes/e4-a2-registration.md section 5; T3b's band dropped by section 7): energy
+# and forces of the 30 test_n64 cells, one array task a cell, as A1's cells (run_e4_a1_cells.sh): revPBE writing its wavefunctions, then revPBE0
 # from them, A1's two INCARs (LCALCPOL on, WP6), vasp_gam, 12 ranks.  Sized as A1's: 2.2-2.6 h a cell, peak 58.8 GB,
 # so 80 GB and 4 h on either partition.  Section 9: about 60 h.
 #
