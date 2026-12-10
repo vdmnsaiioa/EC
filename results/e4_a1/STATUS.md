@@ -2,6 +2,26 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 10 Dec 2026, 07:20 CET: WP5 14 of 20; cells 11–15 in their response steps; the last should end about 14:30
+
+- **WP5:** 14 of 20 parsed; mean ε_∞ 1.7166 (range 1.7136–1.7193; A0's 1.7166); none failed.
+  - **New:** cell 8 (1.7182, 13.8 h) and cell 9 (1.7172, 13.1 h). Their ground states match WP2's cell energies to
+    1.1e-6 eV or better.
+  - **Cell 10** has done all 38 response steps and ends about 07:40.
+  - **Cells 11–15** reached the ground state's EDIFF in 39–43 steps and are at response steps 1–5. Their step times so
+    far match cell 4's exactly (445, 448, 447, 838, 591 s, …), and cell 4's 38 response steps took 6.66 h, about 25 min
+    before its job ended. So they end about:
+    - cell 14 at 13:40, cell 11 at 13:50;
+    - cell 12 at 14:00, cell 13 at 14:10;
+    - cell 15 at 14:30 (4 % slower steps on x156), 2.6 h inside its limit of 17:06.
+  - The 05:20 projection (14:15–15:40) was too late: it used mid-run ground-state step times. Late ground-state steps
+    are about 485 s, not 530–580 s.
+- **A1's end:** about 14:30 Thursday if no cell fails. Then the WP5 summary and the closing STATUS.
+- **Held tasks 11429915_16–19:** still held; Vadic's answer on cancelling them is awaited.
+- **The scout:** pid 1500912, 6 of 17 running, nothing to place, no warnings.
+- **A0's slab_f1:** step 69, change 5.2e-6 eV, ratio about 0.88. EDIFF is projected about 10:30.
+- **Hours:** VASP 641.2 of 1,000; PySCF 33.1 of 60.
+
 ## 10 Dec 2026, 06:20 CET: WP5 12 of 20; cell 0's rerun done; 8 running, none failed
 
 - **WP5:** 12 of 20 parsed; mean ε_∞ 1.7165 (range 1.7136–1.7193; A0's 1.7166).

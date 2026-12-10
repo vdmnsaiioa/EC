@@ -332,6 +332,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 10 Dec 2026 07:20: WP5 14 of 20 (8 1.7182, 9 1.7172); 10 ~07:40; 11-15 ground state done in 39-43 steps, response steps match cell 4's (6.66 h), end 13:40-14:30 (15 margin 2.6 h); A1 ~14:30; slab_f1 step 69, 5.2e-6; VASP 641.2 h.
 - 10 Dec 2026 06:20: WP5 12 of 20 (0's rerun 1.7148 13.75 h, 6 1.7193, 7 1.7177; ground states vs WP2 <= 8e-7 eV); 9 ~06:40, 8 and 10 ~07:15; 11-15 1-6 steps from the ground state's EDIFF, end 14:15-15:40; slab_f1 step 64, 1.0e-5; VASP 634.0 h.
 - 10 Dec 2026 05:20: 6 and 7 past their last step, 0 at 37/38 (ends ~05:50); 8-10 ~06:30-07:00; 11-15 ground state 29-31, EDIFF in 9-13 steps, then 38 response steps at ~1.3x -> end 14:15-15:40 (cell 15 margin 1.4 h); VASP 625.3 h.
 - 10 Dec 2026 04:20: no change (9 of 20, 11 running, none failed); 6/7/0 ~05:15-05:35, 8-10 ~06:15-06:50, 11-15 ~13:40-15:35; slab_f1 step 55, 2.6e-5, EDIFF ~12:00; cancel of held 16-19 awaits Vadic.
