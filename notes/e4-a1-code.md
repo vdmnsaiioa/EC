@@ -8,7 +8,7 @@ three, in the order A3 needs them.
 | release | what | needed for | status |
 | --- | --- | --- | --- |
 | v0.0.52 | the range-separated response (job 20's form) in periodic cells | training on A1's 210 cells | 9 Dec |
-| v0.0.53 | slabs: the dipole correction and a uniform field along the normal | T4's slabs, the field tests | after A0's stage b read |
+| v0.0.53 | slabs: the dipole correction and a uniform field along the normal | T4's slabs, the field tests | 10 Dec |
 | v0.0.54 | ion pins; the charged slab | T6, the charged-slab test | after v0.0.53 |
 
 ## v0.0.52 (9 Dec): the near term in a cell
@@ -35,3 +35,63 @@ Tests (`tests/test_periodic_near.py`; E3's frozen model at r_c = 3 A, the near t
 
 Also in v0.0.52, Phase B's step 1 fixes: `flex_monomer.py pyscf` claims each geometry (two jobs on one folder split it;
 a claim older than an hour is taken over) and writes each file whole; `timing` prints the parallel wall time.
+
+## v0.0.53 (10 Dec): slabs, the dipole correction and a field along the normal
+
+`Rung.slab_dipole_correction` (cells only). The cell holds a slab with vacuum along the normal n of its first two
+lattice vectors (z in A0's and T4's orthorhombic cells). Tin-foil sums give the cell a mean field of zero. The slab's
+boundary condition (Yeh-Berkowitz; VASP's LDIPOL with IDIPOL = 3) gives zero field in the vacuum. The difference is a
+uniform field -(4 pi / V)(M.n) n and the energy (2 pi / V)(M.n)^2. M is the cell's dipole: the pinned (or learned)
+sources' and the induced dipoles', with the molecules whole, so it is the sum of the molecular dipoles and does not
+change when a molecule is wrapped across a face.
+
+- **The permanent sources:** (2 pi / V)(M_perm.n)^2 is added to the energy, and their depolarising field to the band
+  field the read-out reads (`periodic.slab_energy`, `depolarising_field`, `slab_normal`, `cell_dipole`).
+- **The induced dipoles:** a rank-one addition, -(4 pi / V) n n^T, to the dipole tensor between every two of them, the
+  own dipole and the own fragment's included. It is in `dipole_tensor_pbc` (the direct solve) and `dipole_matvec_pbc`
+  (GMRES), with `slab=True`. At the stationary point the energy is the tin-foil one plus (2 pi / V)(M.n)^2, with M the
+  whole cell's.
+- **The field:** b["E_ext"] acts on the whole cell, the permanent sources included (-E_ext.M_perm). Its component along
+  n is the field in the vacuum: D, VASP's EFIELD with the dipole correction. In the plane it is the field in the slab
+  (E), as in a bulk cell. So in a slab -dE/dE_ext is the cell's whole dipole (aux `M_cell`, plus the read-out's orders
+  >= 1, which do not depend on the field), and its change between two fields is T4b's dmu_z. With R = -d^2E/dE_ext^2,
+  1 - 1/eps_perp,eff = 4 pi R_zz / (A d) (A0's reading). `dielectric_inf` is for bulk cells.
+- **The interaction energy** is `_periodic_interaction`'s: the cell under the slab's condition less every fragment
+  alone, open, at zero field.
+- **Mode off:** v0.0.52 bit for bit. Checked against 44e8941 in one container (jax 0.11.2, CPU): energies, forces,
+  induced dipoles and eps_inf, with both solvers and on the range-separated rung.
+
+Limits:
+- Neutral cells; the charged slab's terms are v0.0.54's. With net charges on fragments, M depends on where they sit,
+  so the slab must stay unwrapped along n.
+- The read-out's orders >= 1 read the permanent sources' depolarising field, which is in the band field. They are not
+  a source of it, just as they are not a source of any field in a bulk cell.
+- Only the charges source the band field. Atomic dipoles (Rung.dipoles) enter M_perm's energy but not the read-out's
+  field, as in a bulk cell.
+- Tested on orthorhombic cells. The formulas hold for any cell whose first two vectors span the slab's plane; VASP's
+  convention for a tilted third vector is not checked.
+- The k grid is a cube set by the longest lattice vector. A0's slab (12.4 x 12.4 x 27.4 A) costs about 11 times the
+  bulk cell's grid, where 2.2 times would do.
+- In a bulk cell E_ext still acts on the response alone (clamped nuclei). T5's field-induced torques need it on the
+  permanent sources too, as here.
+
+Tests (`tests/test_slab.py`; E3's frozen model at r_c = 3 A with the band edge at 1.5 A; 3.6 min on one core):
+1. **The gap.** Four waters at gaps of 15, 30 and 60 bohr. With the correction the electrostatics and the response
+   converge: 1.3e-6 hartree from 15 to 60 bohr, and 2.6e-9 from 30 (as exp(-2 pi g / a)). Without it the energy drifts
+   by -(2 pi / V) M_tf M_slab: 3.0e-3 hartree from 15 to 60 bohr. This holds to 4e-15 with the read-out at order 0,
+   and within 1.4 % with its orders >= 1. The dispersion band's own image tail (1 / L_z^4, 2.4e-5 hartree at 15 bohr)
+   is the same in both modes and is not the boundary condition's.
+2. **The response.**
+   - The rank-one term is the dipoles' slab energy.
+   - A point site in a cubic cell: mu_z = alpha E0 / (1 + 4 pi alpha / V - 4 pi alpha / 3V) to 1e-10, with both
+     solvers. That is the depolarisation plus the Lorentz field of the site's images. E0 / mu is tin-foil's plus
+     4 pi / V exactly, and the in-plane response is tin-foil's.
+   - One water in 12 and 18 A cells: R_slab^-1 = R_tf^-1 + (4 pi / V) z z^T to 3e-17 (GMRES's R is the direct
+     solve's to 1e-10). The point-dipole answer holds to 2e-4 of alpha at 12 A and falls off as L^-5. R_zz tends
+     to alpha_zz, and its distance from alpha_zz / (1 + 4 pi alpha_zz / V) is the Lorentz term, within 5 %.
+3. **Forces and the field.** Forces match five-point differences in a field of (0.002, -0.001, 0.004) a.u., and
+   GMRES's match the direct solve's to 1e-9. -dE/dE_ext is M_cell in every component (the read-out at order 0).
+4. **Mode off.** test_periodic's 8 A cell in a field: energy and forces are v0.0.52's bit for bit (recorded bits; on
+   another platform, within 1e-12 with a warning).
+5. **Translation.** The slab translated along z, with molecules split across the face: the energy is unchanged to
+   3e-16 hartree, and M_cell too.

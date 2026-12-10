@@ -23,6 +23,12 @@ What the periodic model computes (model.energy_single):
   (the minimum image through the fragment's first atom), tapered to zero within E_0's cutoff.
 - Molecules are first made whole (each fragment's atoms at the images nearest its first atom), so that virtual sites
   and a fragment's own terms are the geometry of the molecule wherever its atoms were wrapped.
+- A slab (v0.0.53, model.Rung.slab_dipole_correction): the cell with vacuum along the normal n of its first two lattice
+  vectors, under the slab's boundary condition along n instead of tin-foil's (Yeh-Berkowitz).  Every sum here stays
+  tin-foil; the difference is a uniform field -(4 pi / V)(M.n) n at every point, M the cell's dipole, and the energy
+  (2 pi / V)(M.n)^2 (slab_normal, depolarising_field, slab_energy).  In the response it is a rank-one addition to the
+  dipole tensor, every pair of induced dipoles, the own one and the own fragment's included (slab=True in
+  dipole_matvec_pbc, dipole_tensor_pbc, mutual_response_pbc).
 
 The grouped layout.  A fragment's sources are its atoms (slots 0..A-1, from structure.pad_batch's frag_atoms) and then
 its virtual sites (slots A.., frag_sites): src_X (F, P, 3), src_q (F, P), src_on (F, P).  Atom i is slot atom_slot[i]
@@ -272,17 +278,21 @@ def dipole_field_pbc(mu, X, mask, cell, l, n_max, b_max=4.0, chunk=0):
     return _guard(-(4.0 * math.pi / _volume(cell)) * acc, cell, l, b_max, n_max)
 
 
-def dipole_matvec_pbc(mu, X, mask, own_idx, own_on, cell, l, n_max, b_max=4.0, chunk=0):
+def dipole_matvec_pbc(mu, X, mask, own_idx, own_on, cell, l, n_max, b_max=4.0, chunk=0, slab=False):
     """T mu in a cell: the field of every other induced dipole and every image, the own fragment at n = 0 left out (its
-    own dipole: T(0) = -(4 / 3 sqrt(pi) l^3) 1, analytically; its other atoms directly)."""
+    own dipole: T(0) = -(4 / 3 sqrt(pi) l^3) 1, analytically; its other atoms directly).  slab (v0.0.53): plus the
+    depolarising field of the dipoles' sum, -(4 pi / V)(n . sum_j mu_j) n at every atom, the own dipole included."""
     E = dipole_field_pbc(mu, X, mask, cell, l, n_max, b_max, chunk)
     E = E + (4.0 / (3.0 * SQRT_PI * l ** 3)) * mu * mask[:, None] - own_dipole_field(mu * mask[:, None], X, own_idx, own_on, l)
+    if slab:
+        E = E + depolarising_field(jnp.sum(mu * mask[:, None], axis=0), cell)[None, :]
     return E * mask[:, None]
 
 
-def dipole_tensor_pbc(X, mask, own_idx, own_on, cell, l, n_max, b_max=4.0, chunk=0):
+def dipole_tensor_pbc(X, mask, own_idx, own_on, cell, l, n_max, b_max=4.0, chunk=0, slab=False):
     """T (N, N, 3, 3) explicitly, the same operator as dipole_matvec_pbc:
         T_ij = -(4 pi / V) sum_k f(k) k k^T cos(k.(r_i - r_j)),  less T(0) on the diagonal and the own fragment at n = 0.
+    slab (v0.0.53): every block less (4 pi / V) n n^T, the diagonal and the own fragment's included (rank one).
     Cost O(N_k N^2): for the direct solve of small cells."""
     N = X.shape[0]
 
@@ -299,27 +309,32 @@ def dipole_tensor_pbc(X, mask, own_idx, own_on, cell, l, n_max, b_max=4.0, chunk
     d = jnp.where(own_on[..., None], X[:, None, :] - X[own_idx], 1.0)
     T_own = jnp.where(own_on[..., None, None], _T_direct(d, l), 0.0)          # (N, A, 3, 3)
     T = T.at[jnp.arange(N)[:, None], own_idx].add(-T_own)
+    if slab:
+        n = slab_normal(cell)
+        T = T - (4.0 * math.pi / _volume(cell)) * (n[:, None] * n[None, :])
     T = T * (mask[:, None] & mask[None, :])[..., None, None]
     return _guard(T, cell, l, b_max, n_max)
 
 
 def mutual_response_pbc(C, E, X, mask, own_idx, own_on, cell, l, n_max, b_max=4.0, order=-1, solver="direct",
-                        tol=1e-10, maxiter=50, restart=30, chunk=0):
+                        tol=1e-10, maxiter=50, restart=30, chunk=0, slab=False):
     """the response energy -1/2 E . mu of local polarisabilities C (N,3,3) to the field E (N,3) in a cell, with the
     induced dipoles' mutual fields through the periodic dipole tensor (the own fragment at n = 0 left out):
     mu = (1 - C T)^-1 C E (order -1), or the series through order k (bandfields.mutual_response).
       solver "direct": T explicit (dipole_tensor_pbc) and a dense solve -- small cells.
       solver "gmres": matrix-free (dipole_matvec_pbc), restarted GMRES to the relative residual tol, differentiated
-      implicitly (lax.custom_linear_solve: the derivatives solve the transposed system), order -1 only."""
+      implicitly (lax.custom_linear_solve: the derivatives solve the transposed system), order -1 only.
+    slab (v0.0.53): T with the slab's rank-one term, -(4 pi / V) n n^T between every two induced dipoles (the induced
+    dipoles' own depolarising field); E is the caller's, the permanent sources' depolarising field already in it."""
     from . import bandfields as BF
     if solver == "direct":
-        T = dipole_tensor_pbc(X, mask, own_idx, own_on, cell, l, n_max, b_max, chunk)
+        T = dipole_tensor_pbc(X, mask, own_idx, own_on, cell, l, n_max, b_max, chunk, slab=slab)
         return BF.mutual_response(C, T, E, order)
     if solver != "gmres" or order != -1:
         raise ValueError("the matrix-free solve (solver 'gmres') is the self-consistent response (order -1); "
                          "'direct' takes any order")
     from jax.scipy.sparse.linalg import gmres
-    Tmv = lambda x: dipole_matvec_pbc(x, X, mask, own_idx, own_on, cell, l, n_max, b_max, chunk)
+    Tmv = lambda x: dipole_matvec_pbc(x, X, mask, own_idx, own_on, cell, l, n_max, b_max, chunk, slab=slab)
     Cx = lambda x: jnp.einsum("iab,ib->ia", C, x)
     rhs = Cx(E)
 
@@ -427,3 +442,34 @@ def local_field_pbc(points, atom_frag, mask, src_X, src_q, src_on, cell, l, r_on
         ts = jnp.prod(jnp.where(act, taper(r, self_taper[0], self_taper[1]), 1.0), axis=-1)
         parts = parts + (reach * ts,)
     return phi, E, G, parts
+
+
+# ---------------------------------------------------------------- slabs: the dipole correction (v0.0.53) --------
+# A slab in a cell: vacuum along the normal n of the cell's first two lattice vectors (z in an orthorhombic cell, VASP's
+# IDIPOL = 3).  Tin-foil sums give the cell's mean field zero; the slab's boundary condition (Yeh and Berkowitz 1999,
+# VASP's LDIPOL) gives zero field in the vacuum, so its mean field along n is -(4 pi / V) M.n, M the cell's dipole: the
+# sums here plus that uniform field, and the energy plus (2 pi / V)(M.n)^2.  The field's component along n added to it
+# (model's E_ext) is then the field in the vacuum, D: VASP's EFIELD with the dipole correction.  M is taken with the
+# molecules whole: the sum of the molecular dipoles for neutral molecules, wherever each sits or is wrapped; with net
+# charges the caller keeps the slab unwrapped along n (and the cell neutral: the charged slab is v0.0.54's).
+def slab_normal(cell):
+    """the unit normal of the slab's plane, the plane of the cell's first two lattice vectors (z in an orthorhombic
+    cell)."""
+    n = jnp.cross(cell[0], cell[1])
+    return n / jnp.linalg.norm(n)
+
+
+def cell_dipole(X, q, on):
+    """the dipole sum_j q_j X_j (3,) of the charges q (S,) at X (S, 3), where on (S,)."""
+    return jnp.sum((q * on)[:, None] * X, axis=0)
+
+
+def depolarising_field(M, cell):
+    """the uniform field (3,) that turns the tin-foil sums into the slab's: -(4 pi / V)(M.n) n, M the cell's dipole."""
+    n = slab_normal(cell)
+    return -(4.0 * math.pi / _volume(cell)) * jnp.dot(M, n) * n
+
+
+def slab_energy(M, cell):
+    """the Yeh-Berkowitz correction (2 pi / V)(M.n)^2 (hartree; M in e bohr)."""
+    return (2.0 * math.pi / _volume(cell)) * jnp.dot(M, slab_normal(cell)) ** 2

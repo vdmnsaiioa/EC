@@ -22,7 +22,9 @@ by species alone beside the MLP's self terms (Rung.e0_field_cross_species, heads
 In a cell (Rung.periodic, v0.0.20: sseft/periodic.py) the site model, the band fields, the self-consistent response and
 the field term are periodic, and the interaction energy is taken against every fragment alone, open: a molecule keeps
 its interactions with its own images.  A uniform external field b["E_ext"] adds to the band field the read-out
-responds to (clamped nuclei: dielectric_inf).
+responds to (clamped nuclei: dielectric_inf).  A slab (Rung.slab_dipole_correction, v0.0.53) takes the slab's boundary
+condition along the cell's normal instead of tin-foil's, with b["E_ext"] along it the field in the vacuum (VASP's
+EFIELD with the dipole correction).
 Energies in hartree, positions in bohr; forces by autodiff.
 """
 from dataclasses import dataclass, field, replace
@@ -129,6 +131,14 @@ class Rung:
     bf_tol: float = 1e-10                  # the GMRES solve's relative residual
     bf_maxiter: int = 50                   # its restarts, each of bf_restart iterations
     bf_restart: int = 30
+    slab_dipole_correction: bool = False   # v0.0.53: a slab in the cell (Rung.periodic): vacuum along the normal n of the
+    # cell's first two lattice vectors, the slab's boundary condition along n instead of tin-foil's (Yeh-Berkowitz; VASP's
+    # LDIPOL with IDIPOL = 3).  The energy plus (2 pi / V)(M.n)^2, M the cell's dipole (the pinned or learned sources and
+    # the induced dipoles, the molecules whole), entering the response as the uniform field -(4 pi / V)(M.n) n at every
+    # atom: the permanent sources' in the band field, the induced dipoles' a rank-one addition to their dipole tensor
+    # (periodic.mutual_response_pbc, both solvers).  b["E_ext"] then acts on the whole cell, the permanent sources
+    # included (-E_ext.M_perm), and its component along n is the field in the vacuum (D: VASP's EFIELD), in the plane the
+    # field in the slab (E).  Neutral cells; nothing changes in open structures (the fragments alone)
     rG: float = 10.0                       # length unit of the global block's distance input (bohr)
     e0: dict = field(default_factory=E0.default_config)
 
@@ -258,7 +268,10 @@ def _periodic_interaction(params, rung: Rung, b):
     """the interaction energy of a cell: its periodic energy (every pair over every image, each molecule's own pairs
     included) less every fragment alone, open (_fragment_alone) -- so that a molecule's interactions with its own images
     stay in, as in a periodic truth, and its own pairs at n = 0 cancel.  The fragments' references are taken in zero
-    external field: the response to b["E_ext"] is the cell's whole."""
+    external field: the response to b["E_ext"] is the cell's whole.  A slab (Rung.slab_dipole_correction, v0.0.53) is
+    the same: its periodic energy under the slab's boundary condition less every fragment alone, open and in zero field
+    (an isolated molecule has no boundary condition), so that a slab's energy tends to the isolated slab's as the
+    vacuum grows."""
     if "sub_mask" in b:
         raise ValueError("subtraction groups are not set up in cells")
     pos = PB.make_whole(b["positions"], b["atom_frag"], b["frag_atoms"], b["cell"])
@@ -301,6 +314,7 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
     cfg = rung.e0
     pos, Z = b["positions"], b["numbers"]
     grouped = rung.periodic and "frag_atoms" in b                  # a cell with the fragment grouping (v0.0.20)
+    slab = rung.periodic and rung.slab_dipole_correction           # a slab's boundary condition along the normal (v0.0.53)
     if grouped:
         pos = PB.make_whole(pos, b["atom_frag"], b["frag_atoms"], b["cell"])
     s, v, t, (D, r, pmask) = E0.apply_e0(params["e0"], cfg, pos, Z, mask, b["cell"], b["pbc"])
@@ -363,6 +377,18 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
             Ec = B.coulomb_band(q, mu, D, r, pmask, rung.l1)
         E = E + Ec; aux["E_coul"] = Ec; aux["q"] = q
         if mu is not None: aux["mu"] = mu
+        if slab:
+            # v0.0.53: the slab's correction on the permanent sources, the molecules whole (pos and the sites made whole
+            # above): (2 pi / V)(M.n)^2 and their energy in the external field, -E_ext.M_perm.  M_q, the charges' dipole,
+            # is what the band field's depolarising field takes (the band field is the charges')
+            M_q = PB.cell_dipole(*sites[:3]) if sites is not None else PB.cell_dipole(pos, q, mask)
+            M_perm = M_q if mu is None else M_q + jnp.sum(mu * mask[:, None], axis=0)
+            aux["M_perm"] = M_perm
+            if rung.coulomb_energy:
+                Es = PB.slab_energy(M_perm, b["cell"])
+                if "E_ext" in b:
+                    Es = Es - jnp.dot(b["E_ext"], M_perm)
+                E = E + Es; aux["E_slab"] = Es
     if rung.dispersion:
         omega, w = frequencies(rung)
         l_d = rung.disp_l if rung.disp_l > 0 else rung.l1                    # v0.0.32: the dispersion bands' edge
@@ -419,6 +445,8 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
                                                 src_mask=None if same_frag is None else ~same_frag)
         if "E_ext" in b:
             Ef = Ef + b["E_ext"][None, :] * mask[:, None]                     # a uniform external field (clamped nuclei)
+        if slab:
+            Ef = Ef + PB.depolarising_field(M_q, b["cell"])[None, :] * mask[:, None]   # v0.0.53: the charges' share
         if "ext_field" in b:
             # a non-uniform external field at the atoms with its first and second derivatives (v0.0.27: a mode of the
             # cell, sseft.modes; mode_response), added to the band field's tensors the read-out reads
@@ -442,7 +470,10 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
                 own_idx, own_on = PB.own_fragment(b)
                 _, mu_ind = PB.mutual_response_pbc(C, Ef, pos, mask, own_idx, own_on, b["cell"], l_mut, n_max, b_max,
                                                    order=rung.bf_mutual, solver=rung.bf_solver, tol=rung.bf_tol,
-                                                   maxiter=rung.bf_maxiter, restart=rung.bf_restart, chunk=chunk)
+                                                   maxiter=rung.bf_maxiter, restart=rung.bf_restart, chunk=chunk,
+                                                   slab=slab)
+                if slab:
+                    aux["M_cell"] = aux["M_perm"] + jnp.sum(mu_ind * mask[:, None], axis=0)   # v0.0.53
             else:
                 Tmask = pmask if same_frag is None else (pmask & ~same_frag)
                 _, mu_ind = BF.mutual_response(C, BF.band_dipole_tensor(pos, Tmask, l_mut), Ef, rung.bf_mutual)
@@ -616,14 +647,19 @@ def charge_scale_slope(params, grads):
 
 
 def induced_dipole(params, rung: Rung, b):
-    """the cell's (or cluster's) induced dipole, -dE/dE_ext at b["E_ext"] (the read-out's response; clamped nuclei)."""
+    """the cell's (or cluster's) induced dipole, -dE/dE_ext at b["E_ext"] (the read-out's response; clamped nuclei).
+    In a slab (Rung.slab_dipole_correction, v0.0.53) E_ext acts on the permanent sources too, so this is the cell's whole
+    dipole, M_perm and the induced dipoles (aux M_cell) plus the read-out's orders >= 1 (field-independent); its change
+    between two fields is the induced dipoles' (T4b's dmu_z)."""
     return -jax.grad(lambda ext: energy_single(params, rung, {**b, "E_ext": ext})[0])(b["E_ext"])
 
 
 def dielectric_inf(params, rung: Rung, b):
     """the clamped-nuclei dielectric tensor of a cell, eps_inf = 1 + 4 pi chi with chi = -(1/V) d^2E/dE_ext^2 at zero
     external field: with tin-foil boundary conditions the macroscopic field is E_ext, so chi is the polarisation per field
-    of the read-out's induced dipoles (X4b, T4: 1 exactly without a response)."""
+    of the read-out's induced dipoles (X4b, T4: 1 exactly without a response).  Bulk cells only: in a slab (v0.0.53)
+    E_ext along the normal n is D, and R_nn = -d^2E/dE_n^2 gives 1 - 1/eps_perp,eff = 4 pi R_nn / (A d), A d the slab's
+    own volume (A0's slab reading), not 4 pi R_nn / V with the vacuum's."""
     V = jnp.abs(jnp.linalg.det(b["cell"]))
     H = jax.hessian(lambda ext: energy_single(params, rung, {**b, "E_ext": ext})[0])(jnp.zeros(3, b["positions"].dtype))
     return jnp.eye(3) - 4.0 * jnp.pi * H / V
