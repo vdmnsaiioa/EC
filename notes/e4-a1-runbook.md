@@ -332,6 +332,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 10 Dec 2026 04:20: no change (9 of 20, 11 running, none failed); 6/7/0 ~05:15-05:35, 8-10 ~06:15-06:50, 11-15 ~13:40-15:35; slab_f1 step 55, 2.6e-5, EDIFF ~12:00; cancel of held 16-19 awaits Vadic.
 - 10 Dec 2026 03:20: WP5 9 of 20 (4, 5, 16-19 parsed, eps 1.7150-1.7177; node job 16-19 completed 10.0-10.8 h); 11 running, none failed; eps json's energy_minus_cell is the last field step's energy (ground state matches WP2 to 1.4e-6 eV); held 11429915_16-19 redundant, cancel asked; VASP 603.4 h.
 - 10 Dec 2026 02:20: none ended yet; 4 and 17 at all 38 response steps, 16/19 3 left, 18 6 left, 5 4 left (all ~03:00); cell 0 ~05:10 (2.7 h margin); 11-15 ~14:00-15:20; VASP 591.1 h; slab_f1 step 46, 5.7e-5, EDIFF ~13:00.
 - 10 Dec 2026 01:20: cells 11-15 started 01:01-01:06 (cap lifted); all 17 left running, none waiting; 3 of 20 parsed; cell 4 step 75/82, cell 16 69/80; WP5 end ~13:00-15:00; VASP 578.0 h.
