@@ -2,6 +2,23 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 10 Dec 2026, 02:20 CET: no cell ended yet; the first five are in their last steps
+
+- **WP5:** 3 of 20 parsed; 17 running; none failed, none waiting.
+  - **Ending now:** cells 4 and 17 have done all 38 response steps and are writing out. Cells 16 and 19 have 3 steps
+    left and cell 18 has 6, so the node job (cells 16–19) ends about 03:00. Cell 5 has 4 steps left and ends about 03:00.
+  - **Cell 0:** 22 of about 38 response steps done at 612 s a step, so it ends about 05:10. That is 2.7 h inside its
+    limit of 07:56.
+  - **Cells 6–10:** they end about 04:40 (cells 6 and 7) and 05:50–06:10 (cells 8–10).
+  - **Cells 11–15:** ground-state step 10–11, at about 535 s a step. They end about 14:00–15:20 with 1.7–2.6 h of
+    margin to 16 h.
+- **A1's end:** about 14:00–15:30 Thursday if no cell fails.
+- **The scout:** pid 1500912, 17 of 17 running, nothing to place.
+- **Hours:** VASP 591.1 of 1,000; PySCF 33.1 of 60.
+- **A0's slab_f1 (not A1's):** step 46, change 5.7e-5 eV, falling by 0.92 a step. It should reach EDIFF about 13:00,
+  inside its 14:59 clean stop.
+- **Next:** confirm cells 4, 5 and 16–19 are parsed at the 03:18 check.
+
 ## 10 Dec 2026, 01:20 CET: all 17 remaining ε_∞ cells running; WP5 projected to end about 13:00–15:00
 
 - **WP5:** 3 of 20 parsed; 17 running; none waiting, none failed.
