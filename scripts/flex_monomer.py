@@ -15,6 +15,11 @@ settings.
     python scripts/flex_monomer.py fit --data FILE --tag T [--d3 zero|bj]
                                                           # degrees by validation, the fit (results/flex/fit_T.json)
                                                           # and its report (results/flex/fit_T_report.json)
+    python scripts/flex_monomer.py vasp-inputs [--potcars DIR]
+                                                          # the VASP check of E1's shape (step 3): 30 geometries and
+                                                          #   the fit's minimum at A1's settings, results/flex/vasp/
+    python scripts/flex_monomer.py vasp-read              # VASP against the PySCF fit, relative to the minimum's
+                                                          #   calculation: results/flex/vasp_check.json
 
 The geometries: O-H 0.65-1.45 A and H-O-H 65-145 deg, 40 % drawn around the expansion's centre (sigma 0.07 A and
 9 deg), the rest uniform; r1 and r2 drawn independently.  The range is wider than the design note's first guess
@@ -335,6 +340,156 @@ def run_fit(a):
     print(json.dumps({"fit": path, "degrees": best, **report["summary"], "minimum": report["minimum"]}, indent=1))
 
 
+# ---- the VASP check of E1's shape (Phase B, step 3; notes/phase-b-flex.md section 6) ----
+# E1 comes from PySCF (def2-QZVPPD), A1's cells from VASP (hard PAW sets, 1000 eV).  The cells' labels take off each
+# molecule's E1 from the PySCF fit, anchored by one VASP monomer (sseft.flexible.flexible_labels' monomer), so VASP's
+# monomer must vary across geometries as PySCF's does.  The check: 30 geometries of the fixed set, each the one nearest
+# a point of a grid in (shorter O-H, longer O-H, theta) inside the region a 300 K path-integral bead reaches (the
+# swap folded: r1 <= r2), and the fit's minimum, in VASP at A1's settings as A0's hard clusters were (revPBE0, O_h and
+# H_h, 1000 eV, PRECFOCK Normal, ALGO Normal, Gamma only, a 20 A box with the dipole correction, EDIFF 1e-7).
+VASP_ROOT = os.path.join(OUT, "vasp")
+VASP_FIT = os.path.join(OUT, "fit_revpbe0.json")         # revPBE0 alone: VASP's run has no D3
+VASP_POTCARS = "/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE"      # A1's (scripts/e4_a1.py)
+VASP_SUFFIX, VASP_ENCUT, VASP_BOX, VASP_EDIFF = "_h", 1000, 20.0, 1e-7
+VASP_GRID = {"r_ang": (0.86, 0.94, 1.02, 1.10), "theta_deg": (90.0, 105.0, 120.0)}     # 10 (r1 <= r2) x 3 = 30
+VASP_UNIT = CORE_SIGMA                                   # (0.07 A, 9 deg): the pick's unit of distance, a bead's spread
+EV_PER_HARTREE = 27.211386245988
+
+
+def vasp_pick(pos, grid=VASP_GRID, unit=VASP_UNIT):
+    """[{index, grid, distance, r_ang, theta_deg}]: for each grid point (r_short, r_long, theta) in turn the geometry of
+    pos (n, 3, 3) bohr nearest it, in units of a bead's spread, each geometry taken once."""
+    from sseft import monomer as M
+    r1, r2, c, _, _ = M.internal(np.asarray(pos, float), np)
+    th = np.degrees(np.arccos(np.clip(c, -1.0, 1.0)))
+    X = np.stack([np.minimum(r1, r2) * BOHR / unit[0], np.maximum(r1, r2) * BOHR / unit[0], th / unit[1]], axis=-1)
+    R = grid["r_ang"]
+    pts = [(a, b, t) for i, a in enumerate(R) for b in R[i:] for t in grid["theta_deg"]]
+    taken = np.zeros(len(X), bool)
+    out = []
+    for a, b, t in pts:
+        d = np.linalg.norm(X - np.array([a / unit[0], b / unit[0], t / unit[1]]), axis=1)
+        d[taken] = np.inf
+        k = int(np.argmin(d))
+        taken[k] = True
+        out.append({"index": k, "grid": [a, b, t], "distance": float(d[k]),
+                    "r_ang": [float(r1[k]) * BOHR, float(r2[k]) * BOHR], "theta_deg": float(th[k])})
+    return out
+
+
+def fit_minimum(fit_path):
+    """(3, 3) bohr: the fit's minimum, from its report (fit's `minimum`), or found again."""
+    from sseft import monomer as M
+    rep = fit_path[:-5] + "_report.json"
+    if os.path.exists(rep):
+        m = json.load(open(rep))["minimum"]
+        r1, r2 = (x / BOHR for x in m["r_ang"])
+        return M.place(r1, r2, np.radians(m["theta_deg"]))[0]
+    return np.asarray(M.harmonic_frequencies(M.MonomerSurfaces.load(fit_path))[1])
+
+
+def run_vasp_inputs(a):
+    import e4_a0 as A
+    from sseft import monomer as M
+    if os.path.exists(os.path.join(a.out, "inputs.json")) and not a.force:
+        raise SystemExit(f"{a.out}/inputs.json exists (--force to write the inputs again)")
+    pos = geometries(a.geometries)
+    picks = vasp_pick(pos)
+    m = M.MonomerSurfaces.load(a.fit)
+    pmin = fit_minimum(a.fit)
+    text, info = A.potcar(a.potcars, VASP_SUFFIX)
+    extra = {"LDIPOL": ".TRUE.", "IDIPOL": 4, "DIPOL": "0.5 0.5 0.5", "PRECFOCK": "Normal", "ALGO": "Normal"}
+    items = [("flex_min", pmin, {"index": None})] + [(f"flex_{k:02d}", pos[p["index"]], p) for k, p in enumerate(picks)]
+    e_min = float(m.energy(pmin))
+    record = {"fit": a.fit, "geometries": a.geometries, "potcars": info, "grid": VASP_GRID, "unit": list(VASP_UNIT),
+              "settings": {"encut": VASP_ENCUT, "box_A": VASP_BOX, "ediff": VASP_EDIFF, "paw": "O_h, H_h", **extra},
+              "calcs": {}}
+    for name, p, pick in items:
+        pa, cell = A.boxed(A.oriented_monomer(np.asarray(p) * BOHR), VASP_BOX)
+        d = os.path.join(a.out, name)
+        os.makedirs(d, exist_ok=True)
+        files = {"POSCAR": A.poscar(name, pa, cell), "KPOINTS": A.GAMMA, "POTCAR": text,
+                 "INCAR": A.incar(name, True, VASP_ENCUT, 1, VASP_EDIFF, extra)}
+        for f, t in files.items():
+            with open(os.path.join(d, f), "w") as fh:
+                fh.write(t)
+        record["calcs"][name] = {**pick, "positions_bohr": np.asarray(p).tolist(),
+                                 "e1_fit_kcal": (float(m.energy(p)) - e_min) * HARTREE_KCAL}
+    with open(os.path.join(a.out, "calcs.list"), "w") as fh:
+        fh.write("\n".join(name for name, _, _ in items) + "\n")
+    with open(os.path.join(a.out, "inputs.json"), "w") as fh:
+        json.dump(record, fh, indent=1)
+    e1 = np.array([v["e1_fit_kcal"] for k, v in record["calcs"].items() if k != "flex_min"])
+    dist = np.array([p["distance"] for p in picks])
+    print(f"{a.out}: {len(items)} calculations (the minimum and {len(picks)} geometries); E1 above the minimum "
+          f"{e1.min():.2f}-{e1.max():.2f} kcal/mol (median {np.median(e1):.2f}); grid distance median "
+          f"{np.median(dist):.2f}, max {dist.max():.2f} bead spreads; POTCARs {[v['TITEL'] for v in info.values()]}")
+
+
+def run_vasp_read(a):
+    import e4_a0 as A
+    from sseft import monomer as M
+    rec = json.load(open(os.path.join(a.root, "inputs.json")))
+    m = M.MonomerSurfaces.load(a.fit or rec["fit"])
+    rows, missing = {}, []
+    for name in rec["calcs"]:
+        p = os.path.join(a.root, name, "OUTCAR")
+        r = A.parse_outcar(p) if os.path.exists(p) else None
+        if r is None or not r["done"] or r["energy_eV"] is None:
+            missing.append(name)
+            continue
+        rows[name] = r
+    if "flex_min" not in rows:
+        raise SystemExit(f"the minimum's calculation (flex_min) has not finished; missing {missing}")
+    P = {k: np.asarray(v["positions_bohr"]) for k, v in rec["calcs"].items()}
+    e1 = {k: float(m.energy(P[k])) for k in rows}
+    ev0 = rows["flex_min"]["energy_eV"] / EV_PER_HARTREE
+    pys = None
+    if os.path.exists(a.pyscf):
+        d = np.load(a.pyscf)
+        pys = dict(zip((int(i) for i in d["index"]), np.asarray(d["energy"], float)))
+    table = []
+    for k in rows:
+        if k == "flex_min":
+            continue
+        dv = rows[k]["energy_eV"] / EV_PER_HARTREE - ev0
+        df = e1[k] - e1["flex_min"]
+        row = {"calc": k, "index": rec["calcs"][k]["index"], "fit_kcal": df * HARTREE_KCAL,
+               "vasp_kcal": dv * HARTREE_KCAL, "error_kcal": (dv - df) * HARTREE_KCAL}
+        i = rec["calcs"][k]["index"]
+        if pys is not None and i in pys:                    # the fit's own error there, against PySCF's raw energy
+            row["fit_minus_pyscf_kcal"] = (e1[k] + m.e_ref - pys[i]) * HARTREE_KCAL
+        table.append(row)
+    if not table:
+        raise SystemExit("no geometry has finished besides the minimum")
+    err = np.array([r["error_kcal"] for r in table])
+    x = np.array([r["fit_kcal"] for r in table])
+    y = np.array([r["vasp_kcal"] for r in table])
+    hours = [r["elapsed_s"] / 3600 for r in rows.values() if r.get("elapsed_s")]
+    h = {"mean": float(np.mean(hours)), "total": float(np.sum(hours))} if hours else {"mean": None, "total": None}
+    out = {"fit": a.fit or rec["fit"], "n": len(table), "missing": missing,
+           "rms_kcal": float(np.sqrt(np.mean(err ** 2))), "max_kcal": float(np.abs(err).max()),
+           "mean_kcal": float(err.mean()), "slope": float(x @ y / (x @ x)),
+           "range_kcal": [float(x.min()), float(x.max())], "table": table,
+           "hours": h}
+    fe = [r["fit_minus_pyscf_kcal"] for r in table if "fit_minus_pyscf_kcal" in r]
+    if fe:
+        out["fit_vs_pyscf_rms_kcal"] = float(np.sqrt(np.mean(np.square(fe))))
+    with open(a.out, "w") as fh:
+        json.dump(out, fh, indent=1)
+    lo, hi = out["range_kcal"]
+    print(f"VASP (O_h/H_h, {rec['settings']['encut']} eV) against the PySCF fit {out['fit']}, relative to the "
+          f"minimum's calculation, {out['n']} geometries ({lo:.2f}-{hi:.2f} kcal/mol above it)"
+          f"{'; missing ' + str(missing) if missing else ''}:")
+    print(f"  rms {out['rms_kcal']:.4f}, max {out['max_kcal']:.4f}, mean {out['mean_kcal']:+.4f} kcal/mol; slope "
+          f"VASP/fit {out['slope']:.5f}"
+          + (f"; the fit against PySCF's own energies there: rms {out['fit_vs_pyscf_rms_kcal']:.5f}" if fe else ""))
+    for r in sorted(table, key=lambda r: r["fit_kcal"]):
+        print(f"  {r['calc']}  fit {r['fit_kcal']:8.3f}  VASP {r['vasp_kcal']:8.3f}  error {r['error_kcal']:+.4f}")
+    if hours:
+        print(f"  VASP {out['hours']['mean']:.3f} h a geometry, {out['hours']['total']:.2f} h in all; written {a.out}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -372,9 +527,21 @@ def main():
     f.add_argument("--tag", required=True)
     f.add_argument("--d3", choices=("zero", "bj", "zero_atm", "bj_atm"), default=None)
     f.add_argument("--gamma", type=float, default=None, help="the M-site fraction for a reference without sites")
+    vi = sub.add_parser("vasp-inputs")
+    vi.add_argument("--potcars", default=VASP_POTCARS, help="the PBE PAW set's directory (O_h/POTCAR, H_h/POTCAR)")
+    vi.add_argument("--geometries", default=GEOMETRIES)
+    vi.add_argument("--fit", default=VASP_FIT)
+    vi.add_argument("--out", default=VASP_ROOT)
+    vi.add_argument("--force", action="store_true")
+    vr = sub.add_parser("vasp-read")
+    vr.add_argument("--root", default=VASP_ROOT)
+    vr.add_argument("--fit", default=None, help="default: the fit the inputs were written with")
+    vr.add_argument("--pyscf", default=os.path.join(OUT, "pyscf.npz"))
+    vr.add_argument("--out", default=os.path.join(OUT, "vasp_check.json"))
     a = ap.parse_args()
     {"geometries": run_geometries, "mbpol": run_mbpol, "pyscf": run_pyscf, "collect": run_collect,
-     "timing": run_timing, "d3": run_d3, "fit": run_fit}[a.cmd](a)
+     "timing": run_timing, "d3": run_d3, "fit": run_fit, "vasp-inputs": run_vasp_inputs,
+     "vasp-read": run_vasp_read}[a.cmd](a)
 
 
 if __name__ == "__main__":

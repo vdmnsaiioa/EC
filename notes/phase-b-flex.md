@@ -164,3 +164,63 @@ alpha 8, each the highest tried, so the validation still falls at the top of eve
    charge-flux forces come by autodiff), E0 made intermolecular, the read-out's order-zero alpha from the surface, and
    the rigid-limit regression test.
 4. Flexible MB-pol sampling (MBX under i-PI) and the rehearsal's training against flexible MB-pol cells.
+
+### Step 3: the flexible site model in the harness (10 Dec; model.py, periodic.py unchanged)
+
+**Built.** `sseft/flexible.py` sits on top of the model. At every call it computes the site model's charges from
+`MonomerSurfaces`, inside the JAX function of the positions: `pin_q_site` (O 0, H1, H2) and `vs_q` (M), on whole
+molecules (`periodic.make_whole` in a cell). It then calls `model.energy_single` with them, so the charge-flux forces
+come by autodiff. `pin_flexible_site_model` lays out the batch as `pin_rigid_site_model` does, with the M-site at the
+surface's gamma and the charges at the structure's own geometry. The API:
+- `flexible_energy_forces`: the interaction energy and its forces;
+- `total_energy`, `total_energy_forces` (`absolute=True` adds n e_ref);
+- `energy_forces`: the batched version;
+- `flexible_labels`;
+- `check_batch`.
+
+**E1 and the interaction.** `energy_single` subtracts every molecule alone, at its own geometry and with its own
+charges. Everything intramolecular cancels: E_0's site energies, the molecule's own sites' band, its own response.
+So E_0 is intermolecular with no change to the model, and E1 is added outside: total = interaction + sum E1.
+`flexible_labels` does the inverse, E_total - sum [E1(geometry) + e0]. e0 is the fit's e_ref when the totals come from
+the fit's own reference. For another code it comes from that code's monomer at one geometry (`monomer=(E, pos)`); for
+VASP's cells this is A1's convention, with E1's shape taken from the PySCF fit.
+
+**Tests** (`tests/test_flexible.py`, 8 tests, 7 min on 2 shared cores). The rung is a frozen M_16C2pm_us with
+job 20's range-separated response, r_cut 3 A, E_0 at a 1e-3 hartree scale.
+- *Rigid limit.* Constant charges give the rigid model's energy and forces exactly.
+- *Forces.* They agree with finite differences. Forces with the charges held fixed are off by more than 1000 times
+  that error. The flux term carries no net force or torque on any molecule.
+- *Isolated molecule.* The interaction is 0 and there are no forces, while the model's own energy of the molecule
+  changes by more than 1e-3 hartree between two geometries. The total is E1 + e_ref. A pair of molecules 1000 bohr
+  apart gives an interaction and forces below 1e-8.
+- *Invariance.* Rotation, translation and the H1/H2 swap.
+- *Padded batches.* A batch with padding atoms and padding fragments matches the separate structures.
+- *Labels.* They return the model's own interaction, including with another code's zero and with wrapped molecules;
+  a molecule outside the fit's range is refused.
+- *Cell.* 3 molecules in 6.5 A: equal to the rigid path with the charges pinned, and to finite differences; unchanged
+  when a molecule is split across a face or the cell is translated; a 2x1x1 supercell gives twice the energy.
+
+**The VASP check of E1's shape** (`flex_monomer.py vasp-inputs`, `run_flex_vasp_check.sh`, then `vasp-read`; not run).
+- *Geometries.* The fit's minimum, plus the 30 geometries of the fixed set nearest a grid: r in {0.86, 0.94, 1.02,
+  1.10} A with r1 <= r2, theta in {90, 105, 120} deg. Each lies within 0.51 bead spreads (0.07 A, 9 deg) of its grid
+  point. E1 is 0.3-24 kcal/mol above the minimum (median 11).
+- *Settings.* A1's: revPBE0, O_h and H_h, 1000 eV, PRECFOCK Normal, ALGO Normal, Gamma only, a 20 A box with the
+  dipole correction, EDIFF 1e-7.
+- *Cost.* 31 x 0.17 h (A0's hard monomer) = 5.3 h on 12 ranks; asked 7 h and 80 GB on xeon24el9.
+- *Read.* `vasp-read` gives VASP minus the fit, both relative to the minimum's calculation: rms, max, mean and the
+  slope, plus the fit's own error against PySCF at the same points.
+- *Band.* None is fixed yet; it should be set before the read.
+
+**Remaining.**
+1. *The read-out's order-zero alpha from the surface.* The response's order-0 polarisabilities still come from the
+   species (bf_species) and job 20's calibration. alpha(r1, r2, theta) has to enter the read-out. That needs model.py,
+   for example a per-molecule pin that the order-0 sector reads. The dispersion pins are still the rigid ones: atomic,
+   with no dependence on geometry.
+2. *The flexible training data.*
+   - Flexible MB-pol cells (MBX under i-PI), labelled with `flexible_labels` against `fit_mbpol.json`.
+   - A training loop on `flexible.energy_forces`: `train.py` calls `model.energy_forces`.
+   - e4_water's `response_constants` precomputes the read-out's forces with the pins fixed, so it would miss the
+     flux.
+   - E1's D3 variant must match the D3 in the labels.
+3. *The MD.* An i-PI client on `total_energy_forces`, with `in_range` monitored: the energy itself extrapolates
+   without a flag. Then TRPMD and CMD.
