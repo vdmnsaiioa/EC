@@ -18,6 +18,16 @@ A2 fixes, before any test label exists, what Phase A's battery measures, what pa
 - **The plan's nine arms**, five seeds each.
 - **The registered text** is this note; a short Claude Doc summarises it for the supervisor.
 
+Vadic's decisions of 10 Dec:
+
+- **The gate is not registered.** The decision to go to Phase B is taken on the registered readings when they are in.
+  The tests, their bands and the predictions (§§5-6) are registered; the gate's rule (§8) is not.
+- **D1:** "ours, calibrated" is calibrated on the calibration clusters only, as job 20's rs_calibrated. The liquid's
+  epsilon_inf is a prediction.
+- **D3:** T5 is kept if a one-cell dry run shows VASP's Berry-phase field works at §2's settings (§10), and dropped if
+  not.
+- **D4:** the 32-molecule test set on an A100 (gpu4pyscf, job 19's route).
+
 ## 2. The truth and the labels
 
 | | clusters (PySCF 2.15.1) | cells, slabs (VASP 6.5.1) |
@@ -37,7 +47,7 @@ electrostatic potential, its alpha, D3's C6 and C8.
 | arm | long range | told | code |
 | --- | --- | --- | --- |
 | **ours** (rs) | pins; the range-separated response matched on the far probes (job 20's form) | monomer, far probes | v0.0.52 |
-| **ours, calibrated** (rs_calibrated) | the same, then calibrated on the calibration clusters' polarisability (job 20) [D1: and the 20 cells' epsilon_inf] | + calibration set | v0.0.52 |
+| **ours, calibrated** (rs_calibrated) | the same, then calibrated on the calibration clusters' polarisability (job 20; D1: clusters only) | + calibration set | v0.0.52 |
 | the dagger | pins, no response | monomer | exists |
 | our learned charges | learned, each molecule neutral, no response | — | exists |
 | MACE | none | — | exists |
@@ -46,7 +56,7 @@ electrostatic potential, its alpha, D3's C6 and C8.
 | MACE-LES with dipoles | `baselines/mace/train_dipole.py` | dipoles | exists |
 | PolarMACE | learned charges, polarisability, field response; job 17P's better of polarmace and polarmace1 | dipoles | exists |
 
-**The headline arm** [D2]: ours, calibrated, the Phase B candidate (job 20). The gate reads it; ours is read beside.
+**The headline arm** [D2, proposed]: ours, calibrated, the Phase B candidate (job 20); ours is read beside.
 
 ## 4. Training
 
@@ -64,9 +74,9 @@ throughout, as in E4.
 | T1 | job 17's pairs: 8 + 8 molecules at 7-30 A (84), 16 + 16 at 9-30 A (72), and their singles | energy | `e4_job19.py label --set test_medium, test_large` at §2's settings |
 | T2, T8 | job 18's test clusters: 16 each of 6, 16 and 32 molecules | energy, dipole; polarisability (6 and 16 all, 32 the first 8) | `--set test_small, test_medium, test_large` |
 | T3a | 10 of the 30 `test_n64` cells (the first 10) | epsilon_inf (LCALCEPS, WP5's settings) | VASP |
-| T3b | the 30 `test_n64` and the 15 `test_n128` cells | energy, forces | VASP |
+| T3b | the 30 `test_n64` cells and 30 of 128 molecules: the 15 `test_n128` and the 15 `valid_n128` (no arm trains on 128) [D5] | energy, forces | VASP |
 | T4 | liquid-vapour slabs, 64 and 128 molecules, gaps 9-24 A, at 0 and one normal field | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD [numbers after A0's slab read] |
-| T5 | bulk cells under a uniform field, 0.05-0.2 V/A | energy, forces | VASP [D3: method] |
+| T5 | 10 `test_n64` cells under a uniform field along z, at most 0.05 V/A (the dry run sets it) | forces, energy, the Berry-phase dipole | VASP, EFIELD_PEAD, vasp_std at Gamma (§10's dry run) |
 
 ## 6. The tests
 
@@ -82,12 +92,14 @@ Errors in kcal/mol per molecule unless stated. chi = epsilon_inf - 1.
 | **T3a** | epsilon_inf of the test cells: chi's mean relative error | <= 5 % | chi = 0, or > 25 % |
 | **T3b** | the bulk: energy error per molecule at 128 less at 64 (the drift) | abs <= 0.01 | abs > 0.05 |
 | **T4** | slabs: (a) energy against the gap, (b) the dipole's response to the normal field | (a) <= 0.01 [provisional], (b) <= 10 % | (b) the wrong sign or outside 0.5-2x; (a) a drift > 5x the band |
-| **T5** | bulk under a field: field-induced energy and torques | <= 10 % | no field dependence, or outside 0.5-2x |
+| **T5** | bulk under a field: each molecule's field-induced torque, from F(E) - F(0), rms relative error | <= 10 % | no field dependence, or outside 0.5-2x |
 | **T7** | seeds: T1-T3 and T8, the spread over five seeds | reported | — |
 | **T8** | control: job 18's test clusters, interaction rms per size (and T8b) | read, not banded | — |
 
 T3b's two sizes are what DFT reaches (D5); a 1/L law cannot be read from two points, so the drift is banded as a
-number.
+number. T5's field is capped by VASP's Zener condition: in a 12.4 A cell at Gamma, e E a < E_gap / 10 allows about
+0.065 V/A, so the plan's 0.05-0.2 V/A cannot be reached. T5 reads torques, not energies: a uniform field puts no net
+force on a neutral molecule to first order, and the field's energy -Omega E.P depends on the Berry phase's branch.
 
 **Predictions** (seed means; the probabilities are ours, before any label):
 
@@ -96,7 +108,7 @@ number.
 | T0 | pass | pass | pass | pass | pass | pass (85 %) | pass (85 %) | pass (85 %) | fail (90 %) |
 | T1 | pass (85 %) | pass (75 %) | fail (85 %) | fail (60 %) | qual. fail | qual. fail (85 %) | fail (60 %) | fail (60 %) | qual. fail (70 %) |
 | T2 | pass (85 %) | fail (85 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (90 %) |
-| T3a | pass (60 %) | fail (70 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (60 %) |
+| T3a | pass (65 %) | fail (70 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (60 %) |
 | T3b | pass (60 %) | pass (55 %) | pass (60 %) | pass (55 %) | pass (60 %) | fail (55 %) | pass (55 %) | pass (50 %) | pass (50 %) |
 | T4b, T5 | pass (60 %) | pass (55 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (55 %) |
 
@@ -109,8 +121,8 @@ number.
 - **The dagger** has the pins' permanent far field without induction: T1 at least 0.15 at wB97M-V (K19.2).
 - **Ours on the bulk.** Matched on far probes, the response over-polarises dense environments by about 16 % in chi
   (jobs 1 and 18); hence ours fails T3a and the calibrated arm is the headline. T3a for the calibrated arm is its
-  first condensed-phase test. If D1 adds the training cells' epsilon_inf, T3a becomes a transfer to other frames and
-  its prediction rises to about 85 %.
+  first condensed-phase test, a prediction (D1): its 32-molecule clusters' polarisability was right to 1 % at
+  wB97M-V, and VASP and PySCF differ by about 1 % on the monomer's alpha.
 - **The arms without a response.** A model without a polarisability cannot answer T2, T3a, T4b or T5: a qualitative
   failure by construction, recorded as such, not as a finding.
 - **The learned long range.**
@@ -134,12 +146,12 @@ from MB-pol, never from a test label:
 | T3b | the drift between 64 and 128 for a model with a 1/L error (job 16's MACE-LES) | the frames' spread (30 and 15 frames) | MB-pol's 64 and 128 frames, job 16's arms |
 | T4, T5 | the field-induced dipole and energy | VASP's convergence at the field | A0's slab at 0 and 0.1 V/A |
 
-## 8. The gate (`programme-plan.md` §4.6, read after A2b's tests too)
+## 8. The gate: not registered (Vadic, 10 Dec)
 
-- **Go to B** if ours, calibrated passes T1-T5 and every learned arm, the patched one included, fails at least two of
-  them qualitatively.
-- **Pivot** (`programme-plan.md` §3) if PolarMACE passes the same tests within the bands.
-- **Between the two:** A2b's tests (ions, the charged slab) decide.
+The decision to go to Phase B is taken on the registered readings when they are in, with A2b's. For reference,
+`programme-plan.md` §4.6's rule, which is not binding here: go to B if ours passes T1-T5 and every learned arm fails
+at least two of them qualitatively; pivot if PolarMACE passes the same tests within the bands. Whatever is decided,
+the readings are reported against §6's bands as registered, and the paper does not call the decision pre-registered.
 
 ## 9. A3's test labels and their cost (estimates, to be measured on the first of each)
 
@@ -147,13 +159,13 @@ from MB-pol, never from a test label:
 | --- | --- | --- |
 | test_small (PySCF) | 16 clusters of 6 with alpha; 24 singles of 8; probes, trimers | about 5 node-hours |
 | test_medium | 16 clusters of 16 with alpha (112 SCFs), 84 pairs, 24 singles | about 45 node-hours (A0: 748 s an SCF) |
-| test_large | 16 clusters of 32 (8 with alpha), 72 pairs: about 136 SCFs | about 125 h of 512 GB nodes (A0d: 0.92 h an SCF) [D4] |
+| test_large | 16 clusters of 32 (8 with alpha), 72 pairs: about 136 SCFs | about 5 A100-hours (job 19's; D4) |
 | T3a (VASP) | 10 cells, LCALCEPS | about 100-160 h of 12 cores (WP5's first cell outran its first limit; reruns get 16 h) |
-| T3b | 30 cells of 64, 15 of 128 | about 60 h + 180 h (128 to be measured on one cell) |
+| T3b | 30 cells of 64, 30 of 128 | about 60 h + 360 h (128 to be measured on one cell first) |
 | T4 | about 30 slabs | about 137 h (A0's projection; stage b measures it) |
 | T5 | about 20 cells | about 41 h (projection) [D3] |
 
-About 520-580 h of 12-core VASP and 175 node-hours of PySCF. GPU only if D4 says so.
+About 700-760 h of 12-core VASP, about 50 node-hours of CPU PySCF, and about 5 A100-hours.
 
 ## 10. Before registering
 
@@ -161,12 +173,14 @@ About 520-580 h of 12-core VASP and 175 node-hours of PySCF. GPU only if D4 says
 2. A0's slab read: T4's sizes, gaps and field, and their numbers in §6.
 3. The effect-size job (§7, NumPy, `scripts/e4_a2.py effect-sizes`, to be written): bands adjusted or tests dropped by
    its numbers, before registration.
-4. Vadic's decisions:
-   - **D1:** does the calibrated arm also take the 20 training cells' epsilon_inf?
+4. Vadic's decisions still open:
    - **D2:** the headline arm (proposed: ours, calibrated).
-   - **D3:** T5's DFT method. A finite field in a periodic bulk needs VASP's Berry-phase field (EFIELD_PEAD), which A0
-     did not try: a one-cell dry run first. The alternative is to drop T5, leaving T3a and T4b to carry the field.
-   - **D4:** test_large on CPU (about 125 h of 512 GB nodes) or a GPU (job 19: about 5 A100-hours).
-   - **D5:** T3b at 64 and 128 molecules only.
+   - **D5:** T3b at 64 and 128 molecules only, with the 15 `valid_n128` frames added, and its band set from the
+     effect-size job's noise (or the test dropped by the 3x rule).
+   - **T5's dry run (D3):** `scripts/e4_a2.py t5-dry-inputs`, `run_e4_a2_t5_dry.sh`: A1's training cell 0 (never a
+     test cell) at 0.03 V/A along z, WP5's INCAR with EFIELD_PEAD in place of LCALCEPS. It reads: whether it
+     converges with the hybrid, and its cost; chi_zz from the field-induced dipole against WP5's own for cell 0
+     (within 2 %); the field-induced torques against the zero-field noise (vasp_std against vasp_gam, from WP5's cell
+     0 run), at least 3x. T5 kept on all three, dropped otherwise.
 5. The patched MACE-LES built and checked on a training cluster (it changes no label).
 6. Vadic's go. The commit that marks this note registered is the registration.
