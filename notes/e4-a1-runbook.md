@@ -332,6 +332,7 @@ Never work around a stop by changing a setting, a structure list or a cap.
 
 ## 9. Log (newest first; the Niflheim session appends one line per check)
 
+- 10 Dec 2026 01:20: cells 11-15 started 01:01-01:06 (cap lifted); all 17 left running, none waiting; 3 of 20 parsed; cell 4 step 75/82, cell 16 69/80; WP5 end ~13:00-15:00; VASP 578.0 h.
 - 10 Dec 2026 00:55: Vadic: fit in all that fits; scout restarted with cap 17 (pid 1500912), throttle 7 -> 12, cells 11-15 now on Resources; devel (4 h limit) and a second node job (start 11 Dec) not usable for a 10-14 h cell.
 - 10 Dec 2026 00:15: no change since 22:55 (3 of 20, 12 running, 11-15 on the cap); hourly loop started (cron :07); STATUS updated; VASP 568.2 h (~690 projected).
 - 9 Dec 2026 22:55: WP5 3 of 20; 12 running (cap full; 11-15 wait on the cap); each run = ground state 37-48 steps + ~38 response steps; projected ends Thu 02:30 (node 16-19, cell 4) to 07:10 (cells 8, 10), cell 0 ~05:40 at 81 steps (2.2 h margin), all >= 2 h inside 16 h; 11-15 then ~03:00 to ~16:30; slab_f1 step 30 (1.8e-4 eV, ratio 0.94 and falling).

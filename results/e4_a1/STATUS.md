@@ -2,6 +2,17 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 10 Dec 2026, 01:20 CET: all 17 remaining ε_∞ cells running; WP5 projected to end about 13:00–15:00
+
+- **WP5:** 3 of 20 parsed; 17 running; none waiting, none failed.
+  - Cells 11–15 started 01:01–01:06, 8–13 min after the cap was lifted: 11 and 12 on x176, 13 and 14 on x171, 15 on
+    x156. At 12–14 h each they end about 13:00–15:10.
+  - The earlier projections hold: cell 4 is at step 75 of 82 and cell 16 at 69 of 80, both due about 02:40–02:50.
+- **A1's end:** about 13:00–15:00 Thursday if no cell fails, earlier than the 16:00–17:00 projected at 00:15.
+- **The scout:** pid 1500912, cap 17, throttle 12, nothing more to place.
+- **Hours:** VASP 578.0 of 1,000 (about 690 projected at the end); PySCF 33.1 of 60.
+- **Next:** parse each cell as it ends; cell 0 against its limit (07:56); then the closing STATUS.
+
 ## 10 Dec 2026, 00:55 CET: WP5's cap lifted to every cell left
 
 - **Vadic (00:50):** "if we can fit more stuff do it, you can also use the 3090 devel partition even tho gpu is not
