@@ -15,7 +15,7 @@ A2 fixes, before any test label exists, what Phase A's battery measures, what pa
 - **D3 with zero damping** in every label: revPBE0-D3(0), two-body, simple-dftd3 1.7.0's revpbe0 parameters
   (s6 1.0, s8 0.792, rs6 0.949, rs8 1.0, alpha 14). ATM left out: on the 22 A1 cells checked on 8 Dec it was
   +0.102 to +0.107 kcal/mol per molecule, a near-constant. BJ numbers are kept beside, for information.
-- **The plan's nine arms**, five seeds each.
+- **The plan's nine arms** (seeds: below, 10 Dec evening).
 - **The registered text** is this note; a short Claude Doc summarises it for the supervisor.
 
 Vadic's decisions of 10 Dec:
@@ -33,6 +33,17 @@ Vadic's decisions of 10 Dec:
 - **Ions deferred** (Vadic, 10 Dec, evening; his earlier "one training with ions" withdrawn): A2a trains and tests on
   water alone and is registered without waiting for ions. A2b (ions, the charged slab; `notes/e4-a2b-design.md`) comes
   later, with its own training.
+
+Vadic's decisions of 10 Dec, evening:
+
+- **D2:** the headline arm is ours, calibrated; ours is read beside.
+- **D5:** T3b on 30 cells of 128 molecules (the 15 `test_n128` and the 15 `valid_n128`), its band max(0.01, 3 x the
+  drift's standard error) from the effect-size job; 15 cells if the cost probe shows more than 10 h a cell.
+- **Seeds:** 0-2 for every arm; seeds 3 and 4 added for an arm whose seed mean on a banded test lies within 2 standard
+  errors of the band's edge (`notes/e4-a2-new-decisions.md` §1). Our arms' long range is pinned and matched before
+  training, so their T1 and T2 do not depend on the seed.
+- **L-BFGS:** a stopping rule instead of the clock: stop when the training loss falls by less than 0.1 % over 10 steps,
+  at most 500 steps. The same on any hardware. The hardware follows the CPU timing (11462185, 11462186).
 
 ## 2. The truth and the labels
 
@@ -62,14 +73,15 @@ electrostatic potential, its alpha, D3's C6 and C8.
 | MACE-LES with dipoles | `baselines/mace/train_dipole.py` | dipoles | exists |
 | PolarMACE | learned charges, polarisability, field response; job 17P's better of polarmace and polarmace1 | dipoles | exists |
 
-**The headline arm** [D2, proposed]: ours, calibrated, the Phase B candidate (job 20); ours is read beside.
+**The headline arm** (D2, decided 10 Dec): ours, calibrated, the Phase B candidate (job 20); ours is read beside.
 
 ## 4. Training
 
 Every arm on the same structures: the 2020 clusters and the 180 training cells; the 30 validation cells for the MACE
-arms' checkpoint choice and nowhere else. Water only: ions come with A2b, later. Seeds 0-4. Our arms: job 20's protocol (Adam 3000 steps, then L-BFGS
-500, rigid-body forces, the read-out held after matching), its loss weights per structure as job 20's with the cells
-added at the clusters' per-atom weight. The MACE arms: job 19's settings (`results/e4_job19_mace/`). Rigid molecules
+arms' checkpoint choice and nowhere else. Water only: ions come with A2b, later. Seeds 0-2, with 3 and 4 as the
+top-up (§1). Our arms: job 20's protocol (Adam 3000 steps, then L-BFGS to §1's stopping rule, at most 500 steps,
+rigid-body forces, the read-out held after matching), its loss weights per structure as job 20's with the cells added
+at the clusters' per-atom weight. The MACE arms: job 19's settings (`results/e4_job19_mace/`). Rigid molecules
 throughout, as in E4.
 
 ## 5. The test sets (never trained on; labelled in A3, after the registration)
@@ -99,7 +111,7 @@ Errors in kcal/mol per molecule unless stated. chi = epsilon_inf - 1.
 | **T3b** | the bulk: energy error per molecule at 128 less at 64 (the drift) | abs <= 0.01 | abs > 0.05 |
 | **T4** | slabs: (b) the dipole's change dmu_z at 0.1 V/A, mean relative error over the 8 slabs; (a) the energy per molecule at 9 and 24 A less at 15 A, the model's change less DFT's | (b) <= 10 %; (a) abs <= 0.01 [the effect-size job sets it] | (b) the wrong sign or outside 0.5-2x; (a) more than 5x the band |
 | **T5** | bulk under a field: each molecule's field-induced torque, from F(E) - F(0), rms relative error | <= 10 % | no field dependence, or outside 0.5-2x |
-| **T7** | seeds: T1-T3 and T8, the spread over five seeds | reported | — |
+| **T7** | seeds: T1-T3 and T8, the spread over the seeds (three, five where topped up) | reported | — |
 | **T8** | control: job 18's test clusters, interaction rms per size (and T8b) | read, not banded | — |
 
 T2 tests a missing or mis-scaled response, not the local field: on the calibration clusters alpha_iso is additive per
@@ -189,10 +201,7 @@ falls back to the 15 `test_n128` cells if they cost more than 10 h each), about 
 3. The effect-size job (§7): written (`scripts/e4_a2.py effect-sizes`, NumPy, env d3, the login node). Bands
    adjusted or tests dropped by its numbers, before registration. Expected issues: T4a's signal may sit below its band
    on some frames, and MACE-LES's drift for T3b (about 0.0045) is below 0.01.
-4. Vadic's decisions still open:
-   - **D2:** the headline arm (proposed: ours, calibrated).
-   - **D5:** T3b at 64 and 128 molecules only, with the 15 `valid_n128` frames added, and its band set from the
-     effect-size job's noise (or the test dropped by the 3x rule).
+4. ~~D2, D5~~ (decided 10 Dec, §1). Still open:
    - **T5's dry run (D3):** `scripts/e4_a2.py t5-dry-inputs`, `run_e4_a2_t5_dry.sh`: A1's training cell 0 (never a
      test cell) at 0.03 V/A along z, WP5's INCAR with EFIELD_PEAD in place of LCALCEPS. It reads: whether it
      converges with the hybrid, and its cost; chi_zz from the field-induced dipole against WP5's own for cell 0
@@ -200,9 +209,7 @@ falls back to the 15 `test_n128` cells if they cost more than 10 h each), about 
      0 run), at least 3x. T5 kept on all three, dropped otherwise.
 5. ~~The patched MACE-LES~~ built and tested (10 Dec; neutral per molecule). To check on Niflheim: the installed
    mace-torch and LES versions, then `pytest tests/test_les_patch.py`.
-6. A3's training decisions (`notes/e4-a2-new-decisions.md`, the Niflheim session's proposals): the seeds (3 and a
-   top-up near a band edge), L-BFGS by a step count rather than the clock, and the hardware, read from the CPU timing
-   (11462185, 11462186).
+6. A3's training: the seeds and L-BFGS decided (§1); the hardware from the CPU timing (11462185, 11462186).
 7. A3's code is written (`scripts/e4_a3.py`, `run_e4_a3_*.sh`); it refuses every test structure until this note says
    "Registered" in a committed version.
 8. Vadic's go. The commit that marks this note registered is the registration.
