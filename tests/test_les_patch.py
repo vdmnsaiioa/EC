@@ -390,3 +390,11 @@ def test_training_entry(tmp_path):
         net = per_structure(out["latent_charges"].numpy(), valid + toy_set()[3:])
         assert np.all(np.abs(net) < 1e-13)
         assert np.all(np.isfinite(out["energy"].numpy())) and np.all(np.isfinite(out["forces"].numpy()))
+
+
+def test_registered_mode_is_per_molecule():
+    """Vadic, 10 Dec: the patched arm's latent charges are neutral per molecule (local), not per structure."""
+    import yaml
+    from pathlib import Path
+    y = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "baselines" / "mace" / "les_patched.yaml"))
+    assert y["zero_net_charge"] == "molecule" and y["dl"] == 1.0

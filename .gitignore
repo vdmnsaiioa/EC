@@ -30,3 +30,7 @@ results/**/*.pkl
 /scratch/e3qp4_summary.json
 /scratch/e3qp4_trimer_coverage.npy
 /scratch/e3qp5_summary.json
+
+# VASP pseudopotentials are licensed: never commit them
+POTCAR
+**/POTCAR

@@ -95,3 +95,12 @@ Tests (`tests/test_slab.py`; E3's frozen model at r_c = 3 A with the band edge a
    another platform, within 1e-12 with a warning).
 5. **Translation.** The slab translated along z, with molecules split across the face: the energy is unchanged to
    3e-16 hartree, and M_cell too.
+
+### v0.0.53, integration (10 Dec, the planning session)
+
+- `Rung.field_on_permanent` (default off): `b["E_ext"]` also acts on the permanent site charges, -E_ext.M_perm, so every
+  molecule in a cell feels the torque mu x E as in VASP's Berry-phase field (T5). Off, the field polarises the response
+  alone, as before. A slab has the coupling already. In open clusters the term cancels in the interaction energy
+  (each fragment alone sees it too); in a cell the fragments alone are taken at zero field, so it stays.
+  Test: `tests/test_slab.py::test_field_on_permanent_gives_each_molecule_mu_cross_E` (energy -E.M_perm, no net force,
+  torque mu x E per molecule).

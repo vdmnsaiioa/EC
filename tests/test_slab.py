@@ -306,3 +306,40 @@ def test_translation_along_the_normal():
     E, Mc = np.asarray(E), np.asarray(aux["M_cell"])
     np.testing.assert_allclose(E[1:], E[0], rtol=1e-11)
     np.testing.assert_allclose(Mc[1:], np.broadcast_to(Mc[0], (2, 3)), rtol=1e-10, atol=1e-12)
+
+
+def test_field_on_permanent_gives_each_molecule_mu_cross_E():
+    """v0.0.53, field_on_permanent (T5): in a bulk cell the field also acts on the permanent site charges.  Against the
+    same rung without it, the energy changes by -E.M_perm, every molecule's net force by zero (neutral) and its torque
+    about its centre by mu_perm x E, mu_perm its site-model dipole."""
+    from dataclasses import replace as _replace
+    import numpy as _np
+    import jax as _jax
+    import jax.numpy as _jnp
+    from sseft import model as _M
+    from sseft.mbpol import random_box as _rb
+    from test_periodic import frozen as _frozen, switched_on as _on, water_structure as _ws, one as _one, in_cell as _ic
+    L = 8.0
+    pos = _rb(4, _np.eye(3) * L, _np.random.default_rng(3), min_oo=2.6, min_any=1.6)
+    b = _one(_ws(pos, _np.eye(3) * L))
+    E_ext = _jnp.array([0.0, 0.0, 2e-3])
+    b = {**b, "E_ext": E_ext}
+    base = _ic(_frozen(r_cut=3.0), _np.asarray(b["cell"]), 4.0)
+    perm = _replace(base, field_on_permanent=True)
+    params = _on(base, key=12)
+    E0, F0 = _jax.jit(lambda bb: _M.energy_forces_single(params, base, bb))(b)
+    E1, F1 = _jax.jit(lambda bb: _M.energy_forces_single(params, perm, bb))(b)
+    _, aux = _M.energy_single(params, perm, b)
+    _np.testing.assert_allclose(float(E1 - E0), -float(_jnp.dot(E_ext, aux["M_perm"])), rtol=1e-10, atol=1e-14)
+    dF = _np.asarray(F1 - F0).reshape(-1, 3, 3)
+    P = _np.asarray(b["positions"]).reshape(-1, 3, 3)
+    q = _np.asarray(b["pin_q_site"]).reshape(-1, 3)
+    w = _np.asarray(b["vs_w"])
+    qM = _np.asarray(b["vs_q"])
+    for m in range(len(P)):
+        _np.testing.assert_allclose(dF[m].sum(0), 0.0, atol=1e-12)
+        M_site = w[m, 3 * m:3 * m + 3] @ P[m]
+        mu = q[m] @ P[m] + qM[m] * M_site - (q[m].sum() + qM[m]) * P[m][0]
+        c = P[m].mean(0)
+        tau = _np.cross(P[m] - c, dF[m]).sum(0)
+        _np.testing.assert_allclose(tau, _np.cross(mu, _np.asarray(E_ext)), atol=1e-10)

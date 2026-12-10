@@ -1,11 +1,11 @@
 """MACE-LES, patched (Phase A; notes/programme-plan.md section 4.2, notes/e4-a2-registration.md section 3): MACE-LES
-with its latent charges made neutral in every structure, and LES's dl at 1 A (the latter is configuration only:
-les_patched.yaml).
+with its latent charges made neutral in every water molecule (Vadic, 10 Dec; per structure is the exploratory mode), and
+LES's dl at 1 A (the latter is configuration only: les_patched.yaml).
 
     python baselines/mace/les_patch.py <mace_run_train's arguments> --model=MACELES \
         --les_arguments=baselines/mace/les_patched.yaml          # what train.sh runs for MODEL=MACELES_PATCHED
 
-THE CONSTRAINT (`zero_net_charge: structure`, the registered arm).  For every structure s of N_s atoms,
+THE CONSTRAINT (`zero_net_charge: structure`, first proposed; exploratory since 10 Dec).  For every structure s of N_s atoms,
 q_i <- q_i - (sum_{j in s} q_j) / N_s: the same shift on every atom of the structure, O and H alike.  It is applied
 inside the model, to the charges MACELES hands LES, before LES's long-range energy.  So the energy, the forces and the
 stress (autograd through the projection, which is linear), the "latent_charges" output (eval.py's net charges and
@@ -14,8 +14,9 @@ mace-torch 0.3.18 have no such option (LES's BEC has remove_mean, for the BEC al
   The shift is not local: an atom's charge depends on every atom of its structure, however far.  Two clusters 1000 A
 apart get other shifts together than alone, so E(AB) - E(A) - E(B) does not vanish (job 19's T0a): it is the shift's
 change times the sum of the potentials each cluster's own charges make at its atoms.
-  `zero_net_charge: molecule` (exploratory, not registered) instead makes every molecule neutral: rigid waters, the
-atoms O, H, H in order (scripts/e4_data.py's frames; anything else is refused).  That constraint is local.
+  `zero_net_charge: molecule` (the patched arm's, Vadic, 10 Dec) instead makes every molecule neutral: rigid waters,
+the atoms O, H, H in order (scripts/e4_data.py's frames; anything else is refused).  That constraint is local: about
+1e-7 kcal/mol at 1000 A.  Ions (A2b) will need each ion as its own group at its declared charge.
 
 THE HOOK.  mace-torch's MACELES.forward calls self.les(latent_charges=..., batch=data["batch"],
 atomic_numbers=data["atomic_numbers"], ...), self.les a les.Les, every argument by keyword.  ZeroNetChargeLes is
@@ -24,7 +25,7 @@ MACELES's les into one by changing its class (and setting the mode, neutral_per,
 adds no parameter or buffer, so state dicts, checkpoints (--restart_latest), EMA and SWA are untouched, and type(model)
 stays MACELES (mace-torch and this repo test the model's class name).
 
-SELECTION.  `zero_net_charge: structure` in the LES yaml (les_patched.yaml).  MACELES and Les read their options with
+SELECTION.  `zero_net_charge: molecule` in the LES yaml (les_patched.yaml; `structure` is accepted, exploratory).  MACELES and Les read their options with
 .get and ignore the key, so `mace_run_train --model=MACELES --les_arguments=les_patched.yaml` would build the UNPATCHED
 model: train.sh's MODEL=MACELES (and MACELES_DIPOLE) refuses such a yaml, and MODEL=MACELES_PATCHED runs this file,
 which wraps run_train.configure_model so that the model is patched where it is built, fresh or restarted, and refuses

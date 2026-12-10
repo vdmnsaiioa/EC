@@ -139,6 +139,11 @@ class Rung:
     # (periodic.mutual_response_pbc, both solvers).  b["E_ext"] then acts on the whole cell, the permanent sources
     # included (-E_ext.M_perm), and its component along n is the field in the vacuum (D: VASP's EFIELD), in the plane the
     # field in the slab (E).  Neutral cells; nothing changes in open structures (the fragments alone)
+    field_on_permanent: bool = False       # v0.0.53 (T5): b["E_ext"] acts on the permanent sources too, -E_ext.M_perm, in
+    # any structure (a slab has it already): the field's force q_i E_ext on every charge, so each molecule's torque
+    # mu x E_ext, as VASP's Berry-phase field (EFIELD_PEAD, the enthalpy -Omega E.P) acts on ions and electrons alike.
+    # Off, E_ext polarises the response only (clamped-nuclei dielectric_inf, unchanged either way).  In a cell M_perm
+    # takes the molecules whole: its energy depends on that convention, its forces and torques do not
     rG: float = 10.0                       # length unit of the global block's distance input (bohr)
     e0: dict = field(default_factory=E0.default_config)
 
@@ -377,18 +382,19 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
             Ec = B.coulomb_band(q, mu, D, r, pmask, rung.l1)
         E = E + Ec; aux["E_coul"] = Ec; aux["q"] = q
         if mu is not None: aux["mu"] = mu
-        if slab:
+        if slab or rung.field_on_permanent:
             # v0.0.53: the slab's correction on the permanent sources, the molecules whole (pos and the sites made whole
             # above): (2 pi / V)(M.n)^2 and their energy in the external field, -E_ext.M_perm.  M_q, the charges' dipole,
-            # is what the band field's depolarising field takes (the band field is the charges')
+            # is what the band field's depolarising field takes (the band field is the charges').  With
+            # field_on_permanent (T5) the field's term alone, in any structure
             M_q = PB.cell_dipole(*sites[:3]) if sites is not None else PB.cell_dipole(pos, q, mask)
             M_perm = M_q if mu is None else M_q + jnp.sum(mu * mask[:, None], axis=0)
             aux["M_perm"] = M_perm
             if rung.coulomb_energy:
-                Es = PB.slab_energy(M_perm, b["cell"])
+                Es = PB.slab_energy(M_perm, b["cell"]) if slab else jnp.zeros((), pos.dtype)
                 if "E_ext" in b:
                     Es = Es - jnp.dot(b["E_ext"], M_perm)
-                E = E + Es; aux["E_slab"] = Es
+                E = E + Es; aux["E_slab" if slab else "E_field_perm"] = Es
     if rung.dispersion:
         omega, w = frequencies(rung)
         l_d = rung.disp_l if rung.disp_l > 0 else rung.l1                    # v0.0.32: the dispersion bands' edge

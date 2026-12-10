@@ -27,6 +27,12 @@ Vadic's decisions of 10 Dec:
 - **D3:** T5 is kept if a one-cell dry run shows VASP's Berry-phase field works at §2's settings (§10), and dropped if
   not.
 - **D4:** the 32-molecule test set on an A100 (gpu4pyscf, job 19's route).
+- **The patched MACE-LES** makes its latent charges neutral per water molecule, not per structure. The per-structure
+  shift is not local: two clusters 1000 A apart keep a 0.16-0.7 kcal/mol offset, so the arm would fail T0 by the
+  patch itself (`baselines/mace/les_patch.py`).
+- **Ions deferred** (Vadic, 10 Dec, evening; his earlier "one training with ions" withdrawn): A2a trains and tests on
+  water alone and is registered without waiting for ions. A2b (ions, the charged slab; `notes/e4-a2b-design.md`) comes
+  later, with its own training.
 
 ## 2. The truth and the labels
 
@@ -52,7 +58,7 @@ electrostatic potential, its alpha, D3's C6 and C8.
 | our learned charges | learned, each molecule neutral, no response | — | exists |
 | MACE | none | — | exists |
 | MACE-LES, as deployed | LES's defaults | — | exists |
-| MACE-LES, patched | dl = 1 A; latent charges constrained to zero per structure | — | **to build** |
+| MACE-LES, patched | dl = 1 A; latent charges neutral per water molecule | — | `baselines/mace/les_patch.py` (MODEL=MACELES_PATCHED) |
 | MACE-LES with dipoles | `baselines/mace/train_dipole.py` | dipoles | exists |
 | PolarMACE | learned charges, polarisability, field response; job 17P's better of polarmace and polarmace1 | dipoles | exists |
 
@@ -60,8 +66,8 @@ electrostatic potential, its alpha, D3's C6 and C8.
 
 ## 4. Training
 
-Every arm on the same structures: the 2020 clusters and the 180 training cells; the 30 validation cells for the
-MACE arms' checkpoint choice and nowhere else. Seeds 0-4. Our arms: job 20's protocol (Adam 3000 steps, then L-BFGS
+Every arm on the same structures: the 2020 clusters and the 180 training cells; the 30 validation cells for the MACE
+arms' checkpoint choice and nowhere else. Water only: ions come with A2b, later. Seeds 0-4. Our arms: job 20's protocol (Adam 3000 steps, then L-BFGS
 500, rigid-body forces, the read-out held after matching), its loss weights per structure as job 20's with the cells
 added at the clusters' per-atom weight. The MACE arms: job 19's settings (`results/e4_job19_mace/`). Rigid molecules
 throughout, as in E4.
@@ -75,8 +81,8 @@ throughout, as in E4.
 | T2, T8 | job 18's test clusters: 16 each of 6, 16 and 32 molecules | energy, dipole; polarisability (6 and 16 all, 32 the first 8) | `--set test_small, test_medium, test_large` |
 | T3a | 10 of the 30 `test_n64` cells (the first 10) | epsilon_inf (LCALCEPS, WP5's settings) | VASP |
 | T3b | the 30 `test_n64` cells and 30 of 128 molecules: the 15 `test_n128` and the 15 `valid_n128` (no arm trains on 128) [D5] | energy, forces | VASP |
-| T4 | liquid-vapour slabs of 64 molecules, A0's construction (a cell's frame with vacuum added along z): 8 `test_n64` frames at a 15 A gap, at 0 and 0.1 V/A (T4b); 2 of them also at 9 and 24 A, at zero field (T4a) | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD (A0's slab) |
-| T5 | 10 `test_n64` cells under a uniform field along z, at most 0.05 V/A (the dry run sets it) | forces, energy, the Berry-phase dipole | VASP, EFIELD_PEAD, vasp_std at Gamma (§10's dry run) |
+| T4 | liquid-vapour slabs of 64 molecules, A0's construction (a cell's frame with vacuum added along z): the first 8 `test_n64` frames at a 15 A gap, at 0 and 0.1 V/A (T4b); frames 0 and 1 also at 9 and 24 A, at zero field (T4a; the effect-size job may name the two with the largest |M_z| instead) | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD (A0's slab) |
+| T5 | T3a's 10 `test_n64` cells under a uniform field along z, at most 0.05 V/A (the dry run sets it) | forces, energy, the Berry-phase dipole | VASP, EFIELD_PEAD, vasp_std at Gamma (§10's dry run) |
 
 ## 6. The tests
 
@@ -96,7 +102,11 @@ Errors in kcal/mol per molecule unless stated. chi = epsilon_inf - 1.
 | **T7** | seeds: T1-T3 and T8, the spread over five seeds | reported | — |
 | **T8** | control: job 18's test clusters, interaction rms per size (and T8b) | read, not banded | — |
 
-T3b's two sizes are what DFT reaches (D5); a 1/L law cannot be read from two points, so the drift is banded as a
+T2 tests a missing or mis-scaled response, not the local field: on the calibration clusters alpha_iso is additive per
+molecule within 1.2 % (the effect-size job), so a model without local-field effects would still pass its 5 % band.
+The models read T4 and T5 with v0.0.53: slabs with `Rung.slab_dipole_correction`, the bulk field with
+`Rung.field_on_permanent` (the field acts on the permanent charges too, as VASP's Berry-phase field does). T3b's two
+sizes are what DFT reaches (D5); a 1/L law cannot be read from two points, so the drift is banded as a
 number. T5's field is capped by VASP's Zener condition: in a 12.4 A cell at Gamma, e E a < E_gap / 10 allows about
 0.065 V/A, so the plan's 0.05-0.2 V/A cannot be reached. T5 reads torques, not energies: a uniform field puts no net
 force on a neutral molecule to first order, and the field's energy -Omega E.P depends on the Berry phase's branch.
@@ -176,8 +186,9 @@ falls back to the 15 `test_n128` cells if they cost more than 10 h each), about 
 1. ~~A1 done~~ (10 Dec, 552ffcd): WP5's epsilon_inf 1.7168 on 20 cells; the training labels complete.
 2. ~~A0's slab read~~ (10 Dec, `results/e4_a0/SUMMARY.md`): dmu_z 0.375 e A at 0.1 V/A, a slab run 16.9 h; T4 resized
    to 64 molecules and 20 runs.
-3. The effect-size job (§7, NumPy, `scripts/e4_a2.py effect-sizes`, to be written): bands adjusted or tests dropped by
-   its numbers, before registration.
+3. The effect-size job (§7): written (`scripts/e4_a2.py effect-sizes`, NumPy, env d3, the login node). Bands
+   adjusted or tests dropped by its numbers, before registration. Expected issues: T4a's signal may sit below its band
+   on some frames, and MACE-LES's drift for T3b (about 0.0045) is below 0.01.
 4. Vadic's decisions still open:
    - **D2:** the headline arm (proposed: ours, calibrated).
    - **D5:** T3b at 64 and 128 molecules only, with the 15 `valid_n128` frames added, and its band set from the
@@ -187,5 +198,11 @@ falls back to the 15 `test_n128` cells if they cost more than 10 h each), about 
      converges with the hybrid, and its cost; chi_zz from the field-induced dipole against WP5's own for cell 0
      (within 2 %); the field-induced torques against the zero-field noise (vasp_std against vasp_gam, from WP5's cell
      0 run), at least 3x. T5 kept on all three, dropped otherwise.
-5. The patched MACE-LES built and checked on a training cluster (it changes no label).
-6. Vadic's go. The commit that marks this note registered is the registration.
+5. ~~The patched MACE-LES~~ built and tested (10 Dec; neutral per molecule). To check on Niflheim: the installed
+   mace-torch and LES versions, then `pytest tests/test_les_patch.py`.
+6. A3's training decisions (`notes/e4-a2-new-decisions.md`, the Niflheim session's proposals): the seeds (3 and a
+   top-up near a band edge), L-BFGS by a step count rather than the clock, and the hardware, read from the CPU timing
+   (11462185, 11462186).
+7. A3's code is written (`scripts/e4_a3.py`, `run_e4_a3_*.sh`); it refuses every test structure until this note says
+   "Registered" in a committed version.
+8. Vadic's go. The commit that marks this note registered is the registration.
