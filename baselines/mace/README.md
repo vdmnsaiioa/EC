@@ -49,6 +49,34 @@ python baselines/mace/eval.py results/e4_baselines/<run>/<run>_stagetwo.model  #
   - for MACE-LES (v0.0.40), the latent charges' mean on O and on H and their molecular dipole (each molecule's net
     charge spread evenly over its atoms, the H atoms taken to their O by the minimum image), in debye.
 
+## MACE-LES, patched (Phase A)
+
+The arm of `notes/programme-plan.md` §4.2 and `notes/e4-a2-registration.md` §3: MACE-LES with the obvious referee
+fixes. `les_patched.yaml` is `les.yaml` with **dl = 1 Å** (k_max = 2π/Å; job 16.6) and **`zero_net_charge:
+structure`**: in every structure q_i ← q_i − Σ_j q_j / N, inside the model, before LES's energy. LES 0.2.0 and
+mace-torch 0.3.18 have no option for it. `les_patch.py` adds it (its docstring has the details):
+
+- **The hook.** A built MACELES's `les` becomes a `ZeroNetChargeLes`, a `les.Les` that projects the latent charges
+  at the top of its forward. Energy, forces, stress, the `latent_charges` output and BEC all see neutral charges.
+  It adds no parameters, and the model's class stays `MACELES`.
+- **Training.** Run `MODEL=MACELES_PATCHED` through `train.sh`, with job 19's settings otherwise. That runs
+  `les_patch.py`, which wraps `mace_run_train` and patches the model where it is built (fresh or `--restart_latest`).
+  mace-torch ignores the yaml key, so `MODEL=MACELES` and `MACELES_DIPOLE` refuse `les_patched.yaml`.
+- **Loading.** The saved model needs `les_patch` importable. Every script in this folder has it. Anything else
+  needs `baselines/mace` on `sys.path`, or loading fails loudly. It never loads unpatched.
+  `les_patch.les_settings(model)` reads dl and the mode back.
+- **Checked** by `tests/test_les_patch.py` (CPU, toy clusters, about 1.5 min), in an env with torch, les and
+  mace-torch. The checks: charges sum to zero; dl is in effect; forces = −∇E; the unpatched arm is unchanged; save
+  and load; and a 2-epoch training through `les_patch.py`.
+- **The shift is not local.** Two clusters 1000 Å apart are shifted differently together than alone. So
+  E(AB) − E(A) − E(B) keeps a constant: the shift's change times the potential each cluster's own charges make at
+  its atoms. With E4-like latent charges on toy clusters of 8 + 8 and 16 + 16 molecules this is about 0.16–0.7
+  kcal/mol (rms). T0a's band is 10⁻³.
+  - `zero_net_charge: molecule` makes each molecule neutral instead. It is exploratory and not registered, and it
+    needs rigid waters in O, H, H order. It is local.
+- dl = 1 Å has 8× dl = 2 Å's k-vectors. A 128-molecule cell takes 0.09 s for LES's energy and gradient on one CPU
+  thread.
+
 ## The label-free preprint's runs (v0.0.51)
 
 Model-only, on CPU, in the mace-polar env (mace-torch 0.3.18; 0.3.17 gives the same to the last digit). Each takes

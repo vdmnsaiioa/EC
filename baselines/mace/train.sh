@@ -21,6 +21,10 @@
 #   MODEL=MACELES_DIPOLE    MACE-LES through baselines/mace/train_dipole.py, its latent charges' dipole in the loss
 #   DIPOLE   the dipole loss's weight (REF_dipole, e A; loss energy_forces_dipole), SWA_DIPOLE its weight in stage two
 #            (default DIPOLE); required for MACELES_DIPOLE, optional for PolarMACE
+# Phase A: MODEL=MACELES_PATCHED   MACE-LES, patched, through baselines/mace/les_patch.py: LES (default
+#            baselines/mace/les_patched.yaml) with dl = 1 A and zero_net_charge, the latent charges neutral per
+#            structure.  MACELES and MACELES_DIPOLE refuse a LES yaml with zero_net_charge (mace-torch ignores the key:
+#            they would train an unpatched model).
 #
 # --restart_latest: a run continues from its latest checkpoint in <OUT>/checkpoints, if any (a resubmission; job 15's
 # releases put a trained run's checkpoints there first).
@@ -37,13 +41,22 @@ ARCH="$MODEL"
 case "$MODEL" in
     MACE)    EXTRA=() ;;
     MACELES) EXTRA=(--les_arguments="${LES:-baselines/mace/les.yaml}") ;;
+    MACELES_PATCHED)
+        RUN=(python -u baselines/mace/les_patch.py); ARCH=MACELES
+        EXTRA=(--les_arguments="${LES:-baselines/mace/les_patched.yaml}") ;;
     MACELES_DIPOLE)
         : "${DIPOLE:?MACELES_DIPOLE needs DIPOLE, the weight of the dipole loss}"
         RUN=(python -u baselines/mace/train_dipole.py); ARCH=MACELES
         EXTRA=(--les_arguments="${LES:-baselines/mace/les.yaml}") ;;
     PolarMACE) read -r -a EXTRA <<< "${POLAR:-}" ;;
-    *) echo "MODEL must be MACE, MACELES, MACELES_DIPOLE or PolarMACE, got $MODEL" >&2; exit 1 ;;
+    *) echo "MODEL must be MACE, MACELES, MACELES_PATCHED, MACELES_DIPOLE or PolarMACE, got $MODEL" >&2; exit 1 ;;
 esac
+# a LES yaml asking for zero_net_charge (les_patch.py) is ignored by mace-torch itself: only MACELES_PATCHED applies it
+if [ "$MODEL" = MACELES ] || [ "$MODEL" = MACELES_DIPOLE ]; then
+    if grep -Eq '^[[:space:]]*zero_net_charge:' "${LES:-baselines/mace/les.yaml}"; then
+        echo "MODEL=$MODEL with ${LES:-}: zero_net_charge is applied by MODEL=MACELES_PATCHED only" >&2; exit 1
+    fi
+fi
 if [ -n "${DIPOLE:-}" ]; then
     EXTRA+=(--dipole_key=REF_dipole --loss=energy_forces_dipole --dipole_weight="$DIPOLE"
             --swa_dipole_weight="${SWA_DIPOLE:-$DIPOLE}")

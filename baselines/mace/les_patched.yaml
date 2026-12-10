@@ -1,0 +1,21 @@
+# LES options for Phase A's "MACE-LES, patched" arm (notes/programme-plan.md section 4.2; notes/e4-a2-registration.md
+# section 3): les.yaml with the two obvious referee fixes, so that a failure reported for MACE-LES survives them.
+#   1. dl = 1 A instead of 2 A: LES's reciprocal sum reaches k_max = 2 pi / dl = 2 pi / A.  At sigma = 1 A the Gaussian
+#      tail left out is exp(-sigma^2 k_max^2 / 2) = 3e-9 (dl 2: 7e-3, 0.05-0.07 kcal/mol per molecule of water, up to
+#      0.008 of it changing with the cell: E4 job 16.6).  dl acts on periodic cells only: LES sums open frames directly.
+#   2. zero_net_charge: structure: the latent charges made neutral per structure, q_i <- q_i - (sum_j q_j) / N over
+#      the structure's N atoms, inside the model before LES's energy (jobs 17Q and 19: MACE-LES's charges sum to a few
+#      hundredths of an e per cluster).  Neither LES 0.2.0 nor mace-torch 0.3.18 has this option:
+#      baselines/mace/les_patch.py adds it (its docstring: the shift is not local).  MACELES and Les ignore the key,
+#      so a plain mace_run_train would build the UNPATCHED model from this file.  Train only through train.sh's
+#      MODEL=MACELES_PATCHED (les_patch.py), which refuses a yaml without the key; MODEL=MACELES refuses this file.
+# Everything else is les.yaml's (monopole-only latent charges, the class of Theorem 2; LES's defaults written out).
+
+use_atomwise: False             # the charges come from MACE's own readout (MACELES), not LES's MLP
+sigma: 1.0                      # A, Gaussian smearing of each latent charge (and the Ewald width)
+dl: 1.0                         # A, reciprocal cutoff k_max = 2 pi / dl (les.yaml: 2.0)
+remove_self_interaction: True   # LES's recommended, robust choice
+output_scale: 0.1               # MACE-LES's own unit for the latent charges (MACELES.les_output_scale), as les.yaml
+zero_net_charge: structure      # baselines/mace/les_patch.py: sum_i q_i = 0 in every structure (not an LES option)
+# is_periodic left unset (None): the legacy Ewald path, which sizes its k-grid from each cell's own vectors (les.yaml).
+# The vectorized path's fixed grid (N_max = 10) would truncate every cell longer than N_max * dl = 10 A here.
