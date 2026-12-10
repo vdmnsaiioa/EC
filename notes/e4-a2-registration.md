@@ -75,7 +75,7 @@ throughout, as in E4.
 | T2, T8 | job 18's test clusters: 16 each of 6, 16 and 32 molecules | energy, dipole; polarisability (6 and 16 all, 32 the first 8) | `--set test_small, test_medium, test_large` |
 | T3a | 10 of the 30 `test_n64` cells (the first 10) | epsilon_inf (LCALCEPS, WP5's settings) | VASP |
 | T3b | the 30 `test_n64` cells and 30 of 128 molecules: the 15 `test_n128` and the 15 `valid_n128` (no arm trains on 128) [D5] | energy, forces | VASP |
-| T4 | liquid-vapour slabs, 64 and 128 molecules, gaps 9-24 A, at 0 and one normal field | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD [numbers after A0's slab read] |
+| T4 | liquid-vapour slabs of 64 molecules, A0's construction (a cell's frame with vacuum added along z): 8 `test_n64` frames at a 15 A gap, at 0 and 0.1 V/A (T4b); 2 of them also at 9 and 24 A, at zero field (T4a) | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD (A0's slab) |
 | T5 | 10 `test_n64` cells under a uniform field along z, at most 0.05 V/A (the dry run sets it) | forces, energy, the Berry-phase dipole | VASP, EFIELD_PEAD, vasp_std at Gamma (§10's dry run) |
 
 ## 6. The tests
@@ -91,7 +91,7 @@ Errors in kcal/mol per molecule unless stated. chi = epsilon_inf - 1.
 | **T2** | clusters' clamped-nuclei polarisability, alpha_iso, mean relative error per size | <= 5 % at every size | no response, or > 25 % at any size |
 | **T3a** | epsilon_inf of the test cells: chi's mean relative error | <= 5 % | chi = 0, or > 25 % |
 | **T3b** | the bulk: energy error per molecule at 128 less at 64 (the drift) | abs <= 0.01 | abs > 0.05 |
-| **T4** | slabs: (a) energy against the gap, (b) the dipole's response to the normal field | (a) <= 0.01 [provisional], (b) <= 10 % | (b) the wrong sign or outside 0.5-2x; (a) a drift > 5x the band |
+| **T4** | slabs: (b) the dipole's change dmu_z at 0.1 V/A, mean relative error over the 8 slabs; (a) the energy per molecule at 9 and 24 A less at 15 A, the model's change less DFT's | (b) <= 10 %; (a) abs <= 0.01 [the effect-size job sets it] | (b) the wrong sign or outside 0.5-2x; (a) more than 5x the band |
 | **T5** | bulk under a field: each molecule's field-induced torque, from F(E) - F(0), rms relative error | <= 10 % | no field dependence, or outside 0.5-2x |
 | **T7** | seeds: T1-T3 and T8, the spread over five seeds | reported | — |
 | **T8** | control: job 18's test clusters, interaction rms per size (and T8b) | read, not banded | — |
@@ -144,7 +144,9 @@ from MB-pol, never from a test label:
 | T2 | alpha_iso's spread between models | the finite-field step and convergence (WP1's check: 0.003 %) | A1's calibration set |
 | T3a | chi (about 0.75) | LCALCEPS's convergence, and its spread over the 20 training cells | WP5 |
 | T3b | the drift between 64 and 128 for a model with a 1/L error (job 16's MACE-LES) | the frames' spread (30 and 15 frames) | MB-pol's 64 and 128 frames, job 16's arms |
-| T4, T5 | the field-induced dipole and energy | VASP's convergence at the field | A0's slab at 0 and 0.1 V/A |
+| T4b | dmu_z = 0.375 e A at 0.1 V/A (A0's slab; eps_perp,eff 1.56 against the bulk's 1.72) | the dipole's convergence, below 1e-3 e A | measured: kept |
+| T4a | the energy's change with the gap for a model with a net charge or a wrong boundary condition | VASP's own change with the gap (A0's slab, the dipole correction on) | the models on MB-pol slabs |
+| T5 | the field-induced torques | vasp_std against vasp_gam at zero field | §10's dry run |
 
 ## 8. The gate: not registered (Vadic, 10 Dec)
 
@@ -162,15 +164,18 @@ the readings are reported against §6's bands as registered, and the paper does 
 | test_large | 16 clusters of 32 (8 with alpha), 72 pairs: about 136 SCFs | about 5 A100-hours (job 19's; D4) |
 | T3a (VASP) | 10 cells, LCALCEPS | about 100-160 h of 12 cores (WP5's first cell outran its first limit; reruns get 16 h) |
 | T3b | 30 cells of 64, 30 of 128 | about 60 h + 360 h (128 to be measured on one cell first) |
-| T4 | about 30 slabs | about 137 h (A0's projection; stage b measures it) |
-| T5 | about 20 cells | about 41 h (projection) [D3] |
+| T4 | 20 slab runs of 64 molecules (8 slabs at 0 and 0.1 V/A; 2 at two more gaps) | about 340 h (A0's slab: 16.9 h a run) |
+| T5 | 10 cells under a field | about 140 h if the dry run takes WP5's 14 h [D3] |
 
-About 700-760 h of 12-core VASP, about 50 node-hours of CPU PySCF, and about 5 A100-hours.
+About 880-1060 h of 12-core VASP (the 128-molecule cells the largest uncertainty: one is measured first, and T3b
+falls back to the 15 `test_n128` cells if they cost more than 10 h each), about 50 node-hours of CPU PySCF, and about
+5 A100-hours.
 
 ## 10. Before registering
 
-1. A1 done and pushed (WP5's epsilon_inf, WP7's assembled files): the training labels complete.
-2. A0's slab read: T4's sizes, gaps and field, and their numbers in §6.
+1. ~~A1 done~~ (10 Dec, 552ffcd): WP5's epsilon_inf 1.7168 on 20 cells; the training labels complete.
+2. ~~A0's slab read~~ (10 Dec, `results/e4_a0/SUMMARY.md`): dmu_z 0.375 e A at 0.1 V/A, a slab run 16.9 h; T4 resized
+   to 64 molecules and 20 runs.
 3. The effect-size job (§7, NumPy, `scripts/e4_a2.py effect-sizes`, to be written): bands adjusted or tests dropped by
    its numbers, before registration.
 4. Vadic's decisions still open:

@@ -128,3 +128,20 @@ All on xeon24el9_512, 12 ranks (VASP) or 12 threads (PySCF), 140 / 120 GB reques
 Stage b (ε_∞, the slab at 0 and 0.1 V/Å) with the hard sets at 1000 eV. Its inputs were written with Fast, so they have
 to be written again with `--precfock_b Normal` before sending it. 10 h was the estimate with Fast. With Normal the
 revPBE0 cell took 2.5× longer, so the time limit is sized from that.
+
+## Stage b read (10 Dec 2026, the planning session; `e4_a0.py read` as pasted by Vadic)
+
+The hard sets at 1000 eV, PRECFOCK Normal, ALGO Normal, as A1's cells (plan §§6-7).
+
+- **epsilon_inf** of the 64-molecule cell (LCALCEPS, vasp_std at Gamma): 1.7166, the diagonal's mean. A1's WP5 on 20
+  training cells: 1.7168 (1.7136-1.7193). Its run took 9.82 h on 12 ranks (WP5's reference).
+- **The slab:** the same cell with 15 A of vacuum added along z, the dipole correction (LDIPOL, IDIPOL = 3) and EFIELD
+  0 and 0.1 V/A. The field moves the dipole by **dmu_z = +0.375 e A**. With the O layer's thickness as the slab's,
+  1 - 1/eps_perp = dmu / (A d eps_0 E) gives **eps_perp,eff = 1.557**, below the bulk's 1.717. The difference is the
+  interface's weaker perpendicular response, and partly how d is defined. Models are compared on dmu itself (T4),
+  never on eps_perp.
+- **Cost:** a slab run takes about 16.9 h on 12 ranks (the projection's 508 h for 30 slabs), six times a bulk cell.
+  Phase A's periodic set as first planned (300 bulk, 30 slabs, 20 field, 20 eps) projects at 1389 h. T4 is resized in
+  `notes/e4-a2-registration.md`: 64 molecules only, 20 runs.
+- Not run and not needed: the standard sets' stage b (`vasp/slab_f0`, `slab_f1`, `bulk_eps`), superseded on 6 Dec by
+  the hard sets.
