@@ -1,0 +1,32 @@
+{
+ "cell": 7,
+ "eps_inf": [
+  [
+   1.711289,
+   -0.000192,
+   0.002801
+  ],
+  [
+   -0.000359,
+   1.721422,
+   0.002115
+  ],
+  [
+   0.002751,
+   0.002176,
+   1.720527
+  ]
+ ],
+ "eps_iso": 1.717746,
+ "energy_eV": -1180.21154041,
+ "elapsed_s": 49252.006,
+ "hours": 13.681112777777779,
+ "scf_steps": 79,
+ "max_memory_kb": 6089188.0,
+ "cores": 12,
+ "node": "x164.nifl.fysik.dtu.dk",
+ "cpu_model": "Intel(R) Xeon(R) CPU E5-2650 v4 @ 2.20GHz",
+ "incar_sha": "2c4c18d835d0db0e",
+ "cell_energy_eV": -1180.29398807,
+ "energy_minus_cell_eV": 0.08244766000007075
+}
