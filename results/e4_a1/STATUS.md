@@ -2,6 +2,30 @@
 
 The runbook is `notes/e4-a1-runbook.md`. Newest first. `python scripts/e4_a1.py status` gives the live state.
 
+## 10 Dec 2026, 03:20 CET: WP5 9 of 20; cells 4, 5 and 16–19 parsed, none failed
+
+- **WP5:** 9 of 20 parsed; 11 running (0, 6–15); none failed, none waiting. The mean ε_∞ is 1.7162 (range 1.7136–1.7177;
+  A0's 1.7166).
+  - **New:** cells 4 (1.7150, 13.6 h), 5 (1.7177, 11.5 h), 16 (1.7150), 17 (1.7177), 18 (1.7176) and 19 (1.7173). The
+    node job on d076 (11438900_16) ran cells 16–19 in 10.0–10.8 h and completed.
+  - **Projected ends:**
+    - cells 6 and 7 about 05:10 (the last 10-step block);
+    - cell 0 about 05:30, 2.4 h inside its limit of 07:56;
+    - cell 9 about 06:00; cells 8 and 10 about 06:50;
+    - cells 11–15 (ground-state steps 16–18, about 550 s a step) about 13:45–15:20, with 1.7 h or more inside 16 h.
+- **A record field explained, nothing wrong:** each `eps_K.json`'s `energy_minus_cell_eV` is +0.09, −0.12 or about 0
+  eV. That field takes the last energy VASP prints, which is from the last finite-field response step, so it includes
+  the field's −E·P term.
+  - The ground state is fine: the last ground-state step (OSZICAR's last DAV line) matches WP2's cell energy to
+    1.4e-6 eV or better (cells 1, 4, 16, 17, 19).
+  - WP5's summary will report the ground-state comparison. `parse_eps` is not edited while jobs that call it are
+    running.
+- **Main array tasks 16–19 (11429915_16–19) are still held.** They are redundant now that the node job has parsed
+  cells 16–19. The scout never releases a held task. They need to be cancelled before A1 can close (asked of Vadic).
+- **The scout:** pid 1500912, 15 of 17 running at 03:18 (the node job's 4 gone), throttle 12, nothing to place.
+- **Hours:** VASP 603.4 of 1,000; PySCF 33.1 of 60.
+- **Next:** cells 6, 7 and 0 about 05:10–05:30; then 8–10; then 11–15 and the closing STATUS.
+
 ## 10 Dec 2026, 02:20 CET: no cell ended yet; the first five are in their last steps
 
 - **WP5:** 3 of 20 parsed; 17 running; none failed, none waiting.

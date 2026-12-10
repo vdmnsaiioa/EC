@@ -1,0 +1,32 @@
+{
+ "cell": 16,
+ "eps_inf": [
+  [
+   1.714235,
+   0.002621,
+   -0.013484
+  ],
+  [
+   0.002629,
+   1.716037,
+   0.008
+  ],
+  [
+   -0.013411,
+   0.007836,
+   1.714801
+  ]
+ ],
+ "eps_iso": 1.7150243333333333,
+ "energy_eV": -1180.1320756,
+ "elapsed_s": 37395.246,
+ "hours": 10.387568333333332,
+ "scf_steps": 79,
+ "max_memory_kb": 6068828.0,
+ "cores": 14,
+ "node": "d076.nifl.fysik.dtu.dk",
+ "cpu_model": "Intel(R) Xeon(R) Gold 6348 CPU @ 2.60GHz",
+ "incar_sha": "7fe0275bc6d9aece",
+ "cell_energy_eV": -1180.22248925,
+ "energy_minus_cell_eV": 0.09041365000007318
+}
