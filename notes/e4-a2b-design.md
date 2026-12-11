@@ -5,6 +5,9 @@ decided, A2b is written as a registration in the style of `e4-a2-registration.md
 training labels and before any of its test labels. "Fixed" means fixed elsewhere, with the source. Everything else is
 a proposal. Numbers marked "general physics" are textbook estimates, not facts from this repository.*
 
+*11 Dec: T6d added at Vadic's request (perfect screening, the Stillinger–Lovett zeroth moment, read on each arm's own
+MD; §§1, 5, 7, B13). §0's seeds and §7's A2a figures brought up to date.*
+
 ## 0. Fixed and proposed
 
 | | what | source |
@@ -16,7 +19,7 @@ a proposal. Numbers marked "general physics" are textbook estimates, not facts f
 | fixed | every ion and charged-slab structure counts as a test structure until it is designed (§4 reclassifies the training sets) | runbook §5 |
 | fixed | observables defined without any model's charges; φ(z) never compared | plan §4.4; A2a §6 |
 | fixed | slabs and fields are transfer tests: no arm sees an interface or a field in training | plan §4.3 |
-| fixed | the nine arms, five seeds; the gate is not registered | A2a §§1, 3, 8 |
+| fixed | the nine arms; seeds 0-2, with 3 and 4 as a top-up near a band's edge; the gate is not registered | A2a §§1, 3, 8 |
 | fixed | v0.0.54 carries the ion pins and the charged slab, after v0.0.53 (slabs with the dipole correction and the field) | `e4-a1-code.md` |
 | fixed | a test whose signal is below 3× its noise is dropped | plan §4.4 |
 | proposed | everything else in §§1-7 | this note |
@@ -51,6 +54,7 @@ get right first:
 | charged fragments kept whole: no spurious transfer, the Coulomb tail exact | T6c |
 | water under a strong normal D-field (σ = ε₀E), oriented by it | T9a |
 | a discrete charged layer and its counter-ions: the compact part of a double layer | T9b |
+| the solution screens: the ions' charge fluctuations vanish at long wavelength, as in any electrolyte | T6d |
 
 The charged slab is numbered **T9**, after A2a's T0-T8.
 
@@ -175,6 +179,9 @@ for a Cl⁻ shell. That is the classic over-polarisation risk of polarisable ani
   - an MBX wrapper with "na+" and "cl-" monomers and the ion cutoffs (9.0 and 7.0 Å);
   - rigid MD with frozen atoms (the sheet ions);
   - an external field for T9a (the wrapper already has `set_external_field`).
+- **T6d's MD:** `scripts/e4_md.py` (S1's driver on `sseft/rigidmd.py`: velocity Verlet with RATTLE, the Bussi
+  thermostat, checkpointed) extended to one-site ions, an ASE route for the MACE arms, and S_ion(k) beside S0's
+  estimators in `scripts/e4_sumrules.py`.
 - **The MACE patch** (A2a §10.5):
   - LES's latent charges constrained to the structure's declared total charge, not to zero;
   - the extxyz files carry `charge` (and `spin` 0), as `baselines/mace/preprint_common.py` reads them.
@@ -254,6 +261,7 @@ molecules 748 s, 32 molecules 0.92 h), and an ion counts as about 0.6 of a water
 | T6a | 4 cores of 8 and 4 of 16 waters: new compact clusters from job 18's test frames, not its test clusters. Na⁺ and Cl⁻ at the same points, the ion's nearest atom at d = 8, 10, 12, 15, 20 Å, 2 random directions per core and d. The cores alone. | E; the cores' μ | 168 SCFs, about 24 h |
 | T6b | Na⁺ or Cl⁻ with its 6, 16 or 32 nearest waters, cut from MB-nrg test trajectories: 8 per ion and size. For 6 and 16, the same waters without the ion. | E, μ about the ion, α (6 and 16 on CPU, 32 on the A100) | about 55 h CPU, 4-8 A100-h |
 | T6c | NaCl at 1000 Å (4 placements); T6a's cores with each ion at 1000 Å; T6b's 6-water clusters, rotated (8) and translated (3); NaCl at 2.39 (R_e), 4, 7, 10, 20, 50 and 1000 Å | none | model evaluations only |
+| T6d | a periodic box of 512 rigid waters and 16 Na⁺Cl⁻ pairs (1.7 M, T9b's concentration; L ≈ 25 Å), started from an MB-nrg frame; each arm's own MD at 300 K, 100 ps of equilibration and 1 ns of sampling, seed 0 (B13) | none | each arm's MD (§7) |
 
 **Why d ≥ 8 Å.** Every ion-water pair is then beyond E₀'s 6 Å cutoff and MACE's r_max of 6 Å, so the interaction is
 all long range in every arm. The vacuum between ion and core also stops MACE's message passing.
@@ -274,6 +282,9 @@ Seed means, with T7's spread beside. kcal/mol. Relative errors are of the mean o
 | **T6c.2** | an ion and a neutral core at 1000 Å: \|E_int − 332.06 q μ_c·R̂/R²\|, with the core's DFT dipole | ≤ 10⁻³ | exceeded |
 | **T6c.3** | a charged cluster's energy over 8 rotations and 3 translations: the spread | ≤ 10⁻⁶ | exceeded |
 | T6c.4 | NaCl with no fragments declared, from R_e to 1000 Å: an arm's energy against its own ionic limit, and its charge on Na where it has one | reported | — |
+| **T6d.1** | perfect screening: the intercept c₀ of S_ion(k) = c₀ + c₂k² + c₄k⁴, fitted over the box's shells with k ≤ 0.6 Å⁻¹ (about 5), where S_ion(k) = ⟨\|Σ_I Q_I e^(−ik·r_I)\|²⟩ / N_ion with the declared Q_I = ±1; an uncorrelated ion gas gives 1 | c₀ ≤ 0.05 [the effect-size job sets it] | c₀ ≥ 0.25 [the same] |
+| T6d.2 | the second moment: c₂ against λ_D² = ε_s k_BT / 4π n_ion e², which gives each arm's own ε_s of the solution | reported | — |
+| T6d.3 | diagnostic: each arm's own charges, all counted (ions, sites, induced dipoles), lim 4πβ⟨\|ρ_k\|²⟩ / Vk² against 1 (no response) or 1/ε∞ (with one), the model's own ε∞; the same on pure water against 1/ε∞ − 1/ε_s | read | — |
 
 - **S and A split the response from the permanent field without any model's charges.** At d ≥ 8 Å the two ions
   differ only in the sign of q, and in their own small polarisabilities and dispersion. So the terms even in q
@@ -285,6 +296,28 @@ Seed means, with T7's spread beside. kcal/mol. Relative errors are of the mean o
     T6c.4 is T6c.1. That is a limitation to state in the paper: no charge transfer between fragments.
   - revPBE0, a global hybrid, is expected to have fractional-charge states near the crossing. Job 17R found them for
     ωB97M-V at 10 Å; 25 % global exchange should do worse (general physics).
+- **T6d is the Stillinger–Lovett zeroth moment, read on the ions' declared charges.**
+  - Exact: in any system whose energy carries the full Coulomb sum (tin-foil Ewald), the total charge fluctuations
+    vanish as k² at long wavelength (Stillinger and Lovett, JCP 48, 3858 (1968)). The ions' part is the total less
+    the bound charge −ik·P of neutral molecules, which also vanishes at k = 0, so S_ion(0) = 0, whatever the model's
+    water charges.
+  - With Q_I = ±1 declared, T6d needs no DFT label and no model's charges, like T0 and T6c. It reads what the model
+    does, through its MD.
+- **What it adds to T6a and T6c.** They test the Coulomb tail between fragments in vacuum; T6d tests its collective
+  consequence in the solution, that the ions screen each other at long wavelength. A cutoff model can screen within
+  its receptive field (12 Å for MACE's two layers) but not as k → 0, so its c₀ > 0. For a model with the full tail
+  and its fragments' charges right, T6d.1 is an identity: it separates the classes, not accuracy within one.
+- **Why not the all-charge form.** Counted over every charge, the k² coefficient is 1 without a response and 1/ε∞
+  with one, for a conductor; for pure water it is 1/ε∞ − 1/ε_s. The two differ by 1/ε_s ≈ 2 %, the conditioning
+  problem of `nuclear-eft-ir-sector.md` §3.4, so T6d.3 is read, never banded. It is also the only reading of whether
+  water molecules that carry net charge (LES as deployed, PolarMACE) make pure water a conductor.
+- **The second moment (T6d.2)** is the ion-only Stillinger–Lovett condition, ε_s's Debye length. Its exact form with
+  an explicit molecular solvent is to be checked in the literature before registering; T6d.1, the zeroth moment, does
+  not depend on it.
+- **The box.** The smallest k is 2π/L ≈ 0.25 Å⁻¹ against 1/λ_D ≈ 0.4-0.5 Å⁻¹ at 1.7 M (general physics), so the
+  limit is reached through the fit; 4096 waters halve k_min at 8× the cost (B13). The ions' charge fluctuations relax
+  on the Maxwell time ε_s/4πσ, tens of ps at 1.7 M (general physics), so 1 ns holds some 30 of them.
+- **Seed 0 only.** T6d.1 is qualitative, read on one seed, an exception to A2a §6's seed means, stated as such.
 
 ### 5.3 Effect sizes (before registering; from MB-nrg and training labels, never from a test label)
 
@@ -296,6 +329,7 @@ Seed means, with T7's spread beside. kcal/mol. Relative errors are of the mean o
 | T6b.2 | the first shell's field: about 2.5 V/Å at 2.4 Å from Na⁺ (14.40 V Å / 2.4²), inducing about 0.25 e Å per water (A1's α), largely cancelling around a symmetric shell | the same | MB-nrg on T6b's geometries |
 | T6c.1 | 0.332 at 1000 Å: 330× the band | exact | — |
 | T6c.2 | a charge δ moved between ion and core shifts E_int by 0.332 δ, so δ ≥ 0.003 e fails | exact | — |
+| T6d.1 | c₀ of MB-nrg with its long range cut at 9 Å (a proxy for a cutoff model) against MB-nrg's own, 0 by the sum rule | c₀'s standard error on 1 ns, by blocks | MB-nrg MD on T6d's box (MBX, CPU) |
 
 **What follows:**
 - **T6a.1 alone may not separate response from none.** For a core dipole near 1 e Å (an assumption the effect-size
@@ -303,6 +337,8 @@ Seed means, with T7's spread beside. kcal/mol. Relative errors are of the mean o
   separates it qualitatively.
 - **T6b.1 for Na⁺, and at 32 waters for Cl⁻, may fall below the 5 % band's reach.** The effect-size job decides
   whether they stay.
+- **T6d.1 lives or dies by the cut MB-nrg.** If cutting MB-nrg's long range at 9 Å leaves c₀ below 3× its noise in
+  the 512-water box, the box grows to 4096 waters or T6d is dropped.
 
 ### 5.4 Predictions (seed means; the probabilities are the planning session's, before any label; for Vadic to revise)
 
@@ -315,6 +351,7 @@ Seed means, with T7's spread beside. kcal/mol. Relative errors are of the mean o
 | T6c.1 | pass | pass | pass | pass | qual. fail | fail (80 %) | fail (75 %) | fail (75 %) | fail (80 %) |
 | T6c.2 | pass | pass | pass | pass | pass (85 %) | fail (70 %) | fail (60 %) | fail (60 %) | fail (85 %) |
 | T6c.3 | pass | pass | pass | pass | pass | pass (85 %) | pass (85 %) | pass (85 %) | fail (90 %) |
+| T6d.1 | pass (95 %) | pass (95 %) | pass (95 %) | pass (90 %) | qual. fail (70 %) | fail (60 %) | pass (60 %) | fail (60 %) | fail (55 %) |
 
 **Why:**
 - **Ours.**
@@ -334,6 +371,10 @@ Seed means, with T7's spread beside. kcal/mol. Relative errors are of the mean o
   charge set 1/R terms (job 17's 1.9-24× at range). The patch fixes the total, not the split.
 - **PolarMACE:** charge equilibration runs across disconnected fragments. Job 17R found hetero pairs interacting at
   1000 Å, and NaCl at +0.94 e on Na at 1000 Å (MACE-POLAR-1). It also fails T0b on every seed (job 19).
+- **T6d.1:** our arms and the learned charges carry the declared ±1 and neutral waters through the full Ewald sum, so
+  perfect screening is an identity for them; the 5-10 % left is the MD itself. MACE has nothing beyond its receptive
+  field. The LES arms screen their latent charges, which for an ion are not ±1 unless the patch fixes each fragment's
+  charge. PolarMACE moves charge between fragments.
 
 ## 6. The charged-slab test, T9
 
@@ -480,14 +521,17 @@ steps.
 | T6b | PySCF; A100 | about 55 h (the ion-free 16-water twins, 23 h, are the first cut); 4-8 A100-h |
 | T9a, 12 runs | VASP | about 200 h |
 | T9b, 16 runs | VASP | about 270 h (up to 30 % more if the sheets slow the SCF) |
-| training the "+ions" arms (B4) | 3090s; laptop GPU | about 30 GPU-h (4 harness arms × 5 seeds); about 60 h (5 MACE arms × 5) |
+| training the "+ions" arms (B4) | 3090s; laptop GPU | about 18 GPU-h (4 harness arms × 3 seeds); about 36 h (5 MACE arms × 3); more with top-ups |
+| T6d's effect size: MB-nrg, full and cut, 1 ns each | MBX, CPU | measured on 10 ps first |
+| T6d: every arm's MD, seed 0, 1.1 ns | `scripts/e4_md.py time` first, 10 ps an arm | our arms' response solve on 1,568 atoms each step is the largest item; unknown until timed |
 
 **Totals:**
 - PySCF: about 120-130 h on 12 threads, about 5-6 days at one job at a time (A1's cap);
 - VASP: about 530 h of 12 ranks, 610 with B6, more if the slabs converge slowly;
-- 4-8 A100-hours.
+- 4-8 A100-hours;
+- T6d's MD, timed before B13 is decided.
 
-For scale: A1 used 677 h of VASP and 33 h of PySCF, and A2a's A3 is estimated at 880-1060 h and about 50
+For scale: A1 used 677 h of VASP and 33 h of PySCF, and A2a's A3 is estimated at 640-700 h and about 50
 node-hours (A2a §9).
 
 **Order:**
@@ -499,16 +543,16 @@ node-hours (A2a §9).
    - the training clusters (MB-nrg);
    - T6b's and T9b's test frames (MB-nrg) and T9a's (MB-pol under field), generated but not labelled.
 5. The ion training labels (PySCF), and D3.
-6. The effect-size job (NumPy and MBX, on MB-nrg/MB-pol and training labels). Bands set, or tests dropped by the
-   3× rule.
+6. The effect-size job (NumPy and MBX, on MB-nrg/MB-pol and training labels; T6d's MB-nrg runs, full and cut).
+   Bands set, or tests dropped by the 3× rule.
 7. **A2b registered.**
-8. The "+ions" training of every arm, alongside A3's water work.
+8. The "+ions" training of every arm, alongside A3's water work; then T6d's MD, seed 0 (B13).
 9. A3b's test labels: T6a and T6b (PySCF, then the A100), T9a and T9b (VASP).
 10. The reading.
 
 T9a needs no ions. Its sampling and dry run can start as soon as v0.0.53 is in.
 
-## 8. Decisions for Vadic (B1-B12; A2a's own are D1-D5)
+## 8. Decisions for Vadic (B1-B13; A2a's own are D1-D5)
 
 1. **B1. The ion's α pin:** the isolated ion's α at A1's settings, whatever it is (proposed). Expect Cl⁻ nearer 5 Å³
    than 3.5. The alternative is a solvated value, which is not "by construction".
@@ -543,3 +587,8 @@ T9a needs no ions. Its sampling and dry run can start as soon as v0.0.53 is in.
     with A0's bands (proposed).
 12. **B12. The budget and the route:** about 125 h of PySCF, about 530 h of VASP (610 with B6) and 4-8
     A100-hours, T6b's 32-water clusters on the A100 (A2a's D4). Whether to run A0i now.
+13. **B13. T6d, perfect screening** (added 11 Dec):
+    - proposed: registered with A2b and run after the "+ions" training, seed 0, 512 waters and 16 Na⁺Cl⁻, 1 ns an
+      arm, once 10 ps an arm has been timed;
+    - or the 4096-water box (k_min 0.13 Å⁻¹, 8× the cost);
+    - or deferred to Phase C, whose MD every arm needs anyway. T6d is the only A2b test that runs the arms' MD.
