@@ -76,9 +76,9 @@ electrostatic potential, its alpha, D3's C6 and C8.
 
 | arm | long range | told | code |
 | --- | --- | --- | --- |
-| **ours** (rs) | pins; the range-separated response matched on the far probes (job 20's form) | monomer, far probes | v0.0.52 |
-| **ours, calibrated** (rs_calibrated) | the same, then calibrated on the calibration clusters' polarisability (job 20; D1: clusters only) | + calibration set | v0.0.52 |
-| the dagger | pins, no response | monomer | exists |
+| **ours** (rs) | pins; the range-separated response matched on the far probes (job 20's form) | monomer, far probes | v0.0.54 |
+| **ours, calibrated** (rs_calibrated) | the same, then calibrated on the calibration clusters' polarisability (job 20; D1: clusters only) | + calibration set | v0.0.54 |
+| the dagger | pins, no response | monomer | v0.0.54 |
 | our learned charges | learned, each molecule neutral, no response | — | exists |
 | MACE | none | — | exists |
 | MACE-LES, as deployed | LES's defaults | — | exists |
@@ -88,14 +88,28 @@ electrostatic potential, its alpha, D3's C6 and C8.
 
 **The headline arm** (D2, decided 10 Dec): ours, calibrated, the Phase B candidate (job 20); ours is read beside.
 
+**The pins' dispersion is D3's** (v0.0.54, `sseft.water.d3_dispersion_pins`): pins.json's C6 and C8 between the
+monomer's atoms, C8 times the zero damping's s8 = 0.792, reproduced exactly by the dispersion bands, with the C8 band
+switched on. The far tail of the three pinned arms is then D3's own, -C6/r^6 - s8 C8/r^8. Without it the harness fell
+back to MB-pol's C6 and no C8 (found 13 Dec). Our learned charges pin no dispersion (job 19's arm), unchanged.
+
 ## 4. Training
 
-Every arm on the same structures: the 2020 clusters and the 180 training cells; the 30 validation cells for the MACE
-arms' checkpoint choice and nowhere else. Water only: ions come with A2b, later. Seeds 0-2, with 3 and 4 as the
-top-up (§1). Our arms: job 20's protocol (Adam 3000 steps, then L-BFGS to §1's stopping rule, at most 500 steps,
-rigid-body forces, the read-out held after matching), its loss weights per structure as job 20's with the cells added
-at the clusters' per-atom weight. The MACE arms: job 19's settings (`results/e4_job19_mace/`). Rigid molecules
-throughout, as in E4.
+Every arm on the same structures, labelled revPBE0 plus D3(0): the training split of the 2020 clusters (job 18's
+rule, every tenth held out) and the 180 training cells. The held-out clusters and the 30 validation cells serve the
+MACE arms' checkpoint choice and nothing else. Water only: ions come with A2b, later. Seeds 0-2, with 3 and 4 as the
+top-up (§1). Rigid molecules throughout, as in E4.
+
+- **Our arms** (`scripts/e4_a3_train.py`, `configs/e4_a3.yaml`): job 20's protocol on the clusters and the cells
+  together, one parameter set for the open and the periodic structures (`sseft.train.fit_mixed`, v0.0.54). The
+  objective is job 20's over the union: energies per atom with each structure once, rigid-body forces, energy weight
+  100 against forces 1. Adam 3000 steps with 32 clusters and 3 cells a step, then L-BFGS to §1's stopping rule, at
+  most 500 steps. The read-out is matched on A1's far probes (D3 added to their labels) and held; the calibrated arm's
+  is also calibrated on the calibration clusters.
+- **The MACE arms** (`run_a3_mace.sh`): job 19's settings (300 epochs, stage two from 200, batch 16; dipoles weighted
+  1000, then 100), on `data/e4/a3_{train,valid}.extxyz` (`scripts/e4_a3_train.py export-mace`). Unlike job 19's, the
+  MACE files hold no far probes: the probes are what our arms are told (§3).
+- **Hardware:** RTX 3090s (the s004 reservation, 13-26 Dec). A timing probe per arm on the training set comes first.
 
 ## 5. The test sets (never trained on; labelled in A3, after the registration)
 
@@ -147,7 +161,8 @@ torques, not energies: a uniform field puts no net force on a neutral molecule t
 | T2 | pass (85 %) | fail (85 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (90 %) |
 | T3a | pass (65 %) | fail (70 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (60 %) |
 | T4a | pass (85 %) | pass (85 %) | pass (85 %) | pass (80 %) | pass (80 %) | fail (60 %) | fail (55 %) | fail (60 %) | fail (50 %) |
-| T4b, T5 | pass (60 %) | pass (55 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (55 %) |
+| T4b | pass (60 %) | pass (55 %) | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | qual. fail | fail (55 %) |
+| T5 | pass (60 %) | pass (55 %) | fail (70 %) | fail (65 %) | qual. fail | qual. fail | qual. fail | qual. fail | fail (55 %) |
 
 **Why:**
 
@@ -160,8 +175,14 @@ torques, not energies: a uniform field puts no net force on a neutral molecule t
   (jobs 1 and 18); hence ours fails T3a and the calibrated arm is the headline. T3a for the calibrated arm is its
   first condensed-phase test, a prediction (D1): its 32-molecule clusters' polarisability was right to 1 % at
   wB97M-V, and VASP and PySCF differ by about 1 % on the monomer's alpha.
-- **The arms without a response.** A model without a polarisability cannot answer T2, T3a, T4b or T5: a qualitative
+- **The arms without a response.** A model without a polarisability cannot answer T2, T3a or T4b: a qualitative
   failure by construction, recorded as such, not as a finding.
+- **How a field reaches each arm (T4b, T5).** Our four harness arms through `Rung.field_on_permanent` (-E.M on their
+  sources, the molecules whole) and, where they have one, their response. PolarMACE through its field input. MACE and
+  the three MACE-LES arms have no field input, so they show no field dependence: a qualitative failure by construction.
+- **T5 for the dagger and our learned charges.** Their fixed charges do feel the field, so T5's torques are not zero.
+  They come out low by about the liquid's dipole enhancement (s = 1.49 on A1's cells) and the local field's factor,
+  about 0.5-0.6x: outside the band, near the qualitative edge.
 - **The learned long range.**
   - MACE-LES as deployed: net latent charges, 1.9-24x off at range (job 17), yet separable to 3.5e-5 to 1.6e-4 at
     1000 A on job 19's arms (T0a holds).
@@ -209,7 +230,12 @@ the readings are reported against §6's bands as registered, and the paper does 
 | T5 | 10 cells under a field | about 140 h if the dry run takes WP5's 14 h [D3] |
 
 About 640-700 h of 12-core VASP (500-560 h if T5 is dropped), about 50 node-hours of CPU PySCF, and about 5
-A100-hours. Dropping T3b's 128-molecule cells saved about 360 h.
+A100-hours. Dropping T3b's 128-molecule cells saved about 360 h. If the gpu4pyscf probe on a 3090
+(`run_gpu4pyscf_probe.sh`, exploratory) shows the 3090s fast and exact enough, test_small and test_medium move to
+them.
+
+Training (§4), on RTX 3090s: 12 runs of our arms and 15 of the MACE arms at seeds 0-2, sized by the timing probes
+before the registration; the 10 Dec estimate was about 115-175 GPU-hours with the clock's cap.
 
 ## 10. Before registering
 
@@ -226,7 +252,10 @@ A100-hours. Dropping T3b's 128-molecule cells saved about 360 h.
      0 run), at least 3x. T5 kept on all three, dropped otherwise.
 5. ~~The patched MACE-LES~~ built and tested (10 Dec; neutral per molecule). To check on Niflheim: the installed
    mace-torch and LES versions, then `pytest tests/test_les_patch.py`.
-6. A3's training: the seeds and L-BFGS decided (§1); the hardware from the CPU timing (11462185, 11462186).
-7. A3's code is written (`scripts/e4_a3.py`, `run_e4_a3_*.sh`); it refuses every test structure until this note says
-   "Registered" in a committed version.
+6. A3's training: the seeds and L-BFGS decided (§1); the hardware: the s004 reservation's 3090s (Vadic, 13 Dec).
+   v0.0.54 (13 Dec): D3's C6 and C8 as the pins (§3) and the trainer on clusters and cells together (§4),
+   `scripts/e4_a3_train.py`, `run_a3_train.sh`, `run_a3_mace.sh`. Before registering: the timing probes
+   (`PROBE=1`, exploratory, on training data) size the runs. T5's predictions split from T4b (§6, 13 Dec).
+7. A3's code is written (`scripts/e4_a3.py`, `run_e4_a3_*.sh`; the training's above); it refuses every test structure,
+   and the training, until this note says "Registered" in a committed version.
 8. Vadic's go. The commit that marks this note registered is the registration.
