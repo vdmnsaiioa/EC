@@ -95,6 +95,18 @@ def make_chunked_loss(rung, scale, data, w_energy=1.0, w_force=10.0, chunk=48, f
     a scan over rematerialised chunks, so that the full-batch gradient of L-BFGS holds the forward graph of one
     chunk only.  The data are padded to a multiple of the chunk size with inert structures (no energy, no
     forces, no atoms), which contribute nothing to the sums."""
+    sums_fn = make_chunked_sums(rung, scale, data, w_force, chunk, force_mode)
+
+    def loss_fn(params):
+        se, ce, sf, cf = sums_fn(params)
+        le = se / jnp.maximum(ce, 1.0); lf = sf / jnp.maximum(cf, 1.0)
+        return w_energy * le + w_force * lf
+    return loss_fn
+
+
+def make_chunked_sums(rung, scale, data, w_force=10.0, chunk=48, force_mode="atomic"):
+    """v0.0.54: make_chunked_loss's sums and counts, (se, ce, sf, cf) (4,), before they are combined: so that the sums of
+    several data sets, each with its own rung (fit_mixed: open clusters and periodic cells), make one loss."""
     sums = make_loss_sums(rung, scale, w_force, force_mode)
     n = int(data["mask"].shape[0])
     n_chunks = -(-n // chunk)
@@ -105,16 +117,16 @@ def make_chunked_loss(rung, scale, data, w_energy=1.0, w_force=10.0, chunk=48, f
         if v.dtype == jnp.bool_: tail = jnp.zeros((pad,) + v.shape[1:], dtype=bool)
         return jnp.concatenate([v, tail], axis=0)
     stacked = {k: padded(v).reshape((n_chunks, chunk) + v.shape[1:]) for k, v in data.items()}
-    # padded structures: cell must stay invertible, and positions / numbers are zero -> masked everywhere
+    # padded structures: cell must stay invertible, and positions / numbers are zero -> masked everywhere.  v0.0.54: the
+    # first structure's cell, not a 1e6 box -- open data's cell is that box already, and a periodic rung's reciprocal
+    # grid (sized for its cells) on a 1e6 box would be NaN, which the padded rows' zero weights cannot mask
     if pad > 0:
-        stacked["cell"] = stacked["cell"].at[-1, chunk - pad:].set(jnp.eye(3) * 1e6)
+        stacked["cell"] = stacked["cell"].at[-1, chunk - pad:].set(data["cell"][0])
     chunk_sums = jax.checkpoint(lambda params, c: jnp.stack(sums(params, c)))
-    def loss_fn(params):
+    def sums_fn(params):
         out = jax.lax.map(lambda c: chunk_sums(params, c), stacked)          # (n_chunks, 4)
-        se, ce, sf, cf = jnp.sum(out, axis=0)
-        le = se / jnp.maximum(ce, 1.0); lf = sf / jnp.maximum(cf, 1.0)
-        return w_energy * le + w_force * lf
-    return loss_fn
+        return jnp.sum(out, axis=0)
+    return sums_fn
 
 
 def _integer_option(name, value, minimum=0):
@@ -455,14 +467,21 @@ def held_charge_head(tree):
 
 def polish_lbfgs(params, f, steps, verbose=False, learning_rate=None, memory_size=10,
                  scale_init_precond=True, max_linesearch_steps=20, readout_only=False, freeze_readout=False,
-                 trace_every=0, trace_fn=None, trace=None, max_seconds=None, stats=None, freeze_charge_head=False):
+                 trace_every=0, trace_fn=None, trace=None, max_seconds=None, stats=None, freeze_charge_head=False,
+                 stop_window=0, stop_rel=0.0, time_steps=False):
     """f(params) -> scalar loss over the whole data set.  With readout_only, preserve all other parameters; with
     freeze_readout, preserve the read-out (polish everything else).  v0.0.34: with trace_every > 0, (step,
     trace_fn(params), f(params)) is appended to the list trace at every trace_every-th step, and (steps done,
     trace_fn(params), None) after the last; the polish itself is unchanged.  v0.0.35: max_seconds, a wall-clock budget
     -- the polish stops after the step that exceeds it; stats (a dict) receives steps_done.  v0.0.37: freeze_charge_head,
-    the charge head's layers held (their gradient and updates zero), its species offsets polished."""
+    the charge head's layers held (their gradient and updates zero), its species offsets polished.  v0.0.54 (Phase A,
+    A3's stopping rule): with stop_window = n > 0 the polish stops after the first step at which the objective has fallen
+    by less than stop_rel of its value n steps before (A2a: 10 steps, 0.1 %, at most `steps`); stats then also receives
+    stopped ("rule", "budget" or "steps") and the last objective."""
     _integer_option("steps", steps)
+    _integer_option("stop_window", stop_window)
+    if stop_window > 0:
+        _finite_option("stop_rel", stop_rel, positive=True)
     _integer_option("memory_size", memory_size, 1)
     _integer_option("max_linesearch_steps", max_linesearch_steps, 1)
     for name, value in (("scale_init_precond", scale_init_precond), ("readout_only", readout_only)):
@@ -511,16 +530,29 @@ def polish_lbfgs(params, f, steps, verbose=False, learning_rate=None, memory_siz
         return new, state, value
     if trace_every > 0 and (trace_fn is None or trace is None):
         raise ValueError("trace_every needs trace_fn and a list trace")
-    t_start, done = time.time(), 0
+    t_start, done, values, stopped, step_times = time.time(), 0, [], "steps", []
     for it in range(steps):
         reading = trace_fn(params) if trace_every > 0 and it % trace_every == 0 else None
+        ts = time.time()
         params, state, value = step(params, state)
+        if time_steps:
+            value.block_until_ready()
+            step_times.append(time.time() - ts)
         done = it + 1
         if reading is not None:
             trace.append((it, reading, float(value)))         # value: the objective at the parameters read
         if verbose and (it % max(steps // 5, 1) == 0 or it == steps - 1):
             print(f"    lbfgs {it:4d}  loss {float(value):.3e}", flush=True)
+        if stop_window > 0:
+            values.append(float(value))
+            if len(values) > stop_window and values[-stop_window - 1] - values[-1] < stop_rel * abs(values[-stop_window - 1]):
+                stopped = "rule"
+                if verbose:
+                    print(f"    lbfgs stopped after {done} steps: the loss fell by less than {stop_rel:.1%} over "
+                          f"{stop_window} steps ({values[-stop_window - 1]:.6e} -> {values[-1]:.6e})", flush=True)
+                break
         if max_seconds is not None and time.time() - t_start > max_seconds:
+            stopped = "budget"
             if verbose:
                 print(f"    lbfgs stopped after {done} steps: the budget of {max_seconds:.0f} s is spent "
                       f"(loss {float(value):.3e})", flush=True)
@@ -529,7 +561,168 @@ def polish_lbfgs(params, f, steps, verbose=False, learning_rate=None, memory_siz
         trace.append((done, trace_fn(params), None))
     if stats is not None:
         stats["steps_done"] = done
+        if stop_window > 0:
+            stats.update(stopped=stopped, last_value=values[-1] if values else None)
+        if time_steps:
+            stats["step_seconds"] = step_times
     return params
+
+
+def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, batch_sizes=None, lbfgs_steps=0,
+              lbfgs_chunks=None, verbose=False, scale=None, lr_final_ratio=0.01, adam_b1=0.9, adam_b2=0.999,
+              adam_eps=1e-8, lbfgs_memory=10, lbfgs_max_linesearch_steps=20, readout_init=None, force_mode="atomic",
+              charge_lr_scale=1.0, lbfgs_stop_window=0, lbfgs_stop_rel=0.0, lbfgs_max_seconds=None, time_steps=False):
+    """v0.0.54 (Phase A, A3): one model trained on several data sets at once, each with its own rung, the parameters
+    shared -- A1's open clusters with a rung and its cells with the same rung made periodic (scripts/e4_water.rungs_for
+    gives the pair).  groups: [(rung, structures), ...].  The rungs must give the same parameter tree.
+
+    The objective is fit's over the union of the structures: the energy term a mean over every structure (each counts
+    once, a cell as a cluster: its error per atom), the force term a mean over every force component (or rigid-body
+    degree of freedom), each group's sums and counts added before the means are taken.  Adam draws batch_sizes[g]
+    structures from group g at every step (all of it when None) and scales the group's sums and counts by N_g / B_g, so
+    that each step's ratio estimates the full objective whatever the batch sizes.  With a single group it is fit's
+    arithmetic and batches (the same seed draws the same indices).
+
+    Then L-BFGS on the full objective (each group chunked by lbfgs_chunks[g], make_chunked_sums), stopped by the A2a
+    rule when lbfgs_stop_window > 0 (polish_lbfgs: the loss falls by less than lbfgs_stop_rel over that many steps), at
+    most lbfgs_steps.  A band-field read-out must be given matched (readout_init) and is held throughout, as job 20
+    holds it: a read-out solve on the union is not set up here.  charge_lr_scale as fit's (learned charges).
+    time_steps: every step's wall time, synchronised (info["adam_step_seconds"], ["lbfgs_step_seconds"]): the timing
+    probes' reading; it does not change the training."""
+    _integer_option("seed", seed)
+    _integer_option("steps", steps)
+    _integer_option("lbfgs_steps", lbfgs_steps)
+    if steps + lbfgs_steps == 0:
+        raise ValueError("at least one Adam or L-BFGS optimization step is required")
+    for name, value in (("lr", lr), ("w_energy", w_energy), ("w_force", w_force), ("adam_eps", adam_eps)):
+        _finite_option(name, value, positive=name in ("lr", "adam_eps"))
+    if w_energy + w_force == 0:
+        raise ValueError("w_energy and w_force cannot both be zero")
+    _finite_option("charge_lr_scale", charge_lr_scale, positive=True)
+    if force_mode not in FORCE_MODES:
+        raise ValueError(f"force_mode must be one of {FORCE_MODES}")
+    groups = [(r, list(s)) for r, s in groups]
+    if not groups or any(len(s) == 0 for _, s in groups):
+        raise ValueError("every group needs structures")
+    G = len(groups)
+    batch_sizes = [None] * G if batch_sizes is None else list(batch_sizes)
+    lbfgs_chunks = [48] * G if lbfgs_chunks is None else list(lbfgs_chunks)
+    if len(batch_sizes) != G or len(lbfgs_chunks) != G:
+        raise ValueError("batch_sizes and lbfgs_chunks give one value per group")
+    for b in batch_sizes:
+        if b is not None:
+            _integer_option("batch_size", b, 1)
+    for c in lbfgs_chunks:
+        _integer_option("lbfgs_chunk", c, 1)
+    if force_mode == "rigid" and any(st.frag is None for _, s in groups for st in s):
+        raise ValueError("force_mode 'rigid' needs every structure's fragments")
+    everything = [st for _, s in groups for st in s]
+    scale = energy_scale(everything) if scale is None else scale
+    key = jax.random.PRNGKey(seed)
+    params = M.init_params(key, groups[0][0], energy_scale=scale)
+    shapes = lambda t: [np.shape(x) for x in jax.tree_util.tree_leaves(t)]       # noqa: E731
+    for r, _ in groups[1:]:
+        other = M.init_params(key, r, energy_scale=scale)
+        if jax.tree_util.tree_structure(other) != jax.tree_util.tree_structure(params) or shapes(other) != shapes(params):
+            raise ValueError(f"the groups' rungs do not share a parameter tree ({groups[0][0].name}, {r.name})")
+    has_readout = "readout" in params
+    if has_readout and readout_init is None:
+        raise ValueError("fit_mixed holds a matched read-out: a rung with a band-field read-out needs readout_init")
+    if readout_init is not None:
+        if not has_readout:
+            raise ValueError("readout_init needs a rung with a band-field read-out")
+        if jax.tree_util.tree_structure(readout_init) != jax.tree_util.tree_structure(params["readout"]) \
+                or shapes(readout_init) != shapes(params["readout"]):
+            raise ValueError("readout_init does not have the rung's read-out structure")
+        params = {**params, "readout": jax.tree_util.tree_map(lambda x: jnp.asarray(x, jnp.float64), readout_init)}
+    if (charge_lr_scale != 1.0) and not all(r.charges and not r.pin_q and not r.msites for r, _ in groups):
+        raise ValueError("charge_lr_scale acts on learned charges: rungs whose charges are learned")
+
+    datas = [pad_batch(s, n_freq=r.K) for r, s in groups]
+    ns = [len(s) for _, s in groups]
+    bs = [n if b is None else min(int(b), n) for b, n in zip(batch_sizes, ns)]
+    sums_fns = [make_loss_sums(r, scale, w_force, force_mode) for r, _ in groups]
+    factors = [n / b for n, b in zip(ns, bs)]
+
+    def combine(tot):
+        se, ce, sf, cf = tot
+        le = se / jnp.maximum(ce, 1.0); lf = sf / jnp.maximum(cf, 1.0)
+        return w_energy * le + w_force * lf, (le, lf)
+
+    def loss_fn(params, batches):
+        tot = sum(fac * jnp.stack(f(params, b)) for f, b, fac in zip(sums_fns, batches, factors))
+        return combine(tot)
+
+    sched = optax.cosine_decay_schedule(lr, max(steps, 1), alpha=lr_final_ratio)
+    adam = lambda sch: optax.adam(sch, b1=adam_b1, b2=adam_b2, eps=adam_eps)       # noqa: E731
+    if charge_lr_scale != 1.0:
+        sched_q = optax.cosine_decay_schedule(lr * charge_lr_scale, max(steps, 1), alpha=lr_final_ratio)
+        opt = optax.multi_transform({"charge": adam(sched_q), "rest": adam(sched)}, M.charge_labels)
+    else:
+        opt = adam(sched)
+    state = opt.init(params)
+
+    @jax.jit
+    def step(params, state, batches):
+        (l, parts), g = jax.value_and_grad(loss_fn, has_aux=True)(params, batches)
+        if has_readout:
+            g = {**g, "readout": jax.tree_util.tree_map(jnp.zeros_like, g["readout"])}
+        upd, state = opt.update(g, state, params)
+        if has_readout:
+            upd = {**upd, "readout": jax.tree_util.tree_map(jnp.zeros_like, upd["readout"])}
+        return optax.apply_updates(params, upd), state, l, parts
+
+    t0 = time.time(); hist = []; adam_times = []
+    rng = np.random.default_rng(seed)
+    for it in range(steps):
+        batches = []
+        for d, n, b in zip(datas, ns, bs):
+            idx = rng.choice(n, size=b, replace=False) if b < n else np.arange(n)
+            batches.append({k: v[idx] for k, v in d.items()})
+        ts = time.time()
+        params, state, l, parts = step(params, state, tuple(batches))
+        if time_steps:
+            l.block_until_ready()
+            adam_times.append(time.time() - ts)
+        if it % max(steps // 10, 1) == 0 or it == steps - 1:
+            hist.append((it, float(l), float(parts[0]), float(parts[1])))
+            if verbose:
+                print(f"    step {it:5d}  loss {float(l):.3e}  (E {float(parts[0]):.2e}, F {float(parts[1]):.2e})  "
+                      f"[{time.time() - t0:.0f} s]", flush=True)
+    stats = {}
+    if lbfgs_steps > 0:
+        chunked = [make_chunked_sums(r, scale, d, w_force, c, force_mode)
+                   for (r, _), d, c in zip(groups, datas, lbfgs_chunks)]
+        f = lambda p: combine(sum(cs(p) for cs in chunked))[0]                    # noqa: E731
+        extra = {"freeze_readout": True} if has_readout else {}
+        if lbfgs_max_seconds is not None:
+            extra["max_seconds"] = float(lbfgs_max_seconds)
+        f_jit = jax.jit(f)
+        stats["objective_start"] = float(f_jit(params))                          # the full objective after Adam
+        params = polish_lbfgs(params, f, lbfgs_steps, verbose, memory_size=lbfgs_memory,
+                              max_linesearch_steps=lbfgs_max_linesearch_steps, stats=stats,
+                              stop_window=lbfgs_stop_window, stop_rel=lbfgs_stop_rel, time_steps=time_steps, **extra)
+        stats["objective_end"] = float(f_jit(params))
+    options = dict(seed=int(seed), steps=int(steps), lr=float(lr), lr_final_ratio=float(lr_final_ratio),
+                   adam_b1=float(adam_b1), adam_b2=float(adam_b2), adam_eps=float(adam_eps), w_energy=float(w_energy),
+                   w_force=float(w_force), force_mode=force_mode, scale=float(scale),
+                   groups=[{"rung": r.name, "periodic": bool(r.periodic), "structures": int(n), "batch_size": int(b),
+                            "lbfgs_chunk": int(c)} for (r, _), n, b, c in zip(groups, ns, bs, lbfgs_chunks)],
+                   lbfgs_steps=int(lbfgs_steps), lbfgs_memory=int(lbfgs_memory),
+                   lbfgs_max_linesearch_steps=int(lbfgs_max_linesearch_steps), readout_held=bool(has_readout),
+                   charge_lr_scale=float(charge_lr_scale))
+    if lbfgs_steps > 0:
+        options.update(lbfgs_steps_done=int(stats["steps_done"]), objective_start=stats["objective_start"],
+                       objective_end=stats["objective_end"])
+        if lbfgs_stop_window > 0:
+            options.update(lbfgs_stop_window=int(lbfgs_stop_window), lbfgs_stop_rel=float(lbfgs_stop_rel),
+                           lbfgs_stopped=stats["stopped"], lbfgs_last_loss=stats["last_value"])
+        if lbfgs_max_seconds is not None:
+            options["lbfgs_max_seconds"] = float(lbfgs_max_seconds)
+    out = {"scale": scale, "history": hist, "time": time.time() - t0, "training_options": options}
+    if time_steps:
+        out.update(adam_step_seconds=adam_times, lbfgs_step_seconds=stats.get("step_seconds", []))
+    return params, out
 
 
 def fit_ensemble(rung, structures, seeds, **kw):

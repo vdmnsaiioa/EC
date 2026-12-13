@@ -388,6 +388,74 @@ def mbpol_dispersion_pins(numbers, K=8, omega0=0.3, w_osc=0.5):
     return np.array([MBPOL_C6_LR[int(z)] * unit * phi for z in numbers])
 
 
+# v0.0.54 (Phase A, A3): D3's dispersion as the pins.  The truth is revPBE0-D3(0); A1's pins.json holds D3's C6 and C8
+# between the monomer's atoms (unscaled, at the monomer's own coordination numbers: scripts/e4_a1.py pins, WP4).
+D3_SHAPES = (0.5, 1.5)          # hartree: the two one-oscillator shapes 1 / (1 + (w / w_a)^2) the pins are built on
+D3_ELEMENTS = {8: 0, 1: 1}      # O, H: the rows of the 2 x 2 pair matrices
+
+
+def d3_dispersion_pins(d3, K=8, omega0=0.3, damping="zero", shapes=D3_SHAPES):
+    """D3's C6 and C8 as the dispersion bands' pins: ({Z: alpha1 (K,)}, {Z: alpha2 (K,)}, report) on the rung's
+    Casimir-Polder grid (kernels.casimir_polder_grid(K, omega0)), O and H, such that
+        s6 C6_ij = (3/pi) sum_k w_k alpha1_i alpha1_j                                   (kernels.c6_from_alpha)
+        s8 C8_ij = (15/2pi) sum_k w_k (alpha1_i alpha2_j + alpha2_i alpha1_j) / 2 ...   (kernels.c8_from_alpha)
+    exactly, for the three pairs O-O, O-H, H-H.  `d3` is pins.json's "d3" record (c6_au, c8_au by pair, unscaled;
+    damping[<damping>] with s6, s8: the registered zero damping's s8 = 0.792 scales C8, so the bands' far tail is D3's
+    own, -s6 C6/r^6 - s8 C8/r^8, where D3's damping is 1).
+
+    How: in the inner product <a, b> = (3/pi) sum_k w_k a_k b_k, two orthonormal shapes e1, e2 (Gram-Schmidt on the
+    one-oscillator shapes at w = shapes); alpha1 = L e with L the Cholesky factor of the 2 x 2 matrix s6 C6 (O first),
+    so C6 holds by construction; alpha2 in the same span, the minimum-norm solution of C8's three linear equations
+    (C8_ij = (5/2)(<alpha1_i, alpha2_j> + <alpha2_i, alpha1_j>)).  The pins carry the bands only: a value at one
+    frequency means nothing alone, only the pair coefficients do.  Raises if s6 C6 is not positive definite (the
+    Cauchy-Schwarz bound C6_OH^2 < C6_OO C6_HH; D3's monomer: 29.6 < 32.2)."""
+    c6, c8 = d3["c6_au"], d3["c8_au"]
+    dmp = d3["damping"][damping]
+    s6, s8 = float(dmp["s6"]), float(dmp["s8"])
+    C6 = s6 * np.array([[c6["O-O"], c6["O-H"]], [c6["O-H"], c6["H-H"]]], float)
+    C8 = s8 * np.array([[c8["O-O"], c8["O-H"]], [c8["O-H"], c8["H-H"]]], float)
+    om, w = (np.asarray(x, float) for x in kn.casimir_polder_grid(K, omega0))
+    g = (3.0 / math.pi) * w
+    dot = lambda a, b: float(np.sum(g * a * b))                                       # noqa: E731
+    phi = [1.0 / (1.0 + (om / wa) ** 2) for wa in shapes]
+    e1 = phi[0] / math.sqrt(dot(phi[0], phi[0]))
+    v = phi[1] - dot(phi[1], e1) * e1
+    e2 = v / math.sqrt(dot(v, v))
+    try:
+        L = np.linalg.cholesky(C6)
+    except np.linalg.LinAlgError:
+        raise ValueError(f"D3's C6 matrix (O, H) is not positive definite: {C6.tolist()}") from None
+    A = {8: L[0], 1: L[1]}                                     # alpha1's coefficients on (e1, e2)
+    # unknowns x = [alpha2_O on (e1, e2), alpha2_H on (e1, e2)]; rows O-O, O-H, H-H
+    M8 = np.array([[5 * A[8][0], 5 * A[8][1], 0, 0],
+                   [2.5 * A[1][0], 2.5 * A[1][1], 2.5 * A[8][0], 2.5 * A[8][1]],
+                   [0, 0, 5 * A[1][0], 5 * A[1][1]]])
+    x = np.linalg.lstsq(M8, np.array([C8[0, 0], C8[0, 1], C8[1, 1]]), rcond=None)[0]
+    B = {8: x[:2], 1: x[2:]}
+    a1 = {z: A[z][0] * e1 + A[z][1] * e2 for z in (8, 1)}
+    a2 = {z: B[z][0] * e1 + B[z][1] * e2 for z in (8, 1)}
+    got6 = np.array([[float(kn.c6_from_alpha(a1[i], a1[j], w)) for j in (8, 1)] for i in (8, 1)])
+    got8 = np.array([[float(kn.c8_from_alpha(a1[i], a2[i], a1[j], a2[j], w)) for j in (8, 1)] for i in (8, 1)])
+    report = {"s6": s6, "s8": s8, "damping": damping, "shapes_hartree": list(shapes), "K": int(K), "omega0": float(omega0),
+              "c6_target_au": C6.tolist(), "c8_target_au": C8.tolist(),
+              "c6_max_rel_error": float(np.max(np.abs(got6 / C6 - 1))),
+              "c8_max_rel_error": float(np.max(np.abs(got8 / C8 - 1)))}
+    return a1, a2, report
+
+
+def pin_d3_dispersion(structs, d3, K=8, omega0=0.3, damping="zero"):
+    """D3's C6 and C8 (d3_dispersion_pins) as every structure's dispersion pins, "alpha" and "alpha2", in place of
+    MB-pol's (pin_rigid_site_model's); the rung needs dispersion, pin_alpha, dispersion8 and pin_alpha2.  Water only
+    (O, H).  Returns the report of d3_dispersion_pins."""
+    a1, a2, report = d3_dispersion_pins(d3, K, omega0, damping)
+    for s in structs:
+        z = [int(n) for n in s.numbers]
+        if any(n not in D3_ELEMENTS for n in z):
+            raise ValueError(f"D3's pins are for O and H; the structure has {sorted(set(z))}")
+        s.pinned = {**s.pinned, "alpha": np.array([a1[n] for n in z]), "alpha2": np.array([a2[n] for n in z])}
+    return report
+
+
 def e4_structures(path, pins=False, K=8, omega0=0.3):
     """the frames of an E4 data file (scripts/e4_data.py: a trajectory or an assembled set) as harness Structures.
     Each carries positions in bohr, the cell in bohr with pbc, the interaction energy in hartree and forces in

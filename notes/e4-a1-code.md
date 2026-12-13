@@ -9,7 +9,8 @@ three, in the order A3 needs them.
 | --- | --- | --- | --- |
 | v0.0.52 | the range-separated response (job 20's form) in periodic cells | training on A1's 210 cells | 9 Dec |
 | v0.0.53 | slabs: the dipole correction and a uniform field along the normal | T4's slabs, the field tests | 10 Dec |
-| v0.0.54 | ion pins; the charged slab | T6, the charged-slab test | after v0.0.53 |
+| v0.0.54 | D3's C6 and C8 as the pins; one model trained on clusters and cells together; L-BFGS's stopping rule | A3's training | 13 Dec |
+| v0.0.55 | ion pins; the charged slab (A2b's "v0.0.54") | T6, the charged-slab test | after A2b's decisions |
 
 ## v0.0.52 (9 Dec): the near term in a cell
 
@@ -104,3 +105,34 @@ Tests (`tests/test_slab.py`; E3's frozen model at r_c = 3 A with the band edge a
   (each fragment alone sees it too); in a cell the fragments alone are taken at zero field, so it stays.
   Test: `tests/test_slab.py::test_field_on_permanent_gives_each_molecule_mu_cross_E` (energy -E.M_perm, no net force,
   torque mu x E per molecule).
+
+## v0.0.54 (13 Dec): D3's dispersion as the pins, and A3's trainer
+
+Found while setting A3's training up for the GPU week: pins.json holds D3's C6 and C8 (WP4), but nothing in the harness
+read them. A cluster file without VV10 (`dispersion_table` None) made `pin_rigid_site_model` fall back to MB-pol's C6,
+with no C8 at all. And no trainer took A1's clusters and cells together: job 18's trains on open clusters, E4's driver
+on cells.
+
+- **`sseft.water.d3_dispersion_pins`, `pin_d3_dispersion`.** In the Casimir-Polder inner product
+  <a, b> = (3/pi) sum_k w_k a_k b_k, two orthonormal shapes (one-oscillator shapes at 0.5 and 1.5 hartree); the
+  dipole polarisabilities are L e, L the Cholesky factor of the 2 x 2 matrix of s6 C6 (O, H), so C6 holds exactly;
+  the quadrupole ones in the same span, the minimum-norm solution of C8's three equations (times s8). D3's monomer
+  is positive definite (C6_OH^2 = 29.6 < C6_OO C6_HH = 32.2). The values at single frequencies mean nothing alone;
+  only the pair coefficients do. The rungs need `dispersion8` and `pin_alpha2` on (`scripts/e4_a3_train.with_d3`).
+- **`sseft.train.fit_mixed`.** Groups of (rung, structures) sharing one parameter set: the open clusters with the rung,
+  the cells with it made periodic. The objective is fit's over the union (sums and counts added, then the means).
+  Adam draws each group's batch and scales its sums by N_g / B_g, so a step estimates the full objective; with one group
+  it is fit's arithmetic and batches. A band-field read-out must come matched and is held (job 20). `make_chunked_sums`
+  is `make_chunked_loss`'s sums before the means. Padded rows of a periodic chunk now take the first structure's cell,
+  not a 1e6 box: a cell rung's reciprocal grid on that box was NaN, and zero weights cannot mask NaN.
+- **`polish_lbfgs(stop_window, stop_rel)`**: A2a's rule, stop when the loss falls by less than stop_rel over
+  stop_window steps; `stats` records how it stopped.
+- **`scripts/e4_a3_train.py`**: probe (exploratory timing), train (guarded), export-mace, guard, data.
+  `run_a3_train.sh`, `run_a3_mace.sh` for the 3090s; `scripts/gpu4pyscf_probe.py`, `run_gpu4pyscf_probe.sh`.
+
+Tests: `tests/test_d3_pins.py` (C6 and C8 to 1e-12 on three grids; two monomers 12-30 A apart give D3's own tail to
+1e-9), `tests/test_fit_mixed.py` (one group is fit to 1e-9; the objective is the union's; both groups improve; the
+stopping rule; a held read-out stays put), `tests/test_e4_a3_train.py` (D3 added to A1's labels, the splits, the MACE
+files' units and Lattice, the arms' rungs, the guard). The driver ran end to end on small fake A1 files for the dagger,
+our learned charges and, up to training, ours; ours' training in a cell exceeds this cloud container's 7 GB on CPU:
+the probes on the 3090s are its first full run.
