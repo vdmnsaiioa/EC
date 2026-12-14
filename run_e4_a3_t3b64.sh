@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=80G
 #SBATCH --time=04:00:00
-#SBATCH --array=0-29%4
+#SBATCH --array=0-29%15
 #SBATCH --output=logs/e4_a3_t3b64_%A_%a.out
 #SBATCH --error=logs_error/e4_a3_t3b64_%A_%a.err
 

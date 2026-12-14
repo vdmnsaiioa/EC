@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=150G
 #SBATCH --time=12:00:00
-#SBATCH --array=0-11%4
+#SBATCH --array=0-11%15
 #SBATCH --output=logs/e4_a3_t4_%A_%a.out
 #SBATCH --error=logs_error/e4_a3_t4_%A_%a.err
 
@@ -23,8 +23,10 @@
 # 150 GB, 12.5 GB a core, so xeon24el9_512 only (MaxMemPerCPU 21.5 GB; xeon24el9's 10.75 would trip the Slurm trap of
 # 7 Dec).  One job would need ~24 h, so two passes, each about 1.3x its measured time:
 #   sbatch run_e4_a3_t4.sh                                  # pass 1, all 12: gga + f0 (6.7 h), 12 h; T4a's 4 end here
-#   sbatch --array=0-7%4 --time=22:00:00 --export=ALL,A3_PASS=2 \
-#       --dependency=aftercorresponding:<pass 1's job id> run_e4_a3_t4.sh   # pass 2, the 15 A slabs: f1 (16.9 h)
+#   for k in 0 1 2 3 4 5 6 7; do sbatch --array=$k --time=22:00:00 --export=ALL,A3_PASS=2 \
+#       --dependency=afterok:<pass 1's job id>_$k run_e4_a3_t4.sh; done    # pass 2, the 15 A slabs: f1 (16.9 h)
+# (one job a slab: Niflheim's Slurm 26.05 refuses --dependency=aftercorresponding, 14 Dec).  VASP arrays run at most
+# 15 at a time (Vadic, 14 Dec; was 4).
 # Section 9: about 340 h.  A pass sent again skips what finished (a stage whose OUTCAR finished; a unit parsed).
 #
 # Nothing runs before the registration: each task's first step is `scripts/e4_a3.py inputs t4 K`, which refuses until
