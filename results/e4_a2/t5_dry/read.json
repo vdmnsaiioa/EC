@@ -1,0 +1,41 @@
+{
+ "done": true,
+ "converged": true,
+ "ediff_reached": true,
+ "scf_steps": 58,
+ "hours": 8.936511388888889,
+ "max_memory_gib": 5.7847137451171875,
+ "field_V_A": 0.03,
+ "warnings": [],
+ "dM_eA": [
+  -0.0010800000000017462,
+  0.00014000000000180535,
+  0.2247600000000034
+ ],
+ "chi_zz": 0.7059671719797938,
+ "chi_zz_wp5": 0.7113989999999999,
+ "chi_rel": -0.007635417002562761,
+ "chi_check": true,
+ "dF_rms_eV_A": 0.00039905689165553457,
+ "net_rms_eV_A": 0.000746905972161152,
+ "torque_rms_eV": 6.0612947284387496e-05,
+ "noise_source": "/home/energy/s234633/EC-a1/results/e4_a1/eps/cell_0/OUTCAR",
+ "noise_dF_rms_eV_A": 0.00018632953186342784,
+ "noise_net_rms_eV_A": 0.0002271682104374024,
+ "noise_torque_rms_eV": 6.594010464832048e-05,
+ "torque_signal_over_noise": 0.9192121791079282,
+ "net_signal_over_noise": 3.287898296698369,
+ "forces_vs_born": {
+  "dF_rms_eV_A": 0.0002564832542725204,
+  "Z_field_first": {
+   "pred_rms_eV_A": 0.011063305047840023,
+   "slope": 5.4171803938117934e-05,
+   "corr": 0.002336704276649675
+  },
+  "Z_field_last": {
+   "pred_rms_eV_A": 0.01109127607494399,
+   "slope": 1.932436623449503e-05,
+   "corr": 0.0008356647871322637
+  }
+ }
+}

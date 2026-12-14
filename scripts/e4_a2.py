@@ -2,7 +2,7 @@
 e4_a2.py -- Phase A, A2 (notes/e4-a2-registration.md): what the registration needs before it is registered.  NumPy
 only; VASP runs in run_e4_a2_t5_dry.sh.
 
-    python scripts/e4_a2.py t5-dry-inputs [--field 0.03]   # results/e4_a2/t5_dry/: A1's cell 0 under a uniform field
+    python scripts/e4_a2.py t5-dry-inputs [--field 0.03]   # results/e4_a2/t5_dry_all/: A1's cell 0 in a field
     python scripts/e4_a2.py t5-dry-read [--eps_outcar P]   # does it run, at what cost; its response against WP5's
     python scripts/e4_a2.py effect-sizes [--d3 auto]       # section 7: results/e4_a2/effect_sizes.json, the 3x rule
 
@@ -25,8 +25,21 @@ Gamma as WP5 ran it, with one field along z.  It reads:
     the method at our settings;
   - the field-induced forces F(E) - F(0) (F(0): A1's cell 0 label, vasp_gam) as each molecule's torque about its
     centre of mass, T5's reading (its net force, zero to first order for a neutral molecule in a uniform field, beside),
-    against the noise: vasp_std against vasp_gam at zero field (WP5's cell 0 run prints its ground-state forces), so a
-    signal below 3x that noise drops T5 (programme-plan.md section 4.4).
+    against the noise: vasp_std against vasp_gam at zero field (WP5's cell 0 run: LCALCEPS leaves the field out of its
+    printed forces, so they are its zero-field forces), so a signal below 3x that noise drops T5 (programme-plan.md
+    section 4.4);
+  - beside, a check of the forces themselves: F(E) - F(0), both vasp_std (WP5's printed forces as F(0)), against WP5's
+    Born effective charges times E, atom by atom (slope and correlation; read for both index orders of VASP's Z*).
+
+The first dry run (job 11461256, results/e4_a2/t5_dry/, 11 Dec) left LPEAD_RELAX out: VASP's EFIELD_PEAD then acts on
+the electrons only (chi_zz within 0.8 % of WP5's) and the printed forces carry no field (F(E) - F(0) 2.6e-4 eV/A rms,
+uncorrelated with Z*.E at 1.1e-2), so its torques read 0.92x the noise.  The field's forces need LPEAD_RELAX = .TRUE.
+(VASP forum, Dec 2024; not with LCALCEPS).  The second (job 11478401, results/e4_a2/t5_dry_relax/, 13 Dec) had it, with
+NSW = 0 and ALGO Normal: the field's -E.P entered the energy but VASP 6.5.1 printed no forces.  Checks in revPBE on the
+same cell (13 Dec, ~/t5_pead_check): NSW = 1 with ALGO Normal still gives none (g(F) = 0); ALGO = All with NSW = 1,
+IBRION = 1 prints them, F(E) - F(0) 1.07e-2 eV/A rms, slope 0.968 and correlation 0.999 against revPBE0's Z*.E (job
+11480223).  So dry_incar uses ALGO = All (the same calculation as Normal, A0d; about 1.36x the cost) and one ionic step,
+and the dry run is repeated in T5_DIR.
 
 The field: VASP warns when e |E . a_i| > E_gap / (10 N_i) (N_i k-points along a_i; here 1), past which the electric
 enthalpy loses its minimum.  For a 12.4 A cell and a gap near 8 eV that is about 0.065 V/A, so T5's planned
@@ -61,6 +74,7 @@ FIELD = 0.03                                               # V/A along z
 EPS_OUTCAR = (os.path.expanduser("~/EC-a1/results/e4_a1/eps/cell_0/OUTCAR"),
               "results/e4_a1/eps/cell_0/OUTCAR")
 CHECK = {"chi_rel": 0.02}                                  # the finite field's chi_zz against WP5's, relative
+T5_DIR = "t5_dry_all"                                      # the third dry run (t5_dry: no LPEAD_RELAX; t5_dry_relax: no forces)
 
 
 def sha(text):
@@ -68,11 +82,14 @@ def sha(text):
 
 
 def dry_incar(field):
-    """section 2's revPBE0 (A1's cell INCAR, as WP5's: from scratch, PRECFOCK Normal, ALGO Normal) with the field and
-    the Berry phase's dipole printed."""
+    """section 2's revPBE0 (A1's cell INCAR, as WP5's: from scratch, PRECFOCK Normal) with the field, the field's forces
+    on the ions (LPEAD_RELAX: without it EFIELD_PEAD acts on the electrons only) and the Berry phase's dipole printed.
+    ALGO = All, not A0d's Normal, and one ionic step (NSW 1, IBRION 1, ISIF 0): under LPEAD_RELAX, VASP 6.5.1 prints no
+    forces with ALGO Normal, at NSW 0 or 1 (the module docstring; job 11480223).  The ions are not moved before the
+    forces are printed."""
     return A.incar("a2_t5_dry", True, A1m.ENCUT, N_MOL,
-                   extra={"PRECFOCK": "Normal", "ALGO": "Normal", "EFIELD_PEAD": f"0.0 0.0 {field:.4f}",
-                          "LCALCPOL": ".TRUE."})
+                   extra={"PRECFOCK": "Normal", "ALGO": "All", "EFIELD_PEAD": f"0.0 0.0 {field:.4f}",
+                          "LPEAD_RELAX": ".TRUE.", "LCALCPOL": ".TRUE.", "NSW": 1, "IBRION": 1, "ISIF": 0})
 
 
 def cell0(a1=A1):
@@ -86,7 +103,7 @@ def run_inputs(a):
     c = cell0()
     text, info = A.potcar(a.potcars, "_h")
     inc = dry_incar(a.field)
-    d = os.path.join(OUT, "t5_dry")
+    d = os.path.join(OUT, a.dir)
     os.makedirs(d, exist_ok=True)
     files = {"POSCAR": A.poscar(f"a1_cell_{CELL} under {a.field} V/A along z", c["positions"], c["cell"]),
              "KPOINTS": A.GAMMA, "POTCAR": text, "INCAR": inc}
@@ -131,8 +148,42 @@ def dipole(r):
     return np.asarray(r["dipole_ion_eA"]) + np.asarray(r["dipole_elc_eA"])
 
 
+def born_charges(outcar, order):
+    """the last BORN EFFECTIVE CHARGES block of an OUTCAR (LCALCEPS), (n, 3, 3) in our atom order (order: vasp_order,
+    VASP's atoms as indices into ours), rows and columns as VASP prints them; None if there is none."""
+    L = open(outcar, errors="replace").read().splitlines()
+    heads = [k for k, ln in enumerate(L) if "BORN EFFECTIVE CHARGES" in ln]
+    if not heads:
+        return None
+    Z, k = [], heads[-1] + 1
+    while len(Z) < len(order) and k < len(L):
+        if L[k].strip().startswith("ion"):
+            Z.append([[float(x) for x in L[k + j].split()[1:4]] for j in (1, 2, 3)])
+            k += 4
+        else:
+            k += 1
+    if len(Z) != len(order):
+        return None
+    out = np.empty((len(order), 3, 3))
+    out[np.asarray(order)] = np.asarray(Z)
+    return out
+
+
+def forces_vs_born(dF, Z, field):
+    """the field's forces F(E) - F(0) against Z*.E for a field along z, atom by atom: the rms of each, the slope
+    (dF on Z*.E, through zero) and the correlation, for both index orders of VASP's printed Z* (the field's index first,
+    Z[:, z, :], or last, Z[:, :, z]); a slope near 1 with a high correlation says VASP's forces carry the field."""
+    dF = np.asarray(dF, float).ravel()
+    rec = {"dF_rms_eV_A": float(np.sqrt(np.mean(dF ** 2)))}
+    for key, Zf in (("Z_field_first", Z[:, 2, :]), ("Z_field_last", Z[:, :, 2])):
+        pr = (field * Zf).ravel()
+        rec[key] = {"pred_rms_eV_A": float(np.sqrt(np.mean(pr ** 2))), "slope": float(dF @ pr / (pr @ pr)),
+                    "corr": float(np.corrcoef(dF, pr)[0, 1])}
+    return rec
+
+
 def run_read(a):
-    d = os.path.join(OUT, "t5_dry")
+    d = os.path.join(OUT, a.dir)
     meta = json.load(open(os.path.join(d, "dry.json")))
     r = A1m.parse_run(os.path.join(d, "OUTCAR"), A.vasp_order(3 * N_MOL))
     c = cell0()
@@ -176,6 +227,9 @@ def run_read(a):
                                noise_torque_rms_eV=float(np.sqrt(np.mean(tz ** 2))))
                     out["torque_signal_over_noise"] = out["torque_rms_eV"] / max(out["noise_torque_rms_eV"], 1e-30)
                     out["net_signal_over_noise"] = out["net_rms_eV_A"] / max(out["noise_net_rms_eV_A"], 1e-30)
+                    Z = born_charges(p, A.vasp_order(3 * N_MOL))
+                    if Z is not None:
+                        out["forces_vs_born"] = forces_vs_born(F1 - Fz, Z, meta["field_V_A"])
                 break
     with open(os.path.join(d, "read.json"), "w") as fh:
         json.dump(out, fh, indent=1)
@@ -187,6 +241,12 @@ def run_read(a):
     print(f"T5 by the dry run: {'KEEP' if keep else 'DROP, or look at why'} (converged; chi_zz within "
           f"{CHECK['chi_rel']:.0%} of WP5's; the field-induced torques at least 3x the zero-field noise; a uniform "
           f"field puts no net force on a neutral molecule to first order, so the net forces are read beside)")
+    fb = out.get("forces_vs_born")
+    if fb:
+        best = max(("Z_field_first", "Z_field_last"), key=lambda k: fb[k]["corr"])
+        print(f"beside, the forces: F(E) - F(0) {fb['dF_rms_eV_A']:.2e} eV/A rms against WP5's Z*.E "
+              f"{fb[best]['pred_rms_eV_A']:.2e} ({best}): slope {fb[best]['slope']:.3f}, correlation "
+              f"{fb[best]['corr']:.3f} (near 1 and 1: VASP's forces carry the field)")
 
 
 # ======================================================================== the effect sizes (section 7, before registering)
@@ -751,7 +811,7 @@ def t5_effect(read_path):
     kept if the run converged, chi_zz agreed with WP5's and the ratio is at least 3."""
     rec = _record("T5", "bulk under a field: the field-induced torques (the dry run, cell 0)", "eV")
     if read_path is None:
-        rec["missing"].append(os.path.join(OUT, "t5_dry", "read.json") + " (t5-dry-read, after the dry run)")
+        rec["missing"].append(os.path.join(OUT, T5_DIR, "read.json") + " (t5-dry-read, after the dry run)")
         return rec
     r = json.load(open(read_path))
     if r.get("torque_signal_over_noise") is None:
@@ -870,7 +930,7 @@ def effect_sizes(roots=ROOTS, d3="auto", t4a=T4A_FRAMES):
         "T4a": t4a_effect(locate(os.path.join(DATA, "test_n64.npz"), roots), pins, t4a=tuple(t4a),
                           cells_path=a1("a1_cells_n64.npz")),
         "T4b": t4b_effect(locate("results/e4_a0/read.json", roots)),
-        "T5": t5_effect(locate(os.path.join(OUT, "t5_dry", "read.json"), roots)),
+        "T5": t5_effect(locate(os.path.join(OUT, T5_DIR, "read.json"), roots)),
     }
     for t in tests.values():
         t["missing"] = list(dict.fromkeys(t["missing"]))
@@ -902,7 +962,9 @@ def main():
     i.add_argument("--field", type=float, default=FIELD)
     i.add_argument("--potcars", default=POTCARS)
     i.add_argument("--replace", action="store_true")
+    i.add_argument("--dir", default=T5_DIR, help=f"under {OUT}/ (default {T5_DIR}; t5_dry: the first run)")
     r = sub.add_parser("t5-dry-read")
+    r.add_argument("--dir", default=T5_DIR, help=f"under {OUT}/ (default {T5_DIR}; t5_dry: the first run)")
     r.add_argument("--eps_outcar", default=None, help="WP5's cell 0 OUTCAR (default: ~/EC-a1's, then this clone's)")
     e = sub.add_parser("effect-sizes")
     e.add_argument("--roots", nargs="+", default=list(ROOTS), help="where inputs are looked for, in order")

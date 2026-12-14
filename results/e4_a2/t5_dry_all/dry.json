@@ -1,0 +1,28 @@
+{
+ "cell": 0,
+ "field_V_A": 0.03,
+ "axis": "z",
+ "incar_sha": "75a97eb2e9bdcc47",
+ "potcars": {
+  "O": "PAW_PBE O_h 19Jan2021",
+  "H": "PAW_PBE H_h 06Feb2004"
+ },
+ "cell_A": [
+  [
+   12.429633052346787,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   12.429633052346787,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   12.429633052346787
+  ]
+ ],
+ "zener_note": "VASP warns when e |E . a_i| > E_gap / (10 N_i) (N_i k-points along a_i; here 1), past which the electric\nenthalpy loses its minimum.  For a 12.4 A cell and a gap near 8 eV that is about 0.065 V/A, so T5's planned\n0.05-0.2 V/A cannot be reached in a 64-molecule cell; the dry run takes 0.03 V/A, half the limit, and T5's fields are\nset from it (at most 0.05 V/A)."
+}

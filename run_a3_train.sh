@@ -7,7 +7,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --mem=48G
+#SBATCH --mem=40G
 #SBATCH --time=48:00:00
 #SBATCH --array=0-11
 #SBATCH --output=logs/e4_a3_train_%A_%a.out

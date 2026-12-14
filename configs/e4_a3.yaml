@@ -33,7 +33,8 @@ seeds: [0, 1, 2]                    # A2a section 1: seeds 0-2; 3 and 4 as the t
 training:
   adam: {steps: 3000, batch_size: 32, learning_rate: 3.0e-3, final_learning_rate_ratio: 0.01,
          beta1: 0.9, beta2: 0.999, epsilon: 1.0e-8}
-  lbfgs: {steps: 500, chunk_size: 256, memory_size: 10, max_linesearch_steps: 20}
+  # chunk_size: clusters per L-BFGS chunk; job 20's 256 ran out of memory beside the cells on a 3090 (probe, 13 Dec)
+  lbfgs: {steps: 500, chunk_size: 128, memory_size: 10, max_linesearch_steps: 20}
   loss:
     energy_weight: 100.0
     force_weight: 1.0
@@ -53,7 +54,7 @@ a3:
   pins: results/e4_a1/pins.json
   d3: d3zero                        # A2a section 1: D3 with zero damping, two-body
   cell_batch: 3                     # cells per Adam step beside the 32 clusters: about the data's ratio (180 to ~1800)
-  cell_chunk: 6                     # cells per L-BFGS chunk
+  cell_chunk: 3                     # cells per L-BFGS chunk (6 ran out of memory on a 3090 in the probe, 13 Dec)
   lbfgs_stop: {window: 10, rel: 1.0e-3}   # A2a section 1: stop when the loss falls by less than 0.1 % over 10 steps
   out: results/e4_a3_train
   arms:

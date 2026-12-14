@@ -1,0 +1,41 @@
+{
+ "arm": "dagger",
+ "sseft": "0.0.54",
+ "jax": "0.10.2",
+ "device": "cuda:0",
+ "platform": "gpu",
+ "peak_gib": 7.620745658874512,
+ "limit_gib": 17.671875,
+ "setup_seconds": 2.3753061294555664,
+ "adam_first_seconds": 162.327650308609,
+ "adam_step_seconds": 0.13957691192626953,
+ "lbfgs_first_seconds": 408.1623194217682,
+ "lbfgs_step_seconds": 13.08421277999878,
+ "projected_hours_at_cap": 1.9335658682717218,
+ "data": {
+  "clusters": "29ca715d5f143e0c_d3zero",
+  "cells": "2527de618d1bc669_d3zero",
+  "clusters_train": 1818,
+  "clusters_valid": 202,
+  "cells_train": 180,
+  "cells_valid": 30,
+  "calibration": 60
+ },
+ "groups": [
+  {
+   "rung": "M_16pm_us_d20",
+   "periodic": false,
+   "structures": 1818,
+   "batch_size": 32,
+   "lbfgs_chunk": 256
+  },
+  {
+   "rung": "M_16pm_us_d20",
+   "periodic": true,
+   "structures": 180,
+   "batch_size": 3,
+   "lbfgs_chunk": 6
+  }
+ ],
+ "written": "2026-12-13 15:24"
+}

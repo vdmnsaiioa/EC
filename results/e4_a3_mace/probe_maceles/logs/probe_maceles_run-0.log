@@ -1,0 +1,252 @@
+2026-12-13 15:25:04.048 INFO: ===========VERIFYING SETTINGS===========
+2026-12-13 15:25:04.049 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-13 15:25:04.049 INFO: MACE version: 0.3.18
+2026-12-13 15:25:04.293 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-13 15:25:04.392 INFO: ===========LOADING INPUT DATA===========
+2026-12-13 15:25:04.392 INFO: Using heads: ['Default']
+2026-12-13 15:25:04.392 INFO: Using the key specifications to parse data:
+2026-12-13 15:25:04.392 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-13 15:25:04.392 INFO: =============    Processing head Default     ===========
+2026-12-13 15:25:04.862 INFO: Training set 1/1 [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.863 INFO: Total Training set [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.932 INFO: Validation set 1/1 [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.932 INFO: Total Validation set [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.932 INFO: Total number of configurations: train=1998, valid=232, tests=[],
+2026-12-13 15:25:04.940 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-13 15:25:04.940 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-13 15:25:04.940 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-13 15:25:04.940 INFO: Processing datasets for head 'Default'
+2026-12-13 15:25:07.166 INFO: Combining 1 list datasets for head 'Default'
+2026-12-13 15:25:07.441 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-13 15:25:07.441 INFO: Combined validation datasets for Default
+2026-12-13 15:25:07.441 INFO: Head 'Default' training dataset size: 1998
+2026-12-13 15:25:07.442 INFO: Computing average number of neighbors
+2026-12-13 15:25:08.395 INFO: Average number of neighbors: 58.207450224791266
+2026-12-13 15:25:08.395 INFO: During training the following quantities will be reported: energy, forces
+2026-12-13 15:25:08.395 INFO: ===========MODEL DETAILS===========
+2026-12-13 15:25:09.021 INFO: Building model
+2026-12-13 15:25:09.021 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-13 15:25:09.021 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-13 15:25:09.021 INFO: 8 radial and 5 basis functions
+2026-12-13 15:25:09.021 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-13 15:25:09.021 INFO: Distance transform for radial basis functions: None
+2026-12-13 15:25:09.021 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-13 15:25:10.482 INFO: use_dipoles False
+2026-12-13 15:25:10.482 INFO: use_induced_charges False
+2026-12-13 15:25:10.482 INFO: use_induced_dipoles False
+2026-12-13 15:25:10.592 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-13 15:25:10.592 INFO: Using ADAM as parameter optimizer
+2026-12-13 15:25:10.592 INFO: Batch size: 16
+2026-12-13 15:25:10.592 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-13 15:25:10.592 INFO: Number of gradient updates: 249
+2026-12-13 15:25:10.592 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-13 15:25:10.592 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-13 15:25:10.593 INFO: === Layer's learning rates ===
+2026-12-13 15:25:10.593 INFO: Param group 0: lr = 0.01
+2026-12-13 15:25:10.593 INFO: Param group 1: lr = 0.01
+2026-12-13 15:25:10.594 INFO: Param group 2: lr = 0.01
+2026-12-13 15:25:10.594 INFO: Param group 3: lr = 0.01
+2026-12-13 15:25:10.594 INFO: Param group 4: lr = 0.01
+2026-12-13 15:25:10.594 INFO: Param group 5: lr = 0.01
+2026-12-13 15:25:10.594 INFO: Stage Two (after 1 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-13 15:25:10.694 WARNING: Cannot find checkpoint with tag 'probe_maceles_run-0' in 'results/e4_a3_mace/probe_maceles/checkpoints'
+2026-12-13 15:25:10.695 INFO: Using gradient clipping with tolerance=10.000
+2026-12-13 15:25:10.695 INFO: 
+2026-12-13 15:25:10.695 INFO: ===========TRAINING===========
+2026-12-13 15:25:10.695 INFO: Started training, reporting errors on validation set
+2026-12-13 15:25:10.695 INFO: Loss metrics on validation set
+2026-12-13 15:25:22.940 INFO: Initial: head: Default, loss=1.80418038, RMSE_E_per_atom=  118.92 meV, RMSE_F=  312.69 meV / A
+2026-12-13 15:50:09.677 INFO: ===========VERIFYING SETTINGS===========
+2026-12-13 15:50:09.678 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-13 15:50:09.678 INFO: MACE version: 0.3.18
+2026-12-13 15:50:09.841 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-13 15:50:09.952 INFO: ===========LOADING INPUT DATA===========
+2026-12-13 15:50:09.952 INFO: Using heads: ['Default']
+2026-12-13 15:50:09.952 INFO: Using the key specifications to parse data:
+2026-12-13 15:50:09.952 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-13 15:50:09.952 INFO: =============    Processing head Default     ===========
+2026-12-13 15:50:10.424 INFO: Training set 1/1 [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:10.426 INFO: Total Training set [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:10.496 INFO: Validation set 1/1 [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:10.496 INFO: Total Validation set [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:10.496 INFO: Total number of configurations: train=1998, valid=232, tests=[],
+2026-12-13 15:50:10.503 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-13 15:50:10.504 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-13 15:50:10.504 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-13 15:50:10.504 INFO: Processing datasets for head 'Default'
+2026-12-13 15:50:12.750 INFO: Combining 1 list datasets for head 'Default'
+2026-12-13 15:50:13.028 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-13 15:50:13.028 INFO: Combined validation datasets for Default
+2026-12-13 15:50:13.028 INFO: Head 'Default' training dataset size: 1998
+2026-12-13 15:50:13.029 INFO: Computing average number of neighbors
+2026-12-13 15:50:13.933 INFO: Average number of neighbors: 58.207450224791266
+2026-12-13 15:50:13.934 INFO: During training the following quantities will be reported: energy, forces
+2026-12-13 15:50:13.934 INFO: ===========MODEL DETAILS===========
+2026-12-13 15:50:14.589 INFO: Building model
+2026-12-13 15:50:14.590 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-13 15:50:14.590 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-13 15:50:14.590 INFO: 8 radial and 5 basis functions
+2026-12-13 15:50:14.590 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-13 15:50:14.590 INFO: Distance transform for radial basis functions: None
+2026-12-13 15:50:14.590 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-13 15:50:16.095 INFO: use_dipoles False
+2026-12-13 15:50:16.095 INFO: use_induced_charges False
+2026-12-13 15:50:16.095 INFO: use_induced_dipoles False
+2026-12-13 15:50:16.211 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-13 15:50:16.211 INFO: Using ADAM as parameter optimizer
+2026-12-13 15:50:16.211 INFO: Batch size: 16
+2026-12-13 15:50:16.211 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-13 15:50:16.211 INFO: Number of gradient updates: 249
+2026-12-13 15:50:16.212 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-13 15:50:16.212 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-13 15:50:16.212 INFO: === Layer's learning rates ===
+2026-12-13 15:50:16.213 INFO: Param group 0: lr = 0.01
+2026-12-13 15:50:16.213 INFO: Param group 1: lr = 0.01
+2026-12-13 15:50:16.213 INFO: Param group 2: lr = 0.01
+2026-12-13 15:50:16.213 INFO: Param group 3: lr = 0.01
+2026-12-13 15:50:16.213 INFO: Param group 4: lr = 0.01
+2026-12-13 15:50:16.213 INFO: Param group 5: lr = 0.01
+2026-12-13 15:50:16.213 INFO: Stage Two (after 1 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-13 15:50:16.313 WARNING: Cannot find checkpoint with tag 'probe_maceles_run-0' in 'results/e4_a3_mace/probe_maceles/checkpoints'
+2026-12-13 15:50:16.314 INFO: Using gradient clipping with tolerance=10.000
+2026-12-13 15:50:16.314 INFO: 
+2026-12-13 15:50:16.314 INFO: ===========TRAINING===========
+2026-12-13 15:50:16.314 INFO: Started training, reporting errors on validation set
+2026-12-13 15:50:16.314 INFO: Loss metrics on validation set
+2026-12-13 15:50:28.092 INFO: Initial: head: Default, loss=1.80418038, RMSE_E_per_atom=  118.92 meV, RMSE_F=  312.69 meV / A
+2026-12-13 15:51:40.807 INFO: Epoch 0: head: Default, loss=0.09006561, RMSE_E_per_atom=   15.84 meV, RMSE_F=   57.09 meV / A
+2026-12-13 15:51:41.010 INFO: Changing loss based on Stage Two Weights
+2026-12-13 15:52:43.192 INFO: Epoch 1: head: Default, loss=0.00642816, RMSE_E_per_atom=    2.37 meV, RMSE_F=   50.69 meV / A
+2026-12-13 15:52:43.394 INFO: Training complete
+2026-12-13 15:52:43.394 INFO: 
+2026-12-13 15:52:43.394 INFO: ===========RESULTS===========
+2026-12-13 15:52:43.397 INFO: Loading checkpoint: results/e4_a3_mace/probe_maceles/checkpoints/probe_maceles_run-0_epoch-0.pt
+2026-12-13 15:52:43.436 INFO: Loaded Stage one model from epoch 0 for evaluation
+2026-12-13 15:52:43.436 INFO: Saving model to results/e4_a3_mace/probe_maceles/checkpoints/probe_maceles_run-0.model
+2026-12-13 15:52:43.908 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-13 15:52:43.908 INFO: Compiling model, saving metadata to results/e4_a3_mace/probe_maceles/probe_maceles_compiled.model
+2026-12-13 15:52:44.906 WARNING: Compiling the model failed, so probe_maceles_compiled.model was not written: 
+Arguments for call are not valid.
+The following variants are available:
+  
+  aten::get.str(Dict(str, t) self, str key) -> t(*)?:
+  Expected at most 1 arguments but found 2 positional arguments.
+  
+  aten::get.default_str(Dict(str, t) self, str key, t default_value) -> t(*):
+  Expected a value of type 't' for argument 'default_value' but instead found type 'NoneType'.
+  
+  aten::get.int(Dict(int, t) self, int key) -> t(*)?:
+  Expected a value of type 'Dict[int, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_int(Dict(int, t) self, int key, t default_value) -> t(*):
+  Expected a value of type 'Dict[int, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.bool(Dict(bool, t) self, bool key) -> t(*)?:
+  Expected a value of type 'Dict[bool, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_bool(Dict(bool, t) self, bool key, t default_value) -> t(*):
+  Expected a value of type 'Dict[bool, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.float(Dict(float, t) self, float key) -> t(*)?:
+  Expected a value of type 'Dict[float, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_float(Dict(float, t) self, float key, t default_value) -> t(*):
+  Expected a value of type 'Dict[float, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.complex(Dict(complex, t) self, complex key) -> t(*)?:
+  Expected a value of type 'Dict[complex, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_complex(Dict(complex, t) self, complex key, t default_value) -> t(*):
+  Expected a value of type 'Dict[complex, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.Tensor(Dict(Tensor, t) self, Tensor key) -> t(*)?:
+  Expected a value of type 'Dict[Tensor, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_Tensor(Dict(Tensor, t) self, Tensor key, t default_value) -> t(*):
+  Expected a value of type 'Dict[Tensor, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+
+The original call is:
+  File "/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/modules/extensions.py", line 319
+        lammps_class = interaction_kwargs.lammps_class
+    
+        e_ext = data.get("external_field", None)
+                ~~~~~~~~ <--- HERE
+        # external_field may default to zeros(1,3) from atomic_data.py; treat as None
+        if e_ext is not None and not e_ext.any():
+
+2026-12-13 15:52:44.909 INFO: Computing metrics for training, validation, and test sets
+2026-12-13 15:52:44.910 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-13 15:52:44.910 INFO: Evaluating train_Default ...
+2026-12-13 15:53:08.520 INFO: Evaluating valid_Default ...
+2026-12-13 15:53:12.368 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |           13.5      |         57.7     |         18.56     |
+| valid_Default |           15.8      |         57.1     |         18.00     |
++---------------+---------------------+------------------+-------------------+
+2026-12-13 15:53:41.548 INFO: Loading checkpoint: results/e4_a3_mace/probe_maceles/checkpoints/probe_maceles_run-0_epoch-1_swa.pt
+2026-12-13 15:53:41.584 INFO: Loaded Stage two model from epoch 1 for evaluation
+2026-12-13 15:53:41.584 INFO: Saving model to results/e4_a3_mace/probe_maceles/checkpoints/probe_maceles_run-0_stagetwo.model
+2026-12-13 15:53:42.043 INFO: Compiling model, saving metadata results/e4_a3_mace/probe_maceles/probe_maceles_stagetwo_compiled.model
+2026-12-13 15:53:42.768 WARNING: Compiling the model failed, so probe_maceles_stagetwo_compiled.model was not written: 
+Arguments for call are not valid.
+The following variants are available:
+  
+  aten::get.str(Dict(str, t) self, str key) -> t(*)?:
+  Expected at most 1 arguments but found 2 positional arguments.
+  
+  aten::get.default_str(Dict(str, t) self, str key, t default_value) -> t(*):
+  Expected a value of type 't' for argument 'default_value' but instead found type 'NoneType'.
+  
+  aten::get.int(Dict(int, t) self, int key) -> t(*)?:
+  Expected a value of type 'Dict[int, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_int(Dict(int, t) self, int key, t default_value) -> t(*):
+  Expected a value of type 'Dict[int, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.bool(Dict(bool, t) self, bool key) -> t(*)?:
+  Expected a value of type 'Dict[bool, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_bool(Dict(bool, t) self, bool key, t default_value) -> t(*):
+  Expected a value of type 'Dict[bool, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.float(Dict(float, t) self, float key) -> t(*)?:
+  Expected a value of type 'Dict[float, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_float(Dict(float, t) self, float key, t default_value) -> t(*):
+  Expected a value of type 'Dict[float, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.complex(Dict(complex, t) self, complex key) -> t(*)?:
+  Expected a value of type 'Dict[complex, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_complex(Dict(complex, t) self, complex key, t default_value) -> t(*):
+  Expected a value of type 'Dict[complex, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.Tensor(Dict(Tensor, t) self, Tensor key) -> t(*)?:
+  Expected a value of type 'Dict[Tensor, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+  
+  aten::get.default_Tensor(Dict(Tensor, t) self, Tensor key, t default_value) -> t(*):
+  Expected a value of type 'Dict[Tensor, t]' for argument 'self' but instead found type 'Dict[str, Tensor]'.
+
+The original call is:
+  File "/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/modules/extensions.py", line 319
+        lammps_class = interaction_kwargs.lammps_class
+    
+        e_ext = data.get("external_field", None)
+                ~~~~~~~~ <--- HERE
+        # external_field may default to zeros(1,3) from atomic_data.py; treat as None
+        if e_ext is not None and not e_ext.any():
+
+2026-12-13 15:53:42.770 INFO: Computing metrics for training, validation, and test sets
+2026-12-13 15:53:42.771 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-13 15:53:42.771 INFO: Evaluating train_Default ...
+2026-12-13 15:54:06.275 INFO: Evaluating valid_Default ...
+2026-12-13 15:54:10.098 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            3.6      |         51.8     |         16.66     |
+| valid_Default |            2.4      |         50.7     |         15.98     |
++---------------+---------------------+------------------+-------------------+
+2026-12-13 15:54:38.885 INFO: Done

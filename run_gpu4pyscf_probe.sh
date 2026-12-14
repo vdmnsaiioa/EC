@@ -7,7 +7,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --mem=64G
+#SBATCH --mem=40G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/gpu4pyscf_probe_%j.out
 #SBATCH --error=logs_error/gpu4pyscf_probe_%j.err
@@ -29,4 +29,4 @@ echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)"
 nvidia-smi -L || true
 python -c "import pyscf, gpu4pyscf, cupy; print('PySCF', pyscf.__version__, 'gpu4pyscf', gpu4pyscf.__version__)" \
     || { echo "no gpu4pyscf in env ${A3_GPU_ENV:-qm}"; exit 1; }
-python -u scripts/gpu4pyscf_probe.py --backend gpu --max_memory 50000
+python -u scripts/gpu4pyscf_probe.py --backend gpu --max_memory 32000

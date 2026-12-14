@@ -1,0 +1,170 @@
+2026-12-13 15:25:04.059 INFO: ===========VERIFYING SETTINGS===========
+2026-12-13 15:25:04.060 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-13 15:25:04.060 INFO: MACE version: 0.3.18
+2026-12-13 15:25:04.352 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-13 15:25:04.414 INFO: ===========LOADING INPUT DATA===========
+2026-12-13 15:25:04.414 INFO: Using heads: ['Default']
+2026-12-13 15:25:04.414 INFO: Using the key specifications to parse data:
+2026-12-13 15:25:04.414 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-13 15:25:04.414 INFO: =============    Processing head Default     ===========
+2026-12-13 15:25:04.875 INFO: Training set 1/1 [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.877 INFO: Total Training set [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.945 INFO: Validation set 1/1 [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.945 INFO: Total Validation set [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:25:04.946 INFO: Total number of configurations: train=1998, valid=232, tests=[],
+2026-12-13 15:25:04.953 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-13 15:25:04.953 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-13 15:25:04.953 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-13 15:25:04.954 INFO: Processing datasets for head 'Default'
+2026-12-13 15:25:07.173 INFO: Combining 1 list datasets for head 'Default'
+2026-12-13 15:25:07.451 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-13 15:25:07.451 INFO: Combined validation datasets for Default
+2026-12-13 15:25:07.451 INFO: Head 'Default' training dataset size: 1998
+2026-12-13 15:25:07.452 INFO: Computing average number of neighbors
+2026-12-13 15:25:08.391 INFO: Average number of neighbors: 58.207450224791266
+2026-12-13 15:25:08.392 INFO: During training the following quantities will be reported: energy, forces
+2026-12-13 15:25:08.392 INFO: ===========MODEL DETAILS===========
+2026-12-13 15:25:09.010 INFO: Building model
+2026-12-13 15:25:09.011 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-13 15:25:09.011 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-13 15:25:09.011 INFO: 8 radial and 5 basis functions
+2026-12-13 15:25:09.011 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-13 15:25:09.011 INFO: Distance transform for radial basis functions: None
+2026-12-13 15:25:09.011 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-13 15:25:10.470 INFO: use_dipoles False
+2026-12-13 15:25:10.470 INFO: use_induced_charges False
+2026-12-13 15:25:10.470 INFO: use_induced_dipoles False
+2026-12-13 15:25:10.575 INFO: MACE-LES, patched (baselines/mace/les_patch.py): {'les_class': 'ZeroNetChargeLes', 'zero_net_charge': 'molecule', 'dl': 1.0, 'les_dl': 1.0, 'k_max': 6.283185307179586, 'sigma': 1.0, 'remove_self_interaction': True, 'legacy_ewald': True, 'output_scale': 0.1}
+2026-12-13 15:25:10.583 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-13 15:25:10.584 INFO: Using ADAM as parameter optimizer
+2026-12-13 15:25:10.584 INFO: Batch size: 16
+2026-12-13 15:25:10.584 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-13 15:25:10.584 INFO: Number of gradient updates: 249
+2026-12-13 15:25:10.584 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-13 15:25:10.584 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-13 15:25:10.585 INFO: === Layer's learning rates ===
+2026-12-13 15:25:10.585 INFO: Param group 0: lr = 0.01
+2026-12-13 15:25:10.585 INFO: Param group 1: lr = 0.01
+2026-12-13 15:25:10.585 INFO: Param group 2: lr = 0.01
+2026-12-13 15:25:10.585 INFO: Param group 3: lr = 0.01
+2026-12-13 15:25:10.585 INFO: Param group 4: lr = 0.01
+2026-12-13 15:25:10.585 INFO: Param group 5: lr = 0.01
+2026-12-13 15:25:10.585 INFO: Stage Two (after 1 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-13 15:25:10.686 WARNING: Cannot find checkpoint with tag 'probe_maceles_patched_run-0' in 'results/e4_a3_mace/probe_maceles_patched/checkpoints'
+2026-12-13 15:25:10.687 INFO: Using gradient clipping with tolerance=10.000
+2026-12-13 15:25:10.687 INFO: 
+2026-12-13 15:25:10.687 INFO: ===========TRAINING===========
+2026-12-13 15:25:10.687 INFO: Started training, reporting errors on validation set
+2026-12-13 15:25:10.687 INFO: Loss metrics on validation set
+2026-12-13 15:25:22.859 INFO: Initial: head: Default, loss=1.86439190, RMSE_E_per_atom=   47.79 meV, RMSE_F=  317.40 meV / A
+2026-12-13 15:50:22.053 INFO: ===========VERIFYING SETTINGS===========
+2026-12-13 15:50:22.054 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-13 15:50:22.054 INFO: MACE version: 0.3.18
+2026-12-13 15:50:22.303 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-13 15:50:22.377 INFO: ===========LOADING INPUT DATA===========
+2026-12-13 15:50:22.377 INFO: Using heads: ['Default']
+2026-12-13 15:50:22.377 INFO: Using the key specifications to parse data:
+2026-12-13 15:50:22.377 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-13 15:50:22.377 INFO: =============    Processing head Default     ===========
+2026-12-13 15:50:22.849 INFO: Training set 1/1 [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:22.850 INFO: Total Training set [energy: 1998, stress: 0, virials: 0, dipole components: 0, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:22.920 INFO: Validation set 1/1 [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:22.920 INFO: Total Validation set [energy: 232, stress: 0, virials: 0, dipole components: 0, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 15:50:22.921 INFO: Total number of configurations: train=1998, valid=232, tests=[],
+2026-12-13 15:50:22.928 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-13 15:50:22.928 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-13 15:50:22.928 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-13 15:50:22.928 INFO: Processing datasets for head 'Default'
+2026-12-13 15:50:25.218 INFO: Combining 1 list datasets for head 'Default'
+2026-12-13 15:50:25.501 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-13 15:50:25.501 INFO: Combined validation datasets for Default
+2026-12-13 15:50:25.501 INFO: Head 'Default' training dataset size: 1998
+2026-12-13 15:50:25.501 INFO: Computing average number of neighbors
+2026-12-13 15:50:26.494 INFO: Average number of neighbors: 58.207450224791266
+2026-12-13 15:50:26.495 INFO: During training the following quantities will be reported: energy, forces
+2026-12-13 15:50:26.495 INFO: ===========MODEL DETAILS===========
+2026-12-13 15:50:27.149 INFO: Building model
+2026-12-13 15:50:27.149 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-13 15:50:27.149 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-13 15:50:27.149 INFO: 8 radial and 5 basis functions
+2026-12-13 15:50:27.149 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-13 15:50:27.149 INFO: Distance transform for radial basis functions: None
+2026-12-13 15:50:27.149 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-13 15:50:28.638 INFO: use_dipoles False
+2026-12-13 15:50:28.638 INFO: use_induced_charges False
+2026-12-13 15:50:28.638 INFO: use_induced_dipoles False
+2026-12-13 15:50:28.743 INFO: MACE-LES, patched (baselines/mace/les_patch.py): {'les_class': 'ZeroNetChargeLes', 'zero_net_charge': 'molecule', 'dl': 1.0, 'les_dl': 1.0, 'k_max': 6.283185307179586, 'sigma': 1.0, 'remove_self_interaction': True, 'legacy_ewald': True, 'output_scale': 0.1}
+2026-12-13 15:50:28.756 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-13 15:50:28.756 INFO: Using ADAM as parameter optimizer
+2026-12-13 15:50:28.756 INFO: Batch size: 16
+2026-12-13 15:50:28.756 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-13 15:50:28.756 INFO: Number of gradient updates: 249
+2026-12-13 15:50:28.756 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-13 15:50:28.756 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-13 15:50:28.757 INFO: === Layer's learning rates ===
+2026-12-13 15:50:28.757 INFO: Param group 0: lr = 0.01
+2026-12-13 15:50:28.757 INFO: Param group 1: lr = 0.01
+2026-12-13 15:50:28.758 INFO: Param group 2: lr = 0.01
+2026-12-13 15:50:28.758 INFO: Param group 3: lr = 0.01
+2026-12-13 15:50:28.758 INFO: Param group 4: lr = 0.01
+2026-12-13 15:50:28.758 INFO: Param group 5: lr = 0.01
+2026-12-13 15:50:28.758 INFO: Stage Two (after 1 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-13 15:50:28.860 WARNING: Cannot find checkpoint with tag 'probe_maceles_patched_run-0' in 'results/e4_a3_mace/probe_maceles_patched/checkpoints'
+2026-12-13 15:50:28.861 INFO: Using gradient clipping with tolerance=10.000
+2026-12-13 15:50:28.861 INFO: 
+2026-12-13 15:50:28.861 INFO: ===========TRAINING===========
+2026-12-13 15:50:28.861 INFO: Started training, reporting errors on validation set
+2026-12-13 15:50:28.861 INFO: Loss metrics on validation set
+2026-12-13 15:50:40.384 INFO: Initial: head: Default, loss=1.86439190, RMSE_E_per_atom=   47.79 meV, RMSE_F=  317.40 meV / A
+2026-12-13 15:51:54.065 INFO: Epoch 0: head: Default, loss=0.07080558, RMSE_E_per_atom=   14.00 meV, RMSE_F=   53.86 meV / A
+2026-12-13 15:51:54.268 INFO: Changing loss based on Stage Two Weights
+2026-12-13 15:52:57.653 INFO: Epoch 1: head: Default, loss=0.00562867, RMSE_E_per_atom=    2.39 meV, RMSE_F=   48.37 meV / A
+2026-12-13 15:52:57.856 INFO: Training complete
+2026-12-13 15:52:57.856 INFO: 
+2026-12-13 15:52:57.856 INFO: ===========RESULTS===========
+2026-12-13 15:52:57.857 INFO: Loading checkpoint: results/e4_a3_mace/probe_maceles_patched/checkpoints/probe_maceles_patched_run-0_epoch-0.pt
+2026-12-13 15:52:57.896 INFO: Loaded Stage one model from epoch 0 for evaluation
+2026-12-13 15:52:57.897 INFO: Saving model to results/e4_a3_mace/probe_maceles_patched/checkpoints/probe_maceles_patched_run-0.model
+2026-12-13 15:52:58.366 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-13 15:52:58.366 INFO: Compiling model, saving metadata to results/e4_a3_mace/probe_maceles_patched/probe_maceles_patched_compiled.model
+2026-12-13 15:52:59.114 WARNING: Compiling the model failed, so probe_maceles_patched_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-13 15:52:59.115 INFO: Computing metrics for training, validation, and test sets
+2026-12-13 15:52:59.116 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-13 15:52:59.116 INFO: Evaluating train_Default ...
+2026-12-13 15:53:23.243 INFO: Evaluating valid_Default ...
+2026-12-13 15:53:27.191 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |           13.4      |         54.5     |         17.54     |
+| valid_Default |           14.0      |         53.9     |         16.98     |
++---------------+---------------------+------------------+-------------------+
+2026-12-13 15:53:56.935 INFO: Loading checkpoint: results/e4_a3_mace/probe_maceles_patched/checkpoints/probe_maceles_patched_run-0_epoch-1_swa.pt
+2026-12-13 15:53:56.974 INFO: Loaded Stage two model from epoch 1 for evaluation
+2026-12-13 15:53:56.974 INFO: Saving model to results/e4_a3_mace/probe_maceles_patched/checkpoints/probe_maceles_patched_run-0_stagetwo.model
+2026-12-13 15:53:57.470 INFO: Compiling model, saving metadata results/e4_a3_mace/probe_maceles_patched/probe_maceles_patched_stagetwo_compiled.model
+2026-12-13 15:53:58.198 WARNING: Compiling the model failed, so probe_maceles_patched_stagetwo_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-13 15:53:58.199 INFO: Computing metrics for training, validation, and test sets
+2026-12-13 15:53:58.200 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-13 15:53:58.200 INFO: Evaluating train_Default ...
+2026-12-13 15:54:22.308 INFO: Evaluating valid_Default ...
+2026-12-13 15:54:26.206 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            3.3      |         49.2     |         15.84     |
+| valid_Default |            2.4      |         48.4     |         15.25     |
++---------------+---------------------+------------------+-------------------+
+2026-12-13 15:54:55.669 INFO: Done

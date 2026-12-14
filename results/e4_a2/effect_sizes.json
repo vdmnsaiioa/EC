@@ -1,0 +1,759 @@
+{
+ "what": "Phase A, A2a section 7: the effect sizes before registering (programme-plan.md section 4.4: a test whose signal is below 3x its noise is dropped)",
+ "rule": {
+  "ratio_min": 3.0
+ },
+ "roots": [
+  ".",
+  "/home/energy/s234633/EC",
+  "/home/energy/s234633/EC-a1"
+ ],
+ "tests": {
+  "T1": {
+   "test": "T1",
+   "what": "far field: E_AB - E_A - E_B of job 17's pairs, rms at each gap",
+   "unit": "kcal/mol",
+   "signal": 0.17039987722130548,
+   "noise": 0.002850703599457806,
+   "ratio": 59.77467361170588,
+   "verdict": "keep",
+   "band": 0.1,
+   "band_registered": 0.1,
+   "missing": [],
+   "notes": [
+    "signal and noise: the registered gap with the smallest ratio; noise = SCF (sqrt(3) x 1e-09 hartree; 3 x if the errors add) in quadrature with D3's two-body share",
+    "d3_rms_default_cutoff: D3 with simple-dftd3's default cutoffs, as the labels add it (the two-body term ends near 32 A, so far pairs lose part of it)"
+   ],
+   "rows": [
+    {
+     "gap_A": 7.0,
+     "registered": false,
+     "pairs": 12,
+     "signal_rms_kcal": 0.39552744877299795,
+     "scf_noise_kcal": 1.0868782913081138e-06,
+     "d3_rms_kcal": 0.01988877154531105,
+     "d3_share": 0.0502841752374199,
+     "d3_rms_default_cutoff_kcal": 0.01988877154531105,
+     "noise_kcal": 0.01988877157500882,
+     "ratio": 19.886972268815075,
+     "band_floor": 0.1508525259375116,
+     "keep": "keep",
+     "by_size": {
+      "8": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.39552744877299795,
+       "mean_kcal": -0.003831817674592291,
+       "d3_rms_kcal": 0.01988877154531105
+      }
+     }
+    },
+    {
+     "gap_A": 9.0,
+     "registered": false,
+     "pairs": 24,
+     "signal_rms_kcal": 0.2900244472461455,
+     "scf_noise_kcal": 1.0868782913081138e-06,
+     "d3_rms_kcal": 0.009774099461101275,
+     "d3_share": 0.03370095022646811,
+     "d3_rms_default_cutoff_kcal": 0.009774099461101275,
+     "noise_kcal": 0.009774099521531621,
+     "ratio": 29.672753649299665,
+     "band_floor": 0.10110285130449313,
+     "keep": "keep",
+     "by_size": {
+      "8": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.2604664062933936,
+       "mean_kcal": -0.0006607988808850189,
+       "d3_rms_kcal": 0.006567785023348826
+      },
+      "16": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.3168368842061625,
+       "mean_kcal": -0.14827938129457005,
+       "d3_rms_kcal": 0.01216265762233219
+      }
+     }
+    },
+    {
+     "gap_A": 12.0,
+     "registered": true,
+     "pairs": 24,
+     "signal_rms_kcal": 0.17039987722130548,
+     "scf_noise_kcal": 1.0868782913081138e-06,
+     "d3_rms_kcal": 0.0028507033922625605,
+     "d3_share": 0.016729492055679314,
+     "d3_rms_default_cutoff_kcal": 0.0028507033922625605,
+     "noise_kcal": 0.002850703599457806,
+     "ratio": 59.77467361170588,
+     "band_floor": 0.050188479814844186,
+     "keep": "keep",
+     "by_size": {
+      "8": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.15278129443963576,
+       "mean_kcal": -0.0006976868116574363,
+       "d3_rms_kcal": 0.0017788355500283563
+      },
+      "16": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.18636016844653602,
+       "mean_kcal": -0.07804924327379865,
+       "d3_rms_kcal": 0.003617839651956655
+      }
+     }
+    },
+    {
+     "gap_A": 16.0,
+     "registered": true,
+     "pairs": 24,
+     "signal_rms_kcal": 0.09559634556342574,
+     "scf_noise_kcal": 1.0868782913081138e-06,
+     "d3_rms_kcal": 0.0008011656825244296,
+     "d3_share": 0.008380714532574643,
+     "d3_rms_default_cutoff_kcal": 0.0008004230120552796,
+     "noise_kcal": 0.0008011664197651167,
+     "ratio": 119.32145832004835,
+     "band_floor": 0.025142166733776342,
+     "keep": "keep",
+     "by_size": {
+      "8": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.08472081641603123,
+       "mean_kcal": -0.0005361237834436121,
+       "d3_rms_kcal": 0.00045635357981640957
+      },
+      "16": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.10535514147854838,
+       "mean_kcal": -0.04134439477728218,
+       "d3_rms_kcal": 0.001037050775949962
+      }
+     }
+    },
+    {
+     "gap_A": 20.0,
+     "registered": true,
+     "pairs": 24,
+     "signal_rms_kcal": 0.05915237988086714,
+     "scf_noise_kcal": 1.0868782913081138e-06,
+     "d3_rms_kcal": 0.0002909328252322682,
+     "d3_share": 0.004918362132144248,
+     "d3_rms_default_cutoff_kcal": 0.00027835595408325526,
+     "noise_kcal": 0.0002909348554265192,
+     "ratio": 203.31829884785714,
+     "band_floor": 0.014755189360722011,
+     "keep": "keep",
+     "by_size": {
+      "8": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.051744424785491856,
+       "mean_kcal": -0.0003010122766672029,
+       "d3_rms_kcal": 0.00015569150247980574
+      },
+      "16": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.06573068229342678,
+       "mean_kcal": -0.025026499107746514,
+       "d3_rms_kcal": 0.0003808463911485045
+      }
+     }
+    },
+    {
+     "gap_A": 25.0,
+     "registered": true,
+     "pairs": 24,
+     "signal_rms_kcal": 0.03565936815745975,
+     "scf_noise_kcal": 1.0868782913081138e-06,
+     "d3_rms_kcal": 0.00010120932901942718,
+     "d3_share": 0.0028382255280721995,
+     "d3_rms_default_cutoff_kcal": 5.8401374347758174e-05,
+     "noise_kcal": 0.00010121516479748863,
+     "ratio": 352.31250404825244,
+     "band_floor": 0.00851516754451929,
+     "keep": "keep",
+     "by_size": {
+      "8": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.030726749550815488,
+       "mean_kcal": -0.00012446160189499077,
+       "d3_rms_kcal": 5.107043294264477e-05
+      },
+      "16": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.039988097439362734,
+       "mean_kcal": -0.014927959845322651,
+       "d3_rms_kcal": 0.00013371038643342616
+      }
+     }
+    },
+    {
+     "gap_A": 30.0,
+     "registered": true,
+     "pairs": 24,
+     "signal_rms_kcal": 0.02316485427306844,
+     "scf_noise_kcal": 1.0868782913081138e-06,
+     "d3_rms_kcal": 4.161726399452666e-05,
+     "d3_share": 0.0017965692123049991,
+     "d3_rms_default_cutoff_kcal": 2.4826356245504272e-06,
+     "noise_kcal": 4.163145405592077e-05,
+     "ratio": 556.4267402707728,
+     "band_floor": 0.005391545342591041,
+     "keep": "keep",
+     "by_size": {
+      "8": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.019700296998775003,
+       "mean_kcal": -3.931844606569336e-05,
+       "d3_rms_kcal": 2.006588101926617e-05
+      },
+      "16": {
+       "pairs": 12,
+       "signal_rms_kcal": 0.026174782618869085,
+       "mean_kcal": -0.009663269533795675,
+       "d3_rms_kcal": 5.532950156743601e-05
+      }
+     }
+    }
+   ],
+   "d3_backend": "lib",
+   "scf_noise_kcal": 1.0868782913081138e-06,
+   "conv_tol_hartree": 1e-09,
+   "calculations": 3,
+   "source": "./data/e4/job17_wb97mv.npz",
+   "worst_gap_A": 12.0,
+   "drop_gaps_A": []
+  },
+  "T2": {
+   "test": "T2",
+   "what": "clusters' polarisability: alpha_iso per molecule (A1's calibration clusters)",
+   "unit": "A^3",
+   "signal": 1.4325971215597255,
+   "noise": 4.2977913646791766e-05,
+   "ratio": 33333.333333333336,
+   "verdict": "keep",
+   "band": 0.05,
+   "band_registered": 0.05,
+   "missing": [],
+   "notes": [
+    "alpha_iso per molecule is additive within 1.2% on the calibration clusters (sizes 3, 4, 5, 6): a model with each molecule's own polarisability and no local field would pass the 5 % band here; T2 separates no response and a wrong scale, not the local field, on clusters like these"
+   ],
+   "rows": [
+    {
+     "size": 3,
+     "clusters": 15,
+     "alpha_iso_per_mol_A3": 1.4334776378449596,
+     "sd_A3": 0.006742907060147466,
+     "min_A3": 1.4238198410728566,
+     "max_A3": 1.4441280585963776,
+     "nonadditive_mean": 0.0023868354521655957,
+     "nonadditive_min": -0.004366564871806311,
+     "nonadditive_max": 0.009834347203585336
+    },
+    {
+     "size": 4,
+     "clusters": 13,
+     "alpha_iso_per_mol_A3": 1.431806497036886,
+     "sd_A3": 0.005451221781973754,
+     "min_A3": 1.420903819071763,
+     "max_A3": 1.440558604263788,
+     "nonadditive_mean": 0.0012182580694599483,
+     "nonadditive_min": -0.006405649395077595,
+     "nonadditive_max": 0.007338337542691864
+    },
+    {
+     "size": 5,
+     "clusters": 17,
+     "alpha_iso_per_mol_A3": 1.4316737476011356,
+     "sd_A3": 0.00797179592547027,
+     "min_A3": 1.4136647610576867,
+     "max_A3": 1.4471917205061549,
+     "nonadditive_mean": 0.00112543047083056,
+     "nonadditive_min": -0.011467700077147258,
+     "nonadditive_max": 0.011976671775354442
+    },
+    {
+     "size": 6,
+     "clusters": 15,
+     "alpha_iso_per_mol_A3": 1.4334483036806873,
+     "sd_A3": 0.005716747870780202,
+     "min_A3": 1.4227867274346397,
+     "max_A3": 1.4426952169984073,
+     "nonadditive_mean": 0.0023663229730590024,
+     "nonadditive_min": -0.0050889894727450535,
+     "nonadditive_max": 0.00883240513126049
+    }
+   ],
+   "clusters": 60,
+   "monomer_alpha_iso_A3": 1.4300643096518062,
+   "noise_rel": 3e-05,
+   "spread_rel": 0.004555218396503595,
+   "source": "./results/e4_a1/labels",
+   "nonadditive_mean": 0.0017711174880911302,
+   "nonadditive_max_abs": 0.011976671775354442
+  },
+  "T3a": {
+   "test": "T3a",
+   "what": "epsilon_inf of the cells: chi = eps_inf - 1",
+   "unit": "1",
+   "signal": 0.7167563333333333,
+   "noise": 0.001667394276263037,
+   "ratio": 429.86613516493964,
+   "verdict": "keep",
+   "band": 0.05,
+   "band_registered": 0.05,
+   "missing": [],
+   "notes": [],
+   "cells": 20,
+   "chi_min": 0.7135679999999998,
+   "chi_max": 0.7193083333333334,
+   "eps_inf_mean": 1.7167563333333333,
+   "se_10_cells": 0.0005272763670519224,
+   "tensor_asymmetry_max": 0.0001969999999999999,
+   "diagonal_spread_max": 0.022383000000000042,
+   "band_floor": 0.006978916817555075,
+   "source": "./results/e4_a1/eps"
+  },
+  "T3b": {
+   "test": "T3b",
+   "what": "the bulk: energy error per molecule at 128 less at 64 (the drift)",
+   "unit": "kcal/mol",
+   "signal": 0.0037449589318431947,
+   "noise": 0.005297585681106749,
+   "ratio": 0.706918048574311,
+   "verdict": "drop",
+   "band": 0.015892757043320247,
+   "band_registered": 0.01,
+   "missing": [
+    "results/e4_baselines/mace_n64_s0/mace_n64_s0_stagetwo_job16_5.npz",
+    "results/e4_baselines/mace_n64_s1/mace_n64_s1_stagetwo_job16_5.npz"
+   ],
+   "notes": [
+    "the band (0.0159) is wider than the artefact's drift (0.0037): T3b at this band cannot see MACE-LES's size artefact",
+    "E4's models are MB-pol's; Phase A's arms, trained on revPBE0, may scatter differently"
+   ],
+   "rows": [
+    {
+     "key": "maceles",
+     "label": "MACE-LES as deployed (dl 2 A: LES's k-space cutoff; jobs 15, 16.5, 16.6)",
+     "beside": false,
+     "seeds": [
+      0,
+      1
+     ],
+     "drift": -0.0037449589318431947,
+     "drift_seed_sd": 0.0006004545806684767,
+     "sigma_64": 0.004507434219184309,
+     "sigma_128": 0.004428018305413697,
+     "se_phase_a": 0.0011536799919795533,
+     "frames": {
+      "64": 30,
+      "128": 30
+     },
+     "by_seed": {
+      "0": {
+       "drift": -0.003144504351174718,
+       "sigma_64": 0.004563328838223864,
+       "sigma_128": 0.00458218595822535,
+       "se_phase_a": 0.0011806833930895434,
+       "se_here": 0.0011806833930895434,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      },
+      "1": {
+       "drift": -0.004345413512511671,
+       "sigma_64": 0.004451539600144753,
+       "sigma_128": 0.0042738506526020445,
+       "se_phase_a": 0.0011266765908695632,
+       "se_here": 0.0011266765908695632,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      }
+     },
+     "drift_over_se": 3.2460985350169502
+    },
+    {
+     "key": "maceles_tail",
+     "label": "MACE-LES with LES's k-space tail added back (job 16.6; as dl 1 A)",
+     "beside": false,
+     "seeds": [
+      0,
+      1
+     ],
+     "drift": 0.0011319642146388406,
+     "drift_seed_sd": 0.0006931754104268564,
+     "sigma_64": 0.005070583337615876,
+     "sigma_128": 0.0038432443827794835,
+     "se_phase_a": 0.0011624152017108043,
+     "frames": {
+      "64": 30,
+      "128": 30
+     },
+     "by_seed": {
+      "0": {
+       "drift": 0.001825139625065697,
+       "sigma_64": 0.0051588358725956586,
+       "sigma_128": 0.0036160648535738717,
+       "se_phase_a": 0.0011502103080977847,
+       "se_here": 0.0011502103080977847,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      },
+      "1": {
+       "drift": 0.0004387888042119842,
+       "sigma_64": 0.004982330802636093,
+       "sigma_128": 0.004070423911985095,
+       "se_phase_a": 0.0011746200953238236,
+       "se_here": 0.0011746200953238236,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      }
+     },
+     "drift_over_se": 0.973803691635186
+    },
+    {
+     "key": "ours",
+     "label": "E4's model (job 12)",
+     "beside": false,
+     "seeds": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "drift": 0.0012239654350891117,
+     "drift_seed_sd": 0.0012335977366187796,
+     "sigma_64": 0.024634197879599987,
+     "sigma_128": 0.0152374021657006,
+     "se_phase_a": 0.005297585681106749,
+     "frames": {
+      "64": 30,
+      "128": 30
+     },
+     "by_seed": {
+      "0": {
+       "drift": 0.002871656987415509,
+       "sigma_64": 0.022801866614575946,
+       "sigma_128": 0.014873433047103748,
+       "se_phase_a": 0.00497039278030617,
+       "se_here": 0.00497039278030617,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      },
+      "1": {
+       "drift": -0.0006021223577460412,
+       "sigma_64": 0.024277413533262036,
+       "sigma_128": 0.01568282017480461,
+       "se_phase_a": 0.005276816137597472,
+       "se_here": 0.005276816137597472,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      },
+      "2": {
+       "drift": 0.0014172231899304438,
+       "sigma_64": 0.028435213830680352,
+       "sigma_128": 0.014143093167676533,
+       "se_phase_a": 0.005798242463442677,
+       "se_here": 0.005798242463442677,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      },
+      "3": {
+       "drift": 0.0012091039207565353,
+       "sigma_64": 0.023022297539881602,
+       "sigma_128": 0.016250262273217506,
+       "se_phase_a": 0.005144891343080676,
+       "se_here": 0.005144891343080676,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      }
+     },
+     "drift_over_se": 0.2310421215940402
+    },
+    {
+     "key": "dagger",
+     "label": "the dagger: pins, no response (job 11)",
+     "beside": false,
+     "seeds": [
+      0,
+      1
+     ],
+     "drift": -0.0014612496202825616,
+     "drift_seed_sd": 0.0017081139679760472,
+     "sigma_64": 0.021184154246232035,
+     "sigma_128": 0.012734827866316915,
+     "se_phase_a": 0.004513238385955172,
+     "frames": {
+      "64": 30,
+      "128": 30
+     },
+     "by_seed": {
+      "0": {
+       "drift": -0.0031693635882586086,
+       "sigma_64": 0.021986233302722882,
+       "sigma_128": 0.01278785447122233,
+       "se_phase_a": 0.004643718613420791,
+       "se_here": 0.004643718613420791,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      },
+      "1": {
+       "drift": 0.0002468643476934855,
+       "sigma_64": 0.020382075189741188,
+       "sigma_128": 0.012681801261411501,
+       "se_phase_a": 0.004382758158489551,
+       "se_here": 0.004382758158489551,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      }
+     },
+     "drift_over_se": 0.3237696517050486
+    },
+    {
+     "key": "m_inf",
+     "label": "M_inf, E_0 alone, carrying its training cell (job 16; beside, not a Phase A arm)",
+     "beside": true,
+     "seeds": [
+      0,
+      1
+     ],
+     "drift": -0.008935562056963893,
+     "drift_seed_sd": 0.002254399783073194,
+     "sigma_64": 0.028891454091430735,
+     "sigma_128": 0.0202031884557166,
+     "se_phase_a": 0.006442752337210502,
+     "frames": {
+      "64": 30,
+      "128": 30
+     },
+     "by_seed": {
+      "0": {
+       "drift": -0.006681162273890698,
+       "sigma_64": 0.03060727494041091,
+       "sigma_128": 0.0232805861127107,
+       "se_phase_a": 0.00702089967888552,
+       "se_here": 0.00702089967888552,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      },
+      "1": {
+       "drift": -0.011189961840037087,
+       "sigma_64": 0.02717563324245056,
+       "sigma_128": 0.017125790798722496,
+       "se_phase_a": 0.005864604995535483,
+       "se_here": 0.005864604995535483,
+       "frames": {
+        "64": 30,
+        "128": 30
+       }
+      }
+     },
+     "drift_over_se": 1.386916893476724
+    }
+   ],
+   "signal_model": "maceles",
+   "noise_model": "ours",
+   "signal_over_band": 0.2356393495247703
+  },
+  "T4a": {
+   "test": "T4a",
+   "what": "slabs: energy per molecule at 9 and 24 A less at 15 A, a wrong boundary's change",
+   "unit": "kcal/mol",
+   "signal": 0.0027588013581914712,
+   "noise": null,
+   "ratio": null,
+   "verdict": "pending",
+   "band": 0.01,
+   "band_registered": 0.01,
+   "missing": [],
+   "notes": [
+    "beside: with the liquid's electronic enhancement of the dipole (s = 1.49, WP7's cells) the signal is s^2 = 2.21 times larger",
+    "the band (0.0100) is not below the smallest signal (0.0028): on T4a's frames a boundary error would stay inside it; frames with a larger |M_z| (positions only) would see it, e.g. [3, 2]"
+   ],
+   "rows": [
+    {
+     "frame": 0,
+     "t4a": true,
+     "Mz_eA": -1.2944686451512029,
+     "E_9_kcal": 0.016499585552297674,
+     "E_15_kcal": 0.012890440904796963,
+     "E_24_kcal": 0.009705836547776157,
+     "d_9_24": 0.006793749004521517,
+     "d_9_15": 0.003609144647500711,
+     "d_24_15": -0.003184604357020806,
+     "smallest": 0.003184604357020806
+    },
+    {
+     "frame": 1,
+     "t4a": true,
+     "Mz_eA": -1.2048251051726413,
+     "E_9_kcal": 0.014293480108737353,
+     "E_15_kcal": 0.011166902349247908,
+     "E_24_kcal": 0.008408100991056437,
+     "d_9_24": 0.005885379117680917,
+     "d_9_15": 0.0031265777594894455,
+     "d_24_15": -0.0027588013581914712,
+     "smallest": 0.0027588013581914712
+    },
+    {
+     "frame": 2,
+     "t4a": false,
+     "Mz_eA": -5.027168498655143,
+     "E_9_kcal": 0.24884954369655005,
+     "E_15_kcal": 0.1944158128723036,
+     "E_24_kcal": 0.14638507060991302,
+     "d_9_24": 0.10246447308663703,
+     "d_9_15": 0.054433730824246435,
+     "d_24_15": -0.0480307422623906,
+     "smallest": 0.0480307422623906
+    },
+    {
+     "frame": 3,
+     "t4a": false,
+     "Mz_eA": -5.586319939779061,
+     "E_9_kcal": 0.30728515134913026,
+     "E_15_kcal": 0.24006912609001588,
+     "E_24_kcal": 0.1807596586653651,
+     "d_9_24": 0.12652549268376515,
+     "d_9_15": 0.06721602525911438,
+     "d_24_15": -0.059309467424650764,
+     "smallest": 0.059309467424650764
+    },
+    {
+     "frame": 4,
+     "t4a": false,
+     "Mz_eA": -3.3343476946341575,
+     "E_9_kcal": 0.10947418836162275,
+     "E_15_kcal": 0.08552763650960887,
+     "E_24_kcal": 0.06439789503018177,
+     "d_9_24": 0.045076293331440975,
+     "d_9_15": 0.023946551852013873,
+     "d_24_15": -0.021129741479427103,
+     "smallest": 0.021129741479427103
+    },
+    {
+     "frame": 5,
+     "t4a": false,
+     "Mz_eA": -4.963259635751271,
+     "E_9_kcal": 0.24256266392226822,
+     "E_15_kcal": 0.18950413482141715,
+     "E_24_kcal": 0.14268683059707815,
+     "d_9_24": 0.09987583332519007,
+     "d_9_15": 0.05305852910085107,
+     "d_24_15": -0.046817304224338996,
+     "smallest": 0.046817304224338996
+    },
+    {
+     "frame": 6,
+     "t4a": false,
+     "Mz_eA": -3.89860825835588,
+     "E_9_kcal": 0.1496611787979452,
+     "E_15_kcal": 0.11692406302705656,
+     "E_24_kcal": 0.08803778339499423,
+     "d_9_24": 0.06162339540295096,
+     "d_9_15": 0.03273711577088863,
+     "d_24_15": -0.028886279632062334,
+     "smallest": 0.028886279632062334
+    },
+    {
+     "frame": 7,
+     "t4a": false,
+     "Mz_eA": -2.447206452391403,
+     "E_9_kcal": 0.05897000748162913,
+     "E_15_kcal": 0.04607081760859862,
+     "E_24_kcal": 0.034688947308626525,
+     "d_9_24": 0.024281060173002605,
+     "d_9_15": 0.012899189873030507,
+     "d_24_15": -0.011381870299972098,
+     "smallest": 0.011381870299972098
+    }
+   ],
+   "signal_over_band": 0.2758801358191471,
+   "t4a_frames": [
+    0,
+    1
+   ],
+   "signal_9_24": [
+    0.006793749004521517,
+    0.005885379117680917
+   ],
+   "n_mol": 64,
+   "gaps_A": [
+    9.0,
+    15.0,
+    24.0
+   ],
+   "source": "./data/e4/test_n64.npz",
+   "pins": {
+    "q_H": 0.5532208738114719,
+    "q_M": -1.1064417476229438,
+    "gamma": 0.407220393773828
+   },
+   "largest_Mz_frames": [
+    3,
+    2
+   ],
+   "noise_note": "VASP's own E(gap) with the dipole correction on: measured only in A3; the 3x rule waits",
+   "enhancement_s": 1.4859929093358133
+  },
+  "T4b": {
+   "test": "T4b",
+   "what": "slabs: the dipole's change dmu_z at 0.1 V/A",
+   "unit": "e A",
+   "signal": 0.37502199999999997,
+   "noise": 0.001,
+   "ratio": 375.02199999999993,
+   "verdict": "keep",
+   "band": 0.1,
+   "band_registered": 0.1,
+   "missing": [],
+   "notes": [],
+   "source": "./results/e4_a0/read.json",
+   "noise_source": "section 7: the dipole's convergence, below 1e-3 e A"
+  },
+  "T5": {
+   "test": "T5",
+   "what": "bulk under a field: the field-induced torques (the dry run, cell 0)",
+   "unit": "eV",
+   "signal": null,
+   "noise": null,
+   "ratio": null,
+   "verdict": "pending",
+   "band": null,
+   "band_registered": 0.1,
+   "missing": [
+    "results/e4_a2/t5_dry/read.json (t5-dry-read, after the dry run)"
+   ],
+   "notes": []
+  }
+ },
+ "not_sized": {
+  "T0": "label-free checks (separability, a lone molecule's orientation): no truth to size",
+  "T7": "the seeds' spread, reported",
+  "T8": "the control, read and not banded"
+ },
+ "commit": "7ace274521447682ca61695c4f01befa054f20da",
+ "written": "2026-12-10T21:04:05"
+}

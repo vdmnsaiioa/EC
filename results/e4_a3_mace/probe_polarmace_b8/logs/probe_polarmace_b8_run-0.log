@@ -1,0 +1,115 @@
+2026-12-13 16:27:24.073 INFO: ===========VERIFYING SETTINGS===========
+2026-12-13 16:27:24.073 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-13 16:27:24.073 INFO: MACE version: 0.3.18
+2026-12-13 16:27:24.237 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-13 16:27:24.326 INFO: ===========LOADING INPUT DATA===========
+2026-12-13 16:27:24.326 INFO: Using heads: ['Default']
+2026-12-13 16:27:24.326 INFO: Using the key specifications to parse data:
+2026-12-13 16:27:24.326 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'REF_dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-13 16:27:24.326 INFO: =============    Processing head Default     ===========
+2026-12-13 16:27:24.796 INFO: Training set 1/1 [energy: 1998, stress: 0, virials: 0, dipole components: 1998, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 16:27:24.798 INFO: Total Training set [energy: 1998, stress: 0, virials: 0, dipole components: 1998, head: 1998, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 1998, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 16:27:24.867 INFO: Validation set 1/1 [energy: 232, stress: 0, virials: 0, dipole components: 232, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 16:27:24.867 INFO: Total Validation set [energy: 232, stress: 0, virials: 0, dipole components: 232, head: 232, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 232, charges: 0, magmom: 0, magforces: 0]
+2026-12-13 16:27:24.867 INFO: Total number of configurations: train=1998, valid=232, tests=[],
+2026-12-13 16:27:24.875 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-13 16:27:24.875 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-13 16:27:24.875 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-13 16:27:24.875 INFO: Processing datasets for head 'Default'
+2026-12-13 16:27:27.185 INFO: Combining 1 list datasets for head 'Default'
+2026-12-13 16:27:27.471 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-13 16:27:27.471 INFO: Combined validation datasets for Default
+2026-12-13 16:27:27.471 INFO: Head 'Default' training dataset size: 1998
+2026-12-13 16:27:27.472 INFO: Computing average number of neighbors
+2026-12-13 16:27:28.583 INFO: Average number of neighbors: 58.117955018964686
+2026-12-13 16:27:28.584 INFO: During training the following quantities will be reported: energy, forces, dipoles
+2026-12-13 16:27:28.584 INFO: ===========MODEL DETAILS===========
+2026-12-13 16:27:29.470 INFO: Building model
+2026-12-13 16:27:29.470 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-13 16:27:29.470 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-13 16:27:29.470 INFO: 8 radial and 5 basis functions
+2026-12-13 16:27:29.470 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-13 16:27:29.471 INFO: Distance transform for radial basis functions: None
+2026-12-13 16:27:29.471 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-13 16:27:32.182 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-13 16:27:32.182 INFO: Using ADAM as parameter optimizer
+2026-12-13 16:27:32.182 INFO: Batch size: 8
+2026-12-13 16:27:32.182 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-13 16:27:32.182 INFO: Number of gradient updates: 499
+2026-12-13 16:27:32.182 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-13 16:27:32.182 INFO: WeightedEnergyForcesDipoleLoss(energy_weight=10.000, forces_weight=1000.000, dipole_weight=1000.000)
+2026-12-13 16:27:32.184 INFO: === Layer's learning rates ===
+2026-12-13 16:27:32.184 INFO: Param group 0: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 1: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 2: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 3: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 4: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 5: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 6: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 7: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 8: lr = 0.01
+2026-12-13 16:27:32.184 INFO: Param group 9: lr = 0.01
+2026-12-13 16:27:32.185 INFO: Stage Two (after 1 epochs) with loss function: WeightedEnergyForcesDipoleLoss(energy_weight=1000.000, forces_weight=100.000, dipole_weight=100.000), with energy weight : 1000.0, forces weight : 100.0, dipole weight : 100.0 and learning rate : 0.001
+2026-12-13 16:27:32.375 WARNING: Cannot find checkpoint with tag 'probe_polarmace_b8_run-0' in 'results/e4_a3_mace/probe_polarmace_b8/checkpoints'
+2026-12-13 16:27:32.378 INFO: Using gradient clipping with tolerance=10.000
+2026-12-13 16:27:32.378 INFO: 
+2026-12-13 16:27:32.378 INFO: ===========TRAINING===========
+2026-12-13 16:27:32.378 INFO: Started training, reporting errors on validation set
+2026-12-13 16:27:32.378 INFO: Loss metrics on validation set
+2026-12-13 16:27:46.761 INFO: Initial: head: Default, loss=709023.36025003, RMSE_E_per_atom= 2345.08 meV, RMSE_F=172204.46 meV / A
+2026-12-13 16:29:58.064 INFO: Epoch 0: head: Default, loss=0.15072993, RMSE_E_per_atom=   27.19 meV, RMSE_F=   64.13 meV / A
+2026-12-13 16:29:58.347 INFO: Changing loss based on Stage Two Weights
+2026-12-13 16:31:59.194 INFO: Epoch 1: head: Default, loss=0.01429086, RMSE_E_per_atom=    3.37 meV, RMSE_F=   56.87 meV / A
+2026-12-13 16:31:59.471 INFO: Training complete
+2026-12-13 16:31:59.472 INFO: 
+2026-12-13 16:31:59.472 INFO: ===========RESULTS===========
+2026-12-13 16:31:59.473 INFO: Loading checkpoint: results/e4_a3_mace/probe_polarmace_b8/checkpoints/probe_polarmace_b8_run-0_epoch-0.pt
+2026-12-13 16:31:59.559 INFO: Loaded Stage one model from epoch 0 for evaluation
+2026-12-13 16:31:59.560 INFO: Saving model to results/e4_a3_mace/probe_polarmace_b8/checkpoints/probe_polarmace_b8_run-0.model
+2026-12-13 16:32:00.571 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-13 16:32:00.572 INFO: Compiling model, saving metadata to results/e4_a3_mace/probe_polarmace_b8/probe_polarmace_b8_compiled.model
+2026-12-13 16:32:01.528 WARNING: Compiling the model failed, so probe_polarmace_b8_compiled.model was not written: function definitions aren't supported:
+  File "/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/modules/field_blocks.py", line 414
+        out = x1.new_zeros((batch, self.irreps_out.dim))
+    
+        def to_mul_ir(block: torch.Tensor, mul: int, dim: int) -> torch.Tensor:
+        ~~~ <--- HERE
+            if self.layout == "mul_ir":
+                return block.view(batch, mul, dim)
+
+2026-12-13 16:32:01.535 INFO: Computing metrics for training, validation, and test sets
+2026-12-13 16:32:01.536 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-13 16:32:01.537 INFO: Evaluating train_Default ...
+2026-12-13 16:32:53.287 INFO: Evaluating valid_Default ...
+2026-12-13 16:32:59.954 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |           22.3      |         64.2     |         20.68     |
+| valid_Default |           27.2      |         64.1     |         20.22     |
++---------------+---------------------+------------------+-------------------+
+2026-12-13 16:33:00.185 INFO: Loading checkpoint: results/e4_a3_mace/probe_polarmace_b8/checkpoints/probe_polarmace_b8_run-0_epoch-1_swa.pt
+2026-12-13 16:33:00.274 INFO: Loaded Stage two model from epoch 1 for evaluation
+2026-12-13 16:33:00.275 INFO: Saving model to results/e4_a3_mace/probe_polarmace_b8/checkpoints/probe_polarmace_b8_run-0_stagetwo.model
+2026-12-13 16:33:01.085 INFO: Compiling model, saving metadata results/e4_a3_mace/probe_polarmace_b8/probe_polarmace_b8_stagetwo_compiled.model
+2026-12-13 16:33:02.086 WARNING: Compiling the model failed, so probe_polarmace_b8_stagetwo_compiled.model was not written: function definitions aren't supported:
+  File "/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/modules/field_blocks.py", line 414
+        out = x1.new_zeros((batch, self.irreps_out.dim))
+    
+        def to_mul_ir(block: torch.Tensor, mul: int, dim: int) -> torch.Tensor:
+        ~~~ <--- HERE
+            if self.layout == "mul_ir":
+                return block.view(batch, mul, dim)
+
+2026-12-13 16:33:02.093 INFO: Computing metrics for training, validation, and test sets
+2026-12-13 16:33:02.094 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-13 16:33:02.095 INFO: Evaluating train_Default ...
+2026-12-13 16:33:51.757 INFO: Evaluating valid_Default ...
+2026-12-13 16:33:57.888 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            3.5      |         57.1     |         18.39     |
+| valid_Default |            3.4      |         56.9     |         17.93     |
++---------------+---------------------+------------------+-------------------+
+2026-12-13 16:33:58.104 INFO: Done

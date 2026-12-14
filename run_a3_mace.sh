@@ -19,7 +19,9 @@
 # split and the 180 training cells; the validation split and the 30 validation cells for the checkpoint choice).
 #   task = 3 * arm + seed, arms 0 mace, 1 maceles (as deployed), 2 maceles_patched (per molecule), 3 lesdip (MACE-LES
 #   with dipoles), 4 polarmace (job 17P's better: polarmace1); seeds 0-2.  Seeds 3-4: A3_SEEDS="3 4", as run_a3_train.sh.
-# On the s004 reservation:  sbatch --reservation=<its name> run_a3_mace.sh
+# On the s004 reservation:  sbatch --reservation=<its name> --array=0-11 run_a3_mace.sh
+# PolarMACE on an A100 (Vadic, 13 Dec: at batch 16 it needs ~23+ GiB with the 64-molecule cells, more than a 3090's
+# 23.6 GiB; job 19's batch 16 is kept):  sbatch -p a100el9 --array=12-14 run_a3_mace.sh
 #
 # PROBE=1 first (exploratory, before the registration): 2 epochs an arm into results/e4_a3_mace/probe_<arm>/, the
 # epoch's time and memory in the log; set --time from it.
@@ -32,6 +34,9 @@ cd "${SLURM_SUBMIT_DIR:-$HOME/EC}"
 source ~/anaconda3/etc/profile.d/conda.sh
 conda activate "${A3_MACE_ENV:-mace-polar}"
 export PYTHONNOUSERSITE=1
+# PyTorch's allocator fragments on the cells' batches (the probe of 13 Dec: MACE-LES out of memory with 7.7 GiB reserved
+# but unallocated); expandable segments change no arithmetic.
+export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
 ARMS=(mace maceles maceles_patched lesdip polarmace)
 T=${SLURM_ARRAY_TASK_ID:-0}
 ARM=${ARMS[$((T / 3))]:?task 0-14}
@@ -51,12 +56,12 @@ done
 echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Arm: $ARM  Seed: $SEED  Probe: ${PROBE:-0}"
 nvidia-smi -L || true
 if [ -n "${PROBE:-}" ]; then
-    NAME=probe_${ARM}; OUT=results/e4_a3_mace/$NAME; EPOCHS=2; SWA=1
+    NAME=probe_${ARM}${A3_PROBE_TAG:+_$A3_PROBE_TAG}; OUT=results/e4_a3_mace/$NAME; EPOCHS=2; SWA=1
 else
     python scripts/e4_a3_train.py guard > /dev/null || { echo "REFUSED: A2a is not registered (scripts/e4_a3_train.py guard)"; exit 3; }
     NAME=${ARM}_s${SEED}; OUT=results/e4_a3_mace/$NAME; EPOCHS=300; SWA=200
 fi
-env "${EXTRA[@]}" NAME="$NAME" OUT="$OUT" N0=0 SEED="$SEED" EPOCHS=$EPOCHS SWA=$SWA BATCH=16 \
+env "${EXTRA[@]}" NAME="$NAME" OUT="$OUT" N0=0 SEED="$SEED" EPOCHS=$EPOCHS SWA=$SWA BATCH="${A3_BATCH:-16}" \
     TRAIN=data/e4/a3_train.extxyz VALID=data/e4/a3_valid.extxyz bash baselines/mace/train.sh
 STATUS=$?
 echo "== done: $(date), exit $STATUS"

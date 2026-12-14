@@ -410,3 +410,8 @@ def test_t5_helpers_still_work():
     cell = np.eye(3) * 12.0
     np.testing.assert_allclose(E.branch_change([12.1, -11.95, 0.2], cell), [0.1, 0.05, 0.2], atol=1e-12)
     assert "EFIELD_PEAD" in E.dry_incar(0.03)
+    assert "LPEAD_RELAX = .TRUE." in E.dry_incar(0.03)
+    t = E.dry_incar(0.03)
+    for tag in ("ALGO = All", "NSW = 1", "IBRION = 1", "ISIF = 0"):                    # 6.5.1 prints no forces under Normal
+        assert tag in t
+    assert "ALGO = Normal" not in t

@@ -13,7 +13,7 @@
 #   A3_SET         t3a, t3b64, t4 or t5 (the wrapper sets it)
 #   A3_UNIT        the unit (default: the array task)
 #   A3_FIELD       T5's field, V/A along z (required for t5; at most 0.05, from the dry run)
-#   A3_T5_DRY_READ T5's dry run's read.json (default results/e4_a2/t5_dry/read.json)
+#   A3_T5_DRY_READ T5's dry run's read.json (default results/e4_a2/t5_dry_all/read.json)
 #   A3_DRY=1       the set's inputs on training frames (exempt from the guard): checks the scripts before the
 #                  registration, into vasp/dry_<set>/
 #   A3_STOP_AFTER  stop after this stage, unparsed (T4's first pass: f0)
