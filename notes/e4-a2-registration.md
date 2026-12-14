@@ -1,8 +1,8 @@
-# Phase A, A2a: the registration of the neutral battery — DRAFT
+# Phase A, A2a: the registration of the neutral battery — Registered 14 Dec 2026
 
-*Draft of 9 Dec 2026, the planning session, for Vadic. **Not registered.** It is registered by the commit that turns
-this line into "Registered <date>" after §10's list is done; that commit's time is the registration. Until then
-anything here can change; after it, nothing in §§2–8 changes, and anything added later is labelled exploratory.*
+*Registered 14 Dec 2026 by this commit (drafted 9 Dec by the planning session; §10's list done 13-14 Dec; Vadic's go of
+13 Dec). The gate (section 8) is not registered; after it, nothing in §§2–8 changes, and anything added later is
+labelled exploratory.*
 
 ## 1. What A2 is
 
@@ -63,7 +63,7 @@ The effect-size job (10 Dec, late; §7), applied by the rules written before it 
 | | clusters (PySCF 2.15.1) | cells, slabs (VASP 6.5.1) |
 | --- | --- | --- |
 | functional | revPBE0, `0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE` | GGA = RE, AEXX 0.25 |
-| basis / PAW | def2-QZVPPD, density fitted (def2-universal-jkfit), grid 4, conv_tol 1e-9 | O_h, H_h, 1000 eV, PRECFOCK Normal, ALGO Normal, Gamma |
+| basis / PAW | def2-QZVPPD, density fitted (def2-universal-jkfit), grid 4, conv_tol 1e-9 | O_h, H_h, 1000 eV, PRECFOCK Normal, ALGO Normal, Gamma (T5's field runs: ALGO All and one ionic step, §5) |
 | dispersion | D3(0), two-body, added after (simple-dftd3) | the same |
 
 The training labels are A1's (`notes/e4-a1-runbook.md`): job 18's 2020 clusters of 1-6 molecules (energy, forces,
@@ -109,7 +109,11 @@ top-up (§1). Rigid molecules throughout, as in E4.
 - **The MACE arms** (`run_a3_mace.sh`): job 19's settings (300 epochs, stage two from 200, batch 16; dipoles weighted
   1000, then 100), on `data/e4/a3_{train,valid}.extxyz` (`scripts/e4_a3_train.py export-mace`). Unlike job 19's, the
   MACE files hold no far probes: the probes are what our arms are told (§3).
-- **Hardware:** RTX 3090s (the s004 reservation, 13-26 Dec). A timing probe per arm on the training set comes first.
+- **Hardware:** RTX 3090s (the s004 reservation, 13-26 Dec), and PolarMACE on an A100 40 GB (Vadic, 13 Dec): with the
+  64-molecule cells it needs more than a 3090's 24 GB at batch 16, and batch 16 is kept. The timing probes (13 Dec,
+  exploratory, on the training set) set two things that change how a sum is split, not the objective or the batch:
+  our arms' L-BFGS in chunks of 128 clusters and 3 cells (`configs/e4_a3.yaml`; job 20's 256 and the draft's 6 ran
+  out of a 3090's memory), and the MACE arms with PyTorch's expandable segments (`run_a3_mace.sh`).
 
 ## 5. The test sets (never trained on; labelled in A3, after the registration)
 
@@ -121,7 +125,7 @@ top-up (§1). Rigid molecules throughout, as in E4.
 | T3a | 10 of the 30 `test_n64` cells (the first 10) | epsilon_inf (LCALCEPS, WP5's settings) | VASP |
 | T3b (read beside) | the 30 `test_n64` cells (the 128-molecule cells dropped with T3b's band, §7) | energy, forces | VASP |
 | T4 | liquid-vapour slabs of 64 molecules, A0's construction (a cell's frame with vacuum added along z): the first 8 `test_n64` frames at a 15 A gap, at 0 and 0.1 V/A (T4b); frames 3 and 2, the two of the 8 with the largest |M_z| from the pins' charges (§7), also at 9 and 24 A, at zero field (T4a) | energy, dipole | VASP, LDIPOL, IDIPOL = 3, EFIELD (A0's slab) |
-| T5 | T3a's 10 `test_n64` cells under a uniform field along z, at most 0.05 V/A (the dry run sets it) | forces, energy, the Berry-phase dipole | VASP, EFIELD_PEAD, vasp_std at Gamma (§10's dry run) |
+| T5 | T3a's 10 `test_n64` cells under a uniform field along z of 0.03 V/A, the dry run's (§10) | forces, energy, the Berry-phase dipole | VASP, EFIELD_PEAD with LPEAD_RELAX, ALGO All, one ionic step (NSW 1, IBRION 1, ISIF 0), vasp_std at Gamma (§10's dry run, `scripts/e4_a2.py dry_incar`); F(0) from T3a's zero-field run |
 
 ## 6. The tests
 
@@ -208,7 +212,7 @@ from MB-pol, never from a test label: `scripts/e4_a2.py effect-sizes`, run on Ni
 | T3b | the drift between 64 and 128 for a model with a 1/L error (job 16's MACE-LES) | the drift's standard error on 30 + 30 frames | MB-pol's 64 and 128 frames, job 16's arms | -0.0037 against 0.0053: 0.7x | **dropped**; the 30 cells of 64 read beside |
 | T4b | dmu_z at 0.1 V/A (A0's slab; eps_perp,eff 1.56 against the bulk's 1.72) | the dipole's convergence, below 1e-3 e A | A0's slab | 0.375 e A: above 300x | kept, 10 % |
 | T4a | the energy's change with the gap for a model with a net charge or a wrong boundary condition: 2 pi M_z^2 / V from the pins' site dipoles | VASP's own change with the gap, the dipole correction on | test_n64's positions; A1's pins | 9 less 24 A: frames 0, 1 0.006-0.007 (inside the band); frames 3, 2 0.127, 0.103 (2.2x more with the liquid's electronic enhancement); the noise in A3 (§6's void rule) | kept on frames 3 and 2, 0.01 |
-| T5 | the field-induced torques | vasp_std against vasp_gam at zero field | §10's dry run | pending | kept or dropped by the dry run |
+| T5 | the field-induced torques | vasp_std against vasp_gam at zero field | §10's dry run | torques 6.9e-3 eV rms against 6.6e-5 eV: 105x (14 Dec) | kept, 10 % |
 
 ## 8. The gate: not registered (Vadic, 10 Dec)
 
@@ -227,15 +231,19 @@ the readings are reported against §6's bands as registered, and the paper does 
 | T3a (VASP) | 10 cells, LCALCEPS | about 100-160 h of 12 cores (WP5's first cell outran its first limit; reruns get 16 h) |
 | T3b, read beside | 30 cells of 64 | about 60 h (A1's cells: 2.2-2.6 h each) |
 | T4 | 20 slab runs of 64 molecules (8 slabs at 0 and 0.1 V/A; 2 at two more gaps) | about 340 h (A0's slab: 16.9 h a run) |
-| T5 | 10 cells under a field | about 140 h if the dry run takes WP5's 14 h [D3] |
+| T5 | 10 cells under a field | about 85 h (the dry run: 8.2 h on 12 ranks, 33 SCF steps, 68 GB) |
 
-About 640-700 h of 12-core VASP (500-560 h if T5 is dropped), about 50 node-hours of CPU PySCF, and about 5
-A100-hours. Dropping T3b's 128-molecule cells saved about 360 h. If the gpu4pyscf probe on a 3090
-(`run_gpu4pyscf_probe.sh`, exploratory) shows the 3090s fast and exact enough, test_small and test_medium move to
-them.
+About 590-650 h of 12-core VASP, about 50 node-hours of CPU PySCF, and about 5 A100-hours. Dropping T3b's
+128-molecule cells saved about 360 h. If the gpu4pyscf probe on a 3090 (`run_gpu4pyscf_probe.sh`, exploratory) shows
+the 3090s fast and exact enough, test_small and test_medium move to them. The probe (13 Dec, job 11479815, A1's
+training clusters): 4.2x 12 CPU threads on 16 molecules; forces within 1.6e-6 hartree/bohr of A1's; interaction
+energies 0.9-1.9e-3 kcal/mol from A1's, about 3e-4 kcal/mol per molecule.
 
-Training (§4), on RTX 3090s: 12 runs of our arms and 15 of the MACE arms at seeds 0-2, sized by the timing probes
-before the registration; the 10 Dec estimate was about 115-175 GPU-hours with the clock's cap.
+Training (§4): 12 runs of our arms and 15 of the MACE arms at seeds 0-2. The timing probes (13 Dec, exploratory):
+ours and ours calibrated about 12.5-12.8 h a run at L-BFGS's cap of 500 steps (86-88 s a step), the dagger and our
+learned charges about 2 h; MACE and the three MACE-LES arms about 50-65 s an epoch on a 3090, about 5-6 h a run;
+PolarMACE about 50 s an epoch on an A100, about 4-5 h a run. About 150 3090-hours and 15 A100-hours at the cap; the
+stopping rule ends our arms' L-BFGS earlier.
 
 ## 10. Before registering
 
@@ -244,18 +252,28 @@ before the registration; the 10 Dec estimate was about 115-175 GPU-hours with th
    to 64 molecules and 20 runs.
 3. ~~The effect-size job~~ (10 Dec, §7): T1, T2, T3a and T4b kept at their bands; T3b dropped (0.7x) and the
    128-molecule cells with it; T4a moved to frames 3 and 2 (§1). T5 waits for its dry run (item 4).
-4. ~~D2, D5~~ (decided 10 Dec, §1; D5 moot). Still open:
-   - **T5's dry run (D3):** `scripts/e4_a2.py t5-dry-inputs`, `run_e4_a2_t5_dry.sh`: A1's training cell 0 (never a
-     test cell) at 0.03 V/A along z, WP5's INCAR with EFIELD_PEAD in place of LCALCEPS. It reads: whether it
-     converges with the hybrid, and its cost; chi_zz from the field-induced dipole against WP5's own for cell 0
-     (within 2 %); the field-induced torques against the zero-field noise (vasp_std against vasp_gam, from WP5's cell
-     0 run), at least 3x. T5 kept on all three, dropped otherwise.
-5. ~~The patched MACE-LES~~ built and tested (10 Dec; neutral per molecule). To check on Niflheim: the installed
-   mace-torch and LES versions, then `pytest tests/test_les_patch.py`.
-6. A3's training: the seeds and L-BFGS decided (§1); the hardware: the s004 reservation's 3090s (Vadic, 13 Dec).
-   v0.0.54 (13 Dec): D3's C6 and C8 as the pins (§3) and the trainer on clusters and cells together (§4),
-   `scripts/e4_a3_train.py`, `run_a3_train.sh`, `run_a3_mace.sh`. Before registering: the timing probes
-   (`PROBE=1`, exploratory, on training data) size the runs. T5's predictions split from T4b (§6, 13 Dec).
+4. ~~D2, D5~~ (decided 10 Dec, §1; D5 moot).
+   - ~~**T5's dry run (D3)**~~ (14 Dec, job 11480240, `results/e4_a2/t5_dry_all/read.json`): `scripts/e4_a2.py
+     t5-dry-inputs`, `run_e4_a2_t5_dry.sh`: A1's training cell 0 (never a test cell) at 0.03 V/A along z, WP5's INCAR
+     with EFIELD_PEAD in place of LCALCEPS. It reads: whether it converges with the hybrid, and its cost; chi_zz from
+     the field-induced dipole against WP5's own for cell 0 (within 2 %); the field-induced torques against the
+     zero-field noise (vasp_std against vasp_gam, from WP5's cell 0 run), at least 3x. T5 kept on all three, dropped
+     otherwise. **Kept on all three:** converged in 33 SCF steps, 8.2 h on 12 ranks; chi_zz 0.7059 against WP5's
+     0.7114 (-0.8 %); torques 105x the noise. Beside: F(E) - F(0) 1.12e-2 eV/A rms against WP5's Born charges times
+     E, slope 1.01, correlation 0.9998. The first two dry runs (`t5_dry`, `t5_dry_relax`, kept as evidence) printed
+     no field in the forces: without LPEAD_RELAX VASP's forces omit the field, and with it under ALGO Normal VASP
+     6.5.1 prints none (revPBE checks on cell 0, `~/t5_pead_check`, jobs 11479671 and 11480223). Hence ALGO All and
+     one ionic step for T5 (§5); ALGO All is the same calculation as Normal (A0d), about 1.4x the cost.
+5. ~~The patched MACE-LES~~ built and tested (10 Dec; neutral per molecule). ~~Checked on Niflheim~~ (14 Dec, job
+   11480715, the mace-polar env `run_a3_mace.sh` trains in): mace-torch 0.3.18, LES 0.2.0, torch 2.5.1;
+   `pytest tests/test_les_patch.py` 11 passed, single-threaded (its bit-for-bit check of the unpatched arm needs the
+   test and its child process on the same thread count).
+6. ~~A3's training~~: the seeds and L-BFGS decided (§1); the hardware: the s004 reservation's 3090s (Vadic, 13 Dec),
+   PolarMACE on an A100 (Vadic, 13 Dec, §4). v0.0.54 (13 Dec): D3's C6 and C8 as the pins (§3) and the trainer on
+   clusters and cells together (§4), `scripts/e4_a3_train.py`, `run_a3_train.sh`, `run_a3_mace.sh`. The timing
+   probes (13 Dec, `PROBE=1`, exploratory, on training data) sized the runs (§§4, 9). T5's predictions split from
+   T4b (§6, 13 Dec).
 7. A3's code is written (`scripts/e4_a3.py`, `run_e4_a3_*.sh`; the training's above); it refuses every test structure,
    and the training, until this note says "Registered" in a committed version.
-8. Vadic's go. The commit that marks this note registered is the registration.
+8. ~~Vadic's go~~ (13 Dec: "once it is done, do the read, push the local edits, and start the training"). The commit
+   that marks this note registered is the registration.
