@@ -6,7 +6,28 @@
 base: configs/e4_a3.yaml
 out: results/e4_a3_bulk
 
+# The recipe (16 Dec; notes/e4-a3-bulk-diagnosis.md section 7): arms of these runs alone (never a registered arm), added
+# to configs/e4_a3.yaml's in every variant. ours_born: the calibrated arm's matching and calibration, then the Born step
+# (scripts/e4_a3_bulk.py born: the read-out refitted with VASP's Born charges on 15 WP5 cells beside the matching's
+# objective, e4_a3_born_fit's), then E_0 trained under that read-out, held. A variant may override its born settings:
+# a3: {arms: {ours_born: {born: {w_born: 0.001}}}}.
+arms:
+  ours_born:
+    rung: M_16C2pm_us_d20_rs
+    match: M_16C2pm_us_d20
+    calibration: {weight: 0.1, orders: zero, alpha_ref_angstrom3: 1.4298, mu_ref_eangstrom: 0.15}
+    born:
+      w_born: 0.1                   # e4_a3_born_fit's 0.1 run: held-out torques 0.130 -> 0.023 at A3's E_0
+      params: last                  # the output layers (3729 numbers at 32 features): the whole read-out did no better
+      terms: torque
+      maxiter: 200
+      max_hours: 6.0                # the 0.1 runs stopped on the clock at 3.3 h, still falling slowly
+      scale: leaf
+      eval_every: 5
+
 variants:
+  same:
+    note: A3's settings, trained here - the recipe at A3's E_0, against the registered runs
   adam30k:
     note: training length, Adam - ten times the steps (the learning rate's decay stretched over them)
     training: {adam: {steps: 30000}}
@@ -43,6 +64,11 @@ variants:
     training: {adam: {steps: 30000}, lbfgs: {steps: 1500, chunk_size: 32}}
     a3: {cell_chunk: 1, lbfgs_stop: {window: 20, rel: 1.0e-4}, lbfgs_max_hours: 40}
 
+# The recipe, by hand (A3B_TASKS; a task "<variant>:<arm>:born" runs the Born step alone, once a variant; the training
+# tasks need its read-out, so send them after it: --dependency=afterok:<the born job>):
+#   A3B_TASKS="same:ours_born:born"
+#   A3B_TASKS="same:ours_born:0 same:ours_born:1 same:ours_born:2"           (beside a3's registered runs, R5-R7)
+#   at the bulk sweep's winner W: "W:ours_born:born", then "W:ours_born:0 W:ours_calibrated:0 W:dagger:0"
 # Phase 1 (run_a3_bulk.sh's default array 0-13): the registered runs scored (0-5), then each lever on the dagger
 # (its run takes about 2 h at A3's settings and has no response, so E_0 and the training are seen alone). Phase 2 is
 # set by hand after Phase 1's report: A3B_TASKS="<variant>:ours_calibrated:0" (notes/e4-a3-bulk-diagnosis.md section 4).

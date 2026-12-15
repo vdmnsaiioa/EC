@@ -133,3 +133,93 @@ def test_report_rules():
     assert read["R4 f128: the response's added torque error (quadrature)"].endswith("a second problem (the near-range "
                                                                                    "response)")
     json.dumps(read)
+
+
+# ------------------------------------------------------------------------------------------------------- the recipe
+def test_the_recipe_arm(tmp_path):
+    _, _, a3, _ = B.variant_config("same", CFG)
+    spec, cal = a3["arms"]["ours_born"], a3["arms"]["ours_calibrated"]
+    assert {k: spec[k] for k in ("rung", "match", "calibration")} == {k: cal[k] for k in ("rung", "match", "calibration")}
+    assert B.born_spec(spec)["w_born"] == 0.1 and B.born_spec(cal) is None
+    assert "ours_born" not in B.variant_config("a3", CFG)[2]["arms"]          # never among the registered runs
+    raw = yaml.safe_load(open(CFG))
+    p = tmp_path / "b.yaml"
+    yaml.safe_dump(dict(raw, variants={**raw["variants"], "w3": {"a3": {"arms": {"ours_born": {"born": {"w_born": 1e-3}}}}}}),
+                   open(p, "w"))
+    _, _, a3w, _ = B.variant_config("w3", str(p))
+    assert a3w["arms"]["ours_born"]["born"]["w_born"] == 1e-3 and a3w["arms"]["ours_born"]["born"]["params"] == "last"
+    yaml.safe_dump(dict(raw, arms={"dagger": {"rung": "M_16pm_us_d20"}}), open(p, "w"))
+    with pytest.raises(SystemExit, match="registered arms"):
+        B.variant_config("same", str(p))
+    with pytest.raises(SystemExit, match="unknown settings"):
+        B.born_spec({**spec, "born": {"w": 1}})
+    with pytest.raises(SystemExit, match="matching and calibration"):
+        B.born_spec({"rung": "M_16C2pm_us_d20_rs", "born": {}})
+    assert B.born_paths({"out": "x"}, "ours_born")[0] == os.path.join("x", "ours_born.born.readout.pkl")
+    yaml.safe_dump(dict(raw, tasks=["same:ours_born:born", "same:ours_born:1"]), open(p, "w"))
+    assert B.tasks(str(p)) == [("same", "ours_born", "born"), ("same", "ours_born", 1)]
+
+
+def test_report_recipe_rules():
+    def sc(v, arm, t, field=None, probes=None, born=None):
+        r = _score(v, arm, 0, t, t)
+        if field is not None:
+            r["field"] = {"held": {"torques": {"rel_rms": field}}}
+        if probes is not None:
+            r["far_probes"] = {"interaction_rel": probes}
+        if born is not None:
+            r["born"] = {"held_torque_rel_rms": born, "start_held_torque_rel_rms": 0.130}
+        return {0: r}
+    S = {("a3", "ours_calibrated"): sc("a3", "ours_calibrated", 0.43, 0.130, 0.040),
+         ("a3", "dagger"): sc("a3", "dagger", 0.37, 0.29, 0.30),
+         ("same", "ours_born"): sc("same", "ours_born", 0.40, 0.023, 0.045, born=0.023)}
+    _, read = B.report(S)
+    assert read["R5 same ours_born: WP5's held-out torques"].endswith("holds -> fixed")
+    assert read["R6 same ours_born: far probes against a3 ours_calibrated"].endswith("the anchors hold")
+    assert "no zero-field cost" in read["R7 same ours_born: the zero-field forces"]
+    S[("same", "ours_born")][0]["field"]["held"]["torques"]["rel_rms"] = 0.03     # E_0 moved the field's forces
+    S[("same", "ours_born")][0]["far_probes"]["interaction_rel"] = 0.08
+    _, read = B.report(S)
+    assert "BROKEN" in read["R5 same ours_born: WP5's held-out torques"]
+    assert read["R6 same ours_born: far probes against a3 ours_calibrated"].endswith("the far field gave way")
+
+
+def test_born_term_needs_no_e0():
+    """the Born step runs on E_0 at its initialisation: a field's forces F(E) - F(0) are the same under two different
+    E_0s with the same read-out (E_0 never sees the external field), while the zero-field forces differ."""
+    from dataclasses import replace
+    import jax
+    import jax.numpy as jnp
+    jax.config.update("jax_enable_x64", True)
+    import e4_a3_train as TR
+    import e4_water as E4
+    from sseft import model as M, water as W
+    cfg, j18, a3 = TR.load_config(os.path.join(REPO, "configs/e4_a3.yaml"))
+    K, om = int(cfg["model"]["K"]), float(cfg["model"]["omega0"])
+    X = TR.cell_arrays(a3["cells"], a3["d3"])
+    d3 = json.load(open(a3["pins"]))["d3"]
+    rung_cell, rung_open = (TR.with_d3(r) for r in E4.rungs_for("M_16C2pm_us_d20_rs", cfg, W.ang_to_bohr(X["cell"])))
+    rung = replace(rung_open, field_on_permanent=True)
+    Q = X["positions"][0].reshape(-1, 3, 3)                                        # molecule 0 and its two nearest
+    near = np.argsort(np.linalg.norm(Q[:, 0] - Q[0, 0], axis=1))[:3]                # (raw positions: whole, inside E_0's
+    P = Q[near].reshape(-1, 3)                                                      # reach), open
+    st = W.water_structure(P, pinned_q=False)
+    W.pin_rigid_site_model([st], X["site_q"], X["site_gamma"], K, om)
+    W.pin_d3_dispersion([st], d3, K, om)
+    from sseft.structure import pad_batch
+    b = {k: v[0] for k, v in pad_batch([st], n_freq=K).items()}
+    p1 = M.init_params(jax.random.PRNGKey(1), rung, energy_scale=1e-3)
+    p2 = M.init_params(jax.random.PRNGKey(2), rung, energy_scale=1e-3)
+    rng = np.random.default_rng(0)
+    ro = jax.tree_util.tree_map(lambda v: jnp.asarray(v) + 0.05 * rng.standard_normal(np.shape(v)), p1["readout"])
+    # every parameter but the read-out's moved (E_0's output layers start at zero): two different E_0s, field heads too
+    p2 = {k: (v if k == "readout" else jax.tree_util.tree_map(
+        lambda x: jnp.asarray(x) + 0.1 * rng.standard_normal(np.shape(x)), v)) for k, v in p2.items()}
+    p1, p2 = E4.with_readout(p1, ro), E4.with_readout(p2, ro)
+    E = jnp.array([0.0, 0.0, 0.03 / 51.42206747632595])
+    f = jax.jit(lambda p, e: M.energy_forces_single(p, rung, {**b, "E_ext": e})[1])
+    z = jnp.zeros(3)
+    d1, d2 = np.asarray(f(p1, E) - f(p1, z)), np.asarray(f(p2, E) - f(p2, z))
+    assert np.abs(d1).max() > 1e-6                                                 # the field moves the forces
+    assert np.abs(np.asarray(f(p1, z) - f(p2, z))).max() > 1e-4                    # the two E_0s differ
+    np.testing.assert_allclose(d1, d2, rtol=0, atol=1e-12 * np.abs(d1).max())

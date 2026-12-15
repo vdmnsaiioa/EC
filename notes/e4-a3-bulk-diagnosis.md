@@ -1,7 +1,7 @@
 # Phase A, A3: why our bulk forces are 5x the MACE family's — exploratory
 
-*15 Dec 2026, after A3's reading (c2123d0, ee0f3ed). Exploratory: no A3 reading or verdict changes. Training data
-only. `scripts/e4_a3_bulk.py`, `configs/e4_a3_bulk.yaml`, `run_a3_bulk.sh`; scores and the report in
+*15 Dec 2026, after A3's reading (c2123d0, ee0f3ed); section 7, the recipe, 16 Dec (after 6a9f83c's Born refit).
+Exploratory: no A3 reading or verdict changes. Training data only. `scripts/e4_a3_bulk.py`, `configs/e4_a3_bulk.yaml`, `run_a3_bulk.sh`; scores and the report in
 `results/e4_a3_bulk/`.*
 
 ## 1. What T3b shows (read beside, no band)
@@ -116,3 +116,53 @@ A3B_TASKS="<variant>:ours_calibrated:0 <variant>:dagger:1" sbatch --reservation=
 
 Commit `results/e4_a3_bulk/scores/`, `report.json` and the runs' `.json` records. Leave out the `.params.pkl` files,
 as A3's runs are kept.
+
+## 7. The recipe: the read-out with the liquid's Born charges, then E₀ under it (16 Dec)
+
+6a9f83c's refit showed that T5's miss is missing data, not the form. Refitting only the calibrated arm's read-out with
+VASP's Born charges on 15 WP5 cells, beside its matching objective, takes the held-out torques from 0.130 to 0.023.
+But that refit held a trained E₀ fixed, and a new read-out changes the zero-field forces too. The recipe does it in
+order, as a new arm, **ours_born** (`configs/e4_a3_bulk.yaml`'s `arms`; never a registered arm):
+
+1. **The read-out.** It is matched on A1's far probes and calibrated on the 60 calibration clusters, exactly as the
+   calibrated arm's (the same cache). Then it is refitted beside that matching objective with VASP's torques on
+   `e4_a3_born_fit`'s 15 training cells: `born` step, w_born 0.1, the output layers, L-BFGS-B to 200 steps or 6 h. This
+   runs once a variant, on E₀ at its initialisation. A field's forces F(E) − F(0) do not depend on E₀, because E₀ never
+   sees the external field; `test_born_term_needs_no_e0` checks it with two different E₀s and field heads. The same
+   checks as the refit run first: the matching objective at the start equals the cache's to 1e-4, and the Born term's
+   gradient matches its finite difference.
+2. **E₀ under it.** A3's protocol on the clusters and cells, the read-out held (`train`), seeds 0-2.
+3. **The score.** The zero-field scores as before. For every arm, also:
+   - the field's torques on the 20 WP5 cells against VASP's Born charges (the 5 held out apart);
+   - the far test probes' interaction error.
+
+**The rules, before any run** (`report` prints them):
+
+- **R5, the field.** ours_born's held-out WP5 torque error is at most 0.05 (the calibrated arm's: 0.130). The trained
+  runs must read what the Born step ended at, to 1e-6 (E₀'s drop-out); otherwise something in E₀ sees the field, and
+  the recipe is broken.
+- **R6, the anchors.** ours_born's far test probes' interaction error is at most 1.3x the calibrated arm's at the same
+  E₀, and at most 0.10 (T1's band). The calibration clusters' polarisability after the Born step is in its record,
+  read beside.
+- **R7, the zero-field forces.** ours_born's validation-cell torque error is no worse than the calibrated arm's at the
+  same E₀. Its added error over the dagger (R4's measure) is printed beside the calibrated arm's: if the near-range
+  response was part of the bulk problem (H4), it shrinks.
+
+**Runs.**
+
+- **At A3's E₀ now (variant `same`), against the registered runs.** The Born step first (about 3-6 h on a 3090),
+  then seeds 0-2 (about 13 h each, the calibrated arm's), then score. Score the registered dagger and calibrated arm
+  too (tasks 0-5) if Phase 1 has not already: their scores now carry the field and the probes as well.
+- **At the bulk sweep's winning E₀** W, once Phase 1's report is in: `W:ours_born:born`, then `W:ours_born:0`,
+  `W:ours_calibrated:0` and `W:dagger:0`.
+- **w_born.** The 1e-3 refit runs (11493707) hold the anchors tighter. If they reach a similar held-out torque error
+  with smaller anchor moves, set w_born 0.001 in the variant (`a3: {arms: {ours_born: {born: {w_born: 0.001}}}}`)
+  before its Born step. That choice is made on the refit runs' records, not on these.
+
+**What it cannot say.**
+
+- The held-out WP5 cells come from the same MD as the training cells.
+- Two of the 20 WP5 frames are A1 validation frames. Their Born charges may be in the Born step's training cells, and
+  their zero-field forces are in the validation score. These are different quantities, but not independent ones.
+- A clean test is fresh field labels registered before they exist: a T5′ on `test_n64` cells 10-19 (about 85 h of
+  VASP), and the zero-field forces on cells no run has seen.
