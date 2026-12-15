@@ -14,8 +14,8 @@ held and E_0 never sees the field) and PolarMACE's (results/e4_a3_read/mace/peri
 - the torque in each molecule's frame: about its dipole axis b (the bisector), the in-plane axis p (H to H) and the
   normal n;
 - the error by H-bond count (R_OO < 3.5 A, O-H...O within 30 degrees) and its concentration;
-- PolarMACE with its torques reversed: an estimate of its T5 once the field goes in with the right sign (exact for a
-  linear response; the run with a3_periodic.py --redo_field is the reading).
+- PolarMACE's split as well, from its predictions with the field's sign fixed (ee0f3ed: files with
+  external_field_sign = -1; the reversed ones, in periodic_field_reversed/, are not read).
 """
 import argparse
 import glob
@@ -119,16 +119,14 @@ def main():
     pm = {}
     for f in sorted(glob.glob("results/e4_a3_read/mace/periodic/polarmace_s*_stagetwo.npz")):
         q = np.load(f, allow_pickle=False)
-        if "field_sign" in q.files:
-            continue                                       # written after the fix: the reading itself, not an estimate
+        if "external_field_sign" not in q.files or int(q["external_field_sign"]) != -1:
+            continue                                       # written before ee0f3ed's fix: the field went in reversed
         assert [int(x) for x in q["field_frame"]] == frames
         tm = np.concatenate([torques((q["field_FE"][i] - q["field_F0"][i]) / EV_A_PER_HARTREE_BOHR, P[i])
                              for i in range(len(P))])
-        pm[os.path.basename(f)] = {"as_read": split(tm, tt), "reversed": split(-tm, tt)}
+        pm[os.path.basename(f)] = split(tm, tt)
     if pm:
-        r = [v["reversed"]["rel"] for v in pm.values()]
-        out["polarmace_reversed_estimate"] = {"seeds": pm, "rel_mean": float(np.mean(r)),
-                                              "rel_se": float(np.std(r, ddof=1) / np.sqrt(len(r))) if len(r) > 1 else None}
+        out["polarmace"] = pm
 
     print(json.dumps(out, indent=1))
     if a.write:

@@ -1,6 +1,7 @@
 # Phase A, A3: where T5's error comes from — exploratory
 
-*15 Dec 2026, after A3's reading (c2123d0). Exploratory: it changes no verdict and no band. T5 fails for both of our
+*15 Dec 2026, after A3's reading (c2123d0; PolarMACE's field fixed in ee0f3ed). Exploratory: it changes no verdict
+and no band. T5 fails for both of our
 response arms as read (calibrated 0.130, ours 0.274, band 0.10), against the registered predictions (pass, 60 % and
 55 %). `scripts/e4_a3_t5_diag.py` (NumPy, committed files only) → `results/e4_a3_read/t5_diag.json`.*
 
@@ -15,7 +16,7 @@ Every molecule's field torque, model against DFT, over the 640 molecules of T5's
 | ours | 0.274 | 1.113 | 1.081 | 0.261 |
 | dagger | 0.286 | 0.813 | 0.790 | 0.193 |
 | learned q (seed 0) | 0.265 | 0.837 | 0.815 | 0.190 |
-| PolarMACE, torques reversed (estimate, §4) | 0.23 (seeds 0.19, 0.17, 0.33) | 0.96-1.00 | 0.91-0.98 | 0.16-0.32 |
+| PolarMACE, field fixed (seeds 0, 1, 2) | 0.191, 0.167, 0.338 | 0.997, 0.962, 0.961 | 0.979, 0.948, 0.905 | 0.190, 0.159, 0.324 |
 
 - **Not a scale error.** The calibrated arm's slope is 1.02: its whole error is scatter, molecule by molecule.
 - **Not training.** Our arms' T5 is the same on every seed to the digit: the read-out is matched and held, and E₀ never
@@ -54,12 +55,17 @@ calibrated on clusters' polarisabilities (sums over all molecules). The short-ra
 separation), and E₀ has no field input. Intermolecular charge transfer along H-bonds, which a field modulates, is in
 none of our arms. The errors growing with the H-bond count fit either reading; this split cannot tell them apart.
 
-## 4. PolarMACE, estimated
+## 4. Beside SUMMARY.md's checks (ee0f3ed)
 
-Its field went in reversed (c2123d0's SUMMARY.md). With its torques reversed, which is exact for a linear response
-and close at 0.03 V/A, it reads 0.19, 0.17 and 0.33 on seeds 0-2: mean 0.23, SE 0.05. That fails the band, as
-predicted (55 %), and is not qualitative (ratio 0.96-1.00). This is an estimate; the reading is
-`a3_periodic.py --redo_field`.
+The reading's own exploratory checks agree and add two things. The truth is VASP's Born charges times the field
+(slope 1.011-1.013, correlation 0.9998 in every cell), so T5's labels are sound. Split by direction and length instead
+of slope and scatter, the calibrated arm's 0.130 is 0.102 from the torques' direction (median 5.0 degrees) and 0.079
+from their length; the length ratio's median is 1.02, with no trend in the H-bond count. Their torque about the
+field's axis and this note's twist about the dipole axis are both what a rigid dipole cannot give, and both come out
+about the right size, with a third (the twist) to a half (about the field) of their pattern wrong molecule by
+molecule. PolarMACE, with its field fixed, splits the same
+way: slope 0.91-0.98, all its error scatter, 0.16-0.32 of it. On T5 it is close to the calibrated arm on seeds 0
+and 1.
 
 ## 5. If it is to be fixed (Phase A′ or B, not A2a)
 
