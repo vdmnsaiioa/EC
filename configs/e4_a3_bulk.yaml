@@ -1,0 +1,51 @@
+# Exploratory (15 Dec 2026, after A3's reading): the bulk diagnosis's variants (scripts/e4_a3_bulk.py;
+# notes/e4-a3-bulk-diagnosis.md). Each is configs/e4_a3.yaml with the overrides below; only keys that exist there may
+# be overridden (a3.lbfgs_max_hours, a wall-clock cap on the L-BFGS polish, is the one addition). A variant's runs go to
+# <out>/<variant>/; "a3" (not listed) is the registered runs in results/e4_a3_train, scored as they are.
+# Training data only: A1's clusters and cells, their training and validation splits.
+base: configs/e4_a3.yaml
+out: results/e4_a3_bulk
+
+variants:
+  adam30k:
+    note: training length, Adam - ten times the steps (the learning rate's decay stretched over them)
+    training: {adam: {steps: 30000}}
+    a3: {lbfgs_max_hours: 40}
+  lbfgs1500:
+    note: training length, L-BFGS - a cap of 1500 and the rule at 0.01 % over 20 steps
+    training: {lbfgs: {steps: 1500}}
+    a3: {lbfgs_stop: {window: 20, rel: 1.0e-4}, lbfgs_max_hours: 40}
+  f64:
+    note: E_0 twice as wide (smaller chunks change how the sums are split, not the objective)
+    model: {features: 64}
+    training: {lbfgs: {chunk_size: 64}}
+    a3: {cell_chunk: 2, lbfgs_max_hours: 40}
+  f128:
+    note: E_0 four times as wide
+    model: {features: 128}
+    training: {lbfgs: {chunk_size: 32}}
+    a3: {cell_chunk: 1, lbfgs_max_hours: 40}
+  t3:
+    note: a third message-passing block (E_0's reach 18 A)
+    model: {layers: 3}
+    a3: {lbfgs_max_hours: 40}
+  ew10:
+    note: the energy's weight 100 -> 10 against the forces' 1
+    training: {loss: {energy_weight: 10.0}}
+    a3: {lbfgs_max_hours: 40}
+  ew1:
+    note: the energy's weight 100 -> 1 against the forces' 1
+    training: {loss: {energy_weight: 1.0}}
+    a3: {lbfgs_max_hours: 40}
+  big:
+    note: capacity and length together - 128 features, 3 blocks, Adam 30000, L-BFGS to 1500
+    model: {features: 128, layers: 3}
+    training: {adam: {steps: 30000}, lbfgs: {steps: 1500, chunk_size: 32}}
+    a3: {cell_chunk: 1, lbfgs_stop: {window: 20, rel: 1.0e-4}, lbfgs_max_hours: 40}
+
+# Phase 1 (run_a3_bulk.sh's default array 0-13): the registered runs scored (0-5), then each lever on the dagger
+# (its run takes about 2 h at A3's settings and has no response, so E_0 and the training are seen alone). Phase 2 is
+# set by hand after Phase 1's report: A3B_TASKS="<variant>:ours_calibrated:0" (notes/e4-a3-bulk-diagnosis.md section 4).
+tasks: [a3:dagger:0, a3:dagger:1, a3:dagger:2, a3:ours_calibrated:0, a3:ours_calibrated:1, a3:ours_calibrated:2,
+        adam30k:dagger:0, lbfgs1500:dagger:0, f64:dagger:0, f128:dagger:0, t3:dagger:0, ew10:dagger:0,
+        ew1:dagger:0, big:dagger:0]
