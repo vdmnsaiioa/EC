@@ -489,11 +489,14 @@ def test_assemble_pyscf(tmp_path):
 # --------------------------------------------------------------------------------------------- the batch scripts
 SCRIPTS = sorted(f for f in os.listdir(REPO) if f.startswith("run_e4_a3_") and f.endswith(".sh"))
 WRAPPERS = {"run_e4_a3_t3a.sh": "t3a", "run_e4_a3_t3b64.sh": "t3b64", "run_e4_a3_t4.sh": "t4", "run_e4_a3_t5.sh": "t5"}
+# exploratory, after the reading (15 Dec): the Born-charge comparison (CPU) and the read-out's refit (a 3090)
+EXPLORATORY = {"run_e4_a3_born.sh": ("e4_a3_born", {"xeon24el9", "xeon24el9_512", "xeon24el9_week"}),
+               "run_e4_a3_born_fit.sh": ("e4_a3_bornfit", {"sm3090el9"})}
 
 
 def test_batch_scripts():
     assert set(WRAPPERS) | {"run_e4_a3_vasp.sh", "run_e4_a3_pyscf.sh", "run_e4_a3_gpu.sh", "run_e4_a3_d3.sh",
-                            "run_e4_a3_read.sh", "run_e4_a3_t4_guard.sh"} == set(SCRIPTS)      # read, guard: 15 Dec
+                            "run_e4_a3_read.sh", "run_e4_a3_t4_guard.sh"} | set(EXPLORATORY) == set(SCRIPTS)
     names = {n for v in T.JOBS.values() for n in v} | {"e4_a3_read"}
     for f in SCRIPTS:
         path = os.path.join(REPO, f)
@@ -504,8 +507,12 @@ def test_batch_scripts():
             continue
         sb = dict(ln[len("#SBATCH --"):].split("=", 1) for ln in text.splitlines() if ln.startswith("#SBATCH --")
                   and "=" in ln)
-        assert sb["job-name"] in names and "logs/" in sb["output"] and "logs_error/" in sb["error"]
         parts = set(sb["partition"].split(","))
+        if f in EXPLORATORY:
+            assert sb["job-name"] == EXPLORATORY[f][0] and "logs/" in sb["output"] and "logs_error/" in sb["error"]
+            assert parts <= EXPLORATORY[f][1], f
+            continue
+        assert sb["job-name"] in names and "logs/" in sb["output"] and "logs_error/" in sb["error"]
         allowed = {"xeon24el9", "xeon24el9_512"} | ({"xeon24el9_week"} if f == "run_e4_a3_read.sh" else set())
         assert parts <= ({"a100el9"} if f == "run_e4_a3_gpu.sh" else allowed), f
         if f in WRAPPERS:

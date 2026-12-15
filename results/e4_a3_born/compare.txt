@@ -1,0 +1,17 @@
+A3 exploratory: each molecule's torque under a uniform field, our arms against VASP's Born charges
+(revPBE0, LCALCEPS) on A1's 20 WP5 cells (18 train, 2 valid); T5's measures, the three field directions pooled
+
+ours seed 0: rel rms 0.282, rms ratio 1.119, slope 1.086; from direction 0.200 (median 9.6 deg, 90th 23.5), from length 0.191; by cell 0.255-0.300
+    torque about the field's axis (truth's share / model's share / model's error on it): x 0.20/0.32/1.27, y 0.20/0.33/1.25, z 0.20/0.32/1.26
+    Z*: O rel rms 0.278 (iso -0.813 vs -0.858), H 0.510 (iso +0.407 vs +0.437); each molecule's sum, rms 0.164 vs VASP's 0.143 e
+ours_calibrated seed 0: rel rms 0.133, rms ratio 1.023, slope 1.015; from direction 0.102 (median 5.0 deg, 90th 11.4), from length 0.083; by cell 0.123-0.152
+    torque about the field's axis (truth's share / model's share / model's error on it): x 0.20/0.19/0.53, y 0.20/0.19/0.54, z 0.20/0.19/0.53
+    Z*: O rel rms 0.214 (iso -0.772 vs -0.858), H 0.447 (iso +0.386 vs +0.437); each molecule's sum, rms 0.113 vs VASP's 0.143 e
+dagger seed 0: rel rms 0.296, rms ratio 0.808, slope 0.783; from direction 0.197 (median 9.5 deg, 90th 22.1), from length 0.239; by cell 0.281-0.314
+    torque about the field's axis (truth's share / model's share / model's error on it): x 0.20/0.00/1.00, y 0.20/0.00/1.00, z 0.20/0.00/1.00
+    Z*: O rel rms 0.315 (iso -0.656 vs -0.858), H 0.498 (iso +0.328 vs +0.437); each molecule's sum, rms 0.000 vs VASP's 0.143 e
+learned_q seed 0: rel rms 0.275, rms ratio 0.833, slope 0.809; from direction 0.189 (median 9.1 deg, 90th 21.3), from length 0.216; by cell 0.261-0.292
+    torque about the field's axis (truth's share / model's share / model's error on it): x 0.20/0.02/0.96, y 0.20/0.02/0.96, z 0.20/0.02/0.95
+    Z*: O rel rms 0.274 (iso -0.704 vs -0.858), H 0.445 (iso +0.352 vs +0.437); each molecule's sum, rms 0.011 vs VASP's 0.143 e
+
+Check, T5's cells against T3a's Z* (field along z, the reading's model files): ours 0.277; ours_calibrated 0.133; dagger 0.289; learned_q 0.269

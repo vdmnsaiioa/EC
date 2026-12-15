@@ -121,6 +121,42 @@ output, with no field.
   large, but about half wrong molecule by molecule.
 - What T5 tests is each molecule's rotational Born charge, which depends on its own environment; the collective
   response (T3a) is right to 0.9 %.
+- The same measures on A1's 20 WP5 cells against VASP's Born charges there (ε_∞'s LCALCEPS; 18 training frames, 2
+  validation; `scripts/e4_a3_born.py`, `run_e4_a3_born.sh`, `results/e4_a3_born/compare.txt`): ours, cal. 0.133,
+  ours 0.282, dagger 0.296, learned q 0.275, as on T5's test cells. So the error is not the test cells'. It is there on
+  frames from the training split too, because no field data was in training. The calibrated arm's Born charges,
+  atom by atom: O 0.21 relative rms (isotropic -0.77 against VASP's -0.86), H 0.45.
+
+**The read-out refitted with Born charges, exploratory, 15 Dec** (Vadic: "set up the born charge retraining test";
+`scripts/e4_a3_born_fit.py`, `run_e4_a3_born_fit.sh`, `results/e4_a3_born/fit/`). In our arms only the read-out can
+move the field's forces: the site charges are pinned, and neither E₀ nor the near response sees the field. So the
+test refits ours, cal. seed 0's read-out alone, with E₀, the pins and the site model held. The objective is
+0.1 × the torques' squared relative rms on 15 of the 20 WP5 cells, plus the read-out's own matching objective (the
+328 far probes and the 60 calibration clusters, which start at their recorded 3.80e-6). It is read on the other 5
+cells: 6, 8, 10, 14 and 17, drawn by `default_rng(15122026)`. Two variants were fitted: the output layers alone
+(3,729 numbers) and the whole read-out (8,657). Both stopped on the clock (3.3 h on a 3090; 133 and 179 L-BFGS
+steps) while still falling slowly. They end nearly the same, so the output layers suffice:
+
+| held-out cells | start | output layers | whole read-out |
+| --- | --- | --- | --- |
+| torques, rms relative error | 0.130 | 0.023 | 0.023 |
+| ... from direction / length | 0.099 / 0.083 | 0.018 / 0.014 | 0.018 / 0.014 |
+| net force, rms relative error | 0.419 | 0.243 | 0.243 |
+| Born charges, O / H relative rms | | 0.19 / 0.37 | 0.18 / 0.34 |
+| matching: far probes (training) | 2.87e-6 | 3.79e-6 | 3.70e-6 |
+| matching: calibration clusters | 9.27e-7 | 2.28e-6 | 2.06e-6 |
+| calibration clusters' trace ratio | 0.9999 | 0.9999 | 0.9999 |
+
+Every held-out cell and field direction ends at 0.020-0.027. So the read-out's form can carry the liquid's
+rotational Born charges once it trains on them: T5's miss is missing data, not the form. Three things are open:
+- The anchors give way: the far probes' error rises 30 % and the calibration clusters' 2.2x, though their whole
+  polarisability is still exact.
+- Changing the read-out changes the zero-field forces too, and those are untested. A real fix would retrain E₀ under
+  the new read-out.
+- The held-out cells come from the same distribution as the training cells. A test would need fresh field labels,
+  for instance a T5′ registered anew.
+
+The weight-1e-3 runs, which hold the anchors tighter, are running (11493707).
 
 **T3b and T8, read beside** (no band). The energy error per molecule is at most 0.026 kcal/mol rms on the 30 cells for
 every arm. The forces' rms is 4.3-6.2 kcal/mol/A for our arms, which never fit the intramolecular part, against
@@ -142,4 +178,8 @@ PolarMACE 0.036, LES 0.037, MACE 0.100 kcal/mol (the full table in `report.txt`)
   about half their size, so it may be a boundary effect the dipole correction leaves on slabs this polar (M_z up to
   4.9 e A) rather than noise; the exchange's grid changing with the box is the other candidate. Not settled here.
 - T4b: PolarMACE's slab "dipole" output under a field; mace-polar defines it for open structures only. With the
-  field fixed, seeds 0 and 1 give dmu_z of +0.16 to +0.76 e A and seed 2 gives -2.0 to -2.5 e A.
+  field fixed, seeds 0 and 1 give dmu_z of +0.16 to +0.76 e A and seed 2 gives -2.0 to -2.5 e A. Read as T4b
+  (exploratory, 15 Dec), that is a mean |relative error| of 0.40, 0.35 and 5.8 (seed mean 2.2). The ratio of the
+  means to DFT's 0.465 e A is 0.91, 0.96 and -4.7. Either way it is a fail on every seed, as predicted (55 %), if its
+  output is ruled valid on a slab. It has no slab boundary condition, so its response is under 3D-periodic (tin-foil)
+  conditions, not VASP's dipole correction.
