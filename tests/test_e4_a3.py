@@ -492,21 +492,22 @@ WRAPPERS = {"run_e4_a3_t3a.sh": "t3a", "run_e4_a3_t3b64.sh": "t3b64", "run_e4_a3
 
 
 def test_batch_scripts():
-    assert set(WRAPPERS) | {"run_e4_a3_vasp.sh", "run_e4_a3_pyscf.sh", "run_e4_a3_gpu.sh", "run_e4_a3_d3.sh"} == set(
-        SCRIPTS)
-    names = {n for v in T.JOBS.values() for n in v}
+    assert set(WRAPPERS) | {"run_e4_a3_vasp.sh", "run_e4_a3_pyscf.sh", "run_e4_a3_gpu.sh", "run_e4_a3_d3.sh",
+                            "run_e4_a3_read.sh", "run_e4_a3_t4_guard.sh"} == set(SCRIPTS)      # read, guard: 15 Dec
+    names = {n for v in T.JOBS.values() for n in v} | {"e4_a3_read"}
     for f in SCRIPTS:
         path = os.path.join(REPO, f)
         r = subprocess.run(["bash", "-n", path], capture_output=True, text=True)
         assert r.returncode == 0, (f, r.stderr)
         text = open(path).read()
-        if f == "run_e4_a3_vasp.sh":
+        if f in ("run_e4_a3_vasp.sh", "run_e4_a3_t4_guard.sh"):          # the guard: a one-core helper, no partition
             continue
         sb = dict(ln[len("#SBATCH --"):].split("=", 1) for ln in text.splitlines() if ln.startswith("#SBATCH --")
                   and "=" in ln)
         assert sb["job-name"] in names and "logs/" in sb["output"] and "logs_error/" in sb["error"]
         parts = set(sb["partition"].split(","))
-        assert parts <= ({"a100el9"} if f == "run_e4_a3_gpu.sh" else {"xeon24el9", "xeon24el9_512"}), f
+        allowed = {"xeon24el9", "xeon24el9_512"} | ({"xeon24el9_week"} if f == "run_e4_a3_read.sh" else set())
+        assert parts <= ({"a100el9"} if f == "run_e4_a3_gpu.sh" else allowed), f
         if f in WRAPPERS:
             assert f"export A3_SET={WRAPPERS[f]}" in text and "exec bash run_e4_a3_vasp.sh" in text
             assert sb["ntasks"] == "12" and sb["cpus-per-task"] == "1"

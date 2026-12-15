@@ -25,6 +25,8 @@
 # Every step skips what it has written, and a model not trained yet is skipped, so the array can be sent again.
 #   sbatch run_e4_a3_read.sh                       # all
 #   sbatch --array=16,17 run_e4_a3_read.sh         # MACE-LES seeds 1 and 2, once trained
+# Seeds 3-4 (section 1's top-up): A3_SEEDS="3 4", as run_a3_mace.sh (task % 3 picks from the list), e.g. LES with
+# dipoles and PolarMACE:  A3_SEEDS="3 4" sbatch --array=21,22,24,25 run_e4_a3_read.sh
 # Sizes (14 Dec): job 19's readings took 1-25 min a task on 24 cores; the periodic parts are new, hence 6 h.
 
 set -uo pipefail
@@ -34,7 +36,8 @@ export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}
 export JAX_PLATFORMS=cpu
 mkdir -p results/e4_a3_read/mace/read results/e4_a3_read/mace/t0 results/e4_a3_read/mace/periodic
 TASK=${SLURM_ARRAY_TASK_ID:-0}
-SEED=$((TASK % 3))
+read -r -a SEEDS <<< "${A3_SEEDS:-0 1 2}"
+SEED=${SEEDS[$((TASK % 3))]:?no seed for task $TASK}
 echo "e4_a3_read task $TASK on $(hostname), $(date)"
 if [ "$TASK" -lt 12 ]; then
     ARMS=(ours ours_calibrated dagger learned_q)
