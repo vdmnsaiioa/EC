@@ -238,7 +238,7 @@ T5: the field's torques, rms relative error (band 0.10)
   maceles          1.000 (0.000) [3]
   maceles_patched  1.000 (0.000) [3]
   lesdip           1.000 (0.000) [3]
-  polarmace        1.958 (0.016) [3]
+  polarmace        0.232 (0.053) [3]
 
 T5: the torques' rms ratio, model / DFT (qualitative: zero, outside 0.5-2x)
   ours             1.113 (0.000) [3]

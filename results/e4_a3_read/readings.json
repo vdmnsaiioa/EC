@@ -3349,24 +3349,24 @@
      }
     },
     "T3b_rigid": {
-     "net_force_rms": 0.10544877518930187,
+     "net_force_rms": 0.105448775189302,
      "net_force_rms_truth": 5.292044113765932,
-     "torque_rms": 0.08399099063432822,
+     "torque_rms": 0.08399099063432823,
      "torque_rms_truth": 4.300511202811635,
      "units": "kcal/mol/A; torques kcal/mol"
     },
     "T3b": {
-     "energy_rms_per_mol": 0.0035168261778948154,
-     "energy_mean_per_mol": 0.0004465509083070084,
-     "energy_sd_per_mol": 0.0034883604532525655,
-     "force_rms": 0.10683675326268009,
+     "energy_rms_per_mol": 0.003516826177746688,
+     "energy_mean_per_mol": 0.00044655090713884314,
+     "energy_sd_per_mol": 0.0034883604532527676,
+     "force_rms": 0.10683675326268012,
      "force_rms_truth": 8.677708307612578,
      "units": "kcal/mol, kcal/mol/A"
     },
     "T5": {
-     "rel_rms": 1.987841988393498,
-     "rms_ratio": 0.9969516194091504,
-     "slope": -0.9788016196888439,
+     "rel_rms": 0.19102413081489303,
+     "rms_ratio": 0.9971610958715538,
+     "slope": 0.9789200162830863,
      "torque_rms_truth_hartree": 0.0001315763394417337
     }
    },
@@ -3478,22 +3478,22 @@
     "T3b_rigid": {
      "net_force_rms": 0.103950497370991,
      "net_force_rms_truth": 5.292044113765932,
-     "torque_rms": 0.08269801271260349,
+     "torque_rms": 0.08269801271260356,
      "torque_rms_truth": 4.300511202811635,
      "units": "kcal/mol/A; torques kcal/mol"
     },
     "T3b": {
-     "energy_rms_per_mol": 0.0033443693814295588,
-     "energy_mean_per_mol": 0.0008808076840316879,
-     "energy_sd_per_mol": 0.003226295768089817,
-     "force_rms": 0.10463738385280101,
+     "energy_rms_per_mol": 0.003344369381418057,
+     "energy_mean_per_mol": 0.0008808076839924272,
+     "energy_sd_per_mol": 0.0032262957680886137,
+     "force_rms": 0.10463738385280108,
      "force_rms_truth": 8.677708307612578,
      "units": "kcal/mol, kcal/mol/A"
     },
     "T5": {
-     "rel_rms": 1.9544393823658377,
-     "rms_ratio": 0.9610887878403039,
-     "slope": -0.9480708206151065,
+     "rel_rms": 0.1668366861075329,
+     "rms_ratio": 0.9616361207901807,
+     "slope": 0.9484547744885218,
      "torque_rms_truth_hartree": 0.0001315763394417337
     }
    },
@@ -3605,22 +3605,22 @@
     "T3b_rigid": {
      "net_force_rms": 0.10990728281060659,
      "net_force_rms_truth": 5.292044113765932,
-     "torque_rms": 0.08789362530886373,
+     "torque_rms": 0.08789362530886367,
      "torque_rms_truth": 4.300511202811635,
      "units": "kcal/mol/A; torques kcal/mol"
     },
     "T3b": {
-     "energy_rms_per_mol": 0.005682268919670841,
-     "energy_mean_per_mol": 0.004888409501094715,
-     "energy_sd_per_mol": 0.0028968314802666987,
-     "force_rms": 0.1128035646312669,
+     "energy_rms_per_mol": 0.00568226891923131,
+     "energy_mean_per_mol": 0.004888409500583893,
+     "energy_sd_per_mol": 0.002896831480266552,
+     "force_rms": 0.11280356463126695,
      "force_rms_truth": 8.677708307612578,
      "units": "kcal/mol, kcal/mol/A"
     },
     "T5": {
-     "rel_rms": 1.9317723535520026,
-     "rms_ratio": 0.9600960640101565,
-     "slope": -0.9049799869100251,
+     "rel_rms": 0.3376340065184306,
+     "rms_ratio": 0.9610199314134477,
+     "slope": 0.9047812931081102,
      "torque_rms_truth_hartree": 0.0001315763394417337
     }
    }

@@ -469,7 +469,8 @@ def arm_quantities(arm, parts, K, L):
             q["eps"] = np.broadcast_to(np.eye(3), (10, 3, 3)).copy()               # no response: chi = 0
             q["dmu_z"] = np.zeros(8)
             q["dF"] = np.zeros((10,) + np.asarray(z["cell_F"]).shape[1:])
-        elif "field_FE" in z.files:
+        elif ("field_FE" in z.files and "external_field_sign" in z.files
+              and int(z["external_field_sign"]) == -1):    # written before 15 Dec, the field reversed: not read
             q["dF"] = (np.asarray(z["field_FE"]) - np.asarray(z["field_F0"])) / EV_A_PER_HARTREE_BOHR
             q["dF_field"] = float(z["field_V_A"])
             if "slab_mu1" in z.files and np.all(np.isfinite(z["slab_mu1"])):

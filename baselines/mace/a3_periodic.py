@@ -9,10 +9,14 @@ unit_structure "t4"), never a label.  Writes <out_dir>/<tag>.npz, the tag the mo
   - cells (T3b; T3a's and T5's are the first 10): cell_E (30,) eV, cell_F (30, 192, 3) eV/A, zero field;
   - slabs (T4): slab_E (12,) eV at zero field, the slab in its cell, pbc on all three axes as the model was trained
     (MACE has no slab boundary condition; the LES arms sum their charges in the 3D-periodic box: section 6);
-  - PolarMACE only, its field input (mace-polar's external_field, V/A, the physical field): T5's 10 cells' forces at
-    0 and 0.03 V/A along z (field_F0, field_FE); the slabs' "dipole" output at 0 and 0.1 V/A on units 0-7
+  - PolarMACE only, its field input: T5's 10 cells' forces at 0 and 0.03 V/A along z (field_F0, field_FE); the
+    slabs' "dipole" output at 0 and 0.1 V/A on units 0-7
     (slab_mu0, slab_mu1).  Recorded for the reading to judge: mace-polar defines PolarMACE's dipole and polarisability
     for open structures only.  MACE and the MACE-LES arms have no field input: nothing under a field is computed.
+    The field E (V/A, physical) goes in as external_field = -E: PolarMACE adds +external_field . dipole to its energy
+    (mace/modules/utils.py, compute_polarizability), and on one molecule external_field +0.03 V/A along z moves its
+    dipole by -0.0028 e A (alpha 1.36 A^3).  Before 15 Dec this passed +E, which reversed the field (T5's torques at
+    slope -0.95 against DFT, found on reading); the files written since carry external_field_sign = -1.
 """
 import argparse
 import os
@@ -35,7 +39,7 @@ def atoms_cell(pos, cell, field=None):
     a = Atoms("OHH" * (len(pos) // 3), positions=np.asarray(pos, float), cell=np.asarray(cell, float), pbc=True)
     a.info["charge"], a.info["spin"] = 0, 1
     if field is not None:
-        a.info["external_field"] = np.asarray(field, float)
+        a.info["external_field"] = -np.asarray(field, float)     # mace-polar's external_field is minus the field
     return a
 
 
@@ -79,7 +83,8 @@ def main():
     t0 = time.time()
     F = A3.load_frames("test_n64")
     P, cell = F["positions"], F["cell"]
-    out = {"tag": np.array(tag), "model": np.array(os.path.abspath(a.model)), "kind": np.array(kind)}
+    out = {"tag": np.array(tag), "model": np.array(os.path.abspath(a.model)), "kind": np.array(kind),
+           "external_field_sign": np.array(-1)}
     out["mono_E"] = np.array(call(atoms_of(P[0][:3]), forces=False)[0])
     cE, cF = [], []
     for k in range(len(P)):

@@ -1,13 +1,15 @@
 # Phase A, A3: the readings without T4 (15 Dec 2026)
 
-`python scripts/e4_a3_read.py read` (NumPy, login node), run 15 Dec 13:50 on the label sets assembled so far. The full
+`python scripts/e4_a3_read.py read` (NumPy, login node), run 15 Dec 13:50 on the label sets assembled so far,
+and again at 14:20 with PolarMACE's field fixed (below). The full
 report is `report.txt` and the numbers are `readings.json`. The truth is revPBE0-D3(zero): PySCF for the clusters and
 VASP 6.5.1 for the cells. Each arm has 3 seeds; each value below is the seed mean, with the bands of
 `notes/e4-a2-registration.md` §6 (A2a, registered 14 Dec, 3064c5d).
 
-**Not read yet: T4** (the 12 slabs, T4a and T4b). At 13:45 units 8 and 11 were labelled. Units 6 and 10 finished but
-fail the parse check on their revPBE seed stage (hit NELM 150; both revPBE0 stages converged; Vadic to decide). The other
-eight are in their 0.1 V/A stage. `readings.json` is written again once `scripts/e4_a3.py assemble t4` has run.
+**Not read yet: T4** (the 12 slabs, T4a and T4b). At 14:20 units 6, 8, 10 and 11 were labelled. The revPBE seed
+stage now only has to finish (Vadic, 15 Dec): on units 2, 5, 6 and 10 it hit NELM 150 while both revPBE0 stages
+converged. The other eight are in their last stage. `readings.json` is written again once `scripts/e4_a3.py assemble
+t4` has run.
 
 ## Labels
 
@@ -32,9 +34,9 @@ no response or no field input.
 | T1 | pass ✓ | pass ✓ | fail ✓ | fail ✓ | qual. ✓ | qual. ✓ | fail ✓ | fail ✓ | qual. ✓ |
 | T2 | pass ✓ | fail ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. (predicted fail) |
 | T3a | pass ✓ | fail ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | not read (open) |
-| T5 | **fail ✗** | **fail ✗** | fail ✓ | fail ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | invalid (field sign, below) |
+| T5 | **fail ✗** | **fail ✗** | fail ✓ | fail ✓ | qual. ✓ | qual. ✓ | qual. ✓ | qual. ✓ | fail ✓ (field fixed after reading) |
 
-Two of the 43 valid verdicts go against the predictions, both T5, both for our response arms (predicted pass at 60 % and
+Two of the 44 verdicts go against the predictions, both T5, both for our response arms (predicted pass at 60 % and
 55 %).
 
 ## The numbers
@@ -74,20 +76,34 @@ LES is qualitative at 25 and 30 A (the ratio of means 0.49 and 0.39, outside 0.5
 | ours | 0.274 | 1.113 |
 | dagger | 0.286 | 0.813 |
 | learned q | 0.260 | 0.836 |
-| PolarMACE (field reversed: invalid) | 1.958 | 0.973 |
+| PolarMACE (field fixed after reading) | 0.232 | 0.973 |
 | MACE, LES (3 arms) | 1.000 | 0 |
 
 The calibrated arm has the torques' overall size right (ratio 1.03), but the error molecule by molecule is 13 %. The
 dagger and the learned charges come out at 0.81-0.84x, not the 0.5-0.6x the registration's reasoning gave (their
 verdict, fail, as predicted).
 
-**PolarMACE's field went in reversed.** Its T5 torques fit DFT's with slope -0.98, -0.95, -0.91 on seeds 0-2, so
-the harness's input is wrong, not the model. mace-polar adds `+ external_field . dipole` to the energy, so its
-`external_field` is minus the physical field (`mace/modules/utils.py`, `compute_polarizability`).
-`baselines/mace/a3_periodic.py` passes the physical field. The same input gives PolarMACE's slab dipoles at 0.1 V/A
-for T4b. T2 is not affected: job 19's reader takes PolarMACE's polarisability output, with no field. The fix is to
-pass minus the field, then run PolarMACE's periodic predictions again (seeds 0-2). It is found on reading, so the
-corrected T5 is labelled as such. Vadic to decide.
+**PolarMACE's field went in reversed at first** (found on reading, fixed 15 Dec, Vadic's decision). Its T5 torques
+fit DFT's with slope -0.98, -0.95, -0.91 on seeds 0-2. mace-polar adds `+ external_field . dipole` to the energy, so
+its `external_field` is minus the physical field (`mace/modules/utils.py`, `compute_polarizability`). On one molecule,
+external_field +0.03 V/A along z moves the dipole by -0.0028 e A. `baselines/mace/a3_periodic.py` had passed the
+physical field. It now passes minus it, and its files carry `external_field_sign = -1`; the reading uses no PolarMACE
+field output without that key. PolarMACE's periodic predictions were run again (job 11490948). The zero-field outputs
+are the same to 1e-13. The reversed files are kept in `mace/periodic_field_reversed/`. With the field fixed, PolarMACE's
+T5 is 0.191, 0.167, 0.338 on seeds 0-2 (slopes +0.98, +0.95, +0.90): fail, as predicted. The same fix applies to its
+slab dipoles for T4b, which has not been read. T2 is not affected: job 19's reader takes PolarMACE's polarisability
+output, with no field.
+
+**T5, exploratory, after reading** (Vadic's question; no reading or verdict changes):
+- The truth checks against VASP's own Born charges (T3a's LCALCEPS on the same 10 cells): the T5 forces against
+  Z*.E have slope 1.011-1.013 and correlation 0.9998 in every cell, and the torques agree within 1.2 %.
+- The calibrated arm's slope is 1.01-1.03 in each cell, and its per-molecule torque length ratio has median 1.02,
+  with no trend with a molecule's hydrogen-bond count.
+- Its 0.130 splits into the torques' direction (0.102; median 5.0 degrees, 10.8 at the 90th percentile) and their
+  length (0.079). DFT's torque about the field (z), absent for a rigid dipole, is 20 % of the signal; the arm's is as
+  large, but about half wrong molecule by molecule.
+- What T5 tests is each molecule's rotational Born charge, which depends on its own environment; the collective
+  response (T3a) is right to 0.9 %.
 
 **T3b and T8, read beside** (no band). The energy error per molecule is at most 0.026 kcal/mol rms on the 30 cells for
 every arm. The forces' rms is 4.3-6.2 kcal/mol/A for our arms, which never fit the intramolecular part, against
@@ -104,5 +120,5 @@ PolarMACE 0.036, LES 0.037, MACE 0.100 kcal/mol (the full table in `report.txt`)
     verdicts and listed per arm in `report.txt`);
   - T5's qualitative ratio as the rms ratio.
 - PolarMACE on T3a: it has no route for a field in a periodic cell here, so T3a is not read for it.
-- T4: whether the parse check should exempt the revPBE seed stage (units 2, 5, 6, 10).
-- PolarMACE's field sign (above): the fix to `a3_periodic.py` and its periodic predictions run again, before T4b is read.
+- T4b: PolarMACE's slab "dipole" output under a field; mace-polar defines it for open structures only. With the
+  field fixed, seeds 0 and 1 give dmu_z of +0.16 to +0.76 e A and seed 2 gives -2.0 to -2.5 e A.

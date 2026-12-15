@@ -458,8 +458,10 @@ def parse_unit(which, k, out=OUT, repo=REPO, dry=False):
     """unit K's runs into results/e4_a3/<set>/unit_K.npz (every stage's energy eV, forces eV/A in our order, dipoles
     e A, time, memory, SCF steps; T3a's tensor and ground state), or unit_K.failed.json with the reasons: a stage
     missing, unfinished, short of EDIFF or at NELM, without energy or forces, or without the set's own output (T3a's
-    tensor, the Berry phase's dipole where LCALCPOL is on, the dipole correction's dipole on a slab).  Guarded for a
-    test set.  Returns (ok, record)."""
+    tensor, the Berry phase's dipole where LCALCPOL is on, the dipole correction's dipole on a slab).  T4's gga stage
+    only seeds f0's wavefunctions and is never read, so it must finish but need not converge (Vadic, 15 Dec 2026: on
+    the polar slabs revPBE is near metallic and units 2, 5, 6, 10 hit NELM there while f0 and f1 converged); every
+    stage's <stage>_ediff_reached and <stage>_converged are kept.  Guarded for a test set.  Returns (ok, record)."""
     test = which in TEST_VASP and not dry
     if test:
         require_registered(repo, f"parse {which} {k}")
@@ -478,6 +480,8 @@ def parse_unit(which, k, out=OUT, repo=REPO, dry=False):
         runs[s] = r
         if not r["done"]:
             why.append(f"OUTCAR.{s} unfinished (no 'General timing')")
+        elif which == "t4" and s == "gga":                     # a seed only: finished is enough
+            pass
         elif not r["ediff_reached"]:
             why.append(f"OUTCAR.{s}: EDIFF never reached")
         elif which != "t3a" and not r["converged"]:            # LCALCEPS counts its response steps as LOOPs
@@ -519,7 +523,11 @@ def parse_unit(which, k, out=OUT, repo=REPO, dry=False):
               "node": np.array(node), "cpu_model": np.array(model)}
     hours = 0.0
     for s, r in runs.items():
-        arrays.update({f"{s}_energy_eV": np.array(r["energy_eV"]), f"{s}_forces_eV_A": r["forces_eV_A"],
+        arrays.update({f"{s}_energy_eV": np.array(np.nan if r["energy_eV"] is None else r["energy_eV"]),
+                       f"{s}_forces_eV_A": (np.full((n3, 3), np.nan) if r.get("forces_eV_A") is None
+                                            else r["forces_eV_A"]),
+                       f"{s}_ediff_reached": np.array(bool(r["ediff_reached"])),
+                       f"{s}_converged": np.array(bool(r["converged"])),
                        f"{s}_elapsed_s": np.array(r["elapsed_s"] or np.nan), f"{s}_scf": np.array(r["scf_steps"]),
                        f"{s}_max_memory_kb": np.array(r["max_memory_kb"] or np.nan),
                        f"{s}_cores": np.array(r["cores"] or 0),
