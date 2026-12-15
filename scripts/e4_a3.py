@@ -275,15 +275,22 @@ def eps_incar(name):
     return _system(A1.eps_incar(0), name)
 
 
-def slab_incar(name, n_mol, field):
+HYBRID_ALGOS = ("Normal", "All")
+
+
+def slab_incar(name, n_mol, field, algo="Normal"):
     """A0's slab (e4_a0.hard_cell_calcs at A0d's PRECFOCK Normal, ALGO Normal), run as A0's chain of 8 Dec: field None
     is the revPBE start (the slab's tags without the hybrid's, writing its wavefunctions); 0 is revPBE0 at zero field
     from them (ISTART 1 written out: A0's relied on VASP's default with a WAVECAR there), writing its own; a field is
-    revPBE0 from the zero-field run's wavefunctions, LWAVE on as A0's slab_f1 ran (Vadic, 9 Dec)."""
+    revPBE0 from the zero-field run's wavefunctions, LWAVE on as A0's slab_f1 ran (Vadic, 9 Dec).  algo is the hybrid
+    stages' ALGO: All for the polar slabs whose revPBE0 creeps under Normal (Vadic, 15 Dec; the same calculation as
+    Normal, A0d, the registration's section 10)."""
+    if algo not in HYBRID_ALGOS:
+        raise SystemExit(f"ALGO {algo!r} for the slab's hybrid stages: one of {', '.join(HYBRID_ALGOS)}")
     tags = {**SLAB, "EFIELD": f"{(field or 0.0):.4f}", "LWAVE": ".TRUE."}
     if field is None:
         return A.incar(name, False, ENCUT, n_mol, extra=tags)
-    return A.incar(name, True, ENCUT, n_mol, extra={**tags, "PRECFOCK": "Normal", "ALGO": "Normal", "ISTART": 1})
+    return A.incar(name, True, ENCUT, n_mol, extra={**tags, "PRECFOCK": "Normal", "ALGO": algo, "ISTART": 1})
 
 
 def t5_incar(name, field):
@@ -292,8 +299,8 @@ def t5_incar(name, field):
     return _system(A2.dry_incar(field), name)
 
 
-def stages(which, u, field=None):
-    """[(stage, executable, seed stage or None, INCAR)] of a unit, in the order they run."""
+def stages(which, u, field=None, algo="Normal"):
+    """[(stage, executable, seed stage or None, INCAR)] of a unit, in the order they run (algo: T4's hybrid stages)."""
     name = f"a3_{which}_{u['unit']}"
     n = u["n_mol"]
     if which == "t3a":
@@ -303,9 +310,9 @@ def stages(which, u, field=None):
         return [("revpbe", "gam", None, g), ("revpbe0", "gam", "revpbe", h)]
     if which == "t4":
         out = [("gga", "gam", None, slab_incar(f"{name}_gga", n, None)),
-               ("f0", "gam", "gga", slab_incar(f"{name}_f0", n, 0.0))]
+               ("f0", "gam", "gga", slab_incar(f"{name}_f0", n, 0.0, algo))]
         if len(u["fields"]) > 1:
-            out.append(("f1", "gam", "f0", slab_incar(f"{name}_f1", n, u["fields"][1])))
+            out.append(("f1", "gam", "f0", slab_incar(f"{name}_f1", n, u["fields"][1], algo)))
         return out
     if which == "t5":
         return [("field", "std", None, t5_incar(f"{name}_field", field))]
@@ -374,11 +381,12 @@ def _tag(which, dry):
 
 
 def write_inputs(which, k, out=OUT, potcars=POTCARS, files=None, repo=REPO, dry=False, field=None,
-                 dry_read=T5_DRY_READ, replace=False):
+                 dry_read=T5_DRY_READ, replace=False, algo=None):
     """results/e4_a3/vasp/<set>/unit_K/ (with --dry, vasp/dry_<set>/): POSCAR (O then H), KPOINTS (Gamma), POTCAR
     (O_h, H_h), INCAR.<stage> for each stage, stages.list (stage, executable, seed) for the batch script, unit.json.
     A test set's are written only after the registration (the guard).  Inputs already there are kept if the same; if
-    not, refused unless replace (the old kept as *.prev)."""
+    not, refused unless replace (the old kept as *.prev).  algo (T4 only): the hybrid stages' ALGO; None keeps the one
+    unit.json recorded (Normal if none), so a later pass writes the same INCARs without being told."""
     if which not in VASP_SETS:
         raise SystemExit(f"no VASP set {which!r} ({', '.join(VASP_SETS)})")
     test = which in TEST_VASP and not dry
@@ -386,13 +394,18 @@ def write_inputs(which, k, out=OUT, potcars=POTCARS, files=None, repo=REPO, dry=
     u = unit_structure(which, k, files, dry)
     if which == "t5":
         field = t5_field(field, dry_read if test else None)
-    st = stages(which, u, field)
+    d = os.path.join(out, "vasp", _tag(which, dry), f"unit_{k}")
+    if algo is not None and which != "t4":
+        raise SystemExit(f"--algo is for t4's hybrid stages only, not {which}")
+    if algo is None:
+        old = os.path.join(d, "unit.json")
+        algo = (json.load(open(old)).get("algo_hybrid") if os.path.exists(old) else None) or "Normal"
+    st = stages(which, u, field, algo)
     text, info = A.potcar(potcars, SUFFIX)
     where = f"{u['key']} frame {u['frame']}" + (f", {u['gap']:g} A gap" if "gap" in u else "")
     files_ = {"POSCAR": A.poscar(f"a3_{_tag(which, dry)}_{k} {where}", u["positions"], u["cell"]), "KPOINTS": A.GAMMA,
               "POTCAR": text, "stages.list": "".join(f"{s} {exe} {seed or '-'}\n" for s, exe, seed, _ in st)}
     files_.update({f"INCAR.{s}": inc for s, _, _, inc in st})
-    d = os.path.join(out, "vasp", _tag(which, dry), f"unit_{k}")
     os.makedirs(d, exist_ok=True)
     differ = [f for f, t in files_.items()
               if os.path.exists(os.path.join(d, f)) and open(os.path.join(d, f)).read() != t]
@@ -409,7 +422,7 @@ def write_inputs(which, k, out=OUT, potcars=POTCARS, files=None, repo=REPO, dry=
     rec = {"set": which, "dry": bool(dry), "unit": int(k), "key": u["key"], "file": u["file"], "split": u["split"],
            "frame": u["frame"], "n_mol": u["n_mol"], "time_ps": u["time_ps"], "source": u["source"],
            "gap_A": u.get("gap"), "fields_V_A": list(u.get("fields", ())) or None,
-           "field_pead_V_A": field if which == "t5" else None,
+           "field_pead_V_A": field if which == "t5" else None, "algo_hybrid": algo if which == "t4" else None,
            "stages": [[s, exe, seed] for s, exe, seed, _ in st], "incar_sha": {s: _sha(inc) for s, _, _, inc in st},
            "potcars": {e: v["TITEL"] for e, v in info.items()}, "order": A.vasp_order(3 * u["n_mol"]).tolist(),
            "registration": reg, "commit": _commit(repo), "written": time.strftime("%Y-%m-%dT%H:%M:%S")}
@@ -990,6 +1003,9 @@ def main():
     ii.add_argument("--dry_read", default=T5_DRY_READ, help="T5: the dry run's read.json")
     ii.add_argument("--potcars", default=POTCARS)
     ii.add_argument("--replace", action="store_true", help="replace inputs that differ (the old kept as *.prev)")
+    ii.add_argument("--algo", choices=HYBRID_ALGOS, default=None,
+                    help="t4: the hybrid stages' ALGO (default: unit.json's, else Normal); All for the polar slabs "
+                         "(15 Dec)")
     pp = sub.add_parser("parse")
     pp.add_argument("set", choices=VASP_SETS)
     pp.add_argument("k", type=int)
@@ -1016,7 +1032,7 @@ def main():
         print(plan(a.field))
     elif a.cmd == "inputs":
         r = write_inputs(a.set, a.k, potcars=a.potcars, dry=a.dry, field=a.field, dry_read=a.dry_read,
-                         replace=a.replace)
+                         replace=a.replace, algo=a.algo)
         print(f"{_tag(a.set, a.dry)} unit {a.k}: {r['key']} frame {r['frame']}"
               + (f", gap {r['gap_A']:g} A" if r["gap_A"] else "") + (f", field {r['field_pead_V_A']} V/A" if
                                                                       r["field_pead_V_A"] else "")

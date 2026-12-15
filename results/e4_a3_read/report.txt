@@ -1,0 +1,324 @@
+A3 readings (scripts/e4_a3_read.py read), truth revPBE0-d3zero; label sets assembled: t3a, t3b64, t5, test_large, test_medium, test_small
+
+T0a: pairs at 1000 A, interaction rms (kcal/mol), band 1e-3
+  ours             1.2e-06 (1.3e-13) [3]
+  ours_calibrated  1.2e-06 (1.3e-13) [3]
+  dagger           9.2e-07 (4.9e-14) [3]
+  learned_q        9.6e-07 (1.6e-08) [3]
+  mace             3.1e-14 (2.2e-15) [3]
+  maceles          9.9e-05 (3.8e-05) [3]
+  maceles_patched  7.2e-07 (3.7e-09) [3]
+  lesdip           5.3e-06 (6.6e-07) [3]
+  polarmace        7.3e-02 (4.2e-02) [3]
+
+T0b: a lone molecule in 8 orientations, spread (kcal/mol), band 1e-6
+  ours             7.0e-13 (1.9e-14) [3]
+  ours_calibrated  6.8e-13 (0.0e+00) [3]
+  dagger           7.0e-13 (1.9e-14) [3]
+  learned_q        2.7e-13 (5.1e-14) [3]
+  mace             5.8e-15 (4.2e-16) [3]
+  maceles          2.7e-14 (3.4e-15) [3]
+  maceles_patched  3.8e-14 (3.4e-15) [3]
+  lesdip           5.1e-14 (1.0e-14) [3]
+  polarmace        2.4e-02 (5.6e-03) [3]
+
+T1 at 12 A: |relative error of the mean interaction| (band 0.10)
+  ours             0.037 (0.000) [3]
+  ours_calibrated  0.030 (0.000) [3]
+  dagger           0.322 (0.000) [3]
+  learned_q        0.356 (0.005) [3]
+  mace             1.000 (0.000) [3]
+  maceles          0.361 (0.036) [3]
+  maceles_patched  0.493 (0.001) [3]
+  lesdip           0.115 (0.022) [3]
+  polarmace        0.561 (0.310) [3]
+
+T1 at 16 A: |relative error of the mean interaction| (band 0.10)
+  ours             0.051 (0.000) [3]
+  ours_calibrated  0.042 (0.000) [3]
+  dagger           0.328 (0.000) [3]
+  learned_q        0.332 (0.005) [3]
+  mace             1.000 (0.000) [3]
+  maceles          0.378 (0.055) [3]
+  maceles_patched  0.472 (0.001) [3]
+  lesdip           0.080 (0.025) [3]
+  polarmace        1.047 (0.565) [3]
+
+T1 at 20 A: |relative error of the mean interaction| (band 0.10)
+  ours             0.058 (0.000) [3]
+  ours_calibrated  0.048 (0.000) [3]
+  dagger           0.330 (0.000) [3]
+  learned_q        0.319 (0.005) [3]
+  mace             1.000 (0.000) [3]
+  maceles          0.425 (0.077) [3]
+  maceles_patched  0.462 (0.001) [3]
+  lesdip           0.065 (0.028) [3]
+  polarmace        1.684 (0.887) [3]
+
+T1 at 25 A: |relative error of the mean interaction| (band 0.10)
+  ours             0.060 (0.000) [3]
+  ours_calibrated  0.048 (0.000) [3]
+  dagger           0.328 (0.000) [3]
+  learned_q        0.308 (0.005) [3]
+  mace             1.000 (0.000) [3]
+  maceles          0.508 (0.112) [3]
+  maceles_patched  0.453 (0.001) [3]
+  lesdip           0.061 (0.025) [3]
+  polarmace        2.750 (1.407) [3]
+
+T1 at 30 A: |relative error of the mean interaction| (band 0.10)
+  ours             0.061 (0.000) [3]
+  ours_calibrated  0.049 (0.000) [3]
+  dagger           0.327 (0.000) [3]
+  learned_q        0.301 (0.005) [3]
+  mace             1.000 (0.000) [3]
+  maceles          0.615 (0.153) [3]
+  maceles_patched  0.447 (0.001) [3]
+  lesdip           0.066 (0.020) [3]
+  polarmace        4.151 (2.071) [3]
+
+T1, the ratio of the means by gap (seed mean), and the decay exponents (model / truth) by size
+  ours             12 0.963, 16 0.949, 20 0.942, 25 0.940, 30 0.939; exponents 8: -3.92/-3.99, 16: -3.27/-3.25; pooled on the gap -2.31/-2.28
+  ours_calibrated  12 0.970, 16 0.958, 20 0.952, 25 0.952, 30 0.951; exponents 8: -4.24/-3.99, 16: -3.27/-3.25; pooled on the gap -2.30/-2.28
+  dagger           12 0.678, 16 0.672, 20 0.670, 25 0.672, 30 0.673; exponents 8: -2.43/-3.99, 16: -3.26/-3.25; pooled on the gap -2.29/-2.28  exponent off by >= 1: by size, on R: ['8']; by size, on the gap: ['8']
+  learned_q        12 0.644, 16 0.668, 20 0.681, 25 0.692, 30 0.699; exponents 8: -2.81/-3.99, 16: -3.13/-3.25; pooled on the gap -2.19/-2.28  exponent off by >= 1: by size, on R: ['8']
+  mace             12 -0.000, 16 -0.000, 20 0.000, 25 0.000, 30 0.000; exponents 8: -2.16/-3.99, 16: 1.00/-3.25; pooled on the gap 1.80/-2.28  QUALITATIVE (ratio): [12.0, 16.0, 20.0, 25.0, 30.0]  exponent off by >= 1: by size, on R: ['8', '16']; by size, on the gap: ['8', '16']; pooled, on the gap: ['pooled']
+  maceles          12 0.639, 16 0.622, 20 0.575, 25 0.492, 30 0.385; exponents 8: -1.72/-3.99, 16: -3.39/-3.25; pooled on the gap -3.08/-2.28  QUALITATIVE (ratio): [25.0, 30.0]  exponent off by >= 1: by size, on R: ['8']; by size, on the gap: ['8']
+  maceles_patched  12 0.507, 16 0.528, 20 0.538, 25 0.547, 30 0.553; exponents 8: -2.59/-3.99, 16: -3.13/-3.25; pooled on the gap -2.19/-2.28  exponent off by >= 1: by size, on R: ['8']; by size, on the gap: ['8']
+  lesdip           12 0.885, 16 0.920, 20 0.935, 25 0.947, 30 0.952; exponents 8: -1.57/-3.99, 16: -3.15/-3.25; pooled on the gap -2.20/-2.28  exponent off by >= 1: by size, on R: ['8']; by size, on the gap: ['8']
+  polarmace        12 1.288, 16 1.531, 20 1.862, 25 2.449, 30 3.255; exponents 8: -1.01/-3.99, 16: -0.97/-3.25; pooled on the gap -0.98/-2.28  QUALITATIVE (ratio): [25.0, 30.0]  exponent off by >= 1: by size, on R: ['8', '16']; by size, on the gap: ['8', '16']; pooled, on the gap: ['pooled']
+
+T2, 6 molecules: mean |relative error| of alpha_iso (band 0.05; signed beside below)
+  ours             0.057 (0.000) [3]
+  ours_calibrated  0.002 (0.000) [3]
+  dagger           1.000 (0.000) [3]
+  learned_q        1.000 (0.000) [3]
+  mace             1.000 (0.000) [3]
+  maceles          1.000 (0.000) [3]
+  maceles_patched  1.000 (0.000) [3]
+  lesdip           1.000 (0.000) [3]
+  polarmace        0.423 (0.116) [3]
+
+T2, 16 molecules: mean |relative error| of alpha_iso (band 0.05; signed beside below)
+  ours             0.030 (0.000) [3]
+  ours_calibrated  0.002 (0.000) [3]
+  dagger           1.000 (0.000) [3]
+  learned_q        1.000 (0.000) [3]
+  mace             1.000 (0.000) [3]
+  maceles          1.000 (0.000) [3]
+  maceles_patched  1.000 (0.000) [3]
+  lesdip           1.000 (0.000) [3]
+  polarmace        0.543 (0.383) [3]
+
+T2, 32 molecules: mean |relative error| of alpha_iso (band 0.05; signed beside below)
+  ours             0.026 (0.000) [3]
+  ours_calibrated  0.003 (0.000) [3]
+  dagger           1.000 (0.000) [3]
+  learned_q        1.000 (0.000) [3]
+  mace             1.000 (0.000) [3]
+  maceles          1.000 (0.000) [3]
+  maceles_patched  1.000 (0.000) [3]
+  lesdip           1.000 (0.000) [3]
+  polarmace        0.647 (0.442) [3]
+
+T2, 6 molecules: mean signed relative error of alpha_iso
+  ours             -0.053 (0.000) [3]
+  ours_calibrated  0.000 (0.000) [3]
+  dagger           -1.000 (0.000) [3]
+  learned_q        -1.000 (0.000) [3]
+  mace             -1.000 (0.000) [3]
+  maceles          -1.000 (0.000) [3]
+  maceles_patched  -1.000 (0.000) [3]
+  lesdip           -1.000 (0.000) [3]
+  polarmace        -0.022 (0.320) [3]
+
+T2, 16 molecules: mean signed relative error of alpha_iso
+  ours             -0.024 (0.000) [3]
+  ours_calibrated  0.001 (0.000) [3]
+  dagger           -1.000 (0.000) [3]
+  learned_q        -1.000 (0.000) [3]
+  mace             -1.000 (0.000) [3]
+  maceles          -1.000 (0.000) [3]
+  maceles_patched  -1.000 (0.000) [3]
+  lesdip           -1.000 (0.000) [3]
+  polarmace        0.385 (0.469) [3]
+
+T2, 32 molecules: mean signed relative error of alpha_iso
+  ours             0.020 (0.000) [3]
+  ours_calibrated  0.003 (0.000) [3]
+  dagger           -1.000 (0.000) [3]
+  learned_q        -1.000 (0.000) [3]
+  mace             -1.000 (0.000) [3]
+  maceles          -1.000 (0.000) [3]
+  maceles_patched  -1.000 (0.000) [3]
+  lesdip           -1.000 (0.000) [3]
+  polarmace        0.593 (0.478) [3]
+
+T3a: chi = eps_inf - 1, mean |relative error| over the 10 cells (band 0.05)
+  ours             0.180 (0.000) [3]
+  ours_calibrated  0.009 (0.000) [3]
+  dagger           1.000 (0.000) [3]
+  learned_q        1.000 (0.000) [3]
+  mace             1.000 (0.000) [3]
+  maceles          1.000 (0.000) [3]
+  maceles_patched  1.000 (0.000) [3]
+  lesdip           1.000 (0.000) [3]
+
+T3a: chi, model's mean (truth's beside in the json)
+  ours             0.846 (0.000) [3]
+  ours_calibrated  0.723 (0.000) [3]
+  dagger           0.000 (0.000) [3]
+  learned_q        0.000 (0.000) [3]
+  mace             0.000 (0.000) [3]
+  maceles          0.000 (0.000) [3]
+  maceles_patched  0.000 (0.000) [3]
+  lesdip           0.000 (0.000) [3]
+
+T3b (read beside): energy error per molecule, rms (kcal/mol)
+  ours             0.026 (0.000) [3]
+  ours_calibrated  0.020 (0.001) [3]
+  dagger           0.019 (0.001) [3]
+  learned_q        0.020 (0.001) [3]
+  mace             0.015 (0.000) [3]
+  maceles          0.014 (0.001) [3]
+  maceles_patched  0.011 (0.002) [3]
+  lesdip           0.019 (0.005) [3]
+  polarmace        0.004 (0.001) [3]
+
+T3b (read beside): energy error per molecule, mean (kcal/mol)
+  ours             +0.000 (+0.001) [3]
+  ours_calibrated  -0.002 (+0.001) [3]
+  dagger           +0.001 (+0.002) [3]
+  learned_q        -0.005 (+0.001) [3]
+  mace             +0.015 (+0.000) [3]
+  maceles          +0.013 (+0.001) [3]
+  maceles_patched  +0.010 (+0.002) [3]
+  lesdip           +0.010 (+0.007) [3]
+  polarmace        +0.002 (+0.001) [3]
+
+T3b (read beside): atomic force error rms (kcal/mol/A; the intramolecular part included, which our arms never fit)
+  ours             6.214 (0.654) [3]
+  ours_calibrated  5.698 (0.429) [3]
+  dagger           4.733 (0.378) [3]
+  learned_q        4.261 (0.113) [3]
+  mace             0.111 (0.001) [3]
+  maceles          0.105 (0.001) [3]
+  maceles_patched  0.110 (0.001) [3]
+  lesdip           0.363 (0.009) [3]
+  polarmace        0.108 (0.002) [3]
+
+T3b (read beside): each molecule's net force, error rms (kcal/mol/A)
+  ours             0.782 (0.009) [3]
+  ours_calibrated  0.586 (0.004) [3]
+  dagger           0.535 (0.006) [3]
+  learned_q        0.605 (0.003) [3]
+  mace             0.114 (0.001) [3]
+  maceles          0.110 (0.001) [3]
+  maceles_patched  0.108 (0.001) [3]
+  lesdip           0.390 (0.007) [3]
+  polarmace        0.106 (0.002) [3]
+
+T3b (read beside): each molecule's torque, error rms (kcal/mol)
+  ours             0.571 (0.004) [3]
+  ours_calibrated  0.433 (0.003) [3]
+  dagger           0.365 (0.003) [3]
+  learned_q        0.428 (0.003) [3]
+  mace             0.087 (0.001) [3]
+  maceles          0.080 (0.001) [3]
+  maceles_patched  0.081 (0.001) [3]
+  lesdip           0.261 (0.008) [3]
+  polarmace        0.085 (0.002) [3]
+
+T5: the field's torques, rms relative error (band 0.10)
+  ours             0.274 (0.000) [3]
+  ours_calibrated  0.130 (0.000) [3]
+  dagger           0.286 (0.000) [3]
+  learned_q        0.260 (0.003) [3]
+  mace             1.000 (0.000) [3]
+  maceles          1.000 (0.000) [3]
+  maceles_patched  1.000 (0.000) [3]
+  lesdip           1.000 (0.000) [3]
+  polarmace        1.958 (0.016) [3]
+
+T5: the torques' rms ratio, model / DFT (qualitative: zero, outside 0.5-2x)
+  ours             1.113 (0.000) [3]
+  ours_calibrated  1.026 (0.000) [3]
+  dagger           0.813 (0.000) [3]
+  learned_q        0.836 (0.008) [3]
+  mace             0.000 (0.000) [3]
+  maceles          0.000 (0.000) [3]
+  maceles_patched  0.000 (0.000) [3]
+  lesdip           0.000 (0.000) [3]
+  polarmace        0.973 (0.012) [3]
+
+T8, 6 molecules: interaction error per molecule, rms (kcal/mol)
+  ours             0.0265 (0.0004) [3]
+  ours_calibrated  0.0285 (0.0021) [3]
+  dagger           0.0475 (0.0006) [3]
+  learned_q        0.0653 (0.0025) [3]
+  mace             0.0205 (0.0005) [3]
+  maceles          0.0153 (0.0010) [3]
+  maceles_patched  0.0157 (0.0002) [3]
+  lesdip           0.0521 (0.0082) [3]
+  polarmace        0.0150 (0.0010) [3]
+
+T8, 16 molecules: interaction error per molecule, rms (kcal/mol)
+  ours             0.0404 (0.0044) [3]
+  ours_calibrated  0.0456 (0.0037) [3]
+  dagger           0.0917 (0.0035) [3]
+  learned_q        0.1106 (0.0067) [3]
+  mace             0.0512 (0.0017) [3]
+  maceles          0.0219 (0.0031) [3]
+  maceles_patched  0.0403 (0.0070) [3]
+  lesdip           0.0959 (0.0322) [3]
+  polarmace        0.0287 (0.0043) [3]
+
+T8, 32 molecules: interaction error per molecule, rms (kcal/mol)
+  ours             0.0459 (0.0033) [3]
+  ours_calibrated  0.0530 (0.0057) [3]
+  dagger           0.0755 (0.0032) [3]
+  learned_q        0.1060 (0.0097) [3]
+  mace             0.0998 (0.0096) [3]
+  maceles          0.0374 (0.0029) [3]
+  maceles_patched  0.0621 (0.0183) [3]
+  lesdip           0.0801 (0.0377) [3]
+  polarmace        0.0360 (0.0052) [3]
+
+T8b, job 17's single clusters of 8: error per molecule, rms (kcal/mol)
+  ours             0.0325 (0.0015) [3]
+  ours_calibrated  0.0301 (0.0002) [3]
+  dagger           0.0543 (0.0033) [3]
+  learned_q        0.0723 (0.0025) [3]
+  mace             0.0212 (0.0023) [3]
+  maceles          0.0127 (0.0011) [3]
+  maceles_patched  0.0185 (0.0014) [3]
+  lesdip           0.0549 (0.0067) [3]
+  polarmace        0.0122 (0.0004) [3]
+
+T8b, job 17's single clusters of 16: error per molecule, rms (kcal/mol)
+  ours             0.0398 (0.0012) [3]
+  ours_calibrated  0.0410 (0.0026) [3]
+  dagger           0.0972 (0.0031) [3]
+  learned_q        0.1165 (0.0037) [3]
+  mace             0.0826 (0.0012) [3]
+  maceles          0.0275 (0.0046) [3]
+  maceles_patched  0.0572 (0.0065) [3]
+  lesdip           0.0887 (0.0315) [3]
+  polarmace        0.0264 (0.0025) [3]
+
+Verdicts on seed means (section 6's bands; qualitative where marked):
+  ours             T0a pass, T0b pass, T1 pass, T2 fail, T3a fail, T5 fail
+  ours_calibrated  T0a pass, T0b pass, T1 pass, T2 pass, T3a pass, T5 fail
+  dagger           T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 fail
+  learned_q        T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 fail
+  mace             T0a pass, T0b pass, T1 qualitative failure, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
+  maceles          T0a pass, T0b pass, T1 qualitative failure, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
+  maceles_patched  T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
+  lesdip           T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
+  polarmace        T0a fail, T0b fail, T1 qualitative failure, T2 qualitative failure, T5 fail
+
+Section 1's top-up (seeds 3 and 4): polarmace T0a: 7.3e-02 within 2 SE (4.2e-02) of 0.001; lesdip T1@12: 0.115 within 2 SE (0.022) of 0.1; polarmace T1@12: 0.561 within 2 SE (0.310) of 0.1; lesdip T1@16: 0.080 within 2 SE (0.025) of 0.1; polarmace T1@16: 1.047 within 2 SE (0.565) of 0.1; lesdip T1@20: 0.065 within 2 SE (0.028) of 0.1; polarmace T1@20: 1.684 within 2 SE (0.887) of 0.1; lesdip T1@25: 0.061 within 2 SE (0.025) of 0.1; polarmace T1@25: 2.750 within 2 SE (1.407) of 0.1; lesdip T1@30: 0.066 within 2 SE (0.020) of 0.1; polarmace T1@30: 4.151 within 2 SE (2.071) of 0.1; polarmace T2@16: 0.543 within 2 SE (0.383) of 0.05; polarmace T2@32: 0.647 within 2 SE (0.442) of 0.05
+
+Readings left to Vadic (section 6's text allows more than one): T2, T3a, T4b's 'mean relative error' is read as the mean of |model / truth - 1| (signed beside); T1's decay exponent on the pairs' mean centre distance, by size, beside on the gap and pooled (the verdicts above leave the exponent rule out: it is listed per arm under 'exponent off by >= 1'); T5's and T4b's qualitative ratio as rms ratio and ratio of means.
+
+written results/e4_a3_read/readings.json

@@ -1,0 +1,43 @@
+{
+ "set": "test_large",
+ "shard": 0,
+ "argv": [
+  "/home/energy/s234633/anaconda3/envs/qmgpu/bin/python",
+  "-u",
+  "scripts/e4_job19.py",
+  "label",
+  "--set",
+  "test_large",
+  "--xc",
+  "0.25*HF + 0.75*GGA_X_PBE_R, GGA_C_PBE",
+  "--basis",
+  "def2-qzvppd",
+  "--auxbasis",
+  "def2-universal-jkfit",
+  "--grid",
+  "4",
+  "--conv_tol",
+  "1e-9",
+  "--backend",
+  "gpu",
+  "--max_memory",
+  "208896",
+  "--chunk",
+  "4",
+  "--shard",
+  "0/2",
+  "--out_dir",
+  "results/e4_a3/labels"
+ ],
+ "registration": {
+  "note": "notes/e4-a2-registration.md",
+  "registered": true,
+  "commit": "3064c5d5447b9659e713d421da290a4213f52896",
+  "time": "2026-12-14T01:17:12+01:00",
+  "why": "Registered 14 Dec 2026"
+ },
+ "commit": "3064c5d5447b9659e713d421da290a4213f52896",
+ "node": "sd654",
+ "job": "11484442",
+ "started": "2026-12-14T13:54:15"
+}
