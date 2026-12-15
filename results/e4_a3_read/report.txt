@@ -1,4 +1,4 @@
-A3 readings (scripts/e4_a3_read.py read), truth revPBE0-d3zero; label sets assembled: t3a, t3b64, t5, test_large, test_medium, test_small
+A3 readings (scripts/e4_a3_read.py read), truth revPBE0-d3zero; label sets assembled: t3a, t3b64, t4, t5, test_large, test_medium, test_small
 
 T0a: pairs at 1000 A, interaction rms (kcal/mol), band 1e-3
   ours             1.2e-06 (1.3e-13) [3]
@@ -229,6 +229,38 @@ T3b (read beside): each molecule's torque, error rms (kcal/mol)
   lesdip           0.261 (0.008) [3]
   polarmace        0.085 (0.002) [3]
 
+T4a: the worst |model's change less DFT's| over frames 3, 2 and gaps 9, 24 (kcal/mol per molecule, band 0.01)
+  ours             0.0397 (0.0000) [3]
+  ours_calibrated  0.0398 (0.0000) [3]
+  dagger           0.0404 (0.0000) [3]
+  learned_q        0.0437 (0.0000) [3]
+  mace             0.0469 (0.0000) [3]
+  maceles          0.0431 (0.0004) [3]
+  maceles_patched  0.0114 (0.0005) [3]
+  lesdip           0.0517 (0.0025) [3]
+  polarmace        0.0886 (0.0392) [3]
+  DFT's own changes (with D3): frame3_9 -0.0469, frame3_24 +0.0370, frame2_9 -0.0459, frame2_24 +0.0372  -> T4a VOID (above a third of the band, 0.0033)
+
+T4b: dmu_z at 0.1 V/A, mean |relative error| over the 8 slabs (band 0.10)
+  ours             0.078 (0.000) [3]
+  ours_calibrated  0.040 (0.000) [3]
+  dagger           1.000 (0.000) [3]
+  learned_q        1.000 (0.000) [3]
+  mace             1.000 (0.000) [3]
+  maceles          1.000 (0.000) [3]
+  maceles_patched  1.000 (0.000) [3]
+  lesdip           1.000 (0.000) [3]
+
+T4b: the ratio of the means (qualitative: wrong sign, outside 0.5-2x)
+  ours             1.059 (0.000) [3]
+  ours_calibrated  0.986 (0.000) [3]
+  dagger           0.000 (0.000) [3]
+  learned_q        0.000 (0.000) [3]
+  mace             0.000 (0.000) [3]
+  maceles          0.000 (0.000) [3]
+  maceles_patched  0.000 (0.000) [3]
+  lesdip           0.000 (0.000) [3]
+
 T5: the field's torques, rms relative error (band 0.10)
   ours             0.274 (0.000) [3]
   ours_calibrated  0.130 (0.000) [3]
@@ -307,15 +339,15 @@ T8b, job 17's single clusters of 16: error per molecule, rms (kcal/mol)
   polarmace        0.0264 (0.0025) [3]
 
 Verdicts on seed means (section 6's bands; qualitative where marked):
-  ours             T0a pass, T0b pass, T1 pass, T2 fail, T3a fail, T5 fail
-  ours_calibrated  T0a pass, T0b pass, T1 pass, T2 pass, T3a pass, T5 fail
-  dagger           T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 fail
-  learned_q        T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 fail
-  mace             T0a pass, T0b pass, T1 qualitative failure, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
-  maceles          T0a pass, T0b pass, T1 qualitative failure, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
-  maceles_patched  T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
-  lesdip           T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T5 qualitative failure (by construction)
-  polarmace        T0a fail, T0b fail, T1 qualitative failure, T2 qualitative failure, T5 fail
+  ours             T0a pass, T0b pass, T1 pass, T2 fail, T3a fail, T4a void, T4b pass, T5 fail
+  ours_calibrated  T0a pass, T0b pass, T1 pass, T2 pass, T3a pass, T4a void, T4b pass, T5 fail
+  dagger           T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T4a void, T4b qualitative failure, T5 fail
+  learned_q        T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T4a void, T4b qualitative failure, T5 fail
+  mace             T0a pass, T0b pass, T1 qualitative failure, T2 qualitative failure, T3a qualitative failure (by construction), T4a void, T4b qualitative failure (by construction), T5 qualitative failure (by construction)
+  maceles          T0a pass, T0b pass, T1 qualitative failure, T2 qualitative failure, T3a qualitative failure (by construction), T4a void, T4b qualitative failure (by construction), T5 qualitative failure (by construction)
+  maceles_patched  T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T4a void, T4b qualitative failure (by construction), T5 qualitative failure (by construction)
+  lesdip           T0a pass, T0b pass, T1 fail, T2 qualitative failure, T3a qualitative failure (by construction), T4a void, T4b qualitative failure (by construction), T5 qualitative failure (by construction)
+  polarmace        T0a fail, T0b fail, T1 qualitative failure, T2 qualitative failure, T4a void, T5 fail
 
 Section 1's top-up (seeds 3 and 4): polarmace T0a: 7.3e-02 within 2 SE (4.2e-02) of 0.001; lesdip T1@12: 0.115 within 2 SE (0.022) of 0.1; polarmace T1@12: 0.561 within 2 SE (0.310) of 0.1; lesdip T1@16: 0.080 within 2 SE (0.025) of 0.1; polarmace T1@16: 1.047 within 2 SE (0.565) of 0.1; lesdip T1@20: 0.065 within 2 SE (0.028) of 0.1; polarmace T1@20: 1.684 within 2 SE (0.887) of 0.1; lesdip T1@25: 0.061 within 2 SE (0.025) of 0.1; polarmace T1@25: 2.750 within 2 SE (1.407) of 0.1; lesdip T1@30: 0.066 within 2 SE (0.020) of 0.1; polarmace T1@30: 4.151 within 2 SE (2.071) of 0.1; polarmace T2@16: 0.543 within 2 SE (0.383) of 0.05; polarmace T2@32: 0.647 within 2 SE (0.442) of 0.05
 

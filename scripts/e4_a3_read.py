@@ -826,6 +826,10 @@ def report(res):
         for k in ("T3a", "T4b", "T5"):
             if k in V[arm] and arm in (NO_RESPONSE if k == "T3a" else NO_FIELD):
                 V[arm][k] = "qualitative failure (by construction)"
+        if res.get("t4a_void") and "T4a" in V[arm]:
+            # A2a section 2: T4a is void, reported and not banded, when DFT's own change with the gap (either gap,
+            # either frame) exceeds a third of the band
+            V[arm]["T4a"] = "void"
     res["verdicts"], res["topup"] = V, topup
     print("\nVerdicts on seed means (section 6's bands; qualitative where marked):")
     for arm in ARMS:
