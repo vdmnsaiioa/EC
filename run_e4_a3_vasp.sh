@@ -10,9 +10,9 @@
 #      deleted (A3's own scratch); a failed parse keeps them and writes unit_K.failed.json.
 # A unit whose npz exists is skipped, and a unit another running job holds (LOCK) too, so a resubmitted array finishes
 # the rest.  Environment:
-#   A3_SET         t3a, t3b64, t4 or t5 (the wrapper sets it)
+#   A3_SET         t3a, t3b64, t4, t5 or t5p (the wrapper sets it; t5p: T5′, 16 Dec)
 #   A3_UNIT        the unit (default: the array task)
-#   A3_FIELD       T5's field, V/A along z (required for t5; at most 0.05, from the dry run)
+#   A3_FIELD       T5's field, V/A along z (required for t5 and t5p; at most 0.05, from the dry run)
 #   A3_T5_DRY_READ T5's dry run's read.json (default results/e4_a2/t5_dry_all/read.json)
 #   A3_DRY=1       the set's inputs on training frames (exempt from the guard): checks the scripts before the
 #                  registration, into vasp/dry_<set>/
@@ -21,7 +21,7 @@
 
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
-SET=${A3_SET:?A3_SET: t3a, t3b64, t4 or t5}
+SET=${A3_SET:?A3_SET: t3a, t3b64, t4, t5 or t5p}
 K=${A3_UNIT:-${SLURM_ARRAY_TASK_ID:?an array task, or A3_UNIT}}
 if [ -z "${A3_PY:-}" ]; then
     source ~/anaconda3/etc/profile.d/conda.sh
@@ -33,7 +33,7 @@ TAG=$SET
 DRY=()
 IN=()
 if [ -n "${A3_DRY:-}" ]; then TAG=dry_$SET; DRY=(--dry); fi
-if [ "$SET" = t5 ]; then
+if [ "$SET" = t5 ] || [ "$SET" = t5p ]; then
     IN+=(--field "${A3_FIELD:?A3_FIELD: the T5 field in V/A along z, set from the dry run}")
     [ -n "${A3_T5_DRY_READ:-}" ] && IN+=(--dry_read "$A3_T5_DRY_READ")
 fi

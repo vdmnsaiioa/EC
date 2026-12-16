@@ -300,7 +300,7 @@ def test_frame_selection(tmp_path):
     defs = {w: [(d["key"], d["frame"]) for d in T.unit_defs(w)] for w in T.VASP_SETS}
     assert defs["t3a"] == [("test_n64", j) for j in range(10)]                           # "the first 10"
     assert defs["t3b64"] == [("test_n64", j) for j in range(30)]                         # all 30
-    assert T.VASP_SETS == T.TEST_VASP == ("t3a", "t3b64", "t4", "t5")                    # T3b at 128 dropped (s. 7)
+    assert T.VASP_SETS == T.TEST_VASP == ("t3a", "t3b64", "t4", "t5", "t5p")             # T3b at 128 dropped (s. 7)
     assert "t3b128" not in T.D3_SETS and not any("128" in k for k in T.FILES)
     t4 = T.unit_defs("t4")
     assert [(d["frame"], d["gap"], d["fields"]) for d in t4[:8]] == [(j, 15.0, (0.0, 0.1)) for j in range(8)]
@@ -310,6 +310,7 @@ def test_frame_selection(tmp_path):
     assert {d["frame"] for d in t4[8:]} == set(A2.T4A_FRAMES)                             # the effect-size job's
     assert sum(len(T.stages("t4", {**d, "unit": k, "n_mol": 64})) - 1 for k, d in enumerate(t4)) == 20   # revPBE0 runs
     assert defs["t5"] == defs["t3a"] and len(defs["t5"]) == 10
+    assert defs["t5p"] == [("test_n64", j) for j in range(10, 20)]                     # T5′: cells no field run saw
     files = _frames(tmp_path)
     for which in T.VASP_SETS:                                                            # the right file and frame
         for k, (key, j) in enumerate(defs[which]):
@@ -417,6 +418,41 @@ def test_parse_and_assemble_vasp(tmp_path):
     assert "t3b64: 2 of 30 done, failed [2]" in s and "REGISTERED" in s and "-1000" not in s
 
 
+def test_t5p_needs_its_own_registration_and_reads_its_zero_run(tmp_path):
+    """T5′ (16 Dec 2026): test_n64 frames 10-19, refused while only A2a's note is registered, and while its own is
+    written but not committed; two stages from T5's INCAR, the zero-field one without the field's two tags; parsed and
+    assembled with F(0) from its own zero-field run, T3b's carried beside (NaN where not parsed)."""
+    repo = _repo(tmp_path, REGISTERED)
+    files, pot, out = _frames(tmp_path), _pot(tmp_path), str(tmp_path / "out")
+    keep = _keep_read(tmp_path)
+    with pytest.raises(SystemExit, match="e4-a3-t5p-registration.md is missing"):
+        T.write_inputs("t5p", 0, out, pot, files, repo, field=0.03, dry_read=keep)
+    open(os.path.join(repo, T.REGISTRATION_T5P), "w").write(
+        "# T5′ — Registered 16 Dec 2026\n\n*Registered 16 Dec 2026 by this commit.*\n\n## 1. The test\n")
+    with pytest.raises(SystemExit, match="in no commit"):
+        T.write_inputs("t5p", 0, out, pot, files, repo, field=0.03, dry_read=keep)
+    assert not os.path.exists(os.path.join(out, "vasp", "t5p"))                          # nothing written
+    _git(repo, "add", "notes")
+    _git(repo, "commit", "-q", "-m", "T5′ registered")
+    rec = T.write_inputs("t5p", 0, out, pot, files, repo, field=0.03, dry_read=keep)
+    assert rec["frame"] == 10 and rec["registration"]["t5p"]["registered"] and rec["field_pead_V_A"] == 0.03
+    w = _written(out, "t5p", 0)
+    assert w["stages.list"] == "zero std -\nfield std -\n"
+    assert set(T.incar_diff(w["INCAR.zero"], w["INCAR.field"])) == {"SYSTEM", "EFIELD_PEAD", "LPEAD_RELAX"}
+    assert set(T.incar_diff(w["INCAR.field"], A2.dry_incar(0.03))) == {"SYSTEM"}           # T5's, exactly
+    rng = np.random.default_rng(11)
+    Em, F0, F1 = -14.2, rng.normal(size=(192, 3)), rng.normal(size=(192, 3))
+    _run_unit(out, "t5p", 0, {"zero": _outcar(-1000.0, F0, pol=True), "field": _outcar(-1000.3, F1, pol=True)})
+    assert T.parse_unit("t5p", 0, out, repo)[0]
+    path, _ = T.assemble_vasp("t5p", out, repo, prefix=1, E_mono=Em, d3_mono=MONO_D3)
+    a = np.load(path)
+    assert a["field"][0] == 0.03 and a["frame"][0] == 10
+    np.testing.assert_allclose(a["forces"][0], F1 / T.EV_ANG_PER_HARTREE_BOHR, atol=1e-7)
+    np.testing.assert_allclose(a["forces_zero"][0], F0 / T.EV_ANG_PER_HARTREE_BOHR, atol=1e-7)
+    np.testing.assert_allclose(a["energy_zero"], [(-1000.0 - 64 * Em) / T.EV_PER_HARTREE], atol=1e-12)
+    assert np.isnan(a["forces_zero_gam"]).all()
+
+
 # ----------------------------------------------------------------------------------------------------------- PySCF
 def test_pyscf_command_is_a1s(tmp_path):
     """job 19's labeller at A1's settings, as run_e4_a1_label.sh ran it, into results/e4_a3/labels; the set's shards,
@@ -488,7 +524,8 @@ def test_assemble_pyscf(tmp_path):
 
 # --------------------------------------------------------------------------------------------- the batch scripts
 SCRIPTS = sorted(f for f in os.listdir(REPO) if f.startswith("run_e4_a3_") and f.endswith(".sh"))
-WRAPPERS = {"run_e4_a3_t3a.sh": "t3a", "run_e4_a3_t3b64.sh": "t3b64", "run_e4_a3_t4.sh": "t4", "run_e4_a3_t5.sh": "t5"}
+WRAPPERS = {"run_e4_a3_t3a.sh": "t3a", "run_e4_a3_t3b64.sh": "t3b64", "run_e4_a3_t4.sh": "t4", "run_e4_a3_t5.sh": "t5",
+            "run_e4_a3_t5p.sh": "t5p"}
 # exploratory, after the reading (15 Dec): the Born-charge comparison (CPU) and the read-out's refit (a 3090)
 EXPLORATORY = {"run_e4_a3_born.sh": ("e4_a3_born", {"xeon24el9", "xeon24el9_512", "xeon24el9_week"}),
                "run_e4_a3_born_fit.sh": ("e4_a3_bornfit", {"sm3090el9"}),

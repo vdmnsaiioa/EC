@@ -32,6 +32,8 @@ the clusters in PySCF at A1's: def2-QZVPPD, def2-universal-jkfit, grid 4, conv_t
           only (T4a: the two of the 8 with the largest |M_z| from the pins' charges, section 7)
   t5      a uniform field along z by the Berry phase (EFIELD_PEAD; the dry run's INCAR), vasp_std at Gamma: test_n64
           frames 0-9, T3a's, whose LCALCEPS runs give the same cells' zero-field forces in vasp_std (T3b's in vasp_gam)
+  t5p     T5′ (notes/e4-a3-t5p-registration.md, 16 Dec, behind its own registration as well): T5 on test_n64
+          frames 10-19, never under a field; F(0) from a zero-field run of the same INCAR (stage zero), vasp_std
   test_small, test_medium, test_large   job 19's test sets (e4_job19.py label --set), the last on an A100 (D4)
 
 Labels' units as A1's: energies in hartree, relative to the monomer at the same settings (VASP's, A0's hard set, for the
@@ -79,11 +81,17 @@ T4_FIELD = A.FIELD_SLAB                                    # 0.1 V/A, A0's slab
 T5_FRAMES = T3A_FRAMES                                     # 10 test_n64 cells: T3a's (their zero-field vasp_std forces)
 T5_FIELD_MAX = 0.05                                        # V/A, section 5 (VASP's Zener limit, section 6)
 T5_DRY_READ = os.path.join(A2.OUT, A2.T5_DIR, "read.json")
+# T5′ (notes/e4-a3-t5p-registration.md, 16 Dec 2026): T5 again on the test_n64 cells no run has put under a field, to
+# test a read-out built after T5 was read.  Behind its own registration as well as A2a's.  These cells have no T3a run,
+# so F(0) comes from a zero-field run of T5's INCAR in the same executable (stage "zero": EFIELD_PEAD and LPEAD_RELAX
+# left out, nothing else changed); T3b's vasp_gam forces are carried beside.
+T5P_FRAMES = tuple(range(10, 20))
+REGISTRATION_T5P = "notes/e4-a3-t5p-registration.md"
 DRY_FILE = {"test_n64": "train_n64"}
 SLAB = {"LDIPOL": ".TRUE.", "IDIPOL": 3, "DIPOL": "0.5 0.5 0.5"}
-VASP_SETS = ("t3a", "t3b64", "t4", "t5")
+VASP_SETS = ("t3a", "t3b64", "t4", "t5", "t5p")
 TEST_VASP = VASP_SETS
-D3_SETS = ("t3b64", "t4", "t5", "test_small", "test_medium", "test_large")   # t3a: D3 leaves eps_inf alone
+D3_SETS = ("t3b64", "t4", "t5", "t5p", "test_small", "test_medium", "test_large")   # t3a: D3 leaves eps_inf alone
 
 # the clusters: A1's settings (run_e4_a1_label.sh), job 19's sets and routes
 PYSCF = {"xc": A.XC, "basis": "def2-qzvppd", "auxbasis": "def2-universal-jkfit", "grid": 4, "conv_tol": "1e-9"}
@@ -95,7 +103,7 @@ LABELS = os.path.join(OUT, "labels")
 A1_LABELS = os.path.join(A1.OUT, "labels")
 
 # status: A3's jobs by name (the batch scripts' --job-name)
-JOBS = {"vasp": ("e4_a3_t3a", "e4_a3_t3b64", "e4_a3_t4", "e4_a3_t5"),
+JOBS = {"vasp": ("e4_a3_t3a", "e4_a3_t3b64", "e4_a3_t4", "e4_a3_t5", "e4_a3_t5p"),
         "pyscf": ("e4_a3_pyscf",), "gpu": ("e4_a3_gpu",), "d3": ("e4_a3_d3",)}
 
 
@@ -169,12 +177,21 @@ def registration(repo=REPO, note=REGISTRATION):
     return rec
 
 
-def require_registered(repo=REPO, what="this"):
+def require_registered(repo=REPO, what="this", note=REGISTRATION):
     """the registration's record, or SystemExit: no test structure is written, labelled or read before it."""
-    rec = registration(repo)
+    rec = registration(repo, note)
     if not rec["registered"]:
+        where = "notes/e4-a2-registration.md, section 10" if note == REGISTRATION else note
         raise SystemExit(f"REFUSED ({what}): {rec['why']}.  A3's test labels wait for the registration "
-                         f"(notes/e4-a2-registration.md, section 10); nothing was written.")
+                         f"({where}); nothing was written.")
+    return rec
+
+
+def require_set(which, repo=REPO, what="this"):
+    """require_registered for a set: A2a's registration, and for T5′ its own note's as well (rec["t5p"])."""
+    rec = require_registered(repo, what)
+    if which == "t5p":
+        rec = {**rec, "t5p": require_registered(repo, what, REGISTRATION_T5P)}
     return rec
 
 
@@ -204,6 +221,8 @@ def unit_defs(which):
                 [{"key": "test_n64", "frame": f, "gap": g, "fields": (0.0,)} for f, g in T4A])
     if which == "t5":
         return [{"key": "test_n64", "frame": f} for f in T5_FRAMES]
+    if which == "t5p":
+        return [{"key": "test_n64", "frame": f} for f in T5P_FRAMES]
     raise SystemExit(f"no VASP set {which!r} ({', '.join(VASP_SETS)})")
 
 
@@ -299,6 +318,14 @@ def t5_incar(name, field):
     return _system(A2.dry_incar(field), name)
 
 
+def t5p_zero_incar(name):
+    """T5's INCAR without the field: EFIELD_PEAD and LPEAD_RELAX left out, every other line the same (ALGO All, one
+    ionic step, LCALCPOL), so that T5′'s F(E) - F(0) comes from one executable and INCARs that differ in the field
+    alone."""
+    keep = [ln for ln in A2.dry_incar(A2.FIELD).splitlines() if not re.match(r"\s*(EFIELD_PEAD|LPEAD_RELAX)\s*=", ln)]
+    return _system("\n".join(keep) + "\n", name)
+
+
 def stages(which, u, field=None, algo="Normal"):
     """[(stage, executable, seed stage or None, INCAR)] of a unit, in the order they run (algo: T4's hybrid stages)."""
     name = f"a3_{which}_{u['unit']}"
@@ -316,6 +343,9 @@ def stages(which, u, field=None, algo="Normal"):
         return out
     if which == "t5":
         return [("field", "std", None, t5_incar(f"{name}_field", field))]
+    if which == "t5p":                                     # both from scratch, as T5's field run
+        return [("zero", "std", None, t5p_zero_incar(f"{name}_zero")), ("field", "std", None,
+                                                                         t5_incar(f"{name}_field", field))]
     raise SystemExit(f"no VASP set {which!r}")
 
 
@@ -343,6 +373,9 @@ def references(which, field=None):
         return {"gga": a0["slab_f0"], "f0": a0["slab_f0"], "f1": a0["slab_f1"]}
     if which == "t5":
         return {"field": A2.dry_incar(field if field is not None else A2.FIELD)}
+    if which == "t5p":
+        f = A2.dry_incar(field if field is not None else A2.FIELD)
+        return {"zero": f, "field": f}
     raise SystemExit(f"no VASP set {which!r}")
 
 
@@ -390,9 +423,9 @@ def write_inputs(which, k, out=OUT, potcars=POTCARS, files=None, repo=REPO, dry=
     if which not in VASP_SETS:
         raise SystemExit(f"no VASP set {which!r} ({', '.join(VASP_SETS)})")
     test = which in TEST_VASP and not dry
-    reg = require_registered(repo, f"inputs {which} {k}") if test else None
+    reg = require_set(which, repo, f"inputs {which} {k}") if test else None
     u = unit_structure(which, k, files, dry)
-    if which == "t5":
+    if which in ("t5", "t5p"):
         field = t5_field(field, dry_read if test else None)
     d = os.path.join(out, "vasp", _tag(which, dry), f"unit_{k}")
     if algo is not None and which != "t4":
@@ -422,7 +455,7 @@ def write_inputs(which, k, out=OUT, potcars=POTCARS, files=None, repo=REPO, dry=
     rec = {"set": which, "dry": bool(dry), "unit": int(k), "key": u["key"], "file": u["file"], "split": u["split"],
            "frame": u["frame"], "n_mol": u["n_mol"], "time_ps": u["time_ps"], "source": u["source"],
            "gap_A": u.get("gap"), "fields_V_A": list(u.get("fields", ())) or None,
-           "field_pead_V_A": field if which == "t5" else None, "algo_hybrid": algo if which == "t4" else None,
+           "field_pead_V_A": field if which in ("t5", "t5p") else None, "algo_hybrid": algo if which == "t4" else None,
            "stages": [[s, exe, seed] for s, exe, seed, _ in st], "incar_sha": {s: _sha(inc) for s, _, _, inc in st},
            "potcars": {e: v["TITEL"] for e, v in info.items()}, "order": A.vasp_order(3 * u["n_mol"]).tolist(),
            "registration": reg, "commit": _commit(repo), "written": time.strftime("%Y-%m-%dT%H:%M:%S")}
@@ -464,7 +497,7 @@ def parse_unit(which, k, out=OUT, repo=REPO, dry=False):
     stage's <stage>_ediff_reached and <stage>_converged are kept.  Guarded for a test set.  Returns (ok, record)."""
     test = which in TEST_VASP and not dry
     if test:
-        require_registered(repo, f"parse {which} {k}")
+        require_set(which, repo, f"parse {which} {k}")
     tag = _tag(which, dry)
     d = os.path.join(out, "vasp", tag, f"unit_{k}")
     rec = json.load(open(os.path.join(d, "unit.json")))
@@ -627,7 +660,7 @@ def d3_items(which, files=None):
 def run_d3(which, out=OUT, repo=REPO, files=None, replace=False):
     """WP3's D3 (e4_a1.run_d3: simple-dftd3, revPBE0's parameters, zero and BJ damping, with and without ATM) of a
     test set, into results/e4_a3/d3/<set>.npz; a file already there is kept unless replace.  Guarded."""
-    require_registered(repo, f"d3 {which}")
+    require_set(which, repo, f"d3 {which}")
     path = os.path.join(out, "d3", f"{which}.npz")
     if os.path.exists(path) and not replace:
         return path, None
@@ -718,7 +751,7 @@ def assemble_vasp(which, out=OUT, repo=REPO, prefix=None, E_mono=None, d3_mono=N
     """one file a VASP test set, results/e4_a3/a3_<set>.npz, from its parsed units (all of them, or the first
     `prefix`); energies in hartree relative to n VASP monomers (A0's hard set, A1's
     reference), forces in hartree/bohr in our atom order, D3 from results/e4_a3/d3/<set>.npz when there.  Guarded."""
-    reg = require_registered(repo, f"assemble {which}")
+    reg = require_set(which, repo, f"assemble {which}")
     if which not in TEST_VASP:
         raise SystemExit(f"assemble: {which!r} is not a test set")
     n_units = len(unit_defs(which))
@@ -741,7 +774,7 @@ def assemble_vasp(which, out=OUT, repo=REPO, prefix=None, E_mono=None, d3_mono=N
               "hours": np.array([float(U[k]["hours"]) for k in ks])}
     sha = {k: json.loads(str(U[k]["incar_sha"])) for k in ks}
     note = {}
-    if which in ("t3b64", "t5"):
+    if which in ("t3b64", "t5", "t5p"):
         if np.abs(C - C[0]).max() > 1e-12:
             raise SystemExit(f"{which}: the cells' boxes differ (E4's frame format has one cell)")
         arrays["cell"] = C[0]
@@ -807,6 +840,28 @@ def assemble_vasp(which, out=OUT, repo=REPO, prefix=None, E_mono=None, d3_mono=N
         note["energy"] = (f"VASP's TOTEN under EFIELD_PEAD (its electric enthalpy, branch-dependent), less {n} "
                           "E_monomer, without D3; forces_zero_std (T3a's ground state) and forces_zero_gam (T3b's) "
                           "NaN where not parsed when assembled; dipole_ion, dipole_elc: OUTCAR's p[ion], p[elc]")
+    elif which == "t5p":
+        arrays.update(field=np.array([float(U[k]["field_pead_V_A"]) for k in ks]),
+                      energy=np.array([eh(U[k]["field_energy_eV"]) for k in ks]),
+                      forces=np.stack([fh(U[k]["field_forces_eV_A"]) for k in ks]),
+                      dipole_ion=np.stack([U[k]["field_dipole_ion_eA"] for k in ks]),
+                      dipole_elc=np.stack([U[k]["field_dipole_elc_eA"] for k in ks]),
+                      energy_zero=np.array([eh(U[k]["zero_energy_eV"]) for k in ks]),
+                      forces_zero=np.stack([fh(U[k]["zero_forces_eV_A"]) for k in ks]),
+                      dipole_zero_ion=np.stack([U[k]["zero_dipole_ion_eA"] for k in ks]),
+                      dipole_zero_elc=np.stack([U[k]["zero_dipole_elc_eA"] for k in ks]),
+                      incar_sha=np.array([sha[k]["field"] for k in ks]),
+                      incar_zero_sha=np.array([sha[k]["zero"] for k in ks]))
+        T64 = load_units("t3b64", out)                     # beside: the same cells' revPBE0 in vasp_gam, where parsed
+        fg = []
+        for k in ks:
+            b = next((u for u in T64.values() if int(u["frame"]) == int(U[k]["frame"])), None)
+            fg.append(fh(b["revpbe0_forces_eV_A"]) if b is not None else np.full((3 * n, 3), np.nan))
+        arrays["forces_zero_gam"] = np.stack(fg)
+        note["energy"] = (f"VASP's TOTEN under EFIELD_PEAD (its electric enthalpy, branch-dependent) and at zero field "
+                          f"(energy_zero), less {n} E_monomer, without D3; forces_zero: the zero-field run of the same "
+                          "INCAR less the field, vasp_std (T5′'s F(0)); forces_zero_gam: T3b's, beside, NaN where not "
+                          "parsed when assembled")
     d3, d3meta = ({}, None)
     if which != "t3a":
         d3, d3meta = _d3(which, [f"unit/{k}" for k in ks], [n] * len(ks), list(P), os.path.join(out, "d3"), d3_mono)
@@ -983,7 +1038,7 @@ def plan(field=None):
     for which in VASP_SETS:
         defs = unit_defs(which)
         u = dict(defs[0], set=which, unit=0, n_mol=64)
-        st = stages(which, u, field if field is not None else (A2.FIELD if which == "t5" else None))
+        st = stages(which, u, field if field is not None else (A2.FIELD if which in ("t5", "t5p") else None))
         ref = references(which, field)
         fr = ", ".join(f"{d['key']}[{d['frame']}]" + (f"@{d['gap']:g}A" if "gap" in d else "") for d in defs)
         lines.append(f"  {which}: {len(defs)} units ({fr})")
