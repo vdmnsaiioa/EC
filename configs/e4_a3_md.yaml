@@ -1,0 +1,35 @@
+# Exploratory (16 Dec 2026): the GPU week's MD campaign (scripts/e4_a3_md.py, run_a3_md.sh; notes/e4-a3-gpu-week2.md).
+# Rigid water at 300 K, 2 fs, from A1's training cells. Our arms: the bulk runs (scripts/e4_a3_bulk.py) at the bulk
+# sweep's winning E_0 (Adam 30000, energy weight 1); ours_born with w_born 1e-3. Swap in the final seeds when they exist.
+out: results/e4_a3_md
+defaults: {rep: [1, 1, 1], start_frame: 0, traj_seed: 0, equil_ps: 20, sample_ps: 500, save_every: 25, max_hours: 46,
+           ckpt_min: 10}
+
+models:
+  born:   {engine: harness, variant: adam30kew1w3, arm: ours_born, seed: 0, x32: true}
+  cal:    {engine: harness, variant: adam30kew1, arm: ours_calibrated, seed: 0, x32: true}
+  dagger: {engine: harness, variant: adam30kew1, arm: dagger, seed: 0, x32: true}
+  mace:        {engine: mace, path: results/e4_a3_mace/mace_s0/mace_s0_stagetwo.model, dtype: float32}
+  les:         {engine: mace, path: results/e4_a3_mace/maceles_s0/maceles_s0_stagetwo.model, dtype: float32}
+  les_patched: {engine: mace, path: results/e4_a3_mace/maceles_patched_s0/maceles_patched_s0_stagetwo.model, dtype: float32}
+  lesdip:      {engine: mace, path: results/e4_a3_mace/lesdip_s0/lesdip_s0_stagetwo.model, dtype: float32}
+  polarmace:   {engine: mace, path: results/e4_a3_mace/polarmace_s0/polarmace_s0_stagetwo.model, dtype: float32}
+
+# One run an array task (run_a3_md.sh), in this order. A run stopped on the clock continues when its task is sent again.
+runs:
+  # eps_s, one model under two boundaries (group born): tin-foil's fluctuation and a fixed D's response
+  - {label: born_tf_s0, model: born, boundary: tinfoil, sample_ps: 1000, group: born}
+  - {label: born_tf_s1, model: born, boundary: tinfoil, sample_ps: 1000, start_frame: 40, traj_seed: 1, group: born}
+  - {label: born_D0.8_s0, model: born, boundary: fixedD, D_V_A: 0.8, group: born}
+  - {label: born_D0.8_s1, model: born, boundary: fixedD, D_V_A: 0.8, start_frame: 40, traj_seed: 1, group: born}
+  - {label: born_D0_s0, model: born, boundary: fixedD, D_V_A: 0.0, group: born}
+  # the other arms: stability, structure, eps_s by tin-foil (ours), structure only (the MACE family)
+  - {label: cal_tf_s0, model: cal, boundary: tinfoil}
+  - {label: dagger_tf_s0, model: dagger, boundary: tinfoil}
+  - {label: mace_tf_s0, model: mace, sample_ps: 200}
+  - {label: les_tf_s0, model: les, sample_ps: 200}
+  - {label: les_patched_tf_s0, model: les_patched, sample_ps: 200}
+  - {label: lesdip_tf_s0, model: lesdip, sample_ps: 200}
+  - {label: polarmace_tf_s0, model: polarmace, sample_ps: 200}
+  # size: 256 molecules (the 64 cell twice along x and y)
+  - {label: born_tf_n256_s0, model: born, boundary: tinfoil, rep: [2, 2, 1], sample_ps: 200}
