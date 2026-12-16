@@ -268,3 +268,31 @@ def test_born_term_needs_no_e0():
     assert np.abs(d1).max() > 1e-6                                                 # the field moves the forces
     assert np.abs(np.asarray(f(p1, z) - f(p2, z))).max() > 1e-4                    # the two E_0s differ
     np.testing.assert_allclose(d1, d2, rtol=0, atol=1e-12 * np.abs(d1).max())
+
+
+# ------------------------------------------------------------------------------------------- the learning curves
+def test_learning_curve_subsets():
+    rng = np.random.default_rng(0)
+    C = {"valid": rng.random(500) < 0.1}
+    X = {"split": np.where(np.arange(210) % 7 == 0, "valid", "train")}
+    sub = {p: B.fraction_subset(C, X, p) for p in (10, 25, 50, 100)}
+    n_c, n_x = int((~C["valid"]).sum()), int((X["split"] == "train").sum())
+    for p, (c, x) in sub.items():
+        assert len(c) == int(np.ceil(p / 100 * n_c)) and len(x) == int(np.ceil(p / 100 * n_x))
+        assert not any(C["valid"][i] for i in c) and all(X["split"][f] == "train" for f in x)
+    assert sub[10][0] <= sub[25][0] <= sub[50][0] <= sub[100][0]                      # nested
+    assert sub[10][1] <= sub[25][1] <= sub[50][1] <= sub[100][1]
+    assert B.fraction_subset(C, X, 25) == sub[25]                                     # fixed
+
+
+def test_learning_curve_variants():
+    for v, pct in (("lc10", 10), ("lc25", 25), ("lc50", 50)):
+        cfg, _, a3, _ = B.variant_config(v, CFG)
+        assert a3["fraction"] == pct and B.born_source(a3)["out"] == "results/e4_a3_bulk/adam30kew1w3"
+        ref = B.variant_config("adam30kew1", CFG)[0]
+        assert cfg["training"] == ref["training"] and cfg["model"] == ref["model"]
+    raw = yaml.safe_load(open(CFG))
+    assert raw["variants"]["adam30kew1w3"]["a3"]["arms"] == raw["variants"]["lc10"]["a3"]["arms"]
+    head = [ln for ln in open(os.path.join(REPO, "run_a3_lc_mace.sh")) if ln.startswith("#SBATCH --array=")][0]
+    assert head.strip() == "#SBATCH --array=0-35"
+    assert subprocess.run(["bash", "-n", os.path.join(REPO, "run_a3_lc_mace.sh")]).returncode == 0

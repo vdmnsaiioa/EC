@@ -42,6 +42,7 @@ import argparse
 import copy
 import glob
 import json
+import math
 import os
 import pickle
 import sys
@@ -112,7 +113,11 @@ def variant_config(name, path=BULK_CONFIG):
     for sec in ("model", "training"):
         _check_keys(cfg[sec], over.get(sec, {}), f"{name}.{sec}")
     a3_over = dict(over.get("a3", {}))
-    extra = {k: a3_over.pop(k) for k in ("lbfgs_max_hours",) if k in a3_over}
+    extra = {k: a3_over.pop(k) for k in ("lbfgs_max_hours", "fraction", "born_from") if k in a3_over}
+    if "fraction" in extra and not 0 < float(extra["fraction"]) <= 100:
+        raise SystemExit(f"variant {name}: a3.fraction is a percentage in (0, 100]")
+    if "born_from" in extra and extra["born_from"] not in raw["variants"]:
+        raise SystemExit(f"variant {name}: born_from {extra['born_from']!r} is no variant")
     _check_keys(a3, a3_over, f"{name}.a3")
     w_match = float(cfg["training"]["loss"]["energy_weight"])
     cfg = E4.merge(cfg, {k: over[k] for k in ("model", "training") if k in over})
@@ -159,6 +164,29 @@ def matching_guard(a3, arm):
         raise SystemExit(f"{arm}: this variant changes the energy weight, so its read-out must be A3's matching, "
                          f"matched at {a3['matching_energy_weight']:g}: copy results/e4_a3_train/matched_"
                          f"{spec['match']}_*.pkl into {a3['out']}/ first")
+
+
+LC_SEED = 20261216                          # the learning curves' fixed permutation (nested subsets)
+
+
+def fraction_subset(C, X, pct):
+    """the learning curves' training subset at pct % (16 Dec): the first ceil(pct/100 N) of a fixed permutation of the
+    training clusters (job 18's split) and, apart, of the training cells -- nested, so that 10 % lies inside 25 % inside
+    50 %.  Returns (cluster indices, cell frames) as sets."""
+    tr_c = np.flatnonzero(~np.asarray(C["valid"], bool))
+    tr_x = np.flatnonzero(np.asarray(X["split"]) == "train")
+    pc = np.random.default_rng(LC_SEED).permutation(len(tr_c))
+    px = np.random.default_rng(LC_SEED + 1).permutation(len(tr_x))
+    kc, kx = (max(1, math.ceil(float(pct) / 100.0 * n)) for n in (len(tr_c), len(tr_x)))
+    return set(int(i) for i in tr_c[pc[:kc]]), set(int(f) for f in tr_x[px[:kx]])
+
+
+def born_source(a3):
+    """the a3 section whose directory holds the Born read-out: the variant's own, or born_from's (16 Dec: a learning
+    curve's variants share one Born step, which does not depend on E_0's training data)."""
+    if not a3.get("born_from"):
+        return a3
+    return {**a3, "out": os.path.join(os.path.dirname(a3["out"]), a3["born_from"])}
 
 
 def tasks(path=BULK_CONFIG):
@@ -419,6 +447,8 @@ def run_born(a):
     born = born_spec(a3["arms"][a.arm])
     if born is None:
         raise SystemExit(f"{a.arm}: no born settings")
+    if a3.get("born_from"):
+        raise SystemExit(f"variant {a.variant} takes its Born read-out from {a3['born_from']}: run `born` there")
     ro_path, rec_path, ckpt = born_paths(a3, a.arm, a.smoke)
     if os.path.exists(rec_path) and not a.resume:
         print(f"{rec_path}: done already (--resume continues from its checkpoint and writes it again)")
@@ -585,17 +615,31 @@ def run_train(a):
         print(f"{a.variant} {a.arm} seed {a.seed}: trained already ({stem}.json)")
         return
     os.makedirs(a3["out"], exist_ok=True)
-    if born_spec(a3["arms"][a.arm]) is not None and not all(map(os.path.exists, born_paths(a3, a.arm)[:2])):
-        raise SystemExit(f"{a.arm}: no Born read-out at {born_paths(a3, a.arm)[0]}: run `born` for this variant first "
-                         f"(run_a3_bulk.sh's task {a.variant}:{a.arm}:born)")
+    if born_spec(a3["arms"][a.arm]) is not None and not all(map(os.path.exists,
+                                                                 born_paths(born_source(a3), a.arm)[:2])):
+        raise SystemExit(f"{a.arm}: no Born read-out at {born_paths(born_source(a3), a.arm)[0]}: run `born` for "
+                         f"{a3.get('born_from') or a.variant} first (run_a3_bulk.sh's task <variant>:{a.arm}:born)")
     matching_guard(a3, a.arm)
     setup = TR.arm_setup(a.arm, cfg, j18, a3)
     born = None
     if born_spec(a3["arms"][a.arm]) is not None:                 # the recipe: E_0 under the Born step's read-out, held
-        setup["readout"], born = born_readout(a3, a.arm, setup)
+        setup["readout"], born = born_readout(born_source(a3), a.arm, setup)
         print(f"  the read-out held: the Born step's ({born['record']}; WP5's held-out torques "
               f"{born['start_held_torque_rel_rms']:.3f} -> {born['held_torque_rel_rms']:.3f})", flush=True)
+    subset = None
+    if a3.get("fraction") is not None and float(a3["fraction"]) < 100:      # a learning curve's point (16 Dec)
+        C, X = TR.cluster_arrays(j18["clusters"], a3["d3"]), TR.cell_arrays(a3["cells"], a3["d3"])
+        keep_c, keep_x = fraction_subset(C, X, a3["fraction"])
+        (r0, cl), (r1, ce) = setup["groups"]
+        cl = [st for st in cl if st.info["index"] in keep_c]
+        ce = [st for st in ce if st.info["frame"] in keep_x]
+        setup["groups"] = [(r0, cl), (r1, ce)]
+        subset = {"fraction_pct": float(a3["fraction"]), "clusters": len(cl), "cells": len(ce), "seed": LC_SEED}
+        print(f"  the learning curve's subset: {a3['fraction']} % -- {len(cl)} clusters, {len(ce)} cells "
+              f"(the energy scale and the matching as at 100 %)", flush=True)
     kw = TR.fit_kwargs(cfg, a3, setup, a.seed)
+    if subset is not None:
+        kw["batch_sizes"] = [min(int(b), len(g[1])) for b, g in zip(kw["batch_sizes"], setup["groups"])]
     if a3.get("lbfgs_max_hours"):
         kw["lbfgs_max_seconds"] = 3600.0 * float(a3["lbfgs_max_hours"])
     t0 = time.time()
@@ -606,7 +650,7 @@ def run_train(a):
     rec = {"exploratory": True, "variant": a.variant, "overrides": over, "arm": a.arm, "seed": int(a.seed),
            "rung": setup["spec"]["rung"], "sseft": sseft.__version__, **TR.device_record(),
            "rung_open": repr(setup["rung_open"]), "model": cfg["model"], "n_params": n_params(params),
-           "data": setup["data"], "matching": setup["match"], "born": born,
+           "data": setup["data"], "subset": subset, "matching": setup["match"], "born": born,
            "training": {"time": time.time() - t0, "history": info["history"], "options": info["training_options"]},
            "written": time.strftime("%Y-%m-%d %H:%M")}
     json.dump(rec, open(stem + ".json.tmp", "w"), indent=1, default=str)
@@ -857,6 +901,28 @@ def run_report(a):
     print(f"\nwritten {path}")
 
 
+def run_export_lc(a):
+    """the MACE arms' training file at a learning curve's fraction (16 Dec): A3's (e4_a3_train export-mace) restricted to
+    fraction_subset's clusters and cells, into data/e4/a3_train_f<pct>.extxyz; the validation file stays A3's."""
+    import e4_a3_train as TR
+    cfg, j18, a3 = TR.load_config(load_bulk(a.bulk)["base"])
+    C, X = TR.cluster_arrays(j18["clusters"], a3["d3"]), TR.cell_arrays(a3["cells"], a3["d3"])
+    keep_c, keep_x = fraction_subset(C, X, a.fraction)
+    C2 = dict(C, valid=np.array([bool(v) or i not in keep_c for i, v in enumerate(C["valid"])]))
+    X2 = dict(X, split=np.array([s if s != "train" else ("train" if f in keep_x else "left_out")
+                                 for f, s in enumerate(np.asarray(X["split"]))]))
+    frames = TR.mace_frames(C2, X2, "train")
+    tag = f"{float(a.fraction):g}".replace(".", "p")
+    path = os.path.join(cfg["data"]["dir"], f"a3_train_f{tag}.extxyz")
+    if os.path.exists(path) and not a.replace:
+        raise SystemExit(f"{path} exists; --replace to write it again")
+    TR.write_xyz(path, frames)
+    rec = {"fraction_pct": float(a.fraction), "seed": LC_SEED, "clusters": sum(t[5]["kind"] == "cluster" for t in frames),
+           "cells": sum(t[5]["kind"] == "cell" for t in frames), "path": path, "written": time.strftime("%Y-%m-%d %H:%M")}
+    json.dump(rec, open(path[:-len(".extxyz")] + ".json", "w"), indent=1)
+    print(f"{path}: {rec['clusters']} clusters, {rec['cells']} cells")
+
+
 def run_variants(a):
     raw = load_bulk(a.bulk)
     print(f"base {raw['base']}, runs in {raw['out']}/<variant>")
@@ -889,6 +955,9 @@ def main():
             p.add_argument("--again", action="store_true")
     sub.add_parser("report")
     sub.add_parser("variants")
+    x = sub.add_parser("export-lc")
+    x.add_argument("--fraction", type=float, required=True)
+    x.add_argument("--replace", action="store_true")
     a = ap.parse_args()
     os.chdir(REPO)
     if a.cmd in ("train", "score", "born"):
@@ -900,7 +969,7 @@ def main():
         if a.arm not in arms:
             raise SystemExit(f"no arm {a.arm!r} ({', '.join(arms)})")
     {"train": run_train, "score": run_score, "born": run_born, "report": run_report,
-     "variants": run_variants}[a.cmd](a)
+     "variants": run_variants, "export-lc": run_export_lc}[a.cmd](a)
 
 
 if __name__ == "__main__":

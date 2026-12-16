@@ -90,7 +90,28 @@ variants:
     model: {features: 128, layers: 3}
     training: {adam: {steps: 30000}, lbfgs: {steps: 1500, chunk_size: 32}}
     a3: {cell_chunk: 1, lbfgs_stop: {window: 20, rel: 1.0e-4}, lbfgs_max_hours: 40}
+  # The learning curves (16 Dec; notes/e4-a3-gpu-week2.md): adam30kew1's E_0 settings on nested subsets of the training
+  # clusters and cells (scripts/e4_a3_bulk.py fraction_subset), the Born read-out adam30kew1w3's (it does not depend on
+  # E_0's data); the energy scale and the matching as at 100 %. Adam keeps its 30000 steps at every size. The 100 %
+  # points are adam30kew1's and adam30kew1w3's own runs.
+  lc10:
+    note: learning curve, 10 % of the training clusters and cells
+    training: {adam: {steps: 30000}, loss: {energy_weight: 1.0}}
+    a3: {lbfgs_max_hours: 40, fraction: 10, born_from: adam30kew1w3, arms: {ours_born: {born: {w_born: 0.001}}}}
+  lc25:
+    note: learning curve, 25 % of the training clusters and cells
+    training: {adam: {steps: 30000}, loss: {energy_weight: 1.0}}
+    a3: {lbfgs_max_hours: 40, fraction: 25, born_from: adam30kew1w3, arms: {ours_born: {born: {w_born: 0.001}}}}
+  lc50:
+    note: learning curve, 50 % of the training clusters and cells
+    training: {adam: {steps: 30000}, loss: {energy_weight: 1.0}}
+    a3: {lbfgs_max_hours: 40, fraction: 50, born_from: adam30kew1w3, arms: {ours_born: {born: {w_born: 0.001}}}}
 
+# The GPU week (notes/e4-a3-gpu-week2.md), by hand with A3B_TASKS:
+#   the final models, seeds 1-4 beside the seed 0 runs:
+#     "adam30kew1w3:ours_born:1 ... :4  adam30kew1:ours_calibrated:1 ... :4  adam30kew1:dagger:1 ... :4"
+#   the learning curves (first: the matching's cache into each lc directory, as the runbook says):
+#     "lc10:ours_born:0 lc10:ours_born:1 lc10:ours_born:2 lc10:dagger:0 ... lc50:dagger:2"
 # The recipe, by hand (A3B_TASKS; a task "<variant>:<arm>:born" runs the Born step alone, once a variant; the training
 # tasks need its read-out, so send them after it: --dependency=afterok:<the born job>):
 #   A3B_TASKS="same:ours_born:born"
