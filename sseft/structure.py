@@ -175,6 +175,6 @@ def pair_geometry(positions, mask, cell=None, pbc=False):
         D = frac @ cell
     N = positions.shape[0]
     pmask = mask[:, None] & mask[None, :] & ~jnp.eye(N, dtype=bool)
-    r = jnp.sqrt(jnp.sum(D * D, axis=-1) + 1e-300)
+    r = jnp.sqrt(jnp.sum(D * D, axis=-1) + jnp.finfo(D.dtype).tiny)
     r = jnp.where(pmask, r, 1e6)
     return D, r, pmask

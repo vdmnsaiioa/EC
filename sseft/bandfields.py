@@ -184,7 +184,7 @@ def band_dipole_tensor(positions, pmask, l):
 
 def band_dipole_tensor_D(D, pmask, l):
     """band_dipole_tensor from the pair vectors D (N,N,3) r_i - r_j (v0.0.52: in a cell, the minimum image's)."""
-    r = jnp.sqrt(jnp.sum(D * D, axis=-1) + 1e-300)
+    r = jnp.sqrt(jnp.sum(D * D, axis=-1) + jnp.finfo(D.dtype).tiny)
     r = jnp.where(pmask, r, 1.0)
     n = D / r[..., None]
     nn = n[..., :, None] * n[..., None, :]
