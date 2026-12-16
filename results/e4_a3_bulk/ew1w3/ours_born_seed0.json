@@ -1,0 +1,352 @@
+{
+ "exploratory": true,
+ "variant": "ew1w3",
+ "overrides": {
+  "training": {
+   "loss": {
+    "energy_weight": 1.0
+   }
+  },
+  "a3": {
+   "lbfgs_max_hours": 40,
+   "arms": {
+    "ours_born": {
+     "born": {
+      "w_born": 0.001
+     }
+    }
+   }
+  }
+ },
+ "arm": "ours_born",
+ "seed": 0,
+ "rung": "M_16C2pm_us_d20_rs",
+ "sseft": "0.0.54",
+ "jax": "0.10.2",
+ "device": "cuda:0",
+ "platform": "gpu",
+ "peak_gib": 4.575575590133667,
+ "limit_gib": 17.671875,
+ "rung_open": "Rung(name='M_16C2pm_us_d20_rs', charges=True, dipoles=False, dispersion=True, dispersion8=True, analytic=False, band_fields=2, bf_rs=0.0, bf_fragments=True, bf_E_ref=0.01, bf_l=1.4172944914499999, bf_l_mutual=3.7794519772, bf_near_on=9.448629943, bf_near_off=11.338355931599999, readout='pair', bf_mutual=-1, bf_species=True, msites=True, e0_field=True, e0_field_on=9.448629943, e0_field_off=11.338355931599999, e0_field_unit=0.01, e0_field_whole=True, e0_field_form='mlp', e0_field_cross=False, e0_field_self_on=7.5589039544, e0_field_self_off=9.448629943, e0_field_cross_species=True, pin_q=True, pin_mu=False, pin_alpha=True, pin_alpha2=True, frag_neutral=True, q_unit=1.0, alpha_ref0=1.0, q_scale=1.0, q_ref_start=(), disp_l=3.7794519772, l1=1.4172944914499999, lA=7.5589039544, NA=4, K=8, omega0=0.3, one_oscillator=False, site_energies=True, fragments=True, coulomb_energy=True, global_block=False, periodic=False, ewald_n_max=22, ewald_b_max=4.0, ewald_chunk=0, bf_solver='gmres', bf_tol=1e-10, bf_maxiter=50, bf_restart=30, slab_dipole_correction=False, field_on_permanent=False, rG=10.0, e0={'F': 32, 'T': 2, 'n_rbf': 20, 'r_cut': 11.338355931599999, 'n_species': 56, 'n_rbf_readout': 8})",
+ "model": {
+  "r_cut_angstrom": 6.0,
+  "features": 32,
+  "layers": 2,
+  "band_edge_angstrom": 0.75,
+  "response_edge_angstrom": 0.75,
+  "mutual_edge_angstrom": 2.0,
+  "analytic_envelope_angstrom": 4.0,
+  "rs_over_l1": 0.0,
+  "charge_neutrality": "fragment",
+  "ewald_b_max": 4.0,
+  "solver": "gmres",
+  "solver_tol": 1e-10,
+  "K": 8,
+  "omega0": 0.3
+ },
+ "n_params": 61622,
+ "data": {
+  "clusters": "29ca715d5f143e0c_d3zero",
+  "cells": "2527de618d1bc669_d3zero",
+  "clusters_train": 1818,
+  "clusters_valid": 202,
+  "cells_train": 180,
+  "cells_valid": 30,
+  "calibration": 60
+ },
+ "matching": {
+  "probes": 328,
+  "objective": [
+   [
+    0.00010684327249882152,
+    1.880468545081503e-06
+   ],
+   [
+    1.880468545081503e-06,
+    1.6943225366492387e-06
+   ],
+   [
+    1.6943225366492387e-06,
+    1.6941247199751634e-06
+   ],
+   [
+    1.6941247199751634e-06,
+    1.6940825200367038e-06
+   ],
+   [
+    0.00023071620575745782,
+    3.8129749772438302e-06
+   ],
+   [
+    3.8129749772438302e-06,
+    3.8021491144668656e-06
+   ],
+   [
+    3.8021491144668656e-06,
+    3.8016808545946347e-06
+   ],
+   [
+    3.8016808545946347e-06,
+    3.8016671773111006e-06
+   ]
+  ],
+  "ridge": [
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ],
+  "time": 480.0118155479431,
+  "liquid_objective": [
+   [
+    0.0002290221232374211,
+    9.412907536937746e-07
+   ],
+   [
+    9.412907536937746e-07,
+    9.273442397779578e-07
+   ],
+   [
+    9.273442397779578e-07,
+    9.271957473767279e-07
+   ],
+   [
+    9.271957473767279e-07,
+    9.27180630104889e-07
+   ]
+  ],
+  "liquid_cells": 60,
+  "liquid_hash": "cl7ab16ec2",
+  "probes_before_training": {
+   "count": 80,
+   "interaction_rmse": NaN,
+   "interaction_rms": NaN,
+   "nonadditive_rmse": NaN,
+   "nonadditive_rms": NaN,
+   "by_distance_angstrom": {
+    "8": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    },
+    "10": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    },
+    "12": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    },
+    "15": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    }
+   }
+  },
+  "far_trimers_before_training": {
+   "count": 40,
+   "three_body_rmse": NaN,
+   "three_body_rms": NaN,
+   "slope": NaN,
+   "model": [
+    -1.7281185171746927e-07,
+    -1.0669024199660981e-06,
+    8.056299671821421e-08,
+    -1.592815599416042e-07,
+    -4.339438732792189e-07,
+    4.451034389951758e-07,
+    -4.7027943472777167e-07,
+    -1.7742701441392228e-07,
+    -7.790788880690513e-08,
+    1.7994555623346287e-07,
+    2.8291538001212757e-09,
+    -3.7334927949217445e-07,
+    -3.764899472180616e-07,
+    -3.1833575064865727e-07,
+    -1.7033158594692566e-07,
+    -1.6339685471322696e-07,
+    2.3436140317301124e-07,
+    -3.002851456379574e-07,
+    1.1653414988543886e-07,
+    -3.7024628829485096e-07,
+    -4.785762719450304e-07,
+    2.3314608998958875e-07,
+    -1.375153038107868e-07,
+    -7.375082882177253e-07,
+    -1.6103309250503628e-06,
+    6.084740600265093e-08,
+    5.727592908844059e-07,
+    4.891212592728067e-07,
+    1.3415641109126852e-07,
+    -2.0420086288552852e-08,
+    -1.6731702379146896e-07,
+    -4.8167162169932e-07,
+    -3.131324288752069e-08,
+    2.205314686420934e-08,
+    3.5556909394607317e-07,
+    3.6402480807495863e-07,
+    8.905622974619831e-07,
+    -4.93871339157792e-07,
+    2.2820123235511858e-07,
+    3.763357108166332e-07
+   ]
+  },
+  "matched_rung": "M_16C2pm_us_d20",
+  "probes_hash": "72b73e3aa6c7b53f_d3zero",
+  "calibrated": true
+ },
+ "born": {
+  "born": {
+   "w_born": 0.001,
+   "params": "last",
+   "terms": "torque",
+   "maxiter": 200,
+   "max_hours": 6.0,
+   "scale": "leaf",
+   "eval_every": 5
+  },
+  "stopped": "scipy: STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+  "steps": 200,
+  "seconds": 11657.792016506195,
+  "held_torque_rel_rms": 0.02943285154624244,
+  "start_held_torque_rel_rms": 0.13027060977092622,
+  "matching_start": {
+   "probes": 2.8744865472062108e-06,
+   "calibration": 9.271806301048903e-07
+  },
+  "matching_end": {
+   "probes": 3.037112677567054e-06,
+   "calibration": 8.734071973832687e-07
+  },
+  "calibration_read_end": {
+   "trace_ratio_mean": 0.9999798617150855,
+   "M_rel_rms": null
+  },
+  "record": "results/e4_a3_bulk/ew1w3/ours_born.born.json"
+ },
+ "training": {
+  "time": 8346.17859530449,
+  "history": [
+   [
+    0,
+    5.285978425373697,
+    0.3162971045385441,
+    4.969681320835154
+   ],
+   [
+    300,
+    0.04315643303570032,
+    0.0008585303899433268,
+    0.042297902645756995
+   ],
+   [
+    600,
+    0.027659479042717663,
+    0.00012345389348393068,
+    0.02753602514923373
+   ],
+   [
+    900,
+    0.023838872061192617,
+    0.00011927858001029277,
+    0.023719593481182324
+   ],
+   [
+    1200,
+    0.019999413746303284,
+    0.00027914780092093406,
+    0.01972026594538235
+   ],
+   [
+    1500,
+    0.021441905191812775,
+    0.00010468964169683167,
+    0.021337215550115942
+   ],
+   [
+    1800,
+    0.016172999099606178,
+    7.3479674329729e-05,
+    0.01609951942527645
+   ],
+   [
+    2100,
+    0.014405755204054686,
+    1.8547534236346415e-05,
+    0.014387207669818339
+   ],
+   [
+    2400,
+    0.011741169297230717,
+    4.4413937764295914e-05,
+    0.011696755359466422
+   ],
+   [
+    2700,
+    0.014070209996605014,
+    3.175813338011236e-05,
+    0.014038451863224902
+   ],
+   [
+    2999,
+    0.013083000083138648,
+    3.1542786026103916e-05,
+    0.013051457297112544
+   ]
+  ],
+  "options": {
+   "seed": 0,
+   "steps": 3000,
+   "lr": 0.003,
+   "lr_final_ratio": 0.01,
+   "adam_b1": 0.9,
+   "adam_b2": 0.999,
+   "adam_eps": 1e-08,
+   "w_energy": 1.0,
+   "w_force": 1.0,
+   "force_mode": "rigid",
+   "scale": 0.0014344343428378638,
+   "groups": [
+    {
+     "rung": "M_16C2pm_us_d20_rs",
+     "periodic": false,
+     "structures": 1818,
+     "batch_size": 32,
+     "lbfgs_chunk": 128
+    },
+    {
+     "rung": "M_16C2pm_us_d20_rs",
+     "periodic": true,
+     "structures": 180,
+     "batch_size": 3,
+     "lbfgs_chunk": 3
+    }
+   ],
+   "lbfgs_steps": 500,
+   "lbfgs_memory": 10,
+   "lbfgs_max_linesearch_steps": 20,
+   "readout_held": true,
+   "charge_lr_scale": 1.0,
+   "lbfgs_steps_done": 14,
+   "objective_start": 0.013427063906804008,
+   "objective_end": 0.01340769841301977,
+   "lbfgs_stop_window": 10,
+   "lbfgs_stop_rel": 0.001,
+   "lbfgs_stopped": "rule",
+   "lbfgs_last_loss": 0.013408819298368875,
+   "lbfgs_max_seconds": 144000.0
+  }
+ },
+ "written": "2026-12-16 08:31"
+}

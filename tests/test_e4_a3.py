@@ -491,7 +491,8 @@ SCRIPTS = sorted(f for f in os.listdir(REPO) if f.startswith("run_e4_a3_") and f
 WRAPPERS = {"run_e4_a3_t3a.sh": "t3a", "run_e4_a3_t3b64.sh": "t3b64", "run_e4_a3_t4.sh": "t4", "run_e4_a3_t5.sh": "t5"}
 # exploratory, after the reading (15 Dec): the Born-charge comparison (CPU) and the read-out's refit (a 3090)
 EXPLORATORY = {"run_e4_a3_born.sh": ("e4_a3_born", {"xeon24el9", "xeon24el9_512", "xeon24el9_week"}),
-               "run_e4_a3_born_fit.sh": ("e4_a3_bornfit", {"sm3090el9"})}
+               "run_e4_a3_born_fit.sh": ("e4_a3_bornfit", {"sm3090el9"}),
+               "run_e4_a3_born_bulk.sh": ("e4_a3_bornbulk", {"xeon24el9_512", "xeon24el9_week", "xeon24el9"})}             # 16 Dec
 
 
 def test_batch_scripts():

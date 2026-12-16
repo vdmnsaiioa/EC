@@ -1,6 +1,6 @@
 # Phase A, A3: why our bulk forces are 5x the MACE family's — exploratory
 
-*15 Dec 2026, after A3's reading (c2123d0, ee0f3ed); section 7, the recipe, 16 Dec (after 6a9f83c's Born refit).
+*15 Dec 2026, after A3's reading (c2123d0, ee0f3ed); section 7, the recipe, 16 Dec (after 6a9f83c's Born refit); section 8, what the runs read, 16 Dec.
 Exploratory: no A3 reading or verdict changes. Training data only. `scripts/e4_a3_bulk.py`, `configs/e4_a3_bulk.yaml`, `run_a3_bulk.sh`; scores and the report in
 `results/e4_a3_bulk/`.*
 
@@ -144,6 +144,14 @@ order, as a new arm, **ours_born** (`configs/e4_a3_bulk.yaml`'s `arms`; never a 
 - **R6, the anchors.** ours_born's far test probes' interaction error is at most 1.3x the calibrated arm's at the same
   E₀, and at most 0.10 (T1's band). The calibration clusters' polarisability after the Born step is in its record,
   read beside.
+  - **Changed 16 Dec, before any recipe run (Vadic's choice).** The far test probes have no labels: A1 wrote their
+    positions only (`data/e4/a1_probes.npz`: "labelled after the registration"), and no registration labelled them,
+    so the reading above would be NaN for every arm. R6 is now read from the Born step's record instead: the training
+    far probes' matching error after the step is at most 1.3x its error before. Before, the read-out is the calibrated
+    arm's, and those probes are far-field-blind, so this is the calibrated arm at the same E₀. The absolute 0.10 has no
+    counterpart on this measure and is dropped. The calibration clusters' matching error and polarisability trace
+    ratio are read beside. This measure is not blind: 6a9f83c's refit at w_born 0.1 already showed 1.29x for the
+    whole read-out and 1.32x for the output layers.
 - **R7, the zero-field forces.** ours_born's validation-cell torque error is no worse than the calibrated arm's at the
   same E₀. Its added error over the dagger (R4's measure) is printed beside the calibrated arm's: if the near-range
   response was part of the bulk problem (H4), it shrinks.
@@ -158,6 +166,72 @@ order, as a new arm, **ours_born** (`configs/e4_a3_bulk.yaml`'s `arms`; never a 
 - **w_born.** The 1e-3 refit runs (11493707) hold the anchors tighter. If they reach a similar held-out torque error
   with smaller anchor moves, set w_born 0.001 in the variant (`a3: {arms: {ours_born: {born: {w_born: 0.001}}}}`)
   before its Born step. That choice is made on the refit runs' records, not on these.
+
+- **A variant that changes the energy weight keeps A3's read-out** (16 Dec, before ew1's recipe runs). The read-out's
+  matching weighs its probe rows by the training's energy weight (`E4.match_readout`), and its cache's key does not
+  hold that weight. Without a rule, ew1 would either match its read-out again at weight 1, with the calibration block
+  then 100x heavier against the probes, or fail the Born step's start check against the cache. The read-out is fixed
+  before E₀ trains, so it stays A3's: `variant_config` records A3's weight as `matching_energy_weight`; the Born
+  step's probe rows use it; and `matching_guard` refuses to match again when A3's cache is not in the variant's
+  directory (copy `results/e4_a3_train/matched_M_16C2pm_us_d20_*.pkl` there first, as for `same`). ew1's Born step then
+  starts at the cache's objective exactly (3.801667e-6).
+- **ew0p1** (the energy's weight 0.1, on the dagger) was added after ew10 and ew1 read -30 % and -42 % (R2).
+- **w_born, read on the refit runs' records as this section says** (16 Dec, 03:00). At 1e-3, the output layers' refit
+  (11493707_1, 200 steps) took the held-out torques from 0.130 to 0.030 and the net force from 0.42 to 0.25. The
+  probes' matching error rose only 1.05x, and the calibration's fell 0.94x. At 0.1 the refit reached 0.023, with
+  1.32x and 2.5x. So 1e-3 does about as well with the anchors kept. The w 0.1 Born steps (`same`, `ew1`) had started
+  before this record, and they run on. A w 1e-3 recipe runs beside them as variant **ew1w3**: ew1's E₀ settings with
+  `born: {w_born: 0.001}`, read against ew1's calibrated arm and dagger through `e0_of: ew1`. `variant_config`
+  refuses an e0_of whose E₀ settings differ, and `report` takes its references from `e0_refs`.
+- **adam30kew1w3** (16 Dec, 04:50): adam30kew1's E₀ settings with w_born 1e-3, read against adam30kew1's runs through
+  `e0_of`. Its Born step ran beside adam30kew1's calibrated arm; its training seed was sent only after ew1's recipe run
+  read (06:20), with `--dependency=afterok` on the Born step.
+
+## 8. What the runs read (15-16 Dec; seed 0, validation cells, exploratory)
+
+`python scripts/e4_a3_bulk.py report` prints the whole table and the rules; `results/e4_a3_bulk/report.json` holds it.
+The dagger's validation cells (A3's registered seeds 0-2: torque 0.358, 8.3 %; force 0.551, 10.4 %):
+
+| variant | what | torque | force | R2 |
+| --- | --- | --- | --- | --- |
+| t3 | a third block | 0.376 (8.7 %) | 0.565 | +5 % |
+| f64 | 64 features | 0.340 (7.9 %) | 0.510 | -5 % |
+| lbfgs1500 | L-BFGS to 1500 steps (9.6 h) | 0.322 (7.5 %) | 0.508 | -10 % |
+| f128 | 128 features | 0.290 (6.7 %) | 0.433 | -19 % |
+| ew10 | energy weight 10 | 0.252 (5.8 %) | 0.372 | -30 % |
+| ew1 | energy weight 1 | 0.208 (4.8 %) | 0.289 | -42 % |
+| ew0p1 | energy weight 0.1 | 0.205 (4.7 %) | 0.279 | -43 % |
+| adam30k | Adam 30000 | 0.173 (4.0 %) | 0.228 | -52 % |
+| f128ew1 | 128 features, weight 1 | 0.172 (4.0 %) | 0.233 | -52 % |
+| adam100k | Adam 100000 (6.2 h) | 0.156 (3.6 %) | 0.208 | -57 % |
+| **adam30kew1** | **Adam 30000, weight 1** | **0.115 (2.7 %)** | **0.145 (2.7 %)** | **-68 %** |
+
+- **R1:** both registered arms read train/valid 0.99, underfit. **R3** is met by adam30k, f128ew1, adam100k and
+  adam30kew1. The two levers that matter are the training's length and the energy's weight, and they stack. Width
+  helps less: at weight 1, 128 features (f128ew1, 0.172) do worse than 32 features trained twice as long
+  (adam30kew1, 0.115).
+- **big diverged; its score is void.** Adam's loss went from 3.9e-2 at step 3000 to 1e63 at step 6000 and never
+  recovered (128 features, 3 blocks). Its R2 line (+544 %, "does not matter") reads a broken run, not the lever.
+  `results/e4_a3_bulk/scores/big_dagger_seed0.json` is kept as the record of that.
+- **R4:** the response's added torque error stays at weight 1 (a3 0.231, ew1 0.246), so H4 is a second problem.
+- **The recipe at ew1** (R5-R7 hold for both weights):
+
+| ew1's E₀ | torque | force | added over the dagger | WP5 held-out field torques | probes, calibration (Born step) |
+| --- | --- | --- | --- | --- | --- |
+| dagger | 0.208 (4.8 %) | 0.289 | | 0.290 | |
+| ours_calibrated | 0.322 (7.5 %) | 0.433 | 0.246 | 0.130 | |
+| ours_born, w_born 0.1 | 0.251 (5.8 %) | 0.336 | 0.141 | 0.023 | 1.25x, 1.98x |
+| ours_born, w_born 1e-3 (ew1w3) | 0.262 (6.1 %) | 0.345 | 0.160 | 0.029 | 1.06x, 0.94x |
+
+  The Born charges take about 40 % of the response's added error away. At 1e-3 most of that is kept and the anchors
+  hold. `same`'s Born step (w 0.1) reproduces ew1's exactly (it does not depend on E₀); its training seeds were not
+  run.
+- **Born bulk check at the registered E₀** (`scripts/e4_a3_born_bulk.py`, CPU, E₀ not retrained): the refit read-outs
+  at w 0.1 take the registered calibrated arm's seed 0 from 0.418 to 0.390 (output layers) and 0.385 (whole
+  read-out), with a uniform energy offset of +0.05-0.06 kcal/mol per molecule that retraining E₀ absorbs; the control
+  reproduces the registered score.
+- **Running at the time of writing:** adam30kew1's calibrated arm (11494429) and adam30kew1w3's ours_born seed 0
+  (11494448). One seed each throughout: seeds 1-2 of the winning settings come before any of this is relied on.
 
 **What it cannot say.**
 

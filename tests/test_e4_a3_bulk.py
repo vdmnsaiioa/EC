@@ -168,20 +168,65 @@ def test_report_recipe_rules():
         if probes is not None:
             r["far_probes"] = {"interaction_rel": probes}
         if born is not None:
-            r["born"] = {"held_torque_rel_rms": born, "start_held_torque_rel_rms": 0.130}
+            r["born"] = {"held_torque_rel_rms": born, "start_held_torque_rel_rms": 0.130,
+                         "matching_start": {"probes": 2.87e-6, "calibration": 9.27e-7},
+                         "matching_end": {"probes": 3.50e-6, "calibration": 2.0e-6},
+                         "calibration_read_end": {"trace_ratio_mean": 0.9999}}
         return {0: r}
     S = {("a3", "ours_calibrated"): sc("a3", "ours_calibrated", 0.43, 0.130, 0.040),
          ("a3", "dagger"): sc("a3", "dagger", 0.37, 0.29, 0.30),
          ("same", "ours_born"): sc("same", "ours_born", 0.40, 0.023, 0.045, born=0.023)}
     _, read = B.report(S)
     assert read["R5 same ours_born: WP5's held-out torques"].endswith("holds -> fixed")
-    assert read["R6 same ours_born: far probes against a3 ours_calibrated"].endswith("the anchors hold")
+    r6 = "R6 same ours_born: the training far probes' matching error, after the Born step against before"
+    assert "(1.22x) -> the anchors hold;" in read[r6] and "trace ratio 0.9999" in read[r6]
     assert "no zero-field cost" in read["R7 same ours_born: the zero-field forces"]
     S[("same", "ours_born")][0]["field"]["held"]["torques"]["rel_rms"] = 0.03     # E_0 moved the field's forces
-    S[("same", "ours_born")][0]["far_probes"]["interaction_rel"] = 0.08
+    S[("same", "ours_born")][0]["born"]["matching_end"]["probes"] = 3.90e-6          # 1.36x
     _, read = B.report(S)
     assert "BROKEN" in read["R5 same ours_born: WP5's held-out torques"]
-    assert read["R6 same ours_born: far probes against a3 ours_calibrated"].endswith("the far field gave way")
+    assert "(1.36x) -> the far field gave way" in read[r6]
+
+
+def test_energy_weight_keeps_a3_matching(tmp_path):
+    """16 Dec: a variant that changes E_0's energy weight keeps A3's read-out, matched at A3's weight: the Born step's
+    probe rows at that weight, and no matching again at the variant's own (its cache's key does not hold the weight)."""
+    cfg, _, a3, _ = B.variant_config("ew1")
+    assert float(cfg["training"]["loss"]["energy_weight"]) == 1.0 and a3["matching_energy_weight"] == 100.0
+    assert "matching_energy_weight" not in B.variant_config("same")[2]
+    a3x = {**a3, "out": str(tmp_path)}
+    with pytest.raises(SystemExit, match="A3's matching"):
+        B.matching_guard(a3x, "ours_born")
+    B.matching_guard(a3x, "dagger")                                          # no read-out, nothing to match
+    (tmp_path / "matched_M_16C2pm_us_d20_x.pkl").write_bytes(b"")
+    B.matching_guard(a3x, "ours_born")
+    B.matching_guard(a3x, "ours_calibrated")
+
+
+def test_e0_of_reads_a_recipe_variant_against_its_e0(tmp_path):
+    """16 Dec: a variant that changes only the recipe's settings (ew1w3: the Born step at 1e-3) is read against the runs
+    of the variant whose E_0 it shares (its e0_of), and e0_of is refused where the E_0 settings differ."""
+    cfg, _, a3, _ = B.variant_config("ew1w3")
+    assert float(cfg["training"]["loss"]["energy_weight"]) == 1.0 and a3["arms"]["ours_born"]["born"]["w_born"] == 1e-3
+    assert a3["matching_energy_weight"] == 100.0 and a3["out"].endswith("ew1w3")
+    refs = B.e0_refs()
+    assert refs["ew1w3"] == "ew1" and refs["same"] == "a3"
+    raw = yaml.safe_load(open(CFG))
+    p = tmp_path / "b.yaml"
+    yaml.safe_dump(dict(raw, variants={**raw["variants"], "bad": {"e0_of": "ew10", "training": {"loss": {"energy_weight": 1.0}}}}),
+                   open(p, "w"))
+    with pytest.raises(SystemExit, match="same E_0 settings"):
+        B.variant_config("bad", str(p))
+    S = {("ew1", "ours_calibrated"): {0: _score("ew1", "ours_calibrated", 0, 0.30, 0.30)},
+         ("ew1", "dagger"): {0: _score("ew1", "dagger", 0, 0.21, 0.21)},
+         ("ew1w3", "ours_born"): {0: _score("ew1w3", "ours_born", 0, 0.25, 0.25)}}
+    S[("ew1w3", "ours_born")][0]["born"] = {"held_torque_rel_rms": 0.03, "start_held_torque_rel_rms": 0.130,
+                                            "matching_start": {"probes": 2.87e-6, "calibration": 9.27e-7},
+                                            "matching_end": {"probes": 3.0e-6, "calibration": 8.7e-7}}
+    _, read = B.report(S, refs)
+    assert "no zero-field cost" in read["R7 ew1w3 ours_born: the zero-field forces"]
+    _, read = B.report(S)                                                      # without the references: not read
+    assert "R7 ew1w3 ours_born: the zero-field forces" not in read
 
 
 def test_born_term_needs_no_e0():

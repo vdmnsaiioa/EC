@@ -58,6 +58,33 @@ variants:
     note: the energy's weight 100 -> 1 against the forces' 1
     training: {loss: {energy_weight: 1.0}}
     a3: {lbfgs_max_hours: 40}
+  ew0p1:
+    note: the energy's weight 100 -> 0.1 against the forces' 1 (16 Dec, after ew10 and ew1 read -30 % and -42 %)
+    training: {loss: {energy_weight: 0.1}}
+    a3: {lbfgs_max_hours: 40}
+  ew1w3:
+    note: ew1's E_0 settings, the Born step at w_born 1e-3 (16 Dec; the 1e-3 refit read held-out torques 0.030 with the probes' matching 1.05x, against 0.1's 0.023 and 1.32x; note section 7). Read against ew1's runs (e0_of)
+    e0_of: ew1
+    training: {loss: {energy_weight: 1.0}}
+    a3: {lbfgs_max_hours: 40, arms: {ours_born: {born: {w_born: 0.001}}}}
+  adam30kew1:
+    note: adam30k and ew1 together (16 Dec, after adam30k read -52 % and ew1 -42 % on their own)
+    training: {adam: {steps: 30000}, loss: {energy_weight: 1.0}}
+    a3: {lbfgs_max_hours: 40}
+  adam30kew1w3:
+    note: adam30kew1's E_0 settings, the Born step at w_born 1e-3 (16 Dec, as ew1w3). Read against adam30kew1's runs (e0_of)
+    e0_of: adam30kew1
+    training: {adam: {steps: 30000}, loss: {energy_weight: 1.0}}
+    a3: {lbfgs_max_hours: 40, arms: {ours_born: {born: {w_born: 0.001}}}}
+  adam100k:
+    note: Adam 100000 steps (16 Dec; adam30k's loss still fell by 3x from step 15000 to 30000)
+    training: {adam: {steps: 100000}}
+    a3: {lbfgs_max_hours: 40}
+  f128ew1:
+    note: f128 and ew1 together (16 Dec, after f128 read -19 % and ew1 -42 % on their own)
+    model: {features: 128}
+    training: {lbfgs: {chunk_size: 32}, loss: {energy_weight: 1.0}}
+    a3: {cell_chunk: 1, lbfgs_max_hours: 40}
   big:
     note: capacity and length together - 128 features, 3 blocks, Adam 30000, L-BFGS to 1500
     model: {features: 128, layers: 3}

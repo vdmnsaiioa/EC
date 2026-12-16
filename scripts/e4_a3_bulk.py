@@ -101,7 +101,11 @@ def variant_config(name, path=BULK_CONFIG):
     if clash:
         raise SystemExit(f"{path}: arms {sorted(clash)} are registered arms")
     a3 = {**a3, "arms": {**a3["arms"], **copy.deepcopy(raw.get("arms") or {})}}
-    over = {k: v for k, v in (raw["variants"][name] or {}).items() if k != "note"}
+    over = {k: v for k, v in (raw["variants"][name] or {}).items() if k not in ("note", "e0_of")}
+    ref = (raw["variants"][name] or {}).get("e0_of")
+    if ref is not None and (ref not in raw["variants"] or _e0_settings(raw["variants"][name]) != _e0_settings(
+            raw["variants"][ref])):
+        raise SystemExit(f"variant {name}: e0_of {ref!r}, but that is no variant with the same E_0 settings")
     bad = set(over) - set(OVERRIDABLE)
     if bad:
         raise SystemExit(f"variant {name}: only {OVERRIDABLE} may be overridden, not {sorted(bad)}")
@@ -110,13 +114,51 @@ def variant_config(name, path=BULK_CONFIG):
     a3_over = dict(over.get("a3", {}))
     extra = {k: a3_over.pop(k) for k in ("lbfgs_max_hours",) if k in a3_over}
     _check_keys(a3, a3_over, f"{name}.a3")
+    w_match = float(cfg["training"]["loss"]["energy_weight"])
     cfg = E4.merge(cfg, {k: over[k] for k in ("model", "training") if k in over})
     a3 = E4.merge(a3, a3_over)
     a3.update(extra)
+    if float(cfg["training"]["loss"]["energy_weight"]) != w_match:
+        # 16 Dec: the read-out's matching weighs its probe rows by the training's energy weight, but its cache's key
+        # does not hold that weight. A variant that changes E_0's energy weight keeps A3's read-out: matched at A3's
+        # weight (its cache, copied into the variant's directory), with the Born step's probe rows at that weight too
+        a3["matching_energy_weight"] = w_match
     a3["out"] = os.path.join(raw["out"], name)
     if os.path.abspath(a3["out"]) == os.path.abspath(TR.load_config(raw["base"])[2]["out"]):
         raise SystemExit(f"variant {name}: its runs would go to the registered runs' directory")
     return cfg, j18, a3, over
+
+
+def _e0_settings(spec):
+    """a variant's settings but for its note, its e0_of and the arms' (the recipe's) settings: what E_0 trains under."""
+    out = {}
+    for k, v in (spec or {}).items():
+        if k in ("note", "e0_of"):
+            continue
+        if k == "a3":
+            v = {kk: vv for kk, vv in v.items() if kk != "arms"}
+        if v:
+            out[k] = v
+    return out
+
+
+def e0_refs(path=BULK_CONFIG):
+    """{variant: the variant whose E_0 runs it is read against} (16 Dec): "same" against the registered runs, and a
+    variant that changes only the recipe's settings (its e0_of) against that variant's."""
+    return {"same": "a3"} | {v: spec["e0_of"] for v, spec in load_bulk(path)["variants"].items()
+                             if spec and spec.get("e0_of")}
+
+
+def matching_guard(a3, arm):
+    """a variant that changes the energy weight must find A3's matching in its directory, never match again at its
+    own weight (variant_config's matching_energy_weight)."""
+    spec = a3["arms"][arm]
+    if a3.get("matching_energy_weight") is None or not spec.get("match"):
+        return
+    if not glob.glob(os.path.join(a3["out"], f"matched_{spec['match']}_*.pkl")):
+        raise SystemExit(f"{arm}: this variant changes the energy weight, so its read-out must be A3's matching, "
+                         f"matched at {a3['matching_energy_weight']:g}: copy results/e4_a3_train/matched_"
+                         f"{spec['match']}_*.pkl into {a3['out']}/ first")
 
 
 def tasks(path=BULK_CONFIG):
@@ -331,7 +373,7 @@ def born_setup(cfg, j18, a3, arm, setup, readout, truth, born, smoke=False):
     if smoke:
         idx = idx[:8]
     data = S.pad_batch([probes["train"][i] for i in idx], n_freq=base_open.K)
-    w_energy = float(cfg["training"]["loss"]["energy_weight"])
+    w_energy = float(a3.get("matching_energy_weight", cfg["training"]["loss"]["energy_weight"]))
     wgt = np.array(data["weight"])
     has_e = np.array(data["has_energy"]) * wgt * np.array(data.get("energy_weight", 1.0))
     cnt_e = max(float(np.sum(has_e)), 1.0)
@@ -385,6 +427,7 @@ def run_born(a):
     if truth is None:
         raise SystemExit(f"no WP5 cells at {B.A1_EPS} (A1's LCALCEPS runs): the Born step runs on Niflheim")
     os.makedirs(a3["out"], exist_ok=True)
+    matching_guard(a3, a.arm)
     setup = TR.arm_setup(a.arm, cfg, j18, a3)
     s = born_setup(cfg, j18, a3, a.arm, setup, setup["readout"], truth, born, a.smoke)
     fn = BF.build_fns(s, None)
@@ -402,7 +445,8 @@ def run_born(a):
     rec = {"exploratory": True, "variant": a.variant, "overrides": over, "arm": a.arm, "born": born,
            "smoke": bool(a.smoke), "n_parameters": s["n_theta"], "train_cells": train, "held_cells": held,
            "hold_seed": BF.HOLD_SEED, "field_V_A": B.FIELD, "rung_open": repr(setup["rung_open"]),
-           "model": cfg["model"], "device": str(jax.devices()[0]), "checks": {}}
+           "model": cfg["model"], "device": str(jax.devices()[0]), "checks": {},
+           "matching_energy_weight": float(a3.get("matching_energy_weight", cfg["training"]["loss"]["energy_weight"]))}
     # the checks at the start: the matching's objective is the cache's; the Born term's gradient is its difference
     Lp, Lc, _ = BF.anchor_part(fn, th0, s, grad=False)
     recorded = float(setup["match"]["objective"][-1][1])
@@ -521,7 +565,10 @@ def born_readout(a3, arm, setup):
         ro = pickle.load(fh)
     return ro, {k: rec[k] for k in ("born", "stopped", "steps", "seconds")} | {
         "held_torque_rel_rms": rec["end"]["held"]["torques"]["rel_rms"],
-        "start_held_torque_rel_rms": rec["start"]["held"]["torques"]["rel_rms"], "record": rec_path}
+        "start_held_torque_rel_rms": rec["start"]["held"]["torques"]["rel_rms"],
+        # R6 (16 Dec): the matching's own errors before and after the step, and the calibration's read after it
+        "matching_start": rec["start"]["matching"], "matching_end": rec["end"]["matching"],
+        "calibration_read_end": rec["end"].get("calibration_read"), "record": rec_path}
 
 
 def run_train(a):
@@ -541,6 +588,7 @@ def run_train(a):
     if born_spec(a3["arms"][a.arm]) is not None and not all(map(os.path.exists, born_paths(a3, a.arm)[:2])):
         raise SystemExit(f"{a.arm}: no Born read-out at {born_paths(a3, a.arm)[0]}: run `born` for this variant first "
                          f"(run_a3_bulk.sh's task {a.variant}:{a.arm}:born)")
+    matching_guard(a3, a.arm)
     setup = TR.arm_setup(a.arm, cfg, j18, a3)
     born = None
     if born_spec(a3["arms"][a.arm]) is not None:                 # the recipe: E_0 under the Born step's read-out, held
@@ -670,8 +718,11 @@ def run_score(a):
 
 
 # --------------------------------------------------------------------------------------------------- the report
+# R6 (Vadic, 16 Dec, before any recipe run): the far test probes have no labels (A1 wrote their positions only), so the
+# anchors are read from the Born step's record, the training probes' matching error after the step against before it;
+# T1's absolute 0.10 has no counterpart on that measure and is dropped
 RULES = {"underfit": 0.8, "overfit": 0.5, "lever": 0.15, "target": 0.05, "response_gap": 0.15,
-         "born_field": 0.05, "born_probes_ratio": 1.3, "born_probes_abs": 0.10, "e0_dropout": 1e-6}
+         "born_field": 0.05, "born_probes_ratio": 1.3, "e0_dropout": 1e-6}
 
 
 def read_scores(out):
@@ -699,12 +750,16 @@ def _extra(rs, *path):
     return float(np.mean(v)) if v else float("nan")
 
 
-def _ref(S, v, arm):
-    """the reference run of an arm at variant v: its own, or for "same" (A3's settings) the registered one."""
-    return (v, arm) if (v, arm) in S else ("a3", arm) if v == "same" and ("a3", arm) in S else None
+def _ref(S, v, arm, refs=None):
+    """the reference run of an arm at variant v: its own, or the one of the variant whose E_0 it shares (e0_refs:
+    for "same", A3's settings, the registered one)."""
+    if (v, arm) in S:
+        return (v, arm)
+    w = (refs if refs is not None else {"same": "a3"}).get(v)
+    return (w, arm) if w is not None and (w, arm) in S else None
 
 
-def report(S):
+def report(S, refs=None):
     """the scores' table and the note's rules (notes/e4-a3-bulk-diagnosis.md sections 3 and 7), read on seed means."""
     lines = ["variant / arm (seeds): params | train cells: E, force, torque | valid cells: E, force (rel), torque (rel)"
              " | valid clusters: E, torque | WP5 field torques held out (rel) | far probes (rel) | h, L-BFGS"]
@@ -760,17 +815,23 @@ def report(S):
             + ("" if drop is None else f"; E_0's drop-out {drop:.1e} -> " + ("holds" if drop <= RULES["e0_dropout"]
                                                                                else "BROKEN: E_0 moved the field's forces"))
             + (" -> fixed" if held <= RULES["born_field"] else " -> not fixed"))
-        cal = _ref(S, v, "ours_calibrated")
-        pr = _extra(rs, "far_probes", "interaction_rel")
+        m0, m1 = borns[0].get("matching_start"), borns[0].get("matching_end")
+        if m0 and m1:
+            # the step starts from the calibrated arm's matched and calibrated read-out (checked against its cache to
+            # 1e-4), and the probes are far-field-blind, so this is "against the calibrated arm at the same E_0"
+            ratio = m1["probes"] / m0["probes"]
+            cr = (borns[0].get("calibration_read_end") or {}).get("trace_ratio_mean")
+            read[f"R6 {v} {arm}: the training far probes' matching error, after the Born step against before"] = (
+                f"{m1['probes']:.3e} against {m0['probes']:.3e} ({ratio:.2f}x) -> "
+                + ("the anchors hold" if ratio <= RULES["born_probes_ratio"] else "the far field gave way")
+                + f"; beside, the calibration clusters' {m1['calibration']:.3e} against {m0['calibration']:.3e}"
+                + ("" if cr is None else f" (polarisability trace ratio {cr:.4f})"))
+        cal = _ref(S, v, "ours_calibrated", refs)
         if cal is not None:
-            pr0 = _extra(S[cal], "far_probes", "interaction_rel")
-            ok = pr <= RULES["born_probes_ratio"] * pr0 and pr <= RULES["born_probes_abs"]
-            read[f"R6 {v} {arm}: far probes against {cal[0]} ours_calibrated"] = (
-                f"{pr:.4f} against {pr0:.4f} -> " + ("the anchors hold" if ok else "the far field gave way"))
             t, t0 = tv(v, arm, "valid"), tv(*cal, "valid")
             line = f"valid torque {t:.3f} against the calibrated arm's {t0:.3f} -> " + (
                 "no zero-field cost" if t <= t0 else "a zero-field cost")
-            dag = _ref(S, v, "dagger")
+            dag = _ref(S, v, "dagger", refs)
             if dag is not None:
                 g2 = t ** 2 - tv(*dag, "valid") ** 2
                 gap = float(np.sign(g2) * np.sqrt(abs(g2)))
@@ -785,7 +846,7 @@ def run_report(a):
     S = read_scores(raw["out"])
     if not S:
         raise SystemExit(f"no scores in {raw['out']}/scores")
-    lines, read = report(S)
+    lines, read = report(S, e0_refs(a.bulk))
     print("\n".join(lines))
     print("\nThe rules (notes/e4-a3-bulk-diagnosis.md section 3):")
     for k, v in read.items():

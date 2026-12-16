@@ -1,0 +1,178 @@
+{
+ "exploratory": true,
+ "variant": "big",
+ "overrides": {
+  "model": {
+   "features": 128,
+   "layers": 3
+  },
+  "training": {
+   "adam": {
+    "steps": 30000
+   },
+   "lbfgs": {
+    "steps": 1500,
+    "chunk_size": 32
+   }
+  },
+  "a3": {
+   "cell_chunk": 1,
+   "lbfgs_stop": {
+    "window": 20,
+    "rel": 0.0001
+   },
+   "lbfgs_max_hours": 40
+  }
+ },
+ "arm": "dagger",
+ "seed": 0,
+ "rung": "M_16pm_us_d20",
+ "sseft": "0.0.54",
+ "jax": "0.10.2",
+ "device": "cuda:0",
+ "platform": "gpu",
+ "peak_gib": 10.819777965545654,
+ "limit_gib": 17.671875,
+ "rung_open": "Rung(name='M_16pm_us_d20', charges=True, dipoles=False, dispersion=True, dispersion8=True, analytic=False, band_fields=-1, bf_rs=0.0, bf_fragments=True, bf_E_ref=0.01, bf_l=0.0, bf_l_mutual=0.0, bf_near_on=0.0, bf_near_off=0.0, readout='pair', bf_mutual=0, bf_species=False, msites=True, e0_field=True, e0_field_on=9.448629943, e0_field_off=11.338355931599999, e0_field_unit=0.01, e0_field_whole=True, e0_field_form='mlp', e0_field_cross=False, e0_field_self_on=7.5589039544, e0_field_self_off=9.448629943, e0_field_cross_species=True, pin_q=True, pin_mu=False, pin_alpha=True, pin_alpha2=True, frag_neutral=True, q_unit=1.0, alpha_ref0=1.0, q_scale=1.0, q_ref_start=(), disp_l=3.7794519772, l1=1.4172944914499999, lA=7.5589039544, NA=4, K=8, omega0=0.3, one_oscillator=False, site_energies=True, fragments=True, coulomb_energy=True, global_block=False, periodic=False, ewald_n_max=22, ewald_b_max=4.0, ewald_chunk=0, bf_solver='gmres', bf_tol=1e-10, bf_maxiter=50, bf_restart=30, slab_dipole_correction=False, field_on_permanent=False, rG=10.0, e0={'F': 128, 'T': 3, 'n_rbf': 20, 'r_cut': 11.338355931599999, 'n_species': 56, 'n_rbf_readout': 8})",
+ "model": {
+  "r_cut_angstrom": 6.0,
+  "features": 128,
+  "layers": 3,
+  "band_edge_angstrom": 0.75,
+  "response_edge_angstrom": 0.75,
+  "mutual_edge_angstrom": 2.0,
+  "analytic_envelope_angstrom": 4.0,
+  "rs_over_l1": 0.0,
+  "charge_neutrality": "fragment",
+  "ewald_b_max": 4.0,
+  "solver": "gmres",
+  "solver_tol": 1e-10,
+  "K": 8,
+  "omega0": 0.3
+ },
+ "n_params": 996453,
+ "data": {
+  "clusters": "29ca715d5f143e0c_d3zero",
+  "cells": "2527de618d1bc669_d3zero",
+  "clusters_train": 1818,
+  "clusters_valid": 202,
+  "cells_train": 180,
+  "cells_valid": 30,
+  "calibration": 60
+ },
+ "matching": null,
+ "training": {
+  "time": 36593.89023733139,
+  "history": [
+   [
+    0,
+    25.362085084115602,
+    0.2093328066390034,
+    4.428804420215266
+   ],
+   [
+    3000,
+    0.0387614313783365,
+    0.00013870770351675168,
+    0.024890661026661334
+   ],
+   [
+    6000,
+    1.0580290540858481e+63,
+    6.336331110357301e+59,
+    9.94665742982275e+62
+   ],
+   [
+    9000,
+    2.8350183938586914e+61,
+    9.739940390828219e+56,
+    2.825278453467863e+61
+   ],
+   [
+    12000,
+    3.3963011579032155e+60,
+    2.9824565741318376e+56,
+    3.366476592161897e+60
+   ],
+   [
+    15000,
+    1.0650121769063571e+61,
+    8.886955315331508e+55,
+    1.0641234813748239e+61
+   ],
+   [
+    18000,
+    8.225156247054411e+59,
+    2.418335320353699e+55,
+    8.200972893850875e+59
+   ],
+   [
+    21000,
+    6.008518410156009e+58,
+    9.97053353712463e+54,
+    5.908813074784762e+58
+   ],
+   [
+    24000,
+    5.634382452177414e+58,
+    1.6662730082695803e+54,
+    5.617719722094719e+58
+   ],
+   [
+    27000,
+    1.753011643620451e+59,
+    3.6658555775521e+54,
+    1.749345788042899e+59
+   ],
+   [
+    29999,
+    5.495958524246918e+58,
+    4.3150273647476295e+54,
+    5.452808250599441e+58
+   ]
+  ],
+  "options": {
+   "seed": 0,
+   "steps": 30000,
+   "lr": 0.003,
+   "lr_final_ratio": 0.01,
+   "adam_b1": 0.9,
+   "adam_b2": 0.999,
+   "adam_eps": 1e-08,
+   "w_energy": 100.0,
+   "w_force": 1.0,
+   "force_mode": "rigid",
+   "scale": 0.0014344343428378638,
+   "groups": [
+    {
+     "rung": "M_16pm_us_d20",
+     "periodic": false,
+     "structures": 1818,
+     "batch_size": 32,
+     "lbfgs_chunk": 32
+    },
+    {
+     "rung": "M_16pm_us_d20",
+     "periodic": true,
+     "structures": 180,
+     "batch_size": 3,
+     "lbfgs_chunk": 1
+    }
+   ],
+   "lbfgs_steps": 1500,
+   "lbfgs_memory": 10,
+   "lbfgs_max_linesearch_steps": 20,
+   "readout_held": false,
+   "charge_lr_scale": 1.0,
+   "lbfgs_steps_done": 35,
+   "objective_start": 2.6897492382680616e+59,
+   "objective_end": 24.090298507234078,
+   "lbfgs_stop_window": 20,
+   "lbfgs_stop_rel": 0.0001,
+   "lbfgs_stopped": "rule",
+   "lbfgs_last_loss": 24.090298507234078,
+   "lbfgs_max_seconds": 144000.0
+  }
+ },
+ "written": "2026-12-16 10:26"
+}

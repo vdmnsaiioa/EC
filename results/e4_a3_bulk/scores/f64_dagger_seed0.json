@@ -1,0 +1,78 @@
+{
+ "variant": "f64",
+ "arm": "dagger",
+ "seed": 0,
+ "trained": "2026-12-15 18:10",
+ "n_params": 193637,
+ "model": {
+  "features": 64,
+  "layers": 2
+ },
+ "training_hours": 0.8509519067737791,
+ "lbfgs_steps": 14,
+ "lbfgs_stopped": "rule",
+ "splits": {
+  "train": {
+   "cells": {
+    "n": 180,
+    "molecules": 11520,
+    "energy_rmse_per_mol": 0.01634800598263415,
+    "energy_mean_per_mol": 0.00041678413914068293,
+    "net_force_rmse": 0.47186951056317616,
+    "net_force_rms_truth": 5.389041718685223,
+    "torque_rmse": 0.32711946669689473,
+    "torque_rms_truth": 4.3370118506297795,
+    "atomic_force_rmse": 4.409123958485431,
+    "net_force_rel": 0.08756093108856082,
+    "torque_rel": 0.07542508020802238
+   },
+   "clusters": {
+    "n": 1818,
+    "molecules": 7218,
+    "energy_rmse_per_mol": 0.017922489406478257,
+    "energy_mean_per_mol": 0.0009408599537796225,
+    "net_force_rmse": 0.14984256648162678,
+    "net_force_rms_truth": 3.623054442620547,
+    "torque_rmse": 0.11230578512298925,
+    "torque_rms_truth": 2.103774223592932,
+    "atomic_force_rmse": 2.1860487079310253,
+    "net_force_rel": 0.04135807751573448,
+    "torque_rel": 0.053383002730772004
+   }
+  },
+  "valid": {
+   "cells": {
+    "n": 30,
+    "molecules": 1920,
+    "energy_rmse_per_mol": 0.015276406084558618,
+    "energy_mean_per_mol": -0.0023495795064263207,
+    "net_force_rmse": 0.5099210000771925,
+    "net_force_rms_truth": 5.319363089505318,
+    "torque_rmse": 0.3402905437724403,
+    "torque_rms_truth": 4.319617099071819,
+    "atomic_force_rmse": 4.410153125953357,
+    "net_force_rel": 0.09586128855975752,
+    "torque_rel": 0.0787779416480133
+   },
+   "clusters": {
+    "n": 202,
+    "molecules": 802,
+    "energy_rmse_per_mol": 0.010898719928819424,
+    "energy_mean_per_mol": 0.0038800721211567813,
+    "net_force_rmse": 0.052816217760530346,
+    "net_force_rms_truth": 1.152069107110514,
+    "torque_rmse": 0.046061905455997025,
+    "torque_rms_truth": 0.8812640183196543,
+    "atomic_force_rmse": 0.7915832728200203,
+    "net_force_rel": 0.04584466108374163,
+    "torque_rel": 0.05226799744283822
+   }
+  }
+ },
+ "exploratory": true,
+ "data": {
+  "clusters": "29ca715d5f143e0c_d3zero",
+  "cells": "2527de618d1bc669_d3zero"
+ },
+ "score_seconds": 377.73872995376587
+}

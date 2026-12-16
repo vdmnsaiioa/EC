@@ -1,0 +1,317 @@
+{
+ "exploratory": true,
+ "variant": "ew1",
+ "overrides": {
+  "training": {
+   "loss": {
+    "energy_weight": 1.0
+   }
+  },
+  "a3": {
+   "lbfgs_max_hours": 40
+  }
+ },
+ "arm": "ours_calibrated",
+ "seed": 0,
+ "rung": "M_16C2pm_us_d20_rs",
+ "sseft": "0.0.54",
+ "jax": "0.10.2",
+ "device": "cuda:0",
+ "platform": "gpu",
+ "peak_gib": 4.5754334926605225,
+ "limit_gib": 17.671875,
+ "rung_open": "Rung(name='M_16C2pm_us_d20_rs', charges=True, dipoles=False, dispersion=True, dispersion8=True, analytic=False, band_fields=2, bf_rs=0.0, bf_fragments=True, bf_E_ref=0.01, bf_l=1.4172944914499999, bf_l_mutual=3.7794519772, bf_near_on=9.448629943, bf_near_off=11.338355931599999, readout='pair', bf_mutual=-1, bf_species=True, msites=True, e0_field=True, e0_field_on=9.448629943, e0_field_off=11.338355931599999, e0_field_unit=0.01, e0_field_whole=True, e0_field_form='mlp', e0_field_cross=False, e0_field_self_on=7.5589039544, e0_field_self_off=9.448629943, e0_field_cross_species=True, pin_q=True, pin_mu=False, pin_alpha=True, pin_alpha2=True, frag_neutral=True, q_unit=1.0, alpha_ref0=1.0, q_scale=1.0, q_ref_start=(), disp_l=3.7794519772, l1=1.4172944914499999, lA=7.5589039544, NA=4, K=8, omega0=0.3, one_oscillator=False, site_energies=True, fragments=True, coulomb_energy=True, global_block=False, periodic=False, ewald_n_max=22, ewald_b_max=4.0, ewald_chunk=0, bf_solver='gmres', bf_tol=1e-10, bf_maxiter=50, bf_restart=30, slab_dipole_correction=False, field_on_permanent=False, rG=10.0, e0={'F': 32, 'T': 2, 'n_rbf': 20, 'r_cut': 11.338355931599999, 'n_species': 56, 'n_rbf_readout': 8})",
+ "model": {
+  "r_cut_angstrom": 6.0,
+  "features": 32,
+  "layers": 2,
+  "band_edge_angstrom": 0.75,
+  "response_edge_angstrom": 0.75,
+  "mutual_edge_angstrom": 2.0,
+  "analytic_envelope_angstrom": 4.0,
+  "rs_over_l1": 0.0,
+  "charge_neutrality": "fragment",
+  "ewald_b_max": 4.0,
+  "solver": "gmres",
+  "solver_tol": 1e-10,
+  "K": 8,
+  "omega0": 0.3
+ },
+ "n_params": 61622,
+ "data": {
+  "clusters": "29ca715d5f143e0c_d3zero",
+  "cells": "2527de618d1bc669_d3zero",
+  "clusters_train": 1818,
+  "clusters_valid": 202,
+  "cells_train": 180,
+  "cells_valid": 30,
+  "calibration": 60
+ },
+ "matching": {
+  "probes": 328,
+  "objective": [
+   [
+    0.00010684327249882152,
+    1.880468545081503e-06
+   ],
+   [
+    1.880468545081503e-06,
+    1.6943225366492387e-06
+   ],
+   [
+    1.6943225366492387e-06,
+    1.6941247199751634e-06
+   ],
+   [
+    1.6941247199751634e-06,
+    1.6940825200367038e-06
+   ],
+   [
+    0.00023071620575745782,
+    3.8129749772438302e-06
+   ],
+   [
+    3.8129749772438302e-06,
+    3.8021491144668656e-06
+   ],
+   [
+    3.8021491144668656e-06,
+    3.8016808545946347e-06
+   ],
+   [
+    3.8016808545946347e-06,
+    3.8016671773111006e-06
+   ]
+  ],
+  "ridge": [
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ],
+  "time": 480.0118155479431,
+  "liquid_objective": [
+   [
+    0.0002290221232374211,
+    9.412907536937746e-07
+   ],
+   [
+    9.412907536937746e-07,
+    9.273442397779578e-07
+   ],
+   [
+    9.273442397779578e-07,
+    9.271957473767279e-07
+   ],
+   [
+    9.271957473767279e-07,
+    9.27180630104889e-07
+   ]
+  ],
+  "liquid_cells": 60,
+  "liquid_hash": "cl7ab16ec2",
+  "probes_before_training": {
+   "count": 80,
+   "interaction_rmse": NaN,
+   "interaction_rms": NaN,
+   "nonadditive_rmse": NaN,
+   "nonadditive_rms": NaN,
+   "by_distance_angstrom": {
+    "8": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    },
+    "10": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    },
+    "12": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    },
+    "15": {
+     "count": 20,
+     "interaction_rmse": NaN,
+     "interaction_rms": NaN,
+     "nonadditive_rmse": NaN,
+     "nonadditive_rms": NaN
+    }
+   }
+  },
+  "far_trimers_before_training": {
+   "count": 40,
+   "three_body_rmse": NaN,
+   "three_body_rms": NaN,
+   "slope": NaN,
+   "model": [
+    -1.7281185171746927e-07,
+    -1.0669024199660981e-06,
+    8.056299671821421e-08,
+    -1.592815599416042e-07,
+    -4.339438732792189e-07,
+    4.451034389951758e-07,
+    -4.7027943472777167e-07,
+    -1.7742701441392228e-07,
+    -7.790788880690513e-08,
+    1.7994555623346287e-07,
+    2.8291538001212757e-09,
+    -3.7334927949217445e-07,
+    -3.764899472180616e-07,
+    -3.1833575064865727e-07,
+    -1.7033158594692566e-07,
+    -1.6339685471322696e-07,
+    2.3436140317301124e-07,
+    -3.002851456379574e-07,
+    1.1653414988543886e-07,
+    -3.7024628829485096e-07,
+    -4.785762719450304e-07,
+    2.3314608998958875e-07,
+    -1.375153038107868e-07,
+    -7.375082882177253e-07,
+    -1.6103309250503628e-06,
+    6.084740600265093e-08,
+    5.727592908844059e-07,
+    4.891212592728067e-07,
+    1.3415641109126852e-07,
+    -2.0420086288552852e-08,
+    -1.6731702379146896e-07,
+    -4.8167162169932e-07,
+    -3.131324288752069e-08,
+    2.205314686420934e-08,
+    3.5556909394607317e-07,
+    3.6402480807495863e-07,
+    8.905622974619831e-07,
+    -4.93871339157792e-07,
+    2.2820123235511858e-07,
+    3.763357108166332e-07
+   ]
+  },
+  "matched_rung": "M_16C2pm_us_d20",
+  "probes_hash": "72b73e3aa6c7b53f_d3zero",
+  "calibrated": true
+ },
+ "born": null,
+ "training": {
+  "time": 8610.96413064003,
+  "history": [
+   [
+    0,
+    5.303623239932582,
+    0.3207724028007356,
+    4.9828508371318465
+   ],
+   [
+    300,
+    0.0677790648851568,
+    0.002824060519753133,
+    0.06495500436540366
+   ],
+   [
+    600,
+    0.0376542814392924,
+    0.0001015750690814945,
+    0.0375527063702109
+   ],
+   [
+    900,
+    0.03230324842266436,
+    7.932550995646938e-05,
+    0.03222392291270789
+   ],
+   [
+    1200,
+    0.02828769903642159,
+    0.0003270537557228289,
+    0.027960645280698762
+   ],
+   [
+    1500,
+    0.02576787345343245,
+    0.00023716441364539075,
+    0.02553070903978706
+   ],
+   [
+    1800,
+    0.022969385860706754,
+    9.589596789968865e-05,
+    0.022873489892807065
+   ],
+   [
+    2100,
+    0.019066216568164557,
+    1.8776769745164094e-05,
+    0.019047439798419392
+   ],
+   [
+    2400,
+    0.019047023073394394,
+    0.00010147871680913274,
+    0.018945544356585263
+   ],
+   [
+    2700,
+    0.020532015992289508,
+    3.7350769848201904e-05,
+    0.020494665222441307
+   ],
+   [
+    2999,
+    0.01994282652172974,
+    3.068645904010878e-05,
+    0.01991214006268963
+   ]
+  ],
+  "options": {
+   "seed": 0,
+   "steps": 3000,
+   "lr": 0.003,
+   "lr_final_ratio": 0.01,
+   "adam_b1": 0.9,
+   "adam_b2": 0.999,
+   "adam_eps": 1e-08,
+   "w_energy": 1.0,
+   "w_force": 1.0,
+   "force_mode": "rigid",
+   "scale": 0.0014344343428378638,
+   "groups": [
+    {
+     "rung": "M_16C2pm_us_d20_rs",
+     "periodic": false,
+     "structures": 1818,
+     "batch_size": 32,
+     "lbfgs_chunk": 128
+    },
+    {
+     "rung": "M_16C2pm_us_d20_rs",
+     "periodic": true,
+     "structures": 180,
+     "batch_size": 3,
+     "lbfgs_chunk": 3
+    }
+   ],
+   "lbfgs_steps": 500,
+   "lbfgs_memory": 10,
+   "lbfgs_max_linesearch_steps": 20,
+   "readout_held": true,
+   "charge_lr_scale": 1.0,
+   "lbfgs_steps_done": 15,
+   "objective_start": 0.019773222147063358,
+   "objective_end": 0.019734968100465787,
+   "lbfgs_stop_window": 10,
+   "lbfgs_stop_rel": 0.001,
+   "lbfgs_stopped": "rule",
+   "lbfgs_last_loss": 0.019735372904455328,
+   "lbfgs_max_seconds": 144000.0
+  }
+ },
+ "written": "2026-12-16 03:23"
+}

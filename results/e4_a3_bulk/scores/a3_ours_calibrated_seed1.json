@@ -1,0 +1,150 @@
+{
+ "variant": "a3",
+ "arm": "ours_calibrated",
+ "seed": 1,
+ "trained": null,
+ "n_params": 61622,
+ "model": {
+  "features": 32,
+  "layers": 2
+ },
+ "training_hours": 1.9831705932484733,
+ "lbfgs_steps": 11,
+ "lbfgs_stopped": "rule",
+ "splits": {
+  "train": {
+   "cells": {
+    "n": 180,
+    "molecules": 11520,
+    "energy_rmse_per_mol": 0.022320186318831172,
+    "energy_mean_per_mol": -0.00011695259429784622,
+    "net_force_rmse": 0.5729611261410957,
+    "net_force_rms_truth": 5.389041718685223,
+    "torque_rmse": 0.4235753454189758,
+    "torque_rms_truth": 4.3370118506297795,
+    "atomic_force_rmse": 4.853756916685936,
+    "net_force_rel": 0.10631966795775379,
+    "torque_rel": 0.09766524971737585
+   },
+   "clusters": {
+    "n": 1818,
+    "molecules": 7218,
+    "energy_rmse_per_mol": 0.018338765582052198,
+    "energy_mean_per_mol": 0.0015481420524234844,
+    "net_force_rmse": 0.1436803409549693,
+    "net_force_rms_truth": 3.623054442620547,
+    "torque_rmse": 0.11545820691997115,
+    "torque_rms_truth": 2.103774223592932,
+    "atomic_force_rmse": 2.099286345108831,
+    "net_force_rel": 0.0396572403839026,
+    "torque_rel": 0.054881462860965076
+   }
+  },
+  "valid": {
+   "cells": {
+    "n": 30,
+    "molecules": 1920,
+    "energy_rmse_per_mol": 0.020184466812100933,
+    "energy_mean_per_mol": 0.002733551425048537,
+    "net_force_rmse": 0.5949417760170722,
+    "net_force_rms_truth": 5.319363089505318,
+    "torque_rmse": 0.43035620149961507,
+    "torque_rms_truth": 4.319617099071819,
+    "atomic_force_rmse": 4.871023502683985,
+    "net_force_rel": 0.11184455093709343,
+    "torque_rel": 0.0996283215917652
+   },
+   "clusters": {
+    "n": 202,
+    "molecules": 802,
+    "energy_rmse_per_mol": 0.013459012285190424,
+    "energy_mean_per_mol": 0.006046627257502008,
+    "net_force_rmse": 0.05623489177452083,
+    "net_force_rms_truth": 1.152069107110514,
+    "torque_rmse": 0.04792864846064417,
+    "torque_rms_truth": 0.8812640183196543,
+    "atomic_force_rmse": 0.7681074291911462,
+    "net_force_rel": 0.04881208204216382,
+    "torque_rel": 0.05438625368142442
+   }
+  }
+ },
+ "exploratory": true,
+ "data": {
+  "clusters": "29ca715d5f143e0c_d3zero",
+  "cells": "2527de618d1bc669_d3zero"
+ },
+ "field": {
+  "held": {
+   "torques": {
+    "rel_rms": 0.13027060977092442,
+    "rms_ratio": 1.0247899135501841,
+    "slope": 1.0166119675720529,
+    "corr": 0.9920198804945296,
+    "err_direction": 0.09887306763772435,
+    "err_length": 0.08314889421074309,
+    "angle_median_deg": 4.857069895035697,
+    "angle_p90_deg": 10.27206300207672
+   },
+   "net_force_rel_rms": 0.41895116994528947
+  },
+  "train15": {
+   "torques": {
+    "rel_rms": 0.1335611708602173,
+    "rms_ratio": 1.023004928164056,
+    "slope": 1.0143502483431968,
+    "corr": 0.9915399431785811,
+    "err_direction": 0.10328724470309818,
+    "err_length": 0.08312513725601042,
+    "angle_median_deg": 4.999846384523076,
+    "angle_p90_deg": 11.594724082398432
+   },
+   "net_force_rel_rms": 0.42090576625668247
+  },
+  "all20": {
+   "torques": {
+    "rel_rms": 0.13273990667295163,
+    "rms_ratio": 1.023454890983983,
+    "slope": 1.0149200155277462,
+    "corr": 0.9916607214138856,
+    "err_direction": 0.10219320296971429,
+    "err_length": 0.08313112269395782,
+    "angle_median_deg": 4.95117163764945,
+    "angle_p90_deg": 11.387563363402002
+   },
+   "net_force_rel_rms": 0.4204498961250741
+  },
+  "held_cells": [
+   6,
+   8,
+   10,
+   14,
+   17
+  ],
+  "line": "torques rel rms held out 0.1303, all 20 0.1327; net force held out 0.419"
+ },
+ "far_probes": {
+  "interaction_rel": NaN,
+  "nonadditive_rel": NaN,
+  "by_distance": {
+   "8": {
+    "interaction_rel": NaN,
+    "nonadditive_rel": NaN
+   },
+   "10": {
+    "interaction_rel": NaN,
+    "nonadditive_rel": NaN
+   },
+   "12": {
+    "interaction_rel": NaN,
+    "nonadditive_rel": NaN
+   },
+   "15": {
+    "interaction_rel": NaN,
+    "nonadditive_rel": NaN
+   }
+  },
+  "line": "interaction nan kcal/mol (nan %), non-additive nan (nan %); by d: 8 A nan / nan %, 10 A nan / nan %, 12 A nan / nan %, 15 A nan / nan %"
+ },
+ "score_seconds": 622.9188749790192
+}

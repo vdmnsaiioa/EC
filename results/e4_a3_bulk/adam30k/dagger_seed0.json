@@ -1,0 +1,165 @@
+{
+ "exploratory": true,
+ "variant": "adam30k",
+ "overrides": {
+  "training": {
+   "adam": {
+    "steps": 30000
+   }
+  },
+  "a3": {
+   "lbfgs_max_hours": 40
+  }
+ },
+ "arm": "dagger",
+ "seed": 0,
+ "rung": "M_16pm_us_d20",
+ "sseft": "0.0.54",
+ "jax": "0.10.2",
+ "device": "cuda:0",
+ "platform": "gpu",
+ "peak_gib": 3.868889570236206,
+ "limit_gib": 17.671875,
+ "rung_open": "Rung(name='M_16pm_us_d20', charges=True, dipoles=False, dispersion=True, dispersion8=True, analytic=False, band_fields=-1, bf_rs=0.0, bf_fragments=True, bf_E_ref=0.01, bf_l=0.0, bf_l_mutual=0.0, bf_near_on=0.0, bf_near_off=0.0, readout='pair', bf_mutual=0, bf_species=False, msites=True, e0_field=True, e0_field_on=9.448629943, e0_field_off=11.338355931599999, e0_field_unit=0.01, e0_field_whole=True, e0_field_form='mlp', e0_field_cross=False, e0_field_self_on=7.5589039544, e0_field_self_off=9.448629943, e0_field_cross_species=True, pin_q=True, pin_mu=False, pin_alpha=True, pin_alpha2=True, frag_neutral=True, q_unit=1.0, alpha_ref0=1.0, q_scale=1.0, q_ref_start=(), disp_l=3.7794519772, l1=1.4172944914499999, lA=7.5589039544, NA=4, K=8, omega0=0.3, one_oscillator=False, site_energies=True, fragments=True, coulomb_energy=True, global_block=False, periodic=False, ewald_n_max=22, ewald_b_max=4.0, ewald_chunk=0, bf_solver='gmres', bf_tol=1e-10, bf_maxiter=50, bf_restart=30, slab_dipole_correction=False, field_on_permanent=False, rG=10.0, e0={'F': 32, 'T': 2, 'n_rbf': 20, 'r_cut': 11.338355931599999, 'n_species': 56, 'n_rbf_readout': 8})",
+ "model": {
+  "r_cut_angstrom": 6.0,
+  "features": 32,
+  "layers": 2,
+  "band_edge_angstrom": 0.75,
+  "response_edge_angstrom": 0.75,
+  "mutual_edge_angstrom": 2.0,
+  "analytic_envelope_angstrom": 4.0,
+  "rs_over_l1": 0.0,
+  "charge_neutrality": "fragment",
+  "ewald_b_max": 4.0,
+  "solver": "gmres",
+  "solver_tol": 1e-10,
+  "K": 8,
+  "omega0": 0.3
+ },
+ "n_params": 52965,
+ "data": {
+  "clusters": "29ca715d5f143e0c_d3zero",
+  "cells": "2527de618d1bc669_d3zero",
+  "clusters_train": 1818,
+  "clusters_valid": 202,
+  "cells_train": 180,
+  "cells_valid": 30,
+  "calibration": 60
+ },
+ "matching": null,
+ "training": {
+  "time": 7730.528934955597,
+  "history": [
+   [
+    0,
+    34.396345303360214,
+    0.29651111185171225,
+    4.745234118188991
+   ],
+   [
+    3000,
+    0.09817713660357733,
+    0.0006545913784061706,
+    0.032717998762960256
+   ],
+   [
+    6000,
+    0.024815368272785084,
+    2.9104333030733027e-05,
+    0.02190493496971178
+   ],
+   [
+    9000,
+    0.016604821583831683,
+    2.186401075420498e-05,
+    0.014418420508411184
+   ],
+   [
+    12000,
+    0.054344252817729734,
+    0.0004013579381684465,
+    0.014208459000885083
+   ],
+   [
+    15000,
+    0.015641361807435406,
+    5.431014966241896e-05,
+    0.01021034684119351
+   ],
+   [
+    18000,
+    0.009924050025880971,
+    1.4353851396411437e-05,
+    0.008488664886239828
+   ],
+   [
+    21000,
+    0.007494560032487607,
+    1.4375237221067556e-05,
+    0.006057036310380851
+   ],
+   [
+    24000,
+    0.005993775890967442,
+    9.13472134142252e-06,
+    0.00508030375682519
+   ],
+   [
+    27000,
+    0.005916512787364842,
+    7.093195314885727e-06,
+    0.0052071932558762695
+   ],
+   [
+    29999,
+    0.005467259596924694,
+    8.549769797279342e-06,
+    0.0046122826171967595
+   ]
+  ],
+  "options": {
+   "seed": 0,
+   "steps": 30000,
+   "lr": 0.003,
+   "lr_final_ratio": 0.01,
+   "adam_b1": 0.9,
+   "adam_b2": 0.999,
+   "adam_eps": 1e-08,
+   "w_energy": 100.0,
+   "w_force": 1.0,
+   "force_mode": "rigid",
+   "scale": 0.0014344343428378638,
+   "groups": [
+    {
+     "rung": "M_16pm_us_d20",
+     "periodic": false,
+     "structures": 1818,
+     "batch_size": 32,
+     "lbfgs_chunk": 128
+    },
+    {
+     "rung": "M_16pm_us_d20",
+     "periodic": true,
+     "structures": 180,
+     "batch_size": 3,
+     "lbfgs_chunk": 3
+    }
+   ],
+   "lbfgs_steps": 500,
+   "lbfgs_memory": 10,
+   "lbfgs_max_linesearch_steps": 20,
+   "readout_held": false,
+   "charge_lr_scale": 1.0,
+   "lbfgs_steps_done": 20,
+   "objective_start": 0.005372281109853615,
+   "objective_end": 0.005336138220638716,
+   "lbfgs_stop_window": 10,
+   "lbfgs_stop_rel": 0.001,
+   "lbfgs_stopped": "rule",
+   "lbfgs_last_loss": 0.005336367690578293,
+   "lbfgs_max_seconds": 144000.0
+  }
+ },
+ "written": "2026-12-16 02:25"
+}
