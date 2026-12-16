@@ -7,11 +7,12 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --mem=32G
+#SBATCH --mem=18G
 #SBATCH --time=24:00:00
 #SBATCH --array=0-14
 #SBATCH --output=logs/e4_a3_mace_%A_%a.out
 #SBATCH --error=logs_error/e4_a3_mace_%A_%a.err
+# --mem=18G (16 Dec, the GPU week): ten tasks fill the GPU node's 186.5 GB.
 
 # Phase A, A3: the five MACE arms' training (notes/e4-a2-registration.md sections 3-4), job 19's settings
 # (results/e4_job19_results/scripts: EPOCHS 300, SWA 200, BATCH 16; dipoles weighted 1000 then 100) on A1's labels at

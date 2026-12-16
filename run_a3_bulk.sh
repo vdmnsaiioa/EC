@@ -7,11 +7,12 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --mem=40G
+#SBATCH --mem=18G
 #SBATCH --time=48:00:00
 #SBATCH --array=0-13
 #SBATCH --output=logs/e4_a3_bulk_%A_%a.out
 #SBATCH --error=logs_error/e4_a3_bulk_%A_%a.err
+# --mem=18G (16 Dec, the GPU week): ten tasks fill the GPU node's 186.5 GB.
 
 # Exploratory (15 Dec 2026): the bulk diagnosis (scripts/e4_a3_bulk.py, configs/e4_a3_bulk.yaml,
 # notes/e4-a3-bulk-diagnosis.md). One task a "variant:arm:seed" of the config's task list (or of A3B_TASKS, a

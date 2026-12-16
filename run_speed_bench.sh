@@ -7,11 +7,12 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --mem=40G
+#SBATCH --mem=18G
 #SBATCH --time=12:00:00
 #SBATCH --array=0-4
 #SBATCH --output=logs/speed_bench_%A_%a.out
 #SBATCH --error=logs_error/speed_bench_%A_%a.err
+# --mem=18G (16 Dec, the GPU week): ten tasks fill the GPU node's 186.5 GB.
 
 # Exploratory (the GPU week of 13 Dec; scripts/speed_bench.py): can the model run at Phase C's size?  One task a model,
 # each on one GPU, up the sizes 64, 128, 256, 512, 1024, 2048, 4096 molecules (A1's first training cell replicated),
