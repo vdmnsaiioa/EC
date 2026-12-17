@@ -1,0 +1,30 @@
+T5′ on test_n64 frames 10-19 (640 molecules), band 0.1:
+  a3:dagger              seed 0: rel 0.2748  ratio 0.825  slope 0.802  scatter 0.1910  -> fail
+  a3:dagger              seed 1: rel 0.2748  ratio 0.825  slope 0.802  scatter 0.1910  -> fail
+  a3:dagger              seed 2: rel 0.2748  ratio 0.825  slope 0.802  scatter 0.1910  -> fail
+                         seeds agree to 2.6e-15 (within 1e-06)
+  a3:learned_q           seed 0: rel 0.2541  ratio 0.849  slope 0.828  scatter 0.1875  -> fail
+  a3:learned_q           seed 1: rel 0.2443  ratio 0.862  slope 0.841  scatter 0.1857  -> fail
+  a3:learned_q           seed 2: rel 0.2492  ratio 0.830  slope 0.814  scatter 0.1653  -> fail
+                         seeds agree to 4.7e-02 (OUTSIDE 1e-06)
+  a3:ours_calibrated     seed 0: rel 0.1274  ratio 1.019  slope 1.011  scatter 0.1269  -> fail
+  a3:ours_calibrated     seed 1: rel 0.1274  ratio 1.019  slope 1.011  scatter 0.1269  -> fail
+  a3:ours_calibrated     seed 2: rel 0.1274  ratio 1.019  slope 1.011  scatter 0.1269  -> fail
+                         seeds agree to 8.3e-14 (within 1e-06)
+  a3:ours                seed 0: rel 0.2735  ratio 1.100  slope 1.068  scatter 0.2649  -> fail
+  a3:ours                seed 1: rel 0.2735  ratio 1.100  slope 1.068  scatter 0.2649  -> fail
+  a3:ours                seed 2: rel 0.2735  ratio 1.100  slope 1.068  scatter 0.2649  -> fail
+                         seeds agree to 8.2e-14 (within 1e-06)
+  polarmace              seed 0: rel 0.1892  ratio 1.000  slope 0.982  scatter 0.1884  -> fail
+  polarmace              seed 1: rel 0.1640  ratio 0.962  slope 0.950  scatter 0.1560  -> fail
+  polarmace              seed 2: rel 0.3276  ratio 0.960  slope 0.907  scatter 0.3140  -> fail
+                         seeds agree to 1.8e-01 (OUTSIDE 1e-06)
+  recipe                 seed 0: rel 0.0308  ratio 0.995  slope 0.995  scatter 0.0303  -> pass
+  recipe                 seed 1: rel 0.0308  ratio 0.995  slope 0.995  scatter 0.0303  -> pass
+  recipe                 seed 2: rel 0.0308  ratio 0.995  slope 0.995  scatter 0.0303  -> pass
+  recipe                 seed 3: rel 0.0308  ratio 0.995  slope 0.995  scatter 0.0303  -> pass
+  recipe                 seed 4: rel 0.0308  ratio 0.995  slope 0.995  scatter 0.0303  -> pass
+                         seeds agree to 7.1e-14 (within 1e-06)
+  recipe_w0.1            seed 0: rel 0.0240  ratio 0.995  slope 0.995  scatter 0.0234  -> pass
+                         seeds agree to 0.0e+00 (within 1e-06)
+headline: {'model': 'recipe', 'seed': '0', 'rel_rms': 0.03082751419092654, 'rms_ratio': 0.9950063159301176, 'verdict': 'pass'}
