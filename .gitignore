@@ -34,3 +34,6 @@ results/**/*.pkl
 # VASP pseudopotentials are licensed: never commit them
 POTCAR
 **/POTCAR
+
+# Phase B: the flexible cells' VASP run directories (POTCARs); the parsed cells are committed
+/results/flex_data/vasp/

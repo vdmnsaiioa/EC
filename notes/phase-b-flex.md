@@ -224,3 +224,52 @@ job 20's range-separated response, r_cut 3 A, E_0 at a 1e-3 hartree scale.
    - E1's D3 variant must match the D3 in the labels.
 3. *The MD.* An i-PI client on `total_energy_forces`, with `in_range` monitored: the energy itself extrapolates
    without a flag. Then TRPMD and CMD.
+
+## 7. Step 4: the training structures and their labels (17 Dec)
+
+**The decision (Vadic, 17 Dec).** Phase B is pushed ahead of the rest of the GPU week. The design's sampler (flexible
+MB-pol under i-PI, section 2) is replaced by one that runs today: ring-polymer MD of q-TIP4P/F in OpenMM. As for the
+ions, the sampler only chooses which geometries are labelled; the labels are revPBE0's at A1's settings. q-TIP4P/F
+was made for path integrals (Habershon, Markland and Manolopoulos, J. Chem. Phys. 131, 024501 (2009)), so its beads
+carry a realistic zero-point spread of the O-H lengths and the angle, the spread section 3 widened the surfaces for.
+
+**The code** (`scripts/flex_data.py`, `run_flex_sample.sh`, `run_flex_label.sh`, `tests/test_flex_data.py`):
+
+- `sample`: q-TIP4P/F built as an OpenMM System (quartic O-H, harmonic bend, TIP4P/2005's LJ, charges and M-site,
+  nothing within a molecule, PME), checked against a hand sum to 1e-3 kcal/mol. `RPMDIntegrator`, 32 beads, PILE,
+  300 K, 0.5 fs, at 0.997 g/cm^3; reciprocal space contracted to the centroid. Classical start (minimised, 5 ps), 10 ps
+  of RPMD, then every bead's O, H, H every 0.5 ps. Checkpointed; a task sent again continues. Seeds from 100 are kept
+  for Phase B's test sets and refused without `--test`.
+- `cut`: from the two 256-molecule runs, the clusters (one bead of one frame each); from the two 64-molecule runs, 210
+  cells at least 2 ps apart. Every molecule inside the surfaces' range (`fit_revpbe0.json`), or the structure is drawn
+  again; the count of those is recorded.
+
+| set | structures | labels |
+| --- | --- | --- |
+| train | 2-6 molecules, 400 a size, half compact, half sparse (within 9 A): job 18's design, flexible | E, F, mu |
+| large | 12 and 16 molecules, compact, 400 a size | E, F, mu |
+| calibration | 60 compact clusters of 3-6 molecules | E, F, mu, alpha |
+| calibration_large | 20 compact clusters of 16 | E, F, mu, alpha |
+| cells | 210 cells of 64 molecules | VASP, as A1's (next) |
+
+- `refs`, `label`: job 19's labeller (`e4_ions.label`) on gpu4pyscf, 10 shards, the largest first, each cluster saved
+  as it finishes; `refs` labels the surfaces' minimum on the same backend, the e0 of `flexible_labels`.
+- `assemble`: `results/flex_data/labels_a1.npz`, with the totals and the interaction labels
+  E_int = E - sum_m [E1(m) + e0] and F_int = F + grad sum_m E1(m) (fit_revpbe0, no D3), and beside them the
+  intermolecular two-body D3, zero and BJ: the cluster's less each molecule's at its own geometry.
+
+- `cell-inputs K`, `cell-parse K` (`run_flex_cells.sh`): A1's VASP recipe on flexible cell K (revPBE, then revPBE0
+  from its wavefunctions, the hard PAW sets at 1000 eV, Gamma, LCALCPOL as WP6 decided), parsed with A1's parser into
+  `results/flex_data/cells/cell_K.npz`. The run directories are not committed (POTCARs).
+
+**The smoke (17 Dec, 2 shared cores):** 64 molecules, 32 beads, 1 ps of RPMD then 2 ps sampled. O-H 0.979 A mean (sd
+0.071, range 0.72-1.39); the angle 104.7 degrees (sd 9.0, range 71-138). None of the 16,384 bead molecules lies outside
+the surfaces' range. About 32 RPMD steps a second on the 2 cores; the 64-molecule run (250 ps) is a few hours on 24
+cores, the 256-molecule run (100 ps) several.
+
+**Cost.** The clusters are about 45 GPU-h on the 3090s (s004's probe: 6 molecules 8-25 s, 16 molecules 177 s). The
+cells are VASP on CPU, A1's 2.6 h a cell: about 550 node-h, the long pole.
+
+**What a model trained on these can be checked against without new labels:** WP5's Born charges atom by atom (not
+only the torques), T3a's liquid epsilon_inf, T5 and T5''s field runs, and A1's rigid cells (rigid geometries lie inside
+the surfaces' range).
