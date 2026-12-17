@@ -5,6 +5,24 @@ RTX 3090s (24 GB each), 80 threads, 186.5 GB: about 1,680 GPU-h in a week. Every
 trained and read on training data (A1's clusters and cells, training and validation splits; new ion clusters). No test
 structure is read, and no registered band moves.*
 
+**17 Dec: the order changed (Vadic: "push heavy for phase B").** T5′ passed for the recipe (0.031, band 0.10), and
+the recipe's seeds 1-4 are trained (T5′ read them). The week now goes, in this order:
+
+1. **Phase B's flexible cluster labels** (`run_flex_label.sh`, about 45 GPU-h; `notes/phase-b-flex.md` section 7),
+   as soon as the sampler and the cut are done. Before Monday, on CPU: `sbatch run_flex_sample.sh`, then
+   `python scripts/flex_data.py cut`, then the flexible cells' VASP on CPU, the long pole (`run_flex_cells.sh`,
+   about 550 node-h). With a GPU free before Monday, the sampler takes minutes there (the script's
+   header has the line).
+2. **The MD, the recipe's runs only:** `sbatch --reservation=R --array=0,2,4,12 run_a3_md.sh` (born tin-foil,
+   D = 0.8 and D = 0, and 256 molecules). That is what Phase B uses from it: single precision's stability over
+   nanoseconds, how fast each ε_s estimator converges, and the speed at 256 molecules.
+3. **The ion labels and the speed bench,** as in section 2.
+4. **Phase B's first training runs,** once the labels are assembled (the training code comes next).
+5. **If the GPUs are free:** the learning curves, the calibrated arm's and the dagger's MD and seeds 1-4, and the MACE
+   family's MD. These serve the Phase A paper, not Phase B.
+
+The plan as written on 16 Dec follows; where it disagrees with this list, this list wins.
+
 What the week buys, in order of value:
 
 1. **The final models**: seeds 1-4 of the bulk sweep's winner, so each arm's numbers carry a seed spread.
