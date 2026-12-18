@@ -9,6 +9,8 @@ flex_data.py -- Phase B's training structures and their labels (notes/phase-b-fl
     python scripts/flex_data.py assemble                                 # results/flex_data/labels_a1.npz
     python scripts/flex_data.py cell-inputs K / cell-parse K             # VASP on the cells, A1's way (CPU)
     python scripts/flex_data.py d3                                       # (env d3) the clusters' and cells' D3
+    python scripts/flex_data.py cut-test                                 # Phase B's test structures (no labels)
+    python scripts/flex_data.py label --test ... / cell-inputs K --test / eps-inputs K   # after the registration
 
 The sampler (Vadic, 17 Dec, in place of the design's MB-pol in MBX under i-PI). Ring-polymer MD (OpenMM's
 RPMDIntegrator, PILE thermostat) of q-TIP4P/F water (Habershon, Markland and Manolopoulos, J. Chem. Phys. 131,
@@ -155,7 +157,7 @@ def run_sample(a):
     before --max_hours; sent again, the run continues where it stopped."""
     import openmm as mm
     import openmm.unit as u
-    if a.seed >= TEST_SEED and not a.test:
+    if a.seed >= TEST_SEED and not getattr(a, "test", False):
         raise SystemExit(f"seed {a.seed}: seeds from {TEST_SEED} are Phase B's test sets' (--test to sample them)")
     os.makedirs(DATA, exist_ok=True)
     tag = f"md_n{a.size}_s{a.seed}"
@@ -380,10 +382,164 @@ def run_cut(a):
 
 
 def load_clusters(path=None):
+    """the clusters of clusters.npz (or path: test_clusters.npz), each {positions A, n, set, valid, alpha}: alpha, the
+    polarisability wanted (the calibration sets; a test set's own flag)."""
     d = np.load(path or os.path.join(DATA, "clusters.npz"), allow_pickle=False)
     off = d["offsets"]
-    return [{"positions": np.asarray(d["positions"][off[i]:off[i + 1]], float), "n": int(d["n"][i]),
-             "set": str(d["set"][i]), "valid": bool(d["valid"][i])} for i in range(len(off) - 1)]
+    out = []
+    for i in range(len(off) - 1):
+        st = str(d["set"][i])
+        out.append({"positions": np.asarray(d["positions"][off[i]:off[i + 1]], float), "n": int(d["n"][i]), "set": st,
+                    "valid": bool(d["valid"][i]) if "valid" in d.files else False,
+                    "alpha": bool(d["alpha"][i]) if "alpha" in d.files else st.startswith("calibration")})
+    return out
+
+
+# ------------------------------------------------------------------------------------------------- the test sets
+REGISTRATION = "notes/phaseb-registration.md"
+TEST_SETS = {                                          # compact clusters from the test seeds' 256-molecule runs
+    "test_6": {"n": 6, "count": 16, "alpha": 16},
+    "test_16": {"n": 16, "count": 16, "alpha": 16},
+    "test_32": {"n": 32, "count": 16, "alpha": 8},      # A2a's sizes; the first 8 of 32 with alpha, as A2a
+}
+TEST_PAIRS = {"n": 8, "pairs": 8, "gaps_A": (12.0, 20.0, 30.0)}   # job 17's 8 + 8, at the closest atoms' gaps
+N_TEST_CELLS, N_TEST_EPS = 30, 10                      # A2a's 30 test cells; the first 10 also LCALCEPS (T3a, T5)
+TEST_CLUSTERS, TEST_CELLS = "test_clusters.npz", "test_cells.npz"
+
+
+def require_registration():
+    """refuse a test label until Phase B's registration is a commit (e4_a3.registration's rule, on REGISTRATION)."""
+    import e4_a3
+    rec = e4_a3.registration(REPO, REGISTRATION)
+    if not rec["registered"]:
+        raise SystemExit(f"a Phase B test label waits for the registration: {rec['why']}")
+    return rec
+
+
+def test_frames(size):
+    """[(file, beads, L)] of the test seeds' runs at this size (seed >= TEST_SEED); never the training's."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(DATA, f"md_n{size}_s*.npz"))):
+        if f.endswith(".ckpt.npz"):
+            continue
+        if int(f.rsplit("_s", 1)[1].split(".")[0]) < TEST_SEED:
+            continue
+        d = np.load(f, allow_pickle=False)
+        if "meta" in d.files and not json.loads(str(d["meta"])).get("complete", True):
+            raise SystemExit(f"{f}: the run is not complete; finish it first")
+        out.append((f, np.asarray(d["beads"]), float(d["box"])))
+    return out
+
+
+def random_rotation(rng):
+    q = rng.normal(size=4)
+    q /= np.linalg.norm(q)
+    a, b, c, d = q
+    return np.array([[a * a + b * b - c * c - d * d, 2 * (b * c - a * d), 2 * (b * d + a * c)],
+                     [2 * (b * c + a * d), a * a - b * b + c * c - d * d, 2 * (c * d - a * b)],
+                     [2 * (b * d - a * c), 2 * (c * d + a * b), a * a - b * b - c * c + d * d]])
+
+
+def place_at_gap(A, B, u, gap, tol=1e-6):
+    """B (3m, 3) translated along the unit vector u from A's centroid so that the closest atoms of A and B are gap A
+    apart (bisection on the centroid distance)."""
+    B0 = B - B.mean(0) + A.mean(0)
+    dmin = lambda t: np.linalg.norm(A[:, None] - (B0 + t * u)[None], axis=-1).min()     # noqa: E731
+    lo, hi = 0.0, gap + 2 * (np.linalg.norm(A - A.mean(0), axis=1).max() + np.linalg.norm(B - B.mean(0), axis=1).max())
+    while dmin(lo) > gap:
+        lo -= 1.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if dmin(mid) < gap else (lo, mid)
+        if hi - lo < tol:
+            break
+    return B0 + hi * u
+
+
+def run_cut_test(a):
+    """Phase B's test structures from the test seeds' runs only (positions; no label until the registration):
+    data/e4/flex/test_clusters.npz -- TEST_SETS' compact clusters (each from its own frame), and TEST_PAIRS: pairs of
+    compact 8-molecule clusters from different frames, B turned at random, at each gap of the closest atoms, with their
+    singles -- and test_cells.npz: N_TEST_CELLS cells of 64 at least 2 ps apart, the first N_TEST_EPS marked eps. Every
+    molecule inside the surfaces' range, or drawn again."""
+    rng = np.random.default_rng(a.seed)
+    S = surfaces()
+    big, small = test_frames(256), test_frames(64)
+    if not big or not small:
+        raise SystemExit("sample the test seeds first: sample --size 256 --seed 100 --test (and 101), the same at 64")
+    used, items, redrawn = set(), [], 0
+
+    def draw(n):
+        nonlocal redrawn
+        for _ in range(10000):
+            r = int(rng.integers(len(big)))
+            f, B, L = big[r]
+            fi = int(rng.integers(B.shape[0]))
+            if (r, fi) in used:
+                continue
+            c = make_cluster(B[fi, int(rng.integers(B.shape[1]))], L, int(rng.integers(B.shape[2])), n, True, rng)
+            if not inside(S, c):
+                redrawn += 1
+                continue
+            used.add((r, fi))
+            return c.reshape(-1, 3), f"{os.path.basename(f)}:{fi}"
+        raise SystemExit(f"no frame left for a {n}-molecule test cluster: sample longer")
+
+    for name, spec in TEST_SETS.items():
+        for j in range(spec["count"]):
+            P, src = draw(spec["n"])
+            items.append({"set": name, "positions": P, "alpha": j < spec["alpha"], "source": src, "pair": -1,
+                          "gap": np.nan, "role": "cluster"})
+    for p in range(TEST_PAIRS["pairs"]):
+        A, sa = draw(TEST_PAIRS["n"])
+        B, sb = draw(TEST_PAIRS["n"])
+        B = (B - B.mean(0)) @ random_rotation(rng).T
+        u = rng.normal(size=3)
+        u /= np.linalg.norm(u)
+        placed = [place_at_gap(A, B, u, g) for g in TEST_PAIRS["gaps_A"]]
+        items.append({"set": "test_singles", "positions": A, "alpha": False, "source": sa, "pair": p, "gap": np.nan,
+                      "role": "A"})
+        items.append({"set": "test_singles", "positions": placed[0], "alpha": False, "source": sb, "pair": p,
+                      "gap": np.nan, "role": "B"})
+        for g, Bg in zip(TEST_PAIRS["gaps_A"], placed):
+            items.append({"set": "test_pairs", "positions": np.concatenate([A, Bg]), "alpha": False,
+                          "source": f"{sa}+{sb}", "pair": p, "gap": g, "role": "pair"})
+    off = np.cumsum([0] + [len(c["positions"]) for c in items])
+    np.savez(os.path.join(DATA, TEST_CLUSTERS), positions=np.concatenate([c["positions"] for c in items]),
+             offsets=off, n=np.array([len(c["positions"]) // 3 for c in items]), set=np.array([c["set"] for c in items]),
+             alpha=np.array([c["alpha"] for c in items]), pair=np.array([c["pair"] for c in items]),
+             gap=np.array([c["gap"] for c in items]), role=np.array([c["role"] for c in items]),
+             source=np.array([c["source"] for c in items]),
+             meta=np.array(json.dumps({"seed": a.seed, "sets": TEST_SETS, "pairs": TEST_PAIRS, "fit": FIT,
+                                       "redrawn_outside": redrawn, "runs": [os.path.basename(f) for f, _, _ in big],
+                                       "written": time.strftime("%Y-%m-%d %H:%M")})))
+    pool = [(f, B, L, fi) for f, B, L in small for fi in range(len(B))]
+    every = float(np.load(small[0][0])["time_ps"][0])
+    gap = max(1, int(round(CELL_GAP_PS / every)))
+    pool = [x for x in pool if x[3] % gap == gap - 1]
+    cells, src, rej = [], [], 0
+    for j in rng.permutation(len(pool)):
+        if len(cells) == N_TEST_CELLS:
+            break
+        f, B, L, fi = pool[j]
+        bi = int(rng.integers(B.shape[1]))
+        W = B[fi, bi].astype(float)
+        if not inside(S, W):
+            rej += 1
+            continue
+        cells.append(W - np.floor(W[:, :1] / L) * L)
+        src.append(f"{os.path.basename(f)}:{fi}:{bi}")
+    if len(cells) < N_TEST_CELLS:
+        raise SystemExit(f"test cells: only {len(cells)} of {N_TEST_CELLS} frames {CELL_GAP_PS} ps apart; sample longer")
+    np.savez(os.path.join(DATA, TEST_CELLS), positions=np.asarray(cells).reshape(len(cells), -1, 3),
+             cell=np.eye(3) * small[0][2], source=np.array(src), eps=np.arange(len(cells)) < N_TEST_EPS,
+             valid=np.zeros(len(cells), bool),
+             meta=np.array(json.dumps({"seed": a.seed, "n": N_TEST_CELLS, "eps": N_TEST_EPS, "gap_ps": CELL_GAP_PS,
+                                       "redrawn_outside": rej, "runs": [os.path.basename(f) for f, _, _ in small]})))
+    from collections import Counter
+    print(f"{DATA}/{TEST_CLUSTERS}: {len(items)} structures {dict(Counter(c['set'] for c in items))}, "
+          f"{sum(c['alpha'] for c in items)} with alpha, {redrawn} redrawn; {TEST_CELLS}: {len(cells)} cells "
+          f"({N_TEST_EPS} for LCALCEPS), {rej} redrawn")
 
 
 # ------------------------------------------------------------------------------------------------------ labels
@@ -427,12 +583,14 @@ def run_label(a):
     done. alpha for the calibration sets."""
     import e4_ions
     s = label_settings(a)
-    C = load_clusters()
+    if getattr(a, "test", False):
+        require_registration()
+    C = load_clusters(os.path.join(DATA, TEST_CLUSTERS) if getattr(a, "test", False) else None)
     mine = [i for i in range(len(C)) if i % a.shards == a.shard and (not a.sets or C[i]["set"] in a.sets.split(","))]
     mine.sort(key=lambda i: (-C[i]["n"], i))
     if a.limit:
         mine = mine[:a.limit]
-    d = os.path.join(OUT, f"labels_{a.basis or 'a1'}")
+    d = os.path.join(OUT, f"labels_{'test_' if getattr(a, "test", False) else ''}{a.basis or 'a1'}")
     os.makedirs(d, exist_ok=True)
     dest = os.path.join(d, f"shard_{a.shard}_of_{a.shards}.npz")
     done = np.load(dest, allow_pickle=True)["records"].item() if os.path.exists(dest) else {}
@@ -443,7 +601,7 @@ def run_label(a):
         c = C[i]
         t1 = time.time()
         try:
-            rec = e4_ions.label(symbols(c["n"]), c["positions"], 0, c["set"].startswith("calibration"), s)
+            rec = e4_ions.label(symbols(c["n"]), c["positions"], 0, c["alpha"], s)
             rec["seconds"] = time.time() - t1
             rec["host_max_rss_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
         except Exception as e:                                         # noqa: BLE001 -- recorded, the shard goes on
@@ -468,11 +626,14 @@ def run_assemble(a):
     import jax.numpy as jnp
     from sseft.flexible import flexible_labels
     S = surfaces()
-    C = load_clusters()
+    if getattr(a, "test", False):
+        require_registration()
+    C = load_clusters(os.path.join(DATA, TEST_CLUSTERS) if getattr(a, "test", False) else None)
     tag = a.basis or "a1"
     ref = json.load(open(os.path.join(OUT, f"refs_{tag}.json")))
+    lab = f"labels_{'test_' if getattr(a, "test", False) else ''}{tag}"
     recs = {}
-    for f in sorted(glob.glob(os.path.join(OUT, f"labels_{tag}", "shard_*.npz"))):
+    for f in sorted(glob.glob(os.path.join(OUT, lab, "shard_*.npz"))):
         recs.update(np.load(f, allow_pickle=True)["records"].item())
     have = [i for i in range(len(C)) if i in recs and "error" not in recs[i]]
     failed = sorted(i for i in recs if "error" in recs[i])
@@ -506,7 +667,7 @@ def run_assemble(a):
     except ImportError:
         pass
     os.makedirs(OUT, exist_ok=True)
-    dest = os.path.join(OUT, f"labels_{tag}.npz")
+    dest = os.path.join(OUT, f"{lab}.npz")
     np.savez(dest, **out, meta=np.array(json.dumps({"refs": ref, "fit": FIT, "failed": failed, "labelled": len(have),
                                                      "of": len(C), "d3": "d3zero_energy" in out,
                                                      "written": time.strftime("%Y-%m-%d %H:%M")})))
@@ -545,8 +706,10 @@ def d3_inter(pos_A, cell_A, damping):
 def run_d3(a):
     """results/flex_data/d3.npz: the intermolecular two-body D3 (zero and BJ) of every cluster of clusters.npz and every
     cell of cells.npz (env d3: NumPy and simple-dftd3 only)."""
-    C = load_clusters()
-    d = np.load(os.path.join(DATA, "cells.npz"), allow_pickle=False)
+    if getattr(a, "test", False):
+        require_registration()
+    C = load_clusters(os.path.join(DATA, TEST_CLUSTERS) if getattr(a, "test", False) else None)
+    d = np.load(os.path.join(DATA, TEST_CELLS if getattr(a, "test", False) else "cells.npz"), allow_pickle=False)
     out, t0 = {}, time.time()
     for v in D3_DAMPINGS:
         e = [d3_inter(c["positions"], None, v) for c in C]
@@ -557,7 +720,7 @@ def run_d3(a):
         out[f"cell_{v}_forces"] = np.stack([-y[1] for y in x])
     out["cluster_offsets"] = np.cumsum([0] + [len(c["positions"]) for c in C])
     os.makedirs(OUT, exist_ok=True)
-    dest = os.path.join(OUT, "d3.npz")
+    dest = os.path.join(OUT, "d3_test.npz" if getattr(a, "test", False) else "d3.npz")
     import dftd3
     np.savez(dest, **out, meta=np.array(json.dumps({"simple-dftd3": dftd3.__version__, "atm": False,
                                                      "method": "revpbe0", "clusters": len(C),
@@ -567,12 +730,45 @@ def run_d3(a):
 
 
 # ------------------------------------------------------------------------------------------------------ the cells
-def flex_cell(k):
-    d = np.load(os.path.join(DATA, "cells.npz"), allow_pickle=False)
+def flex_cell(k, test=False):
+    d = np.load(os.path.join(DATA, TEST_CELLS if test else "cells.npz"), allow_pickle=False)
     if not 0 <= k < len(d["positions"]):
         raise SystemExit(f"no cell {k}: 0-{len(d['positions']) - 1}")
     return {"positions": np.asarray(d["positions"][k], float), "cell": np.asarray(d["cell"], float),
-            "source": str(d["source"][k]), "valid": bool(d["valid"][k])}
+            "source": str(d["source"][k]), "valid": bool(d["valid"][k]),
+            "eps": bool(d["eps"][k]) if "eps" in d.files else False}
+
+
+def write_inputs(d, files):
+    """files {name: text} into d; files already there kept if the same, refused if different."""
+    os.makedirs(d, exist_ok=True)
+    differ = [f for f, t in files.items() if os.path.exists(os.path.join(d, f)) and open(os.path.join(d, f)).read() != t]
+    if differ:
+        raise SystemExit(f"{d}: {', '.join(differ)} differ from what would be written now; nothing changed")
+    for f, t in files.items():
+        if not os.path.exists(os.path.join(d, f)):
+            with open(os.path.join(d, f), "w") as fh:
+                fh.write(t)
+
+
+def run_eps_inputs(a):
+    """results/flex_data/eps_test/cell_K/: A1's WP5 run (LCALCEPS: epsilon_inf and every atom's Born charges, vasp_std
+    at Gamma, e4_a1.eps_incar) on test cell K, one of the first N_TEST_EPS; after the registration only."""
+    import e4_a0 as A
+    import e4_a1 as A1
+    require_registration()
+    k = a.cell
+    s = flex_cell(k, True)
+    if not s["eps"]:
+        raise SystemExit(f"test cell {k} is not one of the {N_TEST_EPS} LCALCEPS cells")
+    text, info = A.potcar(a.potcars, A1.SUFFIX)
+    inc = A1.eps_incar(f"flex_test_{k}")
+    d = os.path.join(OUT, "eps_test", f"cell_{k}")
+    write_inputs(d, {"POSCAR": A.poscar(f"flex_test_cell_{k} {s['source']}", s["positions"], s["cell"]),
+                     "KPOINTS": A.GAMMA, "POTCAR": text, "INCAR": inc})
+    json.dump({"cell": k, "source": s["source"], "incar_sha": A1.sha(inc),
+               "potcars": {e: v["TITEL"] for e, v in info.items()}}, open(os.path.join(d, "eps.json"), "w"), indent=1)
+    print(f"{d}: LCALCEPS inputs written")
 
 
 def run_cell_inputs(a):
@@ -582,22 +778,17 @@ def run_cell_inputs(a):
     import e4_a0 as A
     import e4_a1 as A1
     k = a.cell
-    s = flex_cell(k)
+    if getattr(a, "test", False):
+        require_registration()
+    s = flex_cell(k, getattr(a, "test", False))
     dec = A1.wp6_decision()
     pol = True if dec is None else bool(dec["lcalcpol"])
     g, h = A1.cell_incars(f"flex_{k}", pol)
     text, info = A.potcar(a.potcars, A1.SUFFIX)
     files = {"POSCAR": A.poscar(f"flex_cell_{k} {s['source']}", s["positions"], s["cell"]), "KPOINTS": A.GAMMA,
              "POTCAR": text, "INCAR.revpbe": g, "INCAR.revpbe0": h}
-    d = os.path.join(OUT, "vasp", f"cell_{k}")
-    os.makedirs(d, exist_ok=True)
-    differ = [f for f, t in files.items() if os.path.exists(os.path.join(d, f)) and open(os.path.join(d, f)).read() != t]
-    if differ:
-        raise SystemExit(f"{d}: {', '.join(differ)} differ from what would be written now; nothing changed")
-    for f, t in files.items():
-        if not os.path.exists(os.path.join(d, f)):
-            with open(os.path.join(d, f), "w") as fh:
-                fh.write(t)
+    d = os.path.join(OUT, "vasp_test" if getattr(a, "test", False) else "vasp", f"cell_{k}")
+    write_inputs(d, files)
     rec = {"cell": k, "source": s["source"], "valid": s["valid"], "lcalcpol": pol, "incar_revpbe_sha": A1.sha(g),
            "incar_revpbe0_sha": A1.sha(h), "potcars": {e: v["TITEL"] for e, v in info.items()},
            "order": A.vasp_order(len(s["positions"])).tolist()}
@@ -611,7 +802,7 @@ def run_cell_parse(a):
     cell_K.failed.json instead (exit 1)."""
     import e4_a1 as A1
     k = a.cell
-    d = os.path.join(OUT, "vasp", f"cell_{k}")
+    d = os.path.join(OUT, "vasp_test" if getattr(a, "test", False) else "vasp", f"cell_{k}")
     rec = json.load(open(os.path.join(d, "cell.json")))
     runs, why = {}, []
     for tag, f in (("revpbe", "OUTCAR.revpbe"), ("revpbe0", "OUTCAR")):
@@ -624,13 +815,13 @@ def run_cell_parse(a):
             why.append(f"{f} unfinished or not converged ({r['scf_steps']} SCF steps)")
         elif r["energy_eV"] is None or r.get("forces_eV_A") is None:
             why.append(f"{f}: no energy or forces")
-    cdir = os.path.join(OUT, "cells")
+    cdir = os.path.join(OUT, "test_cells" if getattr(a, "test", False) else "cells")
     os.makedirs(cdir, exist_ok=True)
     if why:
         json.dump({"cell": k, "why": why}, open(os.path.join(cdir, f"cell_{k}.failed.json"), "w"), indent=1)
         raise SystemExit(f"cell {k}: " + "; ".join(why))
     g, h = runs["revpbe"], runs["revpbe0"]
-    s = flex_cell(k)
+    s = flex_cell(k, getattr(a, "test", False))
     nan3 = np.full(3, np.nan)
     node, cpu = A1.node_record(d)
     np.savez(os.path.join(cdir, f"cell_{k}.npz"), energy_eV=np.array(h["energy_eV"]), forces_eV_A=h["forces_eV_A"],
@@ -652,7 +843,8 @@ def main():
     s = sub.add_parser("sample")
     s.add_argument("--size", type=int, choices=(64, 256), required=True)
     s.add_argument("--seed", type=int, default=0)
-    s.add_argument("--test", action="store_true", help="allow a test seed (after Phase B's registration)")
+    s.add_argument("--test", action="store_true",
+                   help="a test seed: Phase B's test structures (positions only; their labels wait for the registration)")
     s.add_argument("--ps", type=float, default=None, help="sampled ps (default 250 for 64, 100 for 256)")
     s.add_argument("--every", type=float, default=0.5, help="ps between saved frames")
     s.add_argument("--beads", type=int, default=32)
@@ -666,30 +858,37 @@ def main():
     s.add_argument("--threads", type=int, default=8)
     s.add_argument("--ckpt_min", type=float, default=15.0)
     s.add_argument("--max_hours", type=float, default=46.0)
-    sub.add_parser("d3")
+    sub.add_parser("d3").add_argument("--test", action="store_true", help="the test sets (after the registration)")
     c = sub.add_parser("cut")
     c.add_argument("--seed", type=int, default=20261217)
-    for name in ("cell-inputs", "cell-parse"):
+    for name in ("cell-inputs", "cell-parse", "eps-inputs"):
         p = sub.add_parser(name)
         p.add_argument("cell", type=int)
         p.add_argument("--potcars", default="/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE")
+        p.add_argument("--test", action="store_true", help="a test cell (after the registration)")
+    ct = sub.add_parser("cut-test")
+    ct.add_argument("--seed", type=int, default=20261218)
     for name in ("refs", "label", "assemble"):
         p = sub.add_parser(name)
         p.add_argument("--backend", choices=("cpu", "gpu"), default="gpu")
         p.add_argument("--basis", default=None, help="another basis (tests); A1's def2-qzvppd by default")
         p.add_argument("--grid", type=int, default=None)
         p.add_argument("--max_memory", type=int, default=16000)
+        if name == "assemble":
+            p.add_argument("--test", action="store_true", help="the test clusters (after the registration)")
         if name == "label":
             p.add_argument("--shard", type=int, default=0)
             p.add_argument("--shards", type=int, default=1)
             p.add_argument("--limit", type=int, default=0)
             p.add_argument("--sets", default="")
+            p.add_argument("--test", action="store_true", help="the test clusters (after the registration)")
     a = ap.parse_args()
     if a.cmd == "sample" and a.ps is None:
         a.ps = 250.0 if a.size == 64 else 100.0
     os.chdir(REPO)
     {"sample": run_sample, "cut": run_cut, "refs": run_refs, "label": run_label, "assemble": run_assemble,
-     "cell-inputs": run_cell_inputs, "cell-parse": run_cell_parse, "d3": run_d3}[a.cmd](a)
+     "cell-inputs": run_cell_inputs, "cell-parse": run_cell_parse, "d3": run_d3, "cut-test": run_cut_test,
+     "eps-inputs": run_eps_inputs}[a.cmd](a)
 
 
 if __name__ == "__main__":

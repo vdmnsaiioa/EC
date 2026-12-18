@@ -204,3 +204,60 @@ def test_cell_inputs(tmp_path, monkeypatch):
     rec = json.load(open(os.path.join(d, "cell.json")))
     assert rec["source"] == "md_n64_s0.npz:3:0" and len(rec["order"]) == 192
     m.run_cell_inputs(argparse.Namespace(cell=0, potcars=str(pot)))      # the same inputs again: kept
+
+
+def test_cut_test_and_the_guard(tmp_path, monkeypatch):
+    m = load()
+    monkeypatch.chdir(tmp_path)
+    os.makedirs(os.path.join("results", "flex"))
+    for f in ("fit_revpbe0.json", "fit_revpbe0_report.json"):
+        with open(os.path.join(REPO, "results", "flex", f)) as src, open(os.path.join("results", "flex", f), "w") as dst:
+            dst.write(src.read())
+    os.makedirs(m.DATA)
+    rng = np.random.default_rng(7)
+    for size, seed, nf in ((256, 0, 4), (256, m.TEST_SEED, 6), (256, m.TEST_SEED + 1, 6), (64, 0, 8),
+                           (64, m.TEST_SEED, 8)):
+        B, L = fake_runs(m, rng, size, nf, beads=2)
+        np.savez(os.path.join(m.DATA, f"md_n{size}_s{seed}.npz"), beads=B, box=np.array(L),
+                 time_ps=np.arange(1, nf + 1) * 0.5, meta=np.array(json.dumps({"complete": True})))
+    monkeypatch.setattr(m, "TEST_SETS", {"test_6": {"n": 6, "count": 3, "alpha": 3},
+                                         "test_16": {"n": 16, "count": 2, "alpha": 1}})
+    monkeypatch.setattr(m, "TEST_PAIRS", {"n": 8, "pairs": 2, "gaps_A": (12.0, 30.0)})
+    monkeypatch.setattr(m, "N_TEST_CELLS", 2)
+    monkeypatch.setattr(m, "N_TEST_EPS", 1)
+    m.run_cut_test(argparse.Namespace(seed=3))
+    d = np.load(os.path.join(m.DATA, m.TEST_CLUSTERS))
+    import re
+    seeds = [int(x) for src in d["source"] for x in re.findall(r"_s(\d+)\.npz", str(src))]
+    assert seeds and min(seeds) >= m.TEST_SEED                          # the test seeds' runs only
+    assert list(d["alpha"]).count(True) == 4
+    C = m.load_clusters(os.path.join(m.DATA, m.TEST_CLUSTERS))
+    S = m.surfaces()
+    for c in C:
+        assert m.inside(S, c["positions"].reshape(-1, 3, 3))
+    sets = list(d["set"])
+    assert sets.count("test_6") == 3 and sets.count("test_pairs") == 4 and sets.count("test_singles") == 4
+    off = d["offsets"]
+    for i in np.flatnonzero(d["set"] == "test_pairs"):
+        P = d["positions"][off[i]:off[i + 1]]
+        A, B = P[:24], P[24:]
+        gap = np.linalg.norm(A[:, None] - B[None], axis=-1).min()
+        assert abs(gap - d["gap"][i]) < 1e-4                            # the closest atoms at the gap
+        p = d["pair"][i]
+        a = [j for j in range(len(sets)) if sets[j] == "test_singles" and d["pair"][j] == p and d["role"][j] == "A"][0]
+        assert np.allclose(d["positions"][off[a]:off[a + 1]], A)        # A's single is A as in its pairs
+        b = [j for j in range(len(sets)) if sets[j] == "test_singles" and d["pair"][j] == p and d["role"][j] == "B"][0]
+        Bs = d["positions"][off[b]:off[b + 1]]
+        assert np.allclose(B - B.mean(0), Bs - Bs.mean(0))              # B's single: B translated, not turned
+    t = np.load(os.path.join(m.DATA, m.TEST_CELLS))
+    assert t["positions"].shape == (2, 192, 3) and list(t["eps"]) == [True, False]
+    assert all(int(re.findall(r"_s(\d+)\.npz", str(s_))[0]) >= m.TEST_SEED for s_ in t["source"])
+    a = argparse.Namespace(backend="cpu", basis="def2-svp", grid=2, max_memory=2000, shard=0, shards=1, limit=0,
+                           sets="", test=True)
+    monkeypatch.setattr(m, "REPO", str(tmp_path))                      # no registration note here
+    with pytest.raises(SystemExit, match="registration"):
+        m.run_label(a)
+    with pytest.raises(SystemExit, match="registration"):
+        m.run_cell_inputs(argparse.Namespace(cell=0, potcars="x", test=True))
+    with pytest.raises(SystemExit, match="registration"):
+        m.run_eps_inputs(argparse.Namespace(cell=0, potcars="x"))

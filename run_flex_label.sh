@@ -37,8 +37,10 @@ nvidia-smi -L || true
 python -c "import pyscf, gpu4pyscf, cupy; print('PySCF', pyscf.__version__, 'gpu4pyscf', gpu4pyscf.__version__)" \
     || { echo "no gpu4pyscf in env ${A3_GPU_ENV:-qm}"; exit 1; }
 [ -f data/e4/flex/clusters.npz ] || { echo "no data/e4/flex/clusters.npz: sample and cut first"; exit 1; }
+# Phase B's test clusters (18 Dec), after the registration only (the labeller refuses before):
+#   FLEX_TEST=1 sbatch --reservation=<name> --array=0-3 run_flex_label.sh      # about 22 GPU-h; the 32s may want an A100
 if [ "$T" = "0" ] && [ ! -f results/flex_data/refs_a1.json ]; then
     python -u scripts/flex_data.py refs --backend gpu --max_memory 16000 || exit 1
 fi
 python -u scripts/flex_data.py label --backend gpu --max_memory 16000 --shard "$T" --shards "$N" \
-    --limit "${FLEX_LIMIT:-0}" --sets "${FLEX_SETS:-}"
+    --limit "${FLEX_LIMIT:-0}" --sets "${FLEX_SETS:-}" ${FLEX_TEST:+--test}

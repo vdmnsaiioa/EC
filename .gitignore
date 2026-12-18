@@ -37,3 +37,5 @@ POTCAR
 
 # Phase B: the flexible cells' VASP run directories (POTCARs); the parsed cells are committed
 /results/flex_data/vasp/
+/results/flex_data/vasp_test/
+/results/flex_data/eps_test/

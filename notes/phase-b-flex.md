@@ -313,3 +313,30 @@ molecular net force and torque. Beside ours, the rigid recipe's parameters on th
 
 **Not yet in it:** alpha's dependence on the geometry (the read-out's order-zero alpha stays the species'), a read-out
 matched on flexible probes, and the flexible MD.
+
+## 9. The test structures (18 Dec)
+
+Vadic, 18 Dec: prepare Phase B's test structures. Positions only: no test label exists before Phase B's registration
+(`notes/phaseb-registration.md`, not written yet), and the code refuses every test label until that note says
+"Registered <date>" in a commit (`e4_a3.registration`'s rule: `flex_data.py label --test`, `assemble --test`,
+`d3 --test`, `cell-inputs --test`, `eps-inputs`).
+
+**Where they come from.** The sampler's test seeds, 100 and 101, as the training's (q-TIP4P/F, 32 beads, 300 K, a
+256-molecule and a 64-molecule box each): `FLEX_TEST=1 sbatch run_flex_sample.sh`, then `flex_data.py cut-test`. The
+training never reads those runs (seeds below 100 only), and the test sets never read the training's.
+
+| set | structures | labels (after the registration) | cost |
+| --- | --- | --- | --- |
+| test_6, test_16, test_32 | 16 compact clusters of each size, each from its own frame | E, F, mu; alpha for all of 6 and 16 and the first 8 of 32 (A2a's T2 and T8) | about 22 GPU-h on gpu4pyscf; the 32s may want an A100 (A2a's D4) |
+| test_pairs, test_singles | 8 pairs of compact 8-molecule clusters, B turned at random, at 12, 20 and 30 A between the closest atoms, and their 16 singles (B's at its pair place, translated only) | E, mu (A2a's T1, job 17's 8 + 8) | about 1.5 GPU-h |
+| test_cells | 30 cells of 64 at least 2 ps apart | VASP E, F (A1's recipe, `FLEX_TEST=1 run_flex_cells.sh`): T3b's flexible version, every atomic force | about 80 h of 12 cores |
+| the first 10 test cells | LCALCEPS (`run_flex_eps.sh`, A1's WP5 run) | epsilon_inf and every atom's Born charges: T3a, and T5's field forces as Z*.E (T5's dry run: within 1 % of a field run) for every atom, not only the torques | about 100-160 h of 12 cores |
+
+Every molecule of every structure lies inside the surfaces' range, or the structure is drawn again (the count is
+recorded).
+
+**What the registration has to fix, before any of these labels:** the readings and bands (flexible T2, T1, T3a, T3b with
+atomic forces, the field's atomic forces from Z*), the predictions per arm (ours flexible, the MACE family, the
+rigid recipe as the control), whether the cells' atomic forces are read given the VASP-PySCF E1 shape question
+(`run_flex_vasp_check.sh`), and the MD observables against experiment (IR, epsilon_s from both boundaries, g_OO,
+density at NPT), with their protocols. The Born charges' parser comes with it.

@@ -18,6 +18,7 @@
 # A cell whose npz exists is skipped, and one whose revPBE run finished starts again at revPBE0.
 #   sbatch --array=0 run_flex_cells.sh            # one cell first
 #   sbatch --array=1-209%4 run_flex_cells.sh      # then the rest, at most 4 at once (raise as the queue allows)
+# Phase B's test cells, after the registration: FLEX_TEST=1 sbatch --array=0-29%4 run_flex_cells.sh
 # The run directories stay on Niflheim (results/flex_data/vasp/ is not committed: POTCARs); the parsed cells,
 # results/flex_data/cells/cell_K.npz, are.
 
@@ -28,12 +29,16 @@ conda activate ec
 export PYTHONNOUSERSITE=1
 PY=$(which python)
 K=${SLURM_ARRAY_TASK_ID:?an array task}
-D=results/flex_data/vasp/cell_$K
-echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Flexible cell: $K"
-if [ -f "results/flex_data/cells/cell_$K.npz" ]; then
+RUNS=vasp; DONE=cells; TEST=()
+if [ -n "${FLEX_TEST:-}" ]; then                  # Phase B's 30 test cells: refused until the registration is a commit
+    RUNS=vasp_test; DONE=test_cells; TEST=(--test)
+fi
+D=results/flex_data/$RUNS/cell_$K
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Flexible cell: $K${FLEX_TEST:+ (test)}"
+if [ -f "results/flex_data/$DONE/cell_$K.npz" ]; then
     echo "== cell $K: labelled before, skipped"; exit 0
 fi
-"$PY" scripts/flex_data.py cell-inputs "$K" || { echo "== cell $K: FAILED to write its inputs"; exit 1; }
+"$PY" scripts/flex_data.py cell-inputs "$K" "${TEST[@]}" || { echo "== cell $K: FAILED to write its inputs"; exit 1; }
 { hostname; grep -m1 "model name" /proc/cpuinfo | sed 's/^[^:]*: *//'; } > "$D/node.txt"
 
 type module > /dev/null 2>&1 || source /usr/share/lmod/lmod/init/bash
@@ -68,9 +73,9 @@ rm -f "$D/OUTCAR"
 run_vasp revpbe0 || { echo "== cell $K: revPBE0 FAILED (see $D/vasp.revpbe0.log)"; exit 1; }
 
 module purge
-if "$PY" scripts/flex_data.py cell-parse "$K"; then
+if "$PY" scripts/flex_data.py cell-parse "$K" "${TEST[@]}"; then
     rm -f "$D/WAVECAR" "$D/WAVECAR.revpbe"
     echo "== cell $K: done, $(date)"
 else
-    echo "== cell $K: parse FAILED (results/flex_data/cells/cell_$K.failed.json); WAVECARs kept"; exit 2
+    echo "== cell $K: parse FAILED (results/flex_data/$DONE/cell_$K.failed.json); WAVECARs kept"; exit 2
 fi
