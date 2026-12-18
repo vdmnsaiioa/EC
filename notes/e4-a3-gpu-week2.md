@@ -17,7 +17,8 @@ the recipe's seeds 1-4 are trained (T5′ read them). The week now goes, in this
    D = 0.8 and D = 0, and 256 molecules). That is what Phase B uses from it: single precision's stability over
    nanoseconds, how fast each ε_s estimator converges, and the speed at 256 molecules.
 3. **The ion labels and the speed bench,** as in section 2.
-4. **Phase B's first training runs,** once the labels are assembled (the training code comes next).
+4. **Phase B's first training runs** (18 Dec; `notes/phase-b-flex.md` section 8): ours, `run_flex_train.sh` (3
+   seeds); the MACE family, `run_flex_mace.sh` (9 tasks). Ahead of the ions and the speed bench.
 5. **If the GPUs are free:** the learning curves, the calibrated arm's and the dagger's MD and seeds 1-4, and the MACE
    family's MD. These serve the Phase A paper, not Phase B.
 
