@@ -8,6 +8,7 @@ flex_data.py -- Phase B's training structures and their labels (notes/phase-b-fl
     python scripts/flex_data.py label --shard 0 --shards 10 --backend gpu  # gpu4pyscf at A1's settings, resumable
     python scripts/flex_data.py assemble                                 # results/flex_data/labels_a1.npz
     python scripts/flex_data.py cell-inputs K / cell-parse K             # VASP on the cells, A1's way (CPU)
+    python scripts/flex_data.py d3                                       # (env d3) the clusters' and cells' D3
 
 The sampler (Vadic, 17 Dec, in place of the design's MB-pol in MBX under i-PI). Ring-polymer MD (OpenMM's
 RPMDIntegrator, PILE thermostat) of q-TIP4P/F water (Habershon, Markland and Manolopoulos, J. Chem. Phys. 131,
@@ -513,6 +514,58 @@ def run_assemble(a):
           + ("" if "d3zero_energy" in out else "; no D3 (no dftd3)"))
 
 
+# --------------------------------------------------------------------------------------------------------- D3
+D3_DAMPINGS = ("zero", "bj")
+
+
+def d3_inter(pos_A, cell_A, damping):
+    """the intermolecular two-body D3 of a water structure (O, H, H per molecule), revPBE0's parameters in
+    simple-dftd3 (A1's WP3; ATM off): the structure's (periodic when cell_A is given, A1's default real-space cutoffs)
+    less each molecule's alone at its own geometry. (energy hartree, gradient (3n, 3) hartree/bohr)."""
+    from dftd3.interface import DispersionModel, RationalDampingParam, ZeroDampingParam
+    par = (ZeroDampingParam if damping == "zero" else RationalDampingParam)(method="revpbe0", atm=False)
+    P = np.asarray(pos_A, float) / BOHR
+    n = len(P) // 3
+    kw = {} if cell_A is None else {"lattice": np.asarray(cell_A, float) / BOHR, "periodic": np.array([True] * 3)}
+    if cell_A is not None:                                 # each molecule whole for its own monomer term
+        L = np.asarray(cell_A, float) / BOHR
+        X = P.reshape(n, 3, 3).copy()
+        d = X[:, 1:] - X[:, :1]
+        X[:, 1:] = X[:, :1] + d - np.round(d @ np.linalg.inv(L)) @ L
+        P = X.reshape(-1, 3)
+    r = DispersionModel(np.tile([8, 1, 1], n), P, **kw).get_dispersion(par, grad=True)
+    e, g = float(r["energy"]), np.asarray(r["gradient"], float).copy()
+    for m in range(n):
+        rm = DispersionModel(np.array([8, 1, 1]), P[3 * m:3 * m + 3]).get_dispersion(par, grad=True)
+        e -= float(rm["energy"])
+        g[3 * m:3 * m + 3] -= np.asarray(rm["gradient"], float)
+    return e, g
+
+
+def run_d3(a):
+    """results/flex_data/d3.npz: the intermolecular two-body D3 (zero and BJ) of every cluster of clusters.npz and every
+    cell of cells.npz (env d3: NumPy and simple-dftd3 only)."""
+    C = load_clusters()
+    d = np.load(os.path.join(DATA, "cells.npz"), allow_pickle=False)
+    out, t0 = {}, time.time()
+    for v in D3_DAMPINGS:
+        e = [d3_inter(c["positions"], None, v) for c in C]
+        out[f"cluster_{v}_energy"] = np.array([x[0] for x in e])
+        out[f"cluster_{v}_forces"] = np.concatenate([-x[1] for x in e])
+        x = [d3_inter(p, d["cell"], v) for p in d["positions"]]
+        out[f"cell_{v}_energy"] = np.array([y[0] for y in x])
+        out[f"cell_{v}_forces"] = np.stack([-y[1] for y in x])
+    out["cluster_offsets"] = np.cumsum([0] + [len(c["positions"]) for c in C])
+    os.makedirs(OUT, exist_ok=True)
+    dest = os.path.join(OUT, "d3.npz")
+    import dftd3
+    np.savez(dest, **out, meta=np.array(json.dumps({"simple-dftd3": dftd3.__version__, "atm": False,
+                                                     "method": "revpbe0", "clusters": len(C),
+                                                     "cells": len(d["positions"]),
+                                                     "written": time.strftime("%Y-%m-%d %H:%M")})))
+    print(f"{dest}: {len(C)} clusters and {len(d['positions'])} cells, zero and BJ  [{time.time() - t0:.0f} s]")
+
+
 # ------------------------------------------------------------------------------------------------------ the cells
 def flex_cell(k):
     d = np.load(os.path.join(DATA, "cells.npz"), allow_pickle=False)
@@ -613,6 +666,7 @@ def main():
     s.add_argument("--threads", type=int, default=8)
     s.add_argument("--ckpt_min", type=float, default=15.0)
     s.add_argument("--max_hours", type=float, default=46.0)
+    sub.add_parser("d3")
     c = sub.add_parser("cut")
     c.add_argument("--seed", type=int, default=20261217)
     for name in ("cell-inputs", "cell-parse"):
@@ -635,7 +689,7 @@ def main():
         a.ps = 250.0 if a.size == 64 else 100.0
     os.chdir(REPO)
     {"sample": run_sample, "cut": run_cut, "refs": run_refs, "label": run_label, "assemble": run_assemble,
-     "cell-inputs": run_cell_inputs, "cell-parse": run_cell_parse}[a.cmd](a)
+     "cell-inputs": run_cell_inputs, "cell-parse": run_cell_parse, "d3": run_d3}[a.cmd](a)
 
 
 if __name__ == "__main__":

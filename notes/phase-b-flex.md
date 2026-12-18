@@ -273,3 +273,43 @@ cells are VASP on CPU, A1's 2.6 h a cell: about 550 node-h, the long pole.
 **What a model trained on these can be checked against without new labels:** WP5's Born charges atom by atom (not
 only the torques), T3a's liquid epsilon_inf, T5 and T5''s field runs, and A1's rigid cells (rigid geometries lie inside
 the surfaces' range).
+
+## 8. Step 5: the first training (18 Dec)
+
+Vadic, 18 Dec: the training data are finalized (the clusters labelled and assembled, the 210 cells through VASP); our
+flexible recipe and the MACE family are trained on them, ours warm-started.
+
+**Ours** (`scripts/flex_train.py`, `configs/flex_train.yaml`, `run_flex_train.sh`). The recipe that passed T5'
+(`adam30kew1w3`, `ours_born`), made flexible:
+
+- the same rung, pins and D3 pins; every water's H1, H2 and M charges the revPBE0 surfaces' at its own geometry, the
+  charge flux in the forces (`sseft.flexible`);
+- the read-out held: the Born step's, as the rigid run holds it. E_0 never sees the field, so the field's response is
+  the pins' and the read-out's, and T5''s 0.031 carries over at the rigid geometry;
+- E_0 warm-started from the rigid run's seed 0 (Vadic, 18 Dec), then 10,000 Adam steps at 1e-3 and the L-BFGS
+  polish under A3's stopping rule, seeds 0-2;
+- `sseft.train.fit_mixed` gained `surfaces=` (flexible interaction energies and forces), `params_init=` (the warm
+  start) and a force mode per group.
+
+**The labels.** Clusters: PySCF's E_int and F_int (`flex_data.py assemble`) plus the intermolecular two-body D3
+(`flex_data.py d3`). Cells: VASP's totals made the same way, e0 from A1's VASP monomer and E1's shape from the PySCF fit
+(`flexible_labels`' monomer=), plus the periodic intermolecular D3.
+
+**One caveat, and the setting it sets.** A cell's interaction forces are VASP's plus the PySCF fit's grad E1, so any
+difference between the two codes' E1 shapes lands in the cells' intramolecular forces (and, summed over 64 molecules,
+in their energies). A molecule's net force and torque are free of it. So the cells train on their rigid-body terms
+for now (`forces: [atomic, rigid]`) while the clusters train on every atomic force. `run_flex_vasp_check.sh` (31
+geometries, about 5 h on CPU, inputs ready since 10 Dec) measures the difference; if it is small, the cells go to
+atomic forces.
+
+**The MACE family** (`flex_train.py export-mace`, `run_flex_mace.sh`): MACE, MACE-LES and PolarMACE, seeds 0-2, A3's
+settings, on the same structures as totals (relative to the monomer at the fit's minimum, E0s zero) with the dipoles.
+Their clusters' intramolecular part is PySCF's and their cells' VASP's, as in A3.
+
+**The scores** (`flex_train.py score`, `baselines/mace/lc_score.py`, `flex_train.py report`): the validation tenth,
+clusters and cells apart, e4_a3_bulk's measures on totals (sum E1 cancels): energy per molecule, atomic forces,
+molecular net force and torque. Beside ours, the rigid recipe's parameters on the flexible model before this training
+(`scores/warm_start.json`).
+
+**Not yet in it:** alpha's dependence on the geometry (the read-out's order-zero alpha stays the species'), a read-out
+matched on flexible probes, and the flexible MD.

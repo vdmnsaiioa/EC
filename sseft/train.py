@@ -51,29 +51,38 @@ def rigid_force_sums(err, positions, mask, frag_mask, cell):
     return jnp.sum(jnp.where(has, trans + rot, 0.0)), jnp.sum(jnp.where(has, 3.0 + jnp.sum(on, axis=1), 0.0))
 
 
-def make_loss_sums(rung, scale, w_force=10.0, force_mode="atomic"):
+def make_loss_sums(rung, scale, w_force=10.0, force_mode="atomic", surfaces=None):
     """per-batch sums and counts of the squared scaled residuals: (sum_e, cnt_e, sum_f, cnt_f).  force_mode "atomic":
     every atomic force component; "rigid": the residual's projection on every fragment's rigid-body motions, counted
-    per rigid-body degree of freedom (rigid_force_sums)."""
+    per rigid-body degree of freedom (rigid_force_sums).  surfaces (Phase B, 18 Dec): a sseft.monomer.MonomerSurfaces,
+    and the energies and forces are flexible water's interaction (sseft.flexible: every water's charges the surfaces'
+    at its geometry, the charge flux in the forces); the batch must carry pin_flexible_site_model's frame."""
     if force_mode not in FORCE_MODES:
         raise ValueError(f"force_mode must be one of {FORCE_MODES}")
+    if surfaces is None:
+        ef = lambda params, batch: M.energy_forces(params, rung, batch)                       # noqa: E731
+        e_only = lambda params, bb: M.energy_single(params, rung, bb)[0]                     # noqa: E731
+    else:
+        from . import flexible as FX
+        ef = lambda params, batch: FX.energy_forces(params, rung, batch, surfaces)          # noqa: E731
+        e_only = lambda params, bb: FX.interaction_energy(params, rung, bb, surfaces)[0]    # noqa: E731
 
     def sums(params, batch):
         n = jnp.maximum(jnp.sum(batch["mask"], axis=1), 1.0)
         wgt = batch.get("weight", jnp.ones_like(batch["energy"]))          # per-structure weights (default 1)
         if w_force > 0 and force_mode == "rigid":
-            E, F = M.energy_forces(params, rung, batch)
+            E, F = ef(params, batch)
             s_b, c_b = jax.vmap(rigid_force_sums)((F - batch["forces"]) / scale, batch["positions"], batch["mask"],
                                                   batch["frag_mask"], batch["cell"])
             wf = batch["has_forces"] * wgt
             sf, cf = jnp.sum(s_b * wf), jnp.sum(c_b * wf)
         elif w_force > 0:
-            E, F = M.energy_forces(params, rung, batch)
+            E, F = ef(params, batch)
             f_err = (F - batch["forces"]) / scale
             fm = batch["mask"][:, :, None] * (batch["has_forces"] * wgt)[:, None, None]
             sf, cf = jnp.sum(f_err ** 2 * fm), jnp.sum(fm)
         else:
-            E = jax.vmap(lambda bb: M.energy_single(params, rung, bb)[0])(batch)
+            E = jax.vmap(lambda bb: e_only(params, bb))(batch)
             sf, cf = jnp.zeros(()), jnp.zeros(())
         e_err = (E - batch["energy"]) / n / scale
         we = batch["has_energy"] * wgt * batch.get("energy_weight", 1.0)   # the energy term: a weighted mean over structures
@@ -104,10 +113,10 @@ def make_chunked_loss(rung, scale, data, w_energy=1.0, w_force=10.0, chunk=48, f
     return loss_fn
 
 
-def make_chunked_sums(rung, scale, data, w_force=10.0, chunk=48, force_mode="atomic"):
+def make_chunked_sums(rung, scale, data, w_force=10.0, chunk=48, force_mode="atomic", surfaces=None):
     """v0.0.54: make_chunked_loss's sums and counts, (se, ce, sf, cf) (4,), before they are combined: so that the sums of
     several data sets, each with its own rung (fit_mixed: open clusters and periodic cells), make one loss."""
-    sums = make_loss_sums(rung, scale, w_force, force_mode)
+    sums = make_loss_sums(rung, scale, w_force, force_mode, surfaces)
     n = int(data["mask"].shape[0])
     n_chunks = -(-n // chunk)
     pad = n_chunks * chunk - n
@@ -571,7 +580,8 @@ def polish_lbfgs(params, f, steps, verbose=False, learning_rate=None, memory_siz
 def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, batch_sizes=None, lbfgs_steps=0,
               lbfgs_chunks=None, verbose=False, scale=None, lr_final_ratio=0.01, adam_b1=0.9, adam_b2=0.999,
               adam_eps=1e-8, lbfgs_memory=10, lbfgs_max_linesearch_steps=20, readout_init=None, force_mode="atomic",
-              charge_lr_scale=1.0, lbfgs_stop_window=0, lbfgs_stop_rel=0.0, lbfgs_max_seconds=None, time_steps=False):
+              charge_lr_scale=1.0, lbfgs_stop_window=0, lbfgs_stop_rel=0.0, lbfgs_max_seconds=None, time_steps=False,
+              surfaces=None, params_init=None):
     """v0.0.54 (Phase A, A3): one model trained on several data sets at once, each with its own rung, the parameters
     shared -- A1's open clusters with a rung and its cells with the same rung made periodic (scripts/e4_water.rungs_for
     gives the pair).  groups: [(rung, structures), ...].  The rungs must give the same parameter tree.
@@ -588,7 +598,11 @@ def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, b
     most lbfgs_steps.  A band-field read-out must be given matched (readout_init) and is held throughout, as job 20
     holds it: a read-out solve on the union is not set up here.  charge_lr_scale as fit's (learned charges).
     time_steps: every step's wall time, synchronised (info["adam_step_seconds"], ["lbfgs_step_seconds"]): the timing
-    probes' reading; it does not change the training."""
+    probes' reading; it does not change the training.
+    Phase B (18 Dec): force_mode may give one mode a group (the flexible cells' rigid-body terms beside the clusters'
+    atomic forces); surfaces, flexible water's interaction energies and forces (make_loss_sums); params_init, a
+    parameter tree of the rungs' shape to start from (a trained run's: the warm start) in place of init_params' draw;
+    its read-out is held unless readout_init gives another."""
     _integer_option("seed", seed)
     _integer_option("steps", steps)
     _integer_option("lbfgs_steps", lbfgs_steps)
@@ -599,9 +613,10 @@ def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, b
     if w_energy + w_force == 0:
         raise ValueError("w_energy and w_force cannot both be zero")
     _finite_option("charge_lr_scale", charge_lr_scale, positive=True)
-    if force_mode not in FORCE_MODES:
-        raise ValueError(f"force_mode must be one of {FORCE_MODES}")
     groups = [(r, list(s)) for r, s in groups]
+    modes = [force_mode] * len(groups) if isinstance(force_mode, str) else list(force_mode)
+    if len(modes) != len(groups) or any(m not in FORCE_MODES for m in modes):
+        raise ValueError(f"force_mode: one of {FORCE_MODES}, or one a group")
     if not groups or any(len(s) == 0 for _, s in groups):
         raise ValueError("every group needs structures")
     G = len(groups)
@@ -614,13 +629,20 @@ def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, b
             _integer_option("batch_size", b, 1)
     for c in lbfgs_chunks:
         _integer_option("lbfgs_chunk", c, 1)
-    if force_mode == "rigid" and any(st.frag is None for _, s in groups for st in s):
+    if any(m == "rigid" and any(st.frag is None for st in s) for m, (_, s) in zip(modes, groups)):
         raise ValueError("force_mode 'rigid' needs every structure's fragments")
     everything = [st for _, s in groups for st in s]
     scale = energy_scale(everything) if scale is None else scale
     key = jax.random.PRNGKey(seed)
     params = M.init_params(key, groups[0][0], energy_scale=scale)
     shapes = lambda t: [np.shape(x) for x in jax.tree_util.tree_leaves(t)]       # noqa: E731
+    if params_init is not None:
+        if jax.tree_util.tree_structure(params_init) != jax.tree_util.tree_structure(params) \
+                or shapes(params_init) != shapes(params):
+            raise ValueError("params_init does not have the rungs' parameter structure")
+        params = jax.tree_util.tree_map(lambda x: jnp.asarray(x, jnp.float64), params_init)
+        if readout_init is None and "readout" in params:
+            readout_init = params["readout"]
     for r, _ in groups[1:]:
         other = M.init_params(key, r, energy_scale=scale)
         if jax.tree_util.tree_structure(other) != jax.tree_util.tree_structure(params) or shapes(other) != shapes(params):
@@ -641,7 +663,7 @@ def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, b
     datas = [pad_batch(s, n_freq=r.K) for r, s in groups]
     ns = [len(s) for _, s in groups]
     bs = [n if b is None else min(int(b), n) for b, n in zip(batch_sizes, ns)]
-    sums_fns = [make_loss_sums(r, scale, w_force, force_mode) for r, _ in groups]
+    sums_fns = [make_loss_sums(r, scale, w_force, m, surfaces) for (r, _), m in zip(groups, modes)]
     factors = [n / b for n, b in zip(ns, bs)]
 
     def combine(tot):
@@ -691,8 +713,8 @@ def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, b
                       f"[{time.time() - t0:.0f} s]", flush=True)
     stats = {}
     if lbfgs_steps > 0:
-        chunked = [make_chunked_sums(r, scale, d, w_force, c, force_mode)
-                   for (r, _), d, c in zip(groups, datas, lbfgs_chunks)]
+        chunked = [make_chunked_sums(r, scale, d, w_force, c, m, surfaces)
+                   for (r, _), d, c, m in zip(groups, datas, lbfgs_chunks, modes)]
         f = lambda p: combine(sum(cs(p) for cs in chunked))[0]                    # noqa: E731
         extra = {"freeze_readout": True} if has_readout else {}
         if lbfgs_max_seconds is not None:
@@ -705,12 +727,14 @@ def fit_mixed(groups, seed=0, steps=2000, lr=3e-3, w_energy=1.0, w_force=10.0, b
         stats["objective_end"] = float(f_jit(params))
     options = dict(seed=int(seed), steps=int(steps), lr=float(lr), lr_final_ratio=float(lr_final_ratio),
                    adam_b1=float(adam_b1), adam_b2=float(adam_b2), adam_eps=float(adam_eps), w_energy=float(w_energy),
-                   w_force=float(w_force), force_mode=force_mode, scale=float(scale),
+                   w_force=float(w_force), force_mode=force_mode if isinstance(force_mode, str) else list(modes),
+                   scale=float(scale),
                    groups=[{"rung": r.name, "periodic": bool(r.periodic), "structures": int(n), "batch_size": int(b),
                             "lbfgs_chunk": int(c)} for (r, _), n, b, c in zip(groups, ns, bs, lbfgs_chunks)],
                    lbfgs_steps=int(lbfgs_steps), lbfgs_memory=int(lbfgs_memory),
                    lbfgs_max_linesearch_steps=int(lbfgs_max_linesearch_steps), readout_held=bool(has_readout),
-                   charge_lr_scale=float(charge_lr_scale))
+                   charge_lr_scale=float(charge_lr_scale), flexible=surfaces is not None,
+                   warm_start=params_init is not None)
     if lbfgs_steps > 0:
         options.update(lbfgs_steps_done=int(stats["steps_done"]), objective_start=stats["objective_start"],
                        objective_end=stats["objective_end"])
