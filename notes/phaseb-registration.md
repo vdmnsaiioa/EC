@@ -321,3 +321,64 @@ Vadic, 19 Dec. Neither item changes §§2-6.
    with 6.6.1-foss on AMD, 86 with 6.5.1-intel), with A1's recipe in both. On 18 Dec (job 11506286), training cells
    1-8 run again on AMD matched 6.5.1-intel to 1e-8 eV and 1e-3 meV/A, with the same SCF step counts. Each test
    cell records its node and build (`node.txt`, its log).
+
+## Addendum 2, 19 Dec 2026: the arm ours_alpha (before any test label is assembled and before the first reading)
+
+*Written by the planning session on 19 Dec, before the test labels were in, and committed after a0b039a (training
+done, every test label in, none assembled or read). One test number was public before this commit: that commit's
+`results/flex_train/STATUS.md` gives ε∞'s diagonal on the 10 LCALCEPS cells as 1.72-1.79. The predictions below were
+written before it and are not changed.*
+
+Vadic, 19 Dec: build alpha(geometry) and register it before the first reading (§3's addendum rule), so it is read on
+these sets. Nothing in §§2-6 changes; this adds one arm, read with §5's readings and bands.
+
+**The arm** (`notes/phase-b-flex.md` §11; v0.0.55).
+- Ours' recipe unchanged, with alpha(geometry) on: `configs/flex_train_alpha.yaml` as it stands at this commit
+  (`configs/flex_train.yaml` plus `model: {alpha_geometry: true}` and its own `out`), seeds 0-2.
+  `FLEX_CONFIG=configs/flex_train_alpha.yaml sbatch run_flex_train.sh` trains it.
+- Each water's polarisability is the read-out's at the rigid geometry plus the revPBE0 surface's change with its
+  geometry. The read-out's own intramolecular extrapolation is replaced. The correction is shared equally by the
+  molecule's three atoms, and its gradient enters the forces.
+- Read by `phaseb_read.py predict --arm ours_alpha` (`run_phaseb_predict.sh` tasks 4-6). Its field readings do not
+  depend on E₀ (the correction is the held read-out's and the surface's), so its seeds must agree on them to 1e-6, as
+  ours'.
+
+**Predictions** (this session's, 19 Dec, before any test label is assembled; seed means):
+
+| | ours_alpha |
+| --- | --- |
+| T0 | pass (95 %) |
+| T1 | pass (75 %): 0.03-0.07 |
+| T2 | pass (80 %): 0.005-0.025, the signed error within ±2 % |
+| T3a | pass (75 %): 0.00-0.03 |
+| T5a | pass (75 %): 0.03-0.07 |
+| T5b | fail (70 %): 0.15-0.35, rms ratio 0.8-1.0 |
+
+**Beside (stated, not verdicts):**
+- Its T5b is better than ours' (80 %), and the intramolecular part's rms ratio is closer to 1 (0.6-0.9, against ours'
+  predicted 0.3-0.6).
+- Its T2 and T3a are better than ours' (80 %).
+- Its T3b and T8 are within 25 % of its validation scores (80 %), and its atomic forces on the cells within 15 % of
+  ours' (60 %).
+
+**Why:**
+- **T2 and T3a.** The correction removes the expected −3.5 % (§7): the surface follows each bead's alpha. What
+  remains is the read-out's own error on rigid clusters (A3's calibrated arm: 0.2-0.3 % on T2, +0.9 % on χ), and
+  how well a gas-phase alpha surface carries over into a cluster.
+- **T5b.** The correction adds about 0.14-0.29 e to H's Born charge along O-H in a liquid's local field, the size of
+  the gap §7 found. It still fails the 10 % band, for three reasons:
+  - the Born step fitted torques only, and A3's atom-by-atom Born charges were 0.19 (O) and 0.37 (H) off even after
+    it;
+  - an equal share on the three atoms puts the correction where the field is not the bond's;
+  - the gas-phase d alpha / dr need not be the liquid's.
+- **T0, T1, T5a** are ours' by construction, give or take the correction's small share of the induced dipoles.
+
+**A correction to §3's description of ours, found while building this arm.** §3 says ours' polarisability "is the
+species' at every geometry". It is not quite: the read-out's local polarisabilities sum over pairs within its cutoff,
+the molecule's own O-H and H-H pairs included. Rigid training data held those pairs fixed, so how ours' alpha moves
+with a molecule's geometry is the read-out's untrained extrapolation, not zero. The recorded predictions in §6 stand
+as written, and so does their reasoning's premise, now known to be an approximation.
+
+**Effect size, beside.** `flex_effect.py --readout` (Niflheim, training data, the base run's read-out) measures how
+far ours' read-out already moves a molecule's alpha with its geometry, against the surface. It is reported beside
+whenever it runs and changes no prediction here or in §6.
