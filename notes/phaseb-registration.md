@@ -299,3 +299,25 @@ That is about 24 GPU-h and 180-240 h of 12-core VASP.
    - **The cells' atomic forces:** read beside (T3b), not banded, whatever `run_flex_vasp_check.sh` shows.
    - **T1's measure:** the rms relative error per gap, with A2a's measure beside (§5).
 5. ~~The registration~~: this commit (19 Dec).
+
+## Addendum, 19 Dec 2026 (before any test label and before the first reading)
+
+Vadic, 19 Dec. Neither item changes §§2-6.
+
+1. **Ours' training: a memory fix, not a recipe change (`scripts/flex_train.py`, this commit).**
+   - At the registering commit, `flex_train.py train` padded every training cluster to the largest's 48 atoms. An Adam
+     step needed about 19 GiB and the L-BFGS objective 41.5 GiB (compile-time measures, job 11512946; both smoke runs,
+     11511928 and 11512553, ran out of memory there). A 3090 gives JAX about 16.8 GiB by default.
+   - From this commit the clusters are two groups, 2-6 molecules (at most 18 atoms, 1,854) and 12-16 (738). Adam
+     draws 24 + 8 clusters and 3 cells a step, 32 clusters as before. L-BFGS is chunked 128 / 16 / 3. XLA's autotuner
+     is off (outputs unchanged, `e4_job17.no_gpu_autotune`), and JAX may use 95 % of the GPU.
+   - `fit_mixed` adds every group's sums and counts before taking the means, and scales each group's draws by N/B.
+     So the objective, the optimiser, the step counts, the learning rate and the L-BFGS rule are the registered ones.
+     Only Adam's random draws are now stratified by cluster size.
+   - Seeds 1 and 2 (job 11516051) started on 19 Dec at 00:36 from this code before it was committed; their logs name
+     a06ab28. Seed 0 starts from this commit. All three are §3's arm "ours".
+2. **The test cells' VASP build.** §1 names VASP 6.5.1. Vadic, 19 Dec: the test labels may run on any CPU nodes,
+   AMD included, where Niflheim has only VASP 6.6.1-foss. The training cells already used both builds (124 cells
+   with 6.6.1-foss on AMD, 86 with 6.5.1-intel), with A1's recipe in both. On 18 Dec (job 11506286), training cells
+   1-8 run again on AMD matched 6.5.1-intel to 1e-8 eV and 1e-3 meV/A, with the same SCF step counts. Each test
+   cell records its node and build (`node.txt`, its log).

@@ -190,6 +190,11 @@ def run_data(a):
 
 # ---------------------------------------------------------------------------------------------------- training
 def run_train(a):
+    # 19 Dec (memory; notes/phaseb-registration.md's addendum): XLA's autotuner off and JAX's cap on a 3090 at 95 %
+    # (about 22.4 GiB, not the default 75 %), both before JAX's backend starts
+    import e4_job17 as J17
+    J17.no_gpu_autotune()
+    os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.95")
     import jax
     import sseft
     import e4_a3_train as TR
@@ -204,17 +209,28 @@ def run_train(a):
     os.makedirs(out, exist_ok=True)
     su = setup_all(cfg)
     bcfg, j18, a3, setup, params0, rec0 = su["base"]
-    groups = [(su["rung_open"], su["train"][0]), (su["rung_cell"], su["train"][1])]
+    # 19 Dec (memory): the clusters in two groups, 2-6 molecules (<= 18 atoms) and 12-16, so the small ones
+    # pad to 18 atoms, not 48.  fit_mixed adds every group's sums and counts before the means and scales Adam's draws
+    # by N/B, so the objective is the same; Adam draws 24 + 8 clusters a step (32, as before) and 3 cells.  L-BFGS's
+    # chunks 128 (small), 16 (large), 3 (cells): measured 5.5, 10.5 and 2.1 GiB (job 11512946), 41.5 GiB before.
+    cl = su["train"][0]
+    small, large = [s for s in cl if s.n_atoms <= 18], [s for s in cl if s.n_atoms > 18]
+    groups = [(su["rung_open"], small), (su["rung_open"], large), (su["rung_cell"], su["train"][1])]
     setup = {**setup, "readout": params0["readout"], "scale": T.energy_scale(su["train"][0] + su["train"][1])}
     kw = TR.fit_kwargs(bcfg, a3, setup, a.seed)
     tr = cfg["training"]
+    f_cl, f_cell = tr["loss"]["forces"]
     kw.update(steps=int(tr["adam"]["steps"]), lr=float(tr["adam"]["learning_rate"]),
               w_energy=float(tr["loss"]["energy_weight"]), w_force=float(tr["loss"]["force_weight"]),
-              force_mode=tr["loss"]["forces"], surfaces=su["S"], params_init=params0)
+              force_mode=[f_cl, f_cl, f_cell], surfaces=su["S"], params_init=params0,
+              batch_sizes=[24, 8, int(kw["batch_sizes"][1])],
+              lbfgs_chunks=[int(kw["lbfgs_chunks"][0]), 16, int(kw["lbfgs_chunks"][1])])
     if tr.get("lbfgs_max_hours"):
         kw["lbfgs_max_seconds"] = 3600.0 * float(tr["lbfgs_max_hours"])
-    if a.smoke:
-        kw.update(steps=a.smoke, lbfgs_steps=1, batch_sizes=[min(4, len(groups[0][1])), 1])
+    if a.smoke:                                   # the production sizes: only the step counts change
+        kw.update(steps=a.smoke, lbfgs_steps=1)
+    print(f"groups: {len(small)} small + {len(large)} large clusters, {len(su['train'][1])} cells; batches "
+          f"{kw['batch_sizes']}, L-BFGS chunks {kw['lbfgs_chunks']}, forces {kw['force_mode']}", flush=True)
     t0 = time.time()
     params, info = T.fit_mixed(groups, **kw)
     with open(stem + ".params.pkl.tmp", "wb") as fh:
@@ -225,6 +241,8 @@ def run_train(a):
     rec = {"exploratory": True, "phase": "B", "seed": int(a.seed), "base": cfg["base"], "base_record": rec0["written"],
            "sseft": sseft.__version__, **TR.device_record(), "rung_open": repr(su["rung_open"]),
            "rung_cell": repr(su["rung_cell"]), "n_params": B.n_params(params), "readout_held": bool(held),
+           "local_fix": "19 Dec memory fix: clusters split at 18 atoms (memory), batches 24+8+3, L-BFGS chunks "
+                        "128/16/3, autotune off, JAX memory fraction 0.95",
            "data": {"clusters_train": len(su["train"][0]), "cells_train": len(su["train"][1]),
                     "clusters_valid": len(su["valid"][0]), "cells_valid": len(su["valid"][1]),
                     "fit": cfg["data"]["fit"], "d3": cfg["data"]["d3_variant"]},
@@ -279,6 +297,8 @@ def score_sets(params, su, which="valid"):
 def run_score(a):
     """ours (seed) on the validation tenth; beside it the rigid base's parameters through the same flexible model
     (the warm start, before training: what the flexible data's training bought)."""
+    import e4_job17 as J17
+    J17.no_gpu_autotune()                         # 19 Dec: outputs unchanged, compiles faster
     import jax
     cfg = load_config(a.config)
     out = os.path.join(cfg["out"], "scores")
