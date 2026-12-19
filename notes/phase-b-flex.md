@@ -340,3 +340,21 @@ atomic forces, the field's atomic forces from Z*), the predictions per arm (ours
 rigid recipe as the control), whether the cells' atomic forces are read given the VASP-PySCF E1 shape question
 (`run_flex_vasp_check.sh`), and the MD observables against experiment (IR, epsilon_s from both boundaries, g_OO,
 density at NPT), with their protocols. The Born charges' parser comes with it.
+
+## 10. B2a's readings' code (19 Dec)
+
+`scripts/phaseb_read.py`, committed before any `assemble --test` (the registration's §8 order). It implements
+`notes/phaseb-registration.md` §5 as written; nothing in it was settled by looking at a test label.
+
+- `predict --arm ours|rigid --seed S` (`run_phaseb_predict.sh`, GPU): our arms on every test structure, model-only;
+  `baselines/mace/phaseb_read.py` (`run_phaseb_mace.sh`, env mace-polar) does the MACE family. Both can run as soon
+  as an arm is trained, before the labels are in.
+- `truth` (login node, after `assemble --test`, `d3 --test`, `cell-parse --test` and the LCALCEPS runs): the
+  clusters' interaction labels with D3, the cells' (`flex_train.cell_labels` on `test_cells/`), ε∞ and the Born
+  charges (`e4_a1.parse_run`, `e4_a2.born_charges`, the field's index first), and every structure's sum of E1, which
+  the MACE arms' totals are read less.
+- `read`: every arm and seed found, against §5's bands and §6's predictions, into `results/phaseb_read/readings.json`
+  and `report.txt`, with T7's seed spreads, the top-up flags (A2a's 2 SE rule) and ours' seed check (1e-6).
+- `tests/test_phaseb_read.py`: a small flexible model read against a truth made of its own predictions reads zero
+  and passes everything; an arm without a response fails T2, T3a, T5a and T5b qualitatively; the Born charges'
+  index order; T0's construction.

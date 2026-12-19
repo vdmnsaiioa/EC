@@ -1,0 +1,38 @@
+#!/bin/bash
+#SBATCH --job-name=phaseb_pred
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=s234633@dtu.dk
+#SBATCH --partition=sm3090el9
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --gres=gpu:1
+#SBATCH --mem=18G
+#SBATCH --time=08:00:00
+#SBATCH --array=0-3
+#SBATCH --output=logs/phaseb_pred_%A_%a.out
+#SBATCH --error=logs_error/phaseb_pred_%A_%a.err
+
+# Phase B, B2a: our arms' predictions on the flexible test sets (19 Dec 2026; scripts/phaseb_read.py predict,
+# notes/phaseb-registration.md section 5). Model-only: positions from data/e4/flex/test_clusters.npz and
+# test_cells.npz, never a label, so it can run as soon as an arm is trained, before the labels are in.
+# Tasks: 0-2 ours seeds 0-2 (results/flex_train/ours_seed<S>.params.pkl), 3 the rigid recipe (A3's ours_born seed 0).
+# A part already written is skipped, so a task sent again continues.
+#   sbatch --reservation=<name> run_phaseb_predict.sh
+#   sbatch --reservation=<name> --array=3 run_phaseb_predict.sh          # the rigid recipe alone (no training needed)
+
+set -uo pipefail
+cd "${SLURM_SUBMIT_DIR:-$HOME/EC}"
+source ~/anaconda3/etc/profile.d/conda.sh
+conda activate "${A3_ENV:-ec}"
+export PYTHONNOUSERSITE=1
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+TASKS=(ours:0 ours:1 ours:2 rigid:0)
+T=${TASKS[${SLURM_ARRAY_TASK_ID:-0}]:?task 0-$((${#TASKS[@]} - 1))}
+ARM=${T%%:*}; SEED=${T##*:}
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Arm: $ARM  Seed: $SEED"
+nvidia-smi -L || true
+python -u scripts/phaseb_read.py predict --arm "$ARM" --seed "$SEED"
+STATUS=$?
+echo "== done: $(date), exit $STATUS"
+exit $STATUS
