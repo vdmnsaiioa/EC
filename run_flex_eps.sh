@@ -18,6 +18,9 @@
 # 1 % of a real field run). Refused until notes/phaseb-registration.md is registered in a commit. A cell whose OUTCAR
 # finished is skipped; its parsing comes with the registration's reading code.
 #   sbatch run_flex_eps.sh
+# 19 Dec, after B2a's reading: the same run on 20 training cells (flex_data.eps_train_cells(), never validation), the
+# Born charges the charge flux's gamma and a flexible Born step fit to:
+#   FLEX_TRAIN=1 sbatch --array=0-19%5 run_flex_eps.sh
 
 set -uo pipefail
 cd "$SLURM_SUBMIT_DIR"
@@ -26,12 +29,17 @@ conda activate ec
 export PYTHONNOUSERSITE=1
 PY=$(which python)
 K=${SLURM_ARRAY_TASK_ID:?an array task}
-D=results/flex_data/eps_test/cell_$K
-echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Test eps cell: $K"
+if [ -n "${FLEX_TRAIN:-}" ]; then                  # 19 Dec: the K-th of flex_data.eps_train_cells() (training data)
+    IDX=$("$PY" -c "import sys; sys.path.insert(0, 'scripts'); import flex_data as F; print(F.eps_train_cells()[$K])") || exit 1
+    D=results/flex_data/eps_train/cell_$IDX; ARGS=("$K" --train); WHAT="training cell $IDX"
+else
+    D=results/flex_data/eps_test/cell_$K; ARGS=("$K"); WHAT="test cell $K"
+fi
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  LCALCEPS: $WHAT"
 if grep -q "General timing and accounting" "$D/OUTCAR" 2>/dev/null; then
     echo "== eps $K: finished before, skipped"; exit 0
 fi
-"$PY" scripts/flex_data.py eps-inputs "$K" || { echo "== eps $K: FAILED to write its inputs (registered?)"; exit 1; }
+"$PY" scripts/flex_data.py eps-inputs "${ARGS[@]}" || { echo "== eps $K: FAILED to write its inputs (registered?)"; exit 1; }
 { hostname; grep -m1 "model name" /proc/cpuinfo | sed 's/^[^:]*: *//'; } > "$D/node.txt"
 type module > /dev/null 2>&1 || source /usr/share/lmod/lmod/init/bash
 module purge

@@ -387,3 +387,47 @@ add 0.14-0.29 e to H's Born charge along O-H.
   does not.
 - `tests/test_flex_alpha.py`: the rigid limit, a lone molecule's alpha following the surface's to 1e-8, rotation,
   forces against finite differences in a field, a cell, the training's loss.
+
+## 12. After B2a's reading: the fixes (19 Dec)
+
+B2a's reading (`results/phaseb_read/SUMMARY.md`) failed ours on T2, T3a, T5a and T5b. Vadic, 19 Dec: issue 1
+(α's geometry) is ours_alpha, registered and training; build the fixes for the other three. All of this comes after
+the reading, so it is exploratory on B2a's sets; the recipe that comes out of it (`configs/flex_train_v2.yaml`,
+ours_v2) is read on fresh test seeds under its own registration (B2a′).
+
+**Issue 2, T5b: the hydrogen-bond charge flux** (v0.0.56, `sseft.flexible.with_charge_flux`).
+- **The diagnosis:** every Born-charge component is right except H's along its own O-H: VASP +0.78, set by its
+  hydrogen bond, against ours' +0.19.
+- **The term:** each H gets dq = (r_OH − R0)·Σ_k γ_k E∥^k, with the opposite charge on its own M site.
+  - E∥ is the field along the O-H at the H from the other molecules' surface charges, each molecule weighted by a
+    5-6 Å taper on its O's distance to the H, at the nearest image.
+  - The charges are permanent, so the field acts on them through `field_on_permanent`: d(dq)/dx enters the Born
+    charges, and the clamped-nuclei α is unchanged (T2 and T3a are untouched).
+  - Each molecule stays neutral. dq vanishes at R0 and beyond the taper. It enters the electrostatics, so E₀
+    retrains under it.
+- **γ** (`scripts/flex_born.py fit-gamma`): E₀ never sees the field, so the field's forces are the surfaces', the
+  read-out's and the flux's alone, and they are linear in γ. So γ is a least-squares fit, done before any training,
+  of every atom's field forces against VASP's Z*·E.
+  - The data: LCALCEPS on 20 training cells (`FLEX_TRAIN=1 run_flex_eps.sh`, `flex_data.eps_train_cells()`).
+  - 15 cells are fitted and 5 held out (`default_rng(19122026)`).
+- **Why not in C:** a stretch term in the read-out's C would also raise the clamped-nuclei α by 3-4 % on the beads
+  (mean O-H 0.979 Å against R0's 0.957 Å) and undo ours_alpha's fix of T2 and T3a.
+
+**Issue 3, T5a (0.116 against T5′'s 0.031).**
+- `flex_born.py` reads the torques on the 5 held-out training cells with γ fitted.
+- If they stay above about 0.05, the read-out gets T5′'s Born step again, on the flexible training cells' torques.
+  It is not built yet, because the held-out torques decide whether it is needed.
+
+**Issue 4, the cells' forces: VASP's E1 shape** (`flex_monomer.py vasp-fit`, `MonomerSurfaces.with_energy_delta`).
+- **The diagnosis:** a constant O-H stretch force of 1.4e-3 hartree/bohr on the VASP cells and none on the PySCF
+  clusters, about half of ours' cell force error.
+- **The fit:** `run_flex_vasp_check.sh`'s 31 monomers give VASP's E1 less the PySCF fit's, a degree-2 polynomial in the
+  fit's symmetric variables, fitted to their energies and forces and shifted to vanish at the rigid monomer.
+  - So a cell's total is unchanged and only its split into Σ E1 and the interaction moves.
+  - The MACE family's totals, and so their models, are unchanged.
+- `flex_train.cell_surfaces` uses it for the cells' labels (`data.vasp_e1_delta`), and v2 trains the cells on every
+  atomic force.
+
+**Tests:** `tests/test_flex_flux.py`: the flux is neutral, zero at R0 and past the taper, the same at every image and
+under rotation; forces match finite differences in a field; the field's forces are linear in γ; α is unchanged; the
+fits recover a known γ and a known VASP shape; the training cells are a seeded draw.

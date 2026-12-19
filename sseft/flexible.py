@@ -98,7 +98,10 @@ def site_charges(surfaces, b, x):
     p, idx, on = _geometries(b, x)
     if idx is None:
         return q0, v0
-    q = surfaces.charges(p) * on[:, None].astype(x.dtype)                  # (F, 4): O, H1, H2, M
+    q = surfaces.charges(p)
+    if charge_flux(surfaces) is not None:                                  # v0.0.56: the H-bond charge flux
+        q = q + hbond_charge_flux(surfaces, p, on, b["cell"])
+    q = q * on[:, None].astype(x.dtype)                                    # (F, 4): O, H1, H2, M
     flat = idx.reshape(-1)
     hit = jnp.zeros_like(q0).at[flat].add(jnp.repeat(on, 3).astype(x.dtype))
     upd = jnp.zeros_like(q0).at[flat].add(q[:, :3].reshape(-1))             # padding fragments add zeros
@@ -200,6 +203,66 @@ def alpha_correction(params, rung, surfaces, b, x):
     d = (surfaces.alpha(p) - readout_lone_alpha(params, rung, p)) - (surfaces.alpha(p0) - readout_lone_alpha(params, rung, p0))
     d = jnp.where(on[:, None, None], d, 0.0) / 3.0
     return jnp.zeros((N, 3, 3), x.dtype).at[idx.reshape(-1)].add(jnp.repeat(d, 3, axis=0))
+
+
+# ---------------------------------------------------------------- the H-bond charge flux (v0.0.56) -----------------
+def with_charge_flux(surfaces, gamma, on_A=5.0, off_A=6.0):
+    """a copy of the surfaces with the hydrogen-bond charge flux on (after B2a's reading: the liquid's Born charge
+    along O-H, VASP's +0.78 e against the gas-phase surface's +0.16, tracks each H's hydrogen bond).  Each H gets
+
+        dq_H = (r_OH - R0) * sum_k gamma[k] * E_par^(k+1),       the M site -(dq_H1 + dq_H2),
+
+    E_par the field along its O-H at the H from the other molecules' surface charges (hbond_field), so every molecule
+    stays neutral and nothing is self-consistent.  It is a permanent charge: the external field acts on it through
+    Rung.field_on_permanent, so d dq / dx enters the Born charges, and the clamped-nuclei polarisability is unchanged.
+    gamma in e / (bohr au^k); on_A, off_A the taper of each source molecule's weight on its O's distance to the H (A)."""
+    import copy
+    s = copy.copy(surfaces)
+    s.charge_flux = {"gamma": [float(g) for g in np.atleast_1d(gamma)], "on": float(on_A) / 0.529177210903,
+                     "off": float(off_A) / 0.529177210903}
+    return s
+
+
+def charge_flux(surfaces):
+    return getattr(surfaces, "charge_flux", None)
+
+
+def _taper(r, on, off):
+    x = jnp.clip((r - on) / (off - on), 0.0, 1.0)
+    return 0.5 * (1.0 + jnp.cos(jnp.pi * x))
+
+
+def hbond_field(surfaces, p, on, cell):
+    """(F, 2) the field (au) along each water's two O-H bonds at their H atoms from every other water's surface charges
+    (O, H1, H2, M), each other molecule taken whole at the image of its O nearest the H and weighted by
+    _taper(r(H...O)); p (F, 3, 3) whole molecules (bohr), on (F,) which are water, cell (3, 3) bohr (1e6 when open)."""
+    cf = charge_flux(surfaces)
+    q = surfaces.charges(p) * on[:, None].astype(p.dtype)                    # (G, 4)
+    X = surfaces.sites(p)                                                    # (G, 4, 3)
+    O, H = p[:, 0], p[:, 1:3]                                                # (F, 3), (F, 2, 3)
+    u = H - O[:, None]
+    u = u / jnp.linalg.norm(u, axis=-1, keepdims=True)
+    d0 = H[:, :, None, :] - O[None, None, :, :]                              # (F, 2, G, 3): H - O_g
+    dmi = d0 - jnp.round(d0 @ jnp.linalg.inv(cell)) @ cell                   # to O_g's nearest image
+    F_, G = p.shape[0], p.shape[0]
+    other = (~jnp.eye(F_, dtype=bool))[:, None, :] & on[None, None, :] & on[:, None, None]      # (F, 1|2, G)
+    other = jnp.broadcast_to(other, (F_, 2, G))
+    w = _taper(jnp.sqrt(jnp.sum(dmi * dmi, -1) + 1e-30), cf["on"], cf["off"]) * other           # (F, 2, G)
+    dv = (H[:, :, None, None, :] - X[None, None, :, :, :]) - (d0 - dmi)[:, :, :, None, :]      # (F, 2, G, 4, 3)
+    safe = other[..., None, None]
+    dv = jnp.where(safe, dv, 1.0)                                            # no 0/0 on a molecule's own sites
+    r3 = jnp.sum(dv * dv, -1) ** 1.5
+    E = jnp.sum((w[..., None] * q[None, None, :, :] / r3)[..., None] * dv, axis=(2, 3))         # (F, 2, 3)
+    return jnp.sum(E * u, -1)
+
+
+def hbond_charge_flux(surfaces, p, on, cell):
+    """(F, 4) the charge flux's charges on O, H1, H2, M (zero on O; neutral by molecule)."""
+    g = charge_flux(surfaces)["gamma"]
+    Ep = hbond_field(surfaces, p, on, cell)                                  # (F, 2)
+    r = jnp.linalg.norm(p[:, 1:3] - p[:, :1], axis=-1)                       # (F, 2)
+    dq = (r - MO.R0) * sum(gk * Ep ** (k + 1) for k, gk in enumerate(g))
+    return jnp.stack([jnp.zeros_like(dq[:, 0]), dq[:, 0], dq[:, 1], -(dq[:, 0] + dq[:, 1])], axis=-1)
 
 
 # ---------------------------------------------------------------- the energies ------------------------------------

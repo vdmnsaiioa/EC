@@ -751,20 +751,41 @@ def write_inputs(d, files):
                 fh.write(t)
 
 
+N_TRAIN_EPS, TRAIN_EPS_SEED = 20, 20261219              # Born charges on training cells (after B2a's reading)
+
+
+def eps_train_cells(path=None):
+    """the N_TRAIN_EPS training cells (never validation) that get LCALCEPS for the Born-charge fits (19 Dec, after
+    B2a's reading: the charge flux's gamma, the read-out's Born step on flexible cells): a seeded draw, sorted."""
+    d = np.load(path or os.path.join(DATA, "cells.npz"), allow_pickle=False)
+    train = np.flatnonzero(~np.asarray(d["valid"], bool))
+    return sorted(int(k) for k in np.random.default_rng(TRAIN_EPS_SEED).choice(train, N_TRAIN_EPS, replace=False))
+
+
 def run_eps_inputs(a):
     """results/flex_data/eps_test/cell_K/: A1's WP5 run (LCALCEPS: epsilon_inf and every atom's Born charges, vasp_std
-    at Gamma, e4_a1.eps_incar) on test cell K, one of the first N_TEST_EPS; after the registration only."""
+    at Gamma, e4_a1.eps_incar) on test cell K, one of the first N_TEST_EPS; after the registration only.  --train: the
+    K-th of eps_train_cells() instead, into results/flex_data/eps_train/cell_<its index>/ (training data)."""
     import e4_a0 as A
     import e4_a1 as A1
-    require_registration()
-    k = a.cell
-    s = flex_cell(k, True)
-    if not s["eps"]:
-        raise SystemExit(f"test cell {k} is not one of the {N_TEST_EPS} LCALCEPS cells")
+    train = getattr(a, "train", False)
+    if train:
+        k = eps_train_cells()[a.cell]
+        s = flex_cell(k, False)
+        if s["valid"]:
+            raise SystemExit(f"cell {k} is a validation cell")
+        tag, d = f"flex_train_{k}", os.path.join(OUT, "eps_train", f"cell_{k}")
+    else:
+        require_registration()
+        k = a.cell
+        s = flex_cell(k, True)
+        if not s["eps"]:
+            raise SystemExit(f"test cell {k} is not one of the {N_TEST_EPS} LCALCEPS cells")
+        tag, d = f"flex_test_{k}", os.path.join(OUT, "eps_test", f"cell_{k}")
     text, info = A.potcar(a.potcars, A1.SUFFIX)
-    inc = A1.eps_incar(f"flex_test_{k}")
-    d = os.path.join(OUT, "eps_test", f"cell_{k}")
-    write_inputs(d, {"POSCAR": A.poscar(f"flex_test_cell_{k} {s['source']}", s["positions"], s["cell"]),
+    inc = A1.eps_incar(tag)
+    title = f"flex_train_cell_{k} {s['source']}" if train else f"flex_test_cell_{k} {s['source']}"   # the tests' as run
+    write_inputs(d, {"POSCAR": A.poscar(title, s["positions"], s["cell"]),
                      "KPOINTS": A.GAMMA, "POTCAR": text, "INCAR": inc})
     json.dump({"cell": k, "source": s["source"], "incar_sha": A1.sha(inc),
                "potcars": {e: v["TITEL"] for e, v in info.items()}}, open(os.path.join(d, "eps.json"), "w"), indent=1)
@@ -866,6 +887,8 @@ def main():
         p.add_argument("cell", type=int)
         p.add_argument("--potcars", default="/home/energy/modules/software/VASP/vasp-potpaw-64/potpaw_PBE")
         p.add_argument("--test", action="store_true", help="a test cell (after the registration)")
+        if name == "eps-inputs":
+            p.add_argument("--train", action="store_true", help="the K-th of eps_train_cells() (training data)")
     ct = sub.add_parser("cut-test")
     ct.add_argument("--seed", type=int, default=20261218)
     for name in ("refs", "label", "assemble"):

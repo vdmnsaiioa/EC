@@ -490,6 +490,85 @@ def run_vasp_read(a):
         print(f"  VASP {out['hours']['mean']:.3f} h a geometry, {out['hours']['total']:.2f} h in all; written {a.out}")
 
 
+def vasp_frame(positions_bohr):
+    """the check's VASP positions (A) of a geometry: run_vasp_inputs' orientation and box."""
+    import e4_a0 as A
+    return A.boxed(A.oriented_monomer(np.asarray(positions_bohr) * BOHR), VASP_BOX)[0]
+
+
+def run_vasp_fit(a):
+    """results/flex/fit_vasp_delta.json (v0.0.56, after B2a's reading): VASP's E1 shape less the PySCF fit's, a
+    polynomial of degree --degree in the fit's variables (s, d2, c; no antisymmetric terms, so the swap holds), fitted to
+    the check's energies relative to its minimum's and to its forces; shifted to vanish at the rigid E4 monomer, so a
+    VASP cell's total is unchanged and only its split into sum E1 and the interaction moves (flex_train.py's
+    data.vasp_e1_delta).  The reading's diagnosis (results/phaseb_read/diag.json) found a constant O-H stretch force
+    of 1.4e-3 hartree/bohr on the VASP cells and none on the PySCF clusters; dE/dr at R0 is printed beside it."""
+    import jax
+    import jax.numpy as jnp
+    import e4_a0 as A
+    from sseft import monomer as M
+    jax.config.update("jax_enable_x64", True)
+    rec = json.load(open(os.path.join(a.root, "inputs.json")))
+    m = M.MonomerSurfaces.load(a.fit or rec["fit"])
+    pw = [p for p in M.powers(a.degree) if p != (0, 0, 0)]
+    order = A.vasp_order(3)
+    rows = {}
+    for name in rec["calcs"]:
+        f = os.path.join(a.root, name, "OUTCAR")
+        r = A.parse_outcar(f, order) if os.path.exists(f) else None
+        if r is not None and r["done"] and r["energy_eV"] is not None and r.get("forces_eV_A") is not None:
+            rows[name] = r
+    if "flex_min" not in rows or len(rows) < len(pw) + 2:
+        raise SystemExit(f"{len(rows)} finished calculations (the minimum among them: {'flex_min' in rows}); "
+                         f"{len(pw)} coefficients to fit")
+
+    def basis(x):
+        s, d2, c, _ = M.variables(x, m.consts)
+        return M.design(s, d2, c, pw)
+    jac = jax.jacfwd(basis)
+    g1 = jax.grad(lambda x: m.energy(x))
+    X = {k: jnp.asarray(vasp_frame(rec["calcs"][k]["positions_bohr"]) / BOHR) for k in rows}
+    D = {k: np.asarray(basis(X[k])) for k in rows}
+    e_v0 = rows["flex_min"]["energy_eV"] / EV_PER_HARTREE
+    e_f0 = float(m.energy(X["flex_min"]))
+    A_rows, y = [], []
+    for k in rows:
+        if k != "flex_min":
+            A_rows.append(D[k] - D["flex_min"])
+            y.append(rows[k]["energy_eV"] / EV_PER_HARTREE - e_v0 - (float(m.energy(X[k])) - e_f0))
+    nE = len(y)
+    for k in rows:
+        G = np.asarray(jac(X[k])).reshape(len(pw), 9).T                       # (9, terms): d basis / d x
+        gy = -np.asarray(rows[k]["forces_eV_A"]).reshape(9) / (EV_PER_HARTREE / BOHR) - np.asarray(g1(X[k])).reshape(9)
+        A_rows.extend(a.w_force * G)
+        y.extend(a.w_force * gy)
+    A_, y_ = np.array(A_rows), np.array(y)
+    coef, *_ = np.linalg.lstsq(A_, y_, rcond=None)
+    res0, res1 = y_, y_ - A_ @ coef
+    rigid = jnp.asarray(M.place(M.R0, M.R0, M.THETA0)[0])
+    c0 = -float(np.asarray(basis(rigid)) @ coef)
+    delta = {"powers": [[0, 0, 0]] + [list(p) for p in pw], "coef": [c0] + [float(x) for x in coef]}
+    md = m.with_energy_delta(delta)
+    h = 1e-4
+    dEdr = lambda s: (float(s.energy(jnp.asarray(M.place(M.R0 + h, M.R0, M.THETA0)[0])))            # noqa: E731
+                      - float(s.energy(jnp.asarray(M.place(M.R0 - h, M.R0, M.THETA0)[0])))) / (2 * h)
+    rms = lambda v: float(np.sqrt(np.mean(np.square(v))))                                          # noqa: E731
+    out = {"fit": a.fit or rec["fit"], "degree": a.degree, "w_force_bohr": a.w_force, "n_energies": nE,
+           "n_force_geometries": len(rows), **delta,
+           "energy_rms_kcal": {"before": rms(res0[:nE]) * HARTREE_KCAL, "after": rms(res1[:nE]) * HARTREE_KCAL},
+           "force_rms_kcal_A": {"before": rms(res0[nE:] / a.w_force) * HARTREE_KCAL / BOHR,
+                                "after": rms(res1[nE:] / a.w_force) * HARTREE_KCAL / BOHR},
+           "delta_dE_dr1_at_R0_hartree_bohr": dEdr(md) - dEdr(m),
+           "delta_at_rigid_hartree": float(md.energy(rigid) - m.energy(rigid)),
+           "reading_diagnosis_offset_hartree_bohr": 1.41e-3}
+    json.dump(out, open(a.out, "w"), indent=1)
+    print(f"{a.out}: degree {a.degree}, {len(pw)} terms on {nE} energies and {len(rows)} force sets; energies "
+          f"{out['energy_rms_kcal']['before']:.4f} -> {out['energy_rms_kcal']['after']:.4f} kcal/mol, forces "
+          f"{out['force_rms_kcal_A']['before']:.4f} -> {out['force_rms_kcal_A']['after']:.4f} kcal/mol/A; "
+          f"d delta / d r_OH at R0 {out['delta_dE_dr1_at_R0_hartree_bohr']:+.2e} hartree/bohr (the reading's "
+          f"diagnosis: a stretch force of 1.4e-3 on the model, i.e. VASP's dE/dr lower by about that)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -538,10 +617,16 @@ def main():
     vr.add_argument("--fit", default=None, help="default: the fit the inputs were written with")
     vr.add_argument("--pyscf", default=os.path.join(OUT, "pyscf.npz"))
     vr.add_argument("--out", default=os.path.join(OUT, "vasp_check.json"))
+    vf = sub.add_parser("vasp-fit")
+    vf.add_argument("--root", default=VASP_ROOT)
+    vf.add_argument("--fit", default=None, help="default: the fit the inputs were written with")
+    vf.add_argument("--degree", type=int, default=2)
+    vf.add_argument("--w_force", type=float, default=1.0, help="the forces' rows' weight (bohr)")
+    vf.add_argument("--out", default=os.path.join(OUT, "fit_vasp_delta.json"))
     a = ap.parse_args()
     {"geometries": run_geometries, "mbpol": run_mbpol, "pyscf": run_pyscf, "collect": run_collect,
      "timing": run_timing, "d3": run_d3, "fit": run_fit, "vasp-inputs": run_vasp_inputs,
-     "vasp-read": run_vasp_read}[a.cmd](a)
+     "vasp-read": run_vasp_read, "vasp-fit": run_vasp_fit}[a.cmd](a)
 
 
 if __name__ == "__main__":

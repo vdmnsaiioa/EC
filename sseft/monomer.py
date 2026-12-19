@@ -114,6 +114,8 @@ class MonomerSurfaces:
         f = self.fit
         if "energy" in f:
             yield "energy", f["energy"]
+        if "energy_delta" in f:                             # v0.0.56: another code's E1 shape less this fit's
+            yield "energy_delta", f["energy_delta"]
         if "dipole" in f:
             yield "q_sym", f["dipole"]["sym"]
             yield "q_anti", f["dipole"]["anti"]
@@ -125,9 +127,22 @@ class MonomerSurfaces:
         return design(s, d2, c, self.pw[name]) @ self.coef[name]
 
     def energy(self, pos):
-        """E1 (hartree) relative to e_ref, (...)."""
+        """E1 (hartree) relative to e_ref, (...); with an energy_delta part (with_energy_delta), plus it."""
         s, d2, c, _ = variables(pos, self.consts)
-        return self._poly("energy", s, d2, c)
+        e = self._poly("energy", s, d2, c)
+        if "energy_delta" in self.coef:
+            e = e + self._poly("energy_delta", s, d2, c)
+        return e
+
+    def with_energy_delta(self, delta):
+        """a copy whose E1 is this fit's plus `delta` ({powers, coef}: flex_monomer.py vasp-fit's, VASP's E1 shape less
+        this fit's), the other surfaces unchanged.  v0.0.56."""
+        fit = {**self.fit, "energy_delta": {"powers": delta["powers"], "coef": delta["coef"]}}
+        out = type(self)(fit)
+        for k, v in self.__dict__.items():                   # flags set on this copy (flexible.with_alpha_geometry ...)
+            if k not in out.__dict__:
+                setattr(out, k, v)
+        return out
 
     def charges(self, pos):
         """(..., 4): the charges on O, H1, H2, M (e).  O carries none; their sum is zero at every geometry."""

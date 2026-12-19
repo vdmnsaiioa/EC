@@ -64,7 +64,20 @@ def surfaces(cfg):
     if (cfg.get("model") or {}).get("alpha_geometry"):
         from sseft.flexible import with_alpha_geometry
         S = with_alpha_geometry(S)
+    cf = (cfg.get("model") or {}).get("charge_flux")
+    if cf:                                        # v0.0.56: the H-bond charge flux, its gamma from flex_born.py
+        from sseft.flexible import with_charge_flux
+        g = json.load(open(cf)) if isinstance(cf, str) else cf
+        S = with_charge_flux(S, g["gamma"], g.get("on_A", 5.0), g.get("off_A", 6.0))
     return S
+
+
+def cell_surfaces(cfg, S):
+    """the surfaces whose E1 the VASP cells' labels take off: with data.vasp_e1_delta (flex_monomer.py vasp-fit,
+    v0.0.56), E1 in VASP's shape -- the PySCF fit plus VASP's difference, zero at the rigid monomer, so a cell's total is
+    unchanged and its interaction labels lose the two codes' monomer mismatch; else the fit's own."""
+    path = (cfg.get("data") or {}).get("vasp_e1_delta")
+    return S.with_energy_delta(json.load(open(path))) if path else S
 
 
 def e1_gradient(S):
@@ -115,6 +128,7 @@ def cell_labels(cfg, S):
     E_tot = np.array([float(c["energy_eV"]) for c in C]) / EV_PER_HARTREE
     F_tot = np.stack([np.asarray(c["forces_eV_A"], float) for c in C]) / EV_A_PER_HARTREE_BOHR
     E_m = A1.monomer_energy(cfg["data"]["vasp_monomer"]) / EV_PER_HARTREE
+    S = cell_surfaces(cfg, S)                     # VASP's E1 shape where the config gives it (v0.0.56)
     E_int = flexible_labels(E_tot, P / BOHR, S, cells=[cell / BOHR] * len(P), monomer=(E_m, monomer_ang() / BOHR))
     g = e1_gradient(S)
     F_int = np.stack([f + np.asarray(g(whole_molecules(p / BOHR, cell / BOHR))).reshape(-1, 3)
@@ -380,10 +394,12 @@ def mace_frames(cfg, which):
     if worst > A1.WP7["dipole_frac"]:
         raise SystemExit(f"a cell dipole sits {worst:.2f} lattice lengths from its model: its branch is not clear")
     pick = ~X["valid"] if which == "train" else X["valid"]
+    Sc = cell_surfaces(cfg, S)
+    gc = e1_gradient(Sc)
     for k in np.flatnonzero(pick):
         mol = whole_molecules(X["positions"][k] / BOHR, X["cell"] / BOHR)
-        e1 = float(np.sum(np.asarray(S.energy(mol))))
-        F = X["forces"][k] - np.asarray(g(mol)).reshape(-1, 3)
+        e1 = float(np.sum(np.asarray(Sc.energy(mol))))
+        F = X["forces"][k] - np.asarray(gc(mol)).reshape(-1, 3)
         out.append((X["positions"][k], (X["energy"][k] + e1) * EV_PER_HARTREE, F * EV_A_PER_HARTREE_BOHR, D[k],
                     X["cell"], {"n_mol": 64, "kind": "cell", "cell_index": int(X["index"][k])}))
     return out, {"dipole_s": s, "dipole_worst": worst}

@@ -404,7 +404,8 @@ def run_truth(a):
     for j, k in enumerate(X["index"]):
         if np.abs(X["positions"][j] - cells["positions"][k]).max() > 1e-6:
             raise SystemExit(f"test cell {k}: its parsed positions are not test_cells.npz's")
-    ce1 = [e1_terms(S, whole(p, cells["cell"])) for p in cells["positions"]]
+    Sc = FT.cell_surfaces(cfg, S)                       # VASP's E1 shape where the config gives it (B2a's does not)
+    ce1 = [e1_terms(Sc, whole(p, cells["cell"])) for p in cells["positions"]]
     idx = np.flatnonzero(cells["eps"])
     eps, Z, ok, why = [], [], [], {}
     for k in idx:
