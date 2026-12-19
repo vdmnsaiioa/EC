@@ -382,3 +382,21 @@ as written, and so does their reasoning's premise, now known to be an approximat
 **Effect size, beside.** `flex_effect.py --readout` (Niflheim, training data, the base run's read-out) measures how
 far ours' read-out already moves a molecule's alpha with its geometry, against the surface. It is reported beside
 whenever it runs and changes no prediction here or in §6.
+
+## Addendum 3, 19 Dec 2026: these sets are validation from here (after the first reading)
+
+Vadic, 19 Dec, after the first reading (80d2b6b): no fresh test set is sampled for each change to the model. From
+here on, these sets are Phase B's validation sets; a test set comes later, for the final model, if one is needed.
+
+- **What stays registered:**
+  - The first reading (`results/phaseb_read/readings.json`, `report.txt`) is B2a's registered result, and its
+    verdicts stand.
+  - ours_alpha (addendum 2) was registered before it, so its reading on these sets is a registered reading too.
+  - `phaseb_read.py read` never writes over the first reading's files; every later reading carries a `--tag`.
+- **What is validation:**
+  - Every arm built after the first reading (from ours_v2, `configs/flex_train_v2.yaml`) is read here as validation,
+    with no registered prediction.
+  - Its numbers are reported as validation numbers, chosen with these sets in view, not as held-out results.
+- **What it costs:** these sets can no longer give an unbiased estimate for a model tuned against them. The final
+  model's claims need the later test set, sampled and labelled once, after its last change, with its own
+  registration.

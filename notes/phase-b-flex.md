@@ -393,7 +393,8 @@ add 0.14-0.29 e to H's Born charge along O-H.
 B2a's reading (`results/phaseb_read/SUMMARY.md`) failed ours on T2, T3a, T5a and T5b. Vadic, 19 Dec: issue 1
 (α's geometry) is ours_alpha, registered and training; build the fixes for the other three. All of this comes after
 the reading, so it is exploratory on B2a's sets; the recipe that comes out of it (`configs/flex_train_v2.yaml`,
-ours_v2) is read on fresh test seeds under its own registration (B2a′).
+ours_v2) is read on B2a's sets as validation (Vadic, 19 Dec: no fresh test set for every patch; a test set comes
+later, for the final model, if needed; the registration's addendum 3).
 
 **Issue 2, T5b: the hydrogen-bond charge flux** (v0.0.56, `sseft.flexible.with_charge_flux`).
 - **The diagnosis:** every Born-charge component is right except H's along its own O-H: VASP +0.78, set by its

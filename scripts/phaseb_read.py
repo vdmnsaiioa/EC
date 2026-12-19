@@ -69,9 +69,11 @@ QUAL_EXPONENT = 1.0                                     # T1's decay exponent
 TESTS = ("T0", "T1", "T2", "T3a", "T5a", "T5b")
 
 # our arms and the MACE family, with their seeds (section 3); an addendum's arm is added here before the first reading
-OUR_ARMS = {"ours": (0, 1, 2), "rigid": (0,), "ours_alpha": (0, 1, 2)}       # ours_alpha: addendum 2 (19 Dec)
+OUR_ARMS = {"ours": (0, 1, 2), "rigid": (0,), "ours_alpha": (0, 1, 2),       # ours_alpha: addendum 2 (19 Dec)
+            "ours_v2": (0, 1, 2)}                                              # ours_v2: validation (addendum 3)
 ARM_CONFIGS = {"ours": "configs/flex_train.yaml",        # our trained arms' configs (flex_train.py)
-               "ours_alpha": "configs/flex_train_alpha.yaml"}
+               "ours_alpha": "configs/flex_train_alpha.yaml", "ours_v2": "configs/flex_train_v2.yaml"}
+VALIDATION_ARMS = ("ours_v2",)                          # after the first reading: no registered prediction (addendum 3)
 MACE_ARMS = {"mace": (0, 1, 2), "maceles": (0, 1, 2), "polarmace": (0, 1, 2)}
 NO_FIELD = ("mace", "maceles")                          # no field input, no response: qualitative by construction
 NOT_READ = {("polarmace", "T3a"): "no route for a periodic cell's polarisation (as in A3)"}
@@ -739,7 +741,12 @@ def scalar(r, key):
 
 
 def run_read(a):
+    """the readings of every arm and seed found.  The first reading (readings.json, report.txt, 80d2b6b) is the
+    registered record and is never written over: a later reading needs --tag (readings_<tag>.json, report_<tag>.txt);
+    VALIDATION_ARMS are read on these sets as validation, after the first reading (the registration's addendum 3)."""
     import glob
+    if not a.tag and os.path.exists(os.path.join(a.out, "readings.json")):
+        raise SystemExit(f"{a.out}/readings.json is the first reading's record: give a later reading a --tag")
     T = load_truth(a.out)
     items, cells = test_items(), test_cells()
     per = {}
@@ -778,15 +785,21 @@ def run_read(a):
                                                                          for s in seeds)}
             res["arms"][arm]["seed_check"] = {"max_spread": dev, "agree_1e-6": all(x <= 1e-6 for x in dev.values())}
     os.makedirs(a.out, exist_ok=True)
-    json.dump(res, open(os.path.join(a.out, "readings.json"), "w"), indent=1, default=float)
+    res["validation_arms"] = [x for x in res["arms"] if x in VALIDATION_ARMS]
+    res["tag"] = a.tag
+    suffix = f"_{a.tag}" if a.tag else ""
+    json.dump(res, open(os.path.join(a.out, f"readings{suffix}.json"), "w"), indent=1, default=float)
     txt = report(res)
-    open(os.path.join(a.out, "report.txt"), "w").write(txt)
+    open(os.path.join(a.out, f"report{suffix}.txt"), "w").write(txt)
     print(txt)
 
 
 def report(res):
     L = ["Phase B, B2a: the readings (notes/phaseb-registration.md section 5); seed means; "
-         "verdict (predicted) -- * where they differ", ""]
+         "verdict (predicted) -- * where they differ"
+         + (f"; reading '{res['tag']}', after the first" if res.get("tag") else ""),
+         (f"validation arms (after the first reading, no registered prediction): {', '.join(res['validation_arms'])}"
+          if res.get("validation_arms") else ""), ""]
     arms = list(res["arms"])
     L.append(f"{'':6s}" + "".join(f"{a:>22s}" for a in arms))
     for t in TESTS:
@@ -856,7 +869,8 @@ def main():
     t.add_argument("--d3", default=D3_TEST)
     t.add_argument("--cells_dir", default=CELLS_TEST)
     t.add_argument("--eps_dir", default=EPS_TEST)
-    sub.add_parser("read")
+    r = sub.add_parser("read")
+    r.add_argument("--tag", default=None, help="a reading after the first: readings_<tag>.json, report_<tag>.txt")
     a = ap.parse_args()
     {"predict": run_predict, "truth": run_truth, "read": run_read}[a.cmd](a)
 

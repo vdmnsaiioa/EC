@@ -4,7 +4,7 @@
 #     (scripts/flex_born.py fit-gamma -> results/flex_born/gamma.json);
 #   - VASP's E1 shape for the VASP cells (flex_monomer.py vasp-fit -> results/flex/fit_vasp_delta.json), so the cells'
 #     labels lose the two codes' monomer mismatch, and the cells now train on every atomic force.
-# Training data only. It was built after B2a's reading, so its registered reading needs fresh test seeds (B2a').
+# Training data only. Built after B2a's reading: read on B2a's sets as validation (registration addendum 3).
 #   FLEX_CONFIG=configs/flex_train_v2.yaml sbatch --reservation=<name> --mem=24G run_flex_train.sh
 out: results/flex_train_v2
 model: {alpha_geometry: true, charge_flux: results/flex_born/gamma.json}

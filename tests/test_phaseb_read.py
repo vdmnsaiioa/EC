@@ -158,8 +158,13 @@ def test_self_truth_reads_zero_and_passes(run):
              t0_E_AB=np.zeros(2), t0_E_A=np.zeros(2), t0_E_B=np.zeros(2), rot_E=np.zeros(4 * PR.N_ROT),
              cell_E=(q["cell_E"] + T["cell_E1"]) * PR.EV_PER_HARTREE,
              cell_F=(q["cell_F"] - T["cell_gE1"]) * PR.EV_A_PER_HARTREE_BOHR, external_field_sign=np.array(-1))
-    PR.run_read(argparse.Namespace(out=out))
+    PR.run_read(argparse.Namespace(out=out, tag=None))
     res = json.load(open(os.path.join(out, "readings.json")))
+    with pytest.raises(SystemExit):                              # the first reading is the record: never written over
+        PR.run_read(argparse.Namespace(out=out, tag=None))
+    PR.run_read(argparse.Namespace(out=out, tag="later"))
+    assert os.path.exists(os.path.join(out, "readings_later.json")) and "after the first" in open(
+        os.path.join(out, "report_later.txt")).read()
     o = res["arms"]["ours"]
     assert o["seeds"] == [0, 1]
     assert all(o["verdicts"][t] == "pass" for t in ("T0", "T1", "T2", "T3a", "T5a", "T5b")), o["verdicts"]
