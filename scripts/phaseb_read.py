@@ -69,7 +69,9 @@ QUAL_EXPONENT = 1.0                                     # T1's decay exponent
 TESTS = ("T0", "T1", "T2", "T3a", "T5a", "T5b")
 
 # our arms and the MACE family, with their seeds (section 3); an addendum's arm is added here before the first reading
-OUR_ARMS = {"ours": (0, 1, 2), "rigid": (0,)}
+OUR_ARMS = {"ours": (0, 1, 2), "rigid": (0,), "ours_alpha": (0, 1, 2)}       # ours_alpha: addendum 2 (19 Dec)
+ARM_CONFIGS = {"ours": "configs/flex_train.yaml",        # our trained arms' configs (flex_train.py)
+               "ours_alpha": "configs/flex_train_alpha.yaml"}
 MACE_ARMS = {"mace": (0, 1, 2), "maceles": (0, 1, 2), "polarmace": (0, 1, 2)}
 NO_FIELD = ("mace", "maceles")                          # no field input, no response: qualitative by construction
 NOT_READ = {("polarmace", "T3a"): "no route for a periodic cell's polarisation (as in A3)"}
@@ -78,6 +80,7 @@ NOT_READ = {("polarmace", "T3a"): "no route for a periodic cell's polarisation (
 PREDICTED = {
     "ours": {"T0": "pass", "T1": "pass", "T2": "pass", "T3a": "pass", "T5a": "pass", "T5b": "fail"},
     "rigid": {"T0": "pass", "T1": "pass", "T2": "pass", "T3a": "pass", "T5a": "pass", "T5b": "fail"},
+    "ours_alpha": {"T0": "pass", "T1": "pass", "T2": "pass", "T3a": "pass", "T5a": "pass", "T5b": "fail"},
     "mace": {"T0": "pass", "T1": "qual.", "T2": "qual.", "T3a": "qual.", "T5a": "qual.", "T5b": "qual."},
     "maceles": {"T0": "pass", "T1": "qual.", "T2": "qual.", "T3a": "qual.", "T5a": "qual.", "T5b": "qual."},
     "polarmace": {"T0": "fail", "T1": "qual.", "T2": "fail", "T3a": "not read", "T5a": "fail", "T5b": "fail"},
@@ -150,8 +153,9 @@ def whole(P, cell):
 
 # ------------------------------------------------------------------------------------------------- our arms
 def load_arm(arm, seed, config=None):
-    """{params, rung_open, rung_cell, pin, flexible, S, K}: ours (the flexible recipe, configs/flex_train.yaml) or rigid
-    (the base run, A3's ours_born, with its fixed charges: results/e4_a1/pins.json's fit, as A3's)."""
+    """{params, rung_open, rung_cell, pin, flexible, S, K}: a trained flexible arm (ARM_CONFIGS: ours, the flexible
+    recipe, configs/flex_train.yaml) or rigid (the base run, A3's ours_born, with its fixed charges:
+    results/e4_a1/pins.json's fit, as A3's)."""
     import pickle
     import jax
     import e4_job17 as J17
@@ -159,7 +163,7 @@ def load_arm(arm, seed, config=None):
     from sseft import water as W
     from sseft.flexible import pin_flexible_site_model
     J17.no_gpu_autotune()
-    cfg = FT.load_config(config or FT.CONFIG)
+    cfg = FT.load_config(config or ARM_CONFIGS.get(arm, FT.CONFIG))
     S = FT.surfaces(cfg)
     bcfg, j18, a3, setup, base_params, rec = FT.base_run(cfg)
     K, om = int(bcfg["model"]["K"]), float(bcfg["model"]["omega0"])
@@ -171,7 +175,7 @@ def load_arm(arm, seed, config=None):
         params, flexible = base_params, False
         fit = pins["fit"]
         site_q, gamma = [float(fit["q_O"]), float(fit["q_H"]), float(fit["q_H"]), float(fit["q_M"])], float(fit["gamma"])
-    elif arm == "ours":
+    elif arm in ARM_CONFIGS:
         path = os.path.join(cfg["out"], f"ours_seed{seed}.params.pkl")
         if not os.path.exists(path):
             raise SystemExit(f"{path}: not trained")
@@ -179,7 +183,7 @@ def load_arm(arm, seed, config=None):
             params = jax.tree_util.tree_map(jax.numpy.asarray, pickle.load(fh))
         flexible = True
     else:
-        raise SystemExit(f"unknown arm {arm} (ours, rigid)")
+        raise SystemExit(f"unknown arm {arm} ({', '.join(OUR_ARMS)})")
 
     def pin(P_list, cell=None):
         sts = []
@@ -210,7 +214,7 @@ def model_batch(m, b, rung):
     if not m["flexible"]:
         return b
     from sseft import flexible as FX
-    return FX.flexible_batch(b, m["S"])
+    return FX.flexible_batch(b, m["S"], params=m["params"], rung=rung)
 
 
 def ef_fn(m, rung):
@@ -767,7 +771,7 @@ def run_read(a):
                             "predicted": PREDICTED.get(arm, {}),
                             "as_predicted": {t: v.get(t) == PREDICTED.get(arm, {}).get(t) for t in v},
                             "by_seed": {str(s): by_seed[s] for s in seeds}}
-        if arm == "ours" and len(seeds) > 1:
+        if arm in ("ours", "ours_alpha") and len(seeds) > 1:
             dev = {key: float(np.ptp([scalar(by_seed[s], key) for s in seeds]))
                    for key in ("T1", "T2", "T3a", "T5a", "T5b") if all(scalar(by_seed[s], key) is not None
                                                                          for s in seeds)}

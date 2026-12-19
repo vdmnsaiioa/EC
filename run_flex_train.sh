@@ -29,12 +29,12 @@ conda activate "${A3_ENV:-ec}"
 export PYTHONNOUSERSITE=1
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 SEED=${SLURM_ARRAY_TASK_ID:-0}
-CFG=configs/flex_train.yaml
+CFG=${FLEX_CONFIG:-configs/flex_train.yaml}      # 19 Dec: FLEX_CONFIG=configs/flex_train_alpha.yaml, the arm ours_alpha
 if [ -n "${SMOKE:-}" ]; then                      # a smoke writes elsewhere: never mistaken for a run
-    sed "s#^out: .*#out: results/flex_train/smoke#" configs/flex_train.yaml > "${TMPDIR:-/tmp}/flex_train_smoke.yaml"
-    CFG=${TMPDIR:-/tmp}/flex_train_smoke.yaml
+    sed "s#^out: \(.*\)#out: \1/smoke#" "$CFG" > "${TMPDIR:-/tmp}/flex_train_smoke_$$.yaml"
+    CFG=${TMPDIR:-/tmp}/flex_train_smoke_$$.yaml
 fi
-echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Seed: $SEED  Smoke: ${SMOKE:-no}"
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  Seed: $SEED  Smoke: ${SMOKE:-no}  Config: $CFG"
 nvidia-smi -L || true
 python -u scripts/flex_train.py --config "$CFG" train --seed "$SEED" ${SMOKE:+--smoke "$SMOKE"} || exit $?
 python -u scripts/flex_train.py --config "$CFG" score --seed "$SEED"

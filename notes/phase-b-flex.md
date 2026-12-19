@@ -358,3 +358,32 @@ density at NPT), with their protocols. The Born charges' parser comes with it.
 - `tests/test_phaseb_read.py`: a small flexible model read against a truth made of its own predictions reads zero
   and passes everything; an arm without a response fails T2, T3a, T5a and T5b qualitatively; the Born charges'
   index order; T0's construction.
+
+## 11. alpha(geometry): the arm ours_alpha (19 Dec)
+
+Vadic, 19 Dec: build alpha(geometry) while the test labels run, so it can be registered as an addendum before the
+first reading. The registration's effect sizes (§7 there) say the surfaces' alpha_iso is 3.5 % above the rigid
+geometry's on the beads (sd 7 %), and that d alpha / d r_OH (7.14 bohr² along the bond) in a liquid's local field would
+add 0.14-0.29 e to H's Born charge along O-H.
+
+- **What it is** (v0.0.55; `sseft.flexible.with_alpha_geometry`, `model.py`'s `C_add`). Each water's local
+  polarisabilities get the correction δ(p) = [α_surf(p) − α_lone(p)] − [α_surf(p0) − α_lone(p0)], shared equally by
+  its three atoms. α_lone is the read-out's own polarisability of the molecule alone (its atoms' order-0 tensors from
+  its intramolecular pairs), p0 the rigid geometry in the molecule's frame. So a molecule's polarisability is the
+  read-out's at the rigid geometry, its environment terms included, plus the surface's change with the geometry; the
+  read-out's own intramolecular extrapolation (learned on rigid water only) is replaced.
+- **What it keeps:** at the rigid geometry δ = 0 and the energy is the model's without it; the forces then differ
+  only by δ's intramolecular derivatives (no net force, no torque). δ turns with the molecule. The read-out, the
+  pins, the charges and the recipe are ours'.
+- **What it adds to the forces:** d δ / dx. In a field, −E_ext · δ(x) · E_loc moves the atoms: the response's share
+  of the liquid's Born charges, which the gas-phase charge flux alone does not give (T5b).
+- **Training:** `configs/flex_train_alpha.yaml` is `configs/flex_train.yaml` with `model: {alpha_geometry: true}` and
+  its own `out`; the same warm start, steps, weights and stopping rule, seeds 0-2:
+  `FLEX_CONFIG=configs/flex_train_alpha.yaml sbatch run_flex_train.sh`. E₀ trains under it: the induction energy
+  changes with δ.
+- **Readings:** `phaseb_read.py predict --arm ours_alpha` (`run_phaseb_predict.sh` tasks 4-6).
+- **The read-out's own alpha** (`flex_effect.py --readout`, Niflheim, training data): how much ours' read-out already
+  moves a molecule's alpha with its geometry, against the surface. The registered predictions for ours assumed it
+  does not.
+- `tests/test_flex_alpha.py`: the rigid limit, a lone molecule's alpha following the surface's to 1e-8, rotation,
+  forces against finite differences in a field, a cell, the training's loss.

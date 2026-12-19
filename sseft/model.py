@@ -304,7 +304,7 @@ def _fragment_alone(params, open_rung: Rung, b, f):
           "cell": jnp.eye(3, dtype=b["cell"].dtype) * 1e6, "pbc": jnp.zeros((), bool), "total_charge": fc,
           "frag_mask": am[None, :], "frag_charge": fc[None], "has_frag": jnp.ones((), bool),
           "E_ext": jnp.zeros(3, b["positions"].dtype)}
-    for k in ("pin_q", "pin_mu", "pin_alpha", "pin_alpha2"):
+    for k in ("pin_q", "pin_mu", "pin_alpha", "pin_alpha2", "C_add"):
         if k in b:
             bf[k] = b[k][idx]
     if "vs_w" in b:
@@ -471,6 +471,7 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
             assert grouped or not rung.periodic, "the mutual response in a cell needs the fragment grouping"
             eps_hi, C = BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pmask, mask, Ef, gE, ggE,
                                                 l_bf, E_ref=rung.bf_E_ref, e_scale=unit, tensor=True)
+            C = _with_c_add(C, b, mask)
             l_mut = rung.bf_l_mutual if rung.bf_l_mutual > 0 else l_bf
             if rung.periodic:
                 own_idx, own_on = PB.own_fragment(b)
@@ -489,7 +490,9 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
         elif rung.readout == "pair":
             eps_bf = BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pmask, mask, Ef, gE, ggE,
                                              l_bf, E_ref=rung.bf_E_ref, e_scale=unit)
+            eps_bf = eps_bf - _c_add_energy(b, Ef, mask)
         else:
+            assert "C_add" not in b, "an added polarisability (C_add) is set up for the pair read-out"
             eps_bf = BF.response_energy(params["readout"], cfg, rung.band_fields, s, v, t, mask, Ef, gE, ggE, l_bf)
         E = E + jnp.sum(eps_bf); aux["E_bf"] = jnp.sum(eps_bf); aux["eps_bf"] = eps_bf; aux["Efield"] = Ef
         if rung.bf_near_off > 0:
@@ -539,6 +542,21 @@ def _total_energy(params, rung: Rung, b, mask, subtract_atoms):
     return E, aux
 
 
+def _with_c_add(C, b, mask):
+    """v0.0.55 (Phase B, alpha(geometry)): the order-0 local polarisabilities (N, 3, 3), bohr^3, plus a per-atom
+    polarisability the batch carries (b["C_add"]: sseft.flexible's alpha(geometry) correction), on the atoms present."""
+    if "C_add" not in b:
+        return C
+    return C + b["C_add"] * mask.astype(C.dtype)[:, None, None]
+
+
+def _c_add_energy(b, E, mask):
+    """the added polarisabilities' energy per atom without a mutual response, 1/2 E.C_add.E (hartree), or 0."""
+    if "C_add" not in b:
+        return 0.0
+    return 0.5 * jnp.einsum("ni,nij,nj->n", E, b["C_add"], E) * mask
+
+
 def _near_response(params, rung: Rung, cfg, b, pos, mask, sites, s_ro, unit, r, D, pmask, same_frag, l_bf):
     """v0.0.51 (E4 job 20): the read-out's response to the near sources alone, per atom (hartree) -- what the
     range-separated response (Rung.bf_near_off) takes off the energy.  The same read-out (its local polarisabilities C
@@ -567,9 +585,10 @@ def _near_response(params, rung: Rung, cfg, b, pos, mask, sites, s_ro, unit, r, 
         En, gEn, ggEn = BF.band_field_tensors_from(pos, X_src, q_src, src_m, l_bf, rung.band_fields, rung.bf_rs, weights=w)
     if rung.bf_mutual == 0:
         return BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pmask, mask, En, gEn, ggEn,
-                                       l_bf, E_ref=rung.bf_E_ref, e_scale=unit)
+                                       l_bf, E_ref=rung.bf_E_ref, e_scale=unit) - _c_add_energy(b, En, mask)
     eps_hi, C = BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pmask, mask, En, gEn, ggEn,
                                         l_bf, E_ref=rung.bf_E_ref, e_scale=unit, tensor=True)
+    C = _with_c_add(C, b, mask)
     l_mut = rung.bf_l_mutual if rung.bf_l_mutual > 0 else l_bf
     Tmask = pmask if same_frag is None else (pmask & ~same_frag)
     T0 = BF.band_dipole_tensor_D(D, Tmask, l_mut) if rung.periodic else BF.band_dipole_tensor(pos, Tmask, l_mut)

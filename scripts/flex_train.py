@@ -57,8 +57,14 @@ def load_config(path=CONFIG):
 
 # -------------------------------------------------------------------------------------------------------- data
 def surfaces(cfg):
+    """the monomer surfaces; with the config's model.alpha_geometry (configs/flex_train_alpha.yaml, v0.0.55) every
+    water's polarisability follows the surface's alpha (sseft.flexible.with_alpha_geometry)."""
     from sseft.monomer import MonomerSurfaces
-    return MonomerSurfaces.load(cfg["data"]["fit"])
+    S = MonomerSurfaces.load(cfg["data"]["fit"])
+    if (cfg.get("model") or {}).get("alpha_geometry"):
+        from sseft.flexible import with_alpha_geometry
+        S = with_alpha_geometry(S)
+    return S
 
 
 def e1_gradient(S):
@@ -268,6 +274,7 @@ def run_train(a):
     rec = {"exploratory": True, "phase": "B", "seed": int(a.seed), "base": cfg["base"], "base_record": rec0["written"],
            "sseft": sseft.__version__, **TR.device_record(), "rung_open": repr(su["rung_open"]),
            "rung_cell": repr(su["rung_cell"]), "n_params": B.n_params(params), "readout_held": bool(held),
+           "alpha_geometry": bool(getattr(su["S"], "alpha_geometry", False)),
            "local_fix": "19 Dec memory fix: clusters split at 18 atoms (memory), batches 24+8+3, L-BFGS chunks "
                         "128/16/3, autotune off, JAX memory fraction 0.95; Adam saved and L-BFGS in its own process (host memory)",
            "data": {"clusters_train": len(su["train"][0]), "cells_train": len(su["train"][1]),

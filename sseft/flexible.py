@@ -27,6 +27,22 @@ the totals and the fit are the same reference; another code's own monomer at one
 
 Water molecules are the fragments of three atoms O, H, H in that order (water.water_structure's layout); any other
 fragment (an ion) keeps its pinned charges.  Units: atomic (bohr, hartree, e), the harness's.
+
+alpha(geometry) (v0.0.55, 19 Dec; notes/phaseb-registration.md's addendum arm).  The read-out's local polarisabilities
+were learned on rigid water, so how a molecule's own polarisability moves with its geometry is whatever the read-out's
+intramolecular pairs extrapolate to.  With surfaces made by with_alpha_geometry, every water molecule's local
+polarisabilities get a correction (model.py's b["C_add"], shared equally by its three atoms) that replaces that
+extrapolation by the surface's alpha:
+
+    delta(p) = [alpha_surf(p) - alpha_lone(p)] - [alpha_surf(p0) - alpha_lone(p0)],
+
+alpha_lone the read-out's own polarisability of the molecule alone (the sum of its atoms' order-0 tensors from its
+intramolecular pairs: within a fragment the induced dipoles do not couple), p0 the rigid geometry in the molecule's own
+frame.  So the molecule's polarisability is the read-out's at the rigid geometry, its environment terms included, plus
+the surface's change with the geometry; at the rigid geometry delta is zero and the model is the one without it.  Both
+terms turn with the molecule, so delta does; it depends on the parameters (the read-out), so the batch needs them
+(flexible_batch's params, rung).  The forces carry d delta / dx, the response's share of the flux: in a field, the
+term -E_ext . delta(x) . E_loc moves the atoms, the liquid's Born-charge enhancement along O-H.
 """
 import numpy as np
 import jax
@@ -107,18 +123,90 @@ def n_water(b):
     return jnp.zeros((), jnp.int32) if on is None else jnp.sum(on)
 
 
-def flexible_batch(b, surfaces, x=None):
-    """the batch element at positions x (default its own) with the site-model charges the surfaces give there."""
+def flexible_batch(b, surfaces, x=None, params=None, rung=None):
+    """the batch element at positions x (default its own) with the site-model charges the surfaces give there; with
+    alpha(geometry) on (with_alpha_geometry), also every water's polarisability correction (C_add), which needs the
+    parameters and the rung."""
     x = b["positions"] if x is None else x
     q_site, vs_q = site_charges(surfaces, b, x)
-    return {**b, "positions": x, "pin_q_site": q_site, "vs_q": vs_q}
+    out = {**b, "positions": x, "pin_q_site": q_site, "vs_q": vs_q}
+    if alpha_geometry(surfaces):
+        if params is None or rung is None:
+            raise ValueError("alpha(geometry) needs the parameters and the rung (flexible_batch's params, rung)")
+        out["C_add"] = alpha_correction(params, rung, surfaces, b, x)
+    return out
+
+
+# ---------------------------------------------------------------- alpha(geometry) (v0.0.55) -----------------------
+def with_alpha_geometry(surfaces):
+    """a copy of the surfaces with alpha(geometry) on: every energy and force function here then adds each water's
+    polarisability correction (alpha_correction)."""
+    import copy
+    s = copy.copy(surfaces)
+    s.alpha_geometry = True
+    if "alpha" not in surfaces.fit:
+        raise ValueError("alpha(geometry) needs the surfaces' alpha")
+    return s
+
+
+def alpha_geometry(surfaces):
+    return bool(getattr(surfaces, "alpha_geometry", False))
+
+
+def rigid_in_frame(p):
+    """(F, 3, 3): the rigid monomer (MO.R0, MO.THETA0) in each molecule's own frame, its O at the molecule's O."""
+    eb, ep, _ = MO.frame(p)
+    c, s = np.cos(0.5 * MO.THETA0), np.sin(0.5 * MO.THETA0)
+    O = p[..., 0, :]
+    return jnp.stack([O, O + MO.R0 * (c * eb + s * ep), O + MO.R0 * (c * eb - s * ep)], axis=-2)
+
+
+_WATER_Z = np.array([8, 1, 1])
+
+
+def readout_lone_alpha(params, rung, p):
+    """(F, 3, 3) bohr^3: the read-out's polarisability of each molecule (F, 3, 3) bohr alone -- the sum of its atoms'
+    order-0 local polarisabilities from its own pairs (bandfields.response_energy_pair's C; within a fragment the
+    induced dipoles do not couple, so a lone molecule's response is that sum).  The pair read-out with species
+    embeddings (Rung.bf_species), the form the recipe's is."""
+    from . import bandfields as BF
+    from .structure import pair_geometry
+    if not (rung.band_fields >= 0 and rung.readout == "pair" and rung.bf_species):
+        raise ValueError("alpha(geometry) is set up for the pair read-out on species embeddings")
+    cfg = rung.e0
+    l_bf = rung.bf_l if rung.bf_l > 0 else rung.l1
+    Z = jnp.asarray(_WATER_Z)
+    s_ro = params["readout"]["embed"][Z]
+    mask = jnp.ones(3, bool)
+    dt = p.dtype
+    E0, G0, H0 = jnp.zeros((3, 3), dt), jnp.zeros((3, 3, 3), dt), jnp.zeros((3, 3, 3, 3), dt)
+
+    def one(x):
+        D, r, pm = pair_geometry(x, mask)
+        _, C = BF.response_energy_pair(params["readout"], cfg, rung.band_fields, s_ro, r, D, pm, mask, E0, G0, H0, l_bf,
+                                       E_ref=rung.bf_E_ref, e_scale=BF.SPECIES_UNIT, tensor=True)
+        return jnp.sum(C, axis=0)
+    return jax.vmap(one)(p)
+
+
+def alpha_correction(params, rung, surfaces, b, x):
+    """(N, 3, 3) bohr^3: every water molecule's delta (module docstring) shared equally by its three atoms; zero on
+    any other atom."""
+    p, idx, on = _geometries(b, x)
+    N = x.shape[0]
+    if idx is None:
+        return jnp.zeros((N, 3, 3), x.dtype)
+    p0 = rigid_in_frame(p)
+    d = (surfaces.alpha(p) - readout_lone_alpha(params, rung, p)) - (surfaces.alpha(p0) - readout_lone_alpha(params, rung, p0))
+    d = jnp.where(on[:, None, None], d, 0.0) / 3.0
+    return jnp.zeros((N, 3, 3), x.dtype).at[idx.reshape(-1)].add(jnp.repeat(d, 3, axis=0))
 
 
 # ---------------------------------------------------------------- the energies ------------------------------------
 def interaction_energy(params, rung, b, surfaces):
     """model.energy_single on the flexible charges: (the interaction energy (hartree), aux)."""
     _check_concrete(b, surfaces, rung)
-    return M.energy_single(params, rung, flexible_batch(b, surfaces))
+    return M.energy_single(params, rung, flexible_batch(b, surfaces, params=params, rung=rung))
 
 
 def flexible_energy_forces(params, rung, b, surfaces):
@@ -126,7 +214,7 @@ def flexible_energy_forces(params, rung, b, surfaces):
     _check_concrete(b, surfaces, rung)
 
     def e(x):
-        return M.energy_single(params, rung, flexible_batch(b, surfaces, x))[0]
+        return M.energy_single(params, rung, flexible_batch(b, surfaces, x, params, rung))[0]
     E, g = jax.value_and_grad(e)(b["positions"])
     return E, -g * b["mask"][:, None]
 

@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 sys.path.insert(0, REPO)
+sys.path.insert(0, HERE)
 
 pytest.importorskip("jax")
 
@@ -59,3 +60,18 @@ def test_rigid_box(rigid_box):
     ls = FE.liquid_share(n=500)
     assert 0 < ls["rigid_rms_estimate"] < ls["atomic_rms_eV_A"]
     assert ls["atomic_signal_over_noise"] > 3
+
+
+def test_readout_alpha(rigid_box):
+    """the read-out's own alpha against the surface's on a small model (tests/test_flexible.py's): on rigid molecules
+    both ratios are 1; the derivatives are numbers."""
+    import flex_effect as FE
+    from sseft import monomer as MO
+    from test_flexible import frozen, switched_on
+    rung = frozen()
+    S = MO.MonomerSurfaces.load(os.path.join(REPO, FE.FIT))
+    r = FE.readout_alpha(switched_on(rung), rung, S, rigid_box, cap=64)
+    assert r["molecules"] == 64
+    assert abs(r["readout_alpha_iso_ratio"]["mean"] - 1) < 1e-9 and abs(r["surface_alpha_iso_ratio"]["mean"] - 1) < 1e-9
+    assert np.isfinite(r["dalpha_OH_dr_OH_bohr2"]["readout"])
+    assert abs(r["dalpha_OH_dr_OH_bohr2"]["surface"] - 7.142) < 0.01

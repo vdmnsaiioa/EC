@@ -3,6 +3,7 @@
 training data and committed results only, never a test label (19 Dec 2026).
 
     python scripts/flex_effect.py [--md data/e4/flex/md_n64_s0.npz] [--out results/flex_data/effect_sizes.json]
+    python scripts/flex_effect.py --readout --out results/flex_data/effect_readout.json     # Niflheim: the base run
 
 1. alpha's dependence on the geometry: over every molecule of every bead of every frame of a training run of the
    sampler (q-TIP4P/F, 32 beads, 300 K), the revPBE0 surfaces' alpha_iso and |mu| against the rigid E4 geometry's.
@@ -189,12 +190,45 @@ def t1_pairs(S, md, reps=60, seed=7):
     return out
 
 
+def readout_alpha(params, rung, S, md, cap=4096):
+    """(Niflheim, --readout) what the trained read-out does with a molecule's own polarisability when its geometry
+    moves, against the surface: over up to `cap` bead molecules of a training run, each molecule's polarisability alone
+    from the read-out (sseft.flexible.readout_lone_alpha: ours, without alpha(geometry)) and from the surface, both
+    relative to the same molecule at the rigid geometry in its frame; and each one's d alpha / d r_OH along the bond at
+    the rigid geometry. The registered predictions for ours' T2 and T3a assumed the read-out's alpha does not follow
+    the geometry; this measures it, on training data."""
+    import jax
+    import jax.numpy as jnp
+    from sseft import flexible as FX
+    from sseft import monomer as MO
+    d = np.load(md, allow_pickle=False)
+    p = jnp.asarray(np.asarray(d["beads"], float).reshape(-1, 3, 3)[:cap] / BOHR)
+    p0 = FX.rigid_in_frame(p)
+    iso = lambda a: jnp.trace(a, axis1=-2, axis2=-1) / 3                         # noqa: E731
+    ro = np.asarray(iso(FX.readout_lone_alpha(params, rung, p)) / iso(FX.readout_lone_alpha(params, rung, p0)))
+    su = np.asarray(iso(S.alpha(p)) / iso(S.alpha(p0)))
+    x0 = jnp.asarray(MO.place(MO.R0, MO.R0, MO.THETA0))
+    b = np.asarray(x0[0, 1] - x0[0, 0]) / float(jnp.linalg.norm(x0[0, 1] - x0[0, 0]))
+
+    def along(f):
+        dA = np.asarray(jax.jacfwd(lambda x: f(x)[0])(x0))[:, :, 0, 1, :]          # (3, 3, xyz) d alpha / d r_H1
+        return float(b @ np.einsum("ijk,k->ij", dA, b) @ b)
+    st = lambda v: {"mean": float(v.mean()), "sd": float(v.std())}               # noqa: E731
+    return {"molecules": int(len(ro)), "readout_alpha_iso_ratio": st(ro), "surface_alpha_iso_ratio": st(su),
+            "correlation": float(np.corrcoef(ro, su)[0, 1]),
+            "readout_lone_alpha_iso_rigid_A3": float(iso(FX.readout_lone_alpha(params, rung, x0))[0]) * BOHR ** 3,
+            "dalpha_OH_dr_OH_bohr2": {"readout": along(lambda x: FX.readout_lone_alpha(params, rung, x)),
+                                      "surface": along(S.alpha)}}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--md", default="data/e4/flex/md_n64_s0.npz", help="a training run of the sampler (seed < 100)")
     ap.add_argument("--fit", default=FIT)
     ap.add_argument("--cap", type=int, default=0, help="at most this many molecules (0: all)")
     ap.add_argument("--t1_reps", type=int, default=60, help="sets of 8 pairs for T1's conditioning (0: skip)")
+    ap.add_argument("--readout", action="store_true", help="Niflheim: the trained read-out's own alpha against the "
+                    "surface's (the base run of configs/flex_train.yaml); written to --out alone")
     ap.add_argument("--out", default="results/flex_data/effect_sizes.json")
     a = ap.parse_args()
     import jax
@@ -205,6 +239,16 @@ def main():
         if s >= 100:
             raise SystemExit(f"{a.md}: a test seed; the effect sizes read training runs only")
     S = MO.MonomerSurfaces.load(a.fit)
+    if a.readout:
+        sys.path.insert(0, HERE)
+        import flex_train as FT
+        cfg = FT.load_config()
+        bcfg, j18, a3, setup, params, _ = FT.base_run(cfg)
+        rec = {"base": cfg["base"], "readout": readout_alpha(params, setup["rung_open"], S, a.md, a.cap or 4096)}
+        os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+        json.dump(rec, open(a.out, "w"), indent=1)
+        print(json.dumps(rec, indent=1))
+        return
     rec = {"alpha_geometry": geometry_alpha(S, a.md, a.cap or None), "monomer": monomer_born(S),
            "liquid": liquid_share(), "t1_pairs": t1_pairs(S, a.md, a.t1_reps) if a.t1_reps else None}
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
