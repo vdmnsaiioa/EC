@@ -317,7 +317,7 @@ matched on flexible probes, and the flexible MD.
 ## 9. The test structures (18 Dec)
 
 Vadic, 18 Dec: prepare Phase B's test structures. Positions only: no test label exists before Phase B's registration
-(`notes/phaseb-registration.md`, not written yet), and the code refuses every test label until that note says
+(`notes/phaseb-registration.md`, B2a, drafted 19 Dec), and the code refuses every test label until that note says
 "Registered <date>" in a commit (`e4_a3.registration`'s rule: `flex_data.py label --test`, `assemble --test`,
 `d3 --test`, `cell-inputs --test`, `eps-inputs`).
 
