@@ -1,0 +1,39 @@
+{
+ "exploratory": true,
+ "base": {
+  "variant": "adam30kew1w3",
+  "arm": "ours_born",
+  "seed": 0
+ },
+ "written": "2026-12-19 17:17",
+ "splits": {
+  "valid": {
+   "clusters": {
+    "n": 288,
+    "molecules": 1980,
+    "energy_rmse_per_mol": 0.02043214091300623,
+    "energy_mean_per_mol": 0.0027459200375645203,
+    "net_force_rmse": 0.2197130784116516,
+    "net_force_rms_truth": 5.827002058056545,
+    "torque_rmse": 0.17598352485115673,
+    "torque_rms_truth": 4.2629545042879196,
+    "atomic_force_rmse": 0.2751447935883629,
+    "net_force_rel": 0.037706023821953406,
+    "torque_rel": 0.04128205559645138
+   },
+   "cells": {
+    "n": 21,
+    "molecules": 1344,
+    "energy_rmse_per_mol": 0.03420970091303691,
+    "energy_mean_per_mol": 0.030424777023909676,
+    "net_force_rmse": 0.45761659530024484,
+    "net_force_rms_truth": 7.248805099236555,
+    "torque_rmse": 0.3484663204118801,
+    "torque_rms_truth": 6.7806642326397,
+    "atomic_force_rmse": 1.0557789443146264,
+    "net_force_rel": 0.06312993507694684,
+    "torque_rel": 0.05139117768647022
+   }
+  }
+ }
+}

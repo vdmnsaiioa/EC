@@ -7,6 +7,24 @@ See `results/phaseb_read/report.txt` and `readings.json`. The readings' code (`s
 came in a95ac6e, before `assemble --test` and `d3 --test` were run. The sections below are the state before
 the reading.
 
+**Update, 20 Dec: ours_alpha's reading** (addendum 2's arm, registered before the first reading, so a registered
+reading; `results/phaseb_read/report_alpha.txt`, `readings_alpha.json`; `phaseb_read.py read --tag alpha`, which
+reads every arm again and leaves the first reading's files untouched).
+- **Training:** `results/flex_train_alpha/` (job 11521458_0-2, a100el9). L-BFGS stopped by the rule after 14, 14 and
+  15 steps. The final loss was 0.0407 / 0.0426 / 0.0418, against ours' 0.047-0.049.
+- **Predictions:** job 11523065_4-6, on CPU (xeon24el9_512, 16 cores; every GPU was taken). About 30 min a seed.
+- **Verdicts:** every one as predicted. T0, T1, T2, T3a and T5a pass; T5b fails.
+  - T1: 0.050 / 0.048 / 0.049 (ours 0.092-0.098).
+  - T2: 0.005 at 6, 16 and 32 molecules (ours 0.06-0.07). Predicted 0.005-0.025.
+  - T3a: 0.008 (ours 0.081). Predicted 0.00-0.03.
+  - T5a: 0.078 (ours 0.116).
+  - T5b: 0.344 (ours 0.601). Predicted 0.15-0.35.
+  - Born charges: H +0.367, O -0.734 (VASP +0.478, -0.948).
+- **Beside:**
+  - T3b cells: E 0.046 kcal/mol per molecule, F 1.105 kcal/mol/A (ours 0.057, 1.396). Addendum 2 predicted the
+    cell forces within 15 % of ours'; they are 21 % lower.
+  - T8 F at 6 / 16 / 32 molecules: 0.183 / 0.299 / 0.433 (ours 0.194 / 0.340 / 0.511).
+
 ## Training: all arms trained (§3, §4)
 
 - **Ours,** seeds 0-2 (`run_flex_train.sh`, `configs/flex_train.yaml`). Each seed is warm-started from
