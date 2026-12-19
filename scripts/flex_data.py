@@ -590,7 +590,7 @@ def run_label(a):
     mine.sort(key=lambda i: (-C[i]["n"], i))
     if a.limit:
         mine = mine[:a.limit]
-    d = os.path.join(OUT, f"labels_{'test_' if getattr(a, "test", False) else ''}{a.basis or 'a1'}")
+    d = os.path.join(OUT, f"labels_{'test_' if getattr(a, 'test', False) else ''}{a.basis or 'a1'}")
     os.makedirs(d, exist_ok=True)
     dest = os.path.join(d, f"shard_{a.shard}_of_{a.shards}.npz")
     done = np.load(dest, allow_pickle=True)["records"].item() if os.path.exists(dest) else {}
@@ -631,7 +631,7 @@ def run_assemble(a):
     C = load_clusters(os.path.join(DATA, TEST_CLUSTERS) if getattr(a, "test", False) else None)
     tag = a.basis or "a1"
     ref = json.load(open(os.path.join(OUT, f"refs_{tag}.json")))
-    lab = f"labels_{'test_' if getattr(a, "test", False) else ''}{tag}"
+    lab = f"labels_{'test_' if getattr(a, 'test', False) else ''}{tag}"
     recs = {}
     for f in sorted(glob.glob(os.path.join(OUT, lab, "shard_*.npz"))):
         recs.update(np.load(f, allow_pickle=True)["records"].item())
