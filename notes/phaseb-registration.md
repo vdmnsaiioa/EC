@@ -1,10 +1,9 @@
-# Phase B, B2a: the registration of the battery on flexible water — DRAFT
+# Phase B, B2a: the registration of the battery on flexible water — Registered 19 Dec 2026
 
-*DRAFT, 19 Dec 2026, by the planning session on Vadic's request of 19 Dec ("preregister it so we can run it"). It
-becomes the registration in the commit that replaces DRAFT here with "Registered" and the date; until that commit
-the code refuses every Phase B test label (`e4_a3.registration` on this note, `flex_data.py require_registration`).
-After it, nothing in §§2-6 changes, and anything added later is labelled exploratory, except an arm added by a dated
-addendum before the first reading (§3). The defaults Vadic is asked to confirm are in §9.*
+*Registered 19 Dec 2026 by this commit (drafted the same day by the planning session on Vadic's request, "preregister
+it so we can run it"; §9's defaults stand as written). From this commit the code accepts Phase B's test labels
+(`e4_a3.registration` on this note, `flex_data.py require_registration`). After it, nothing in §§2-6 changes, and
+anything added later is labelled exploratory, except an arm added by a dated addendum before the first reading (§3).*
 
 ## 1. What B2a is
 
@@ -299,4 +298,4 @@ That is about 24 GPU-h and 180-240 h of 12-core VASP.
      it first and register both together.
    - **The cells' atomic forces:** read beside (T3b), not banded, whatever `run_flex_vasp_check.sh` shows.
    - **T1's measure:** the rms relative error per gap, with A2a's measure beside (§5).
-5. The registration: the commit that replaces DRAFT in this note's first lines with "Registered" and the date.
+5. ~~The registration~~: this commit (19 Dec).
