@@ -1,8 +1,11 @@
 # Phase B, B2a: training done, test labels in (19 Dec 2026)
 
-The registration is `notes/phaseb-registration.md` (9b80984, with its addendum in 78861eb). Nothing has been read on
-the test sets yet. The readings' code, `scripts/phaseb_read.py`, is not written. §5 requires it to be committed before
-the first `flex_data.py assemble --test` or `d3 --test`. Neither has been run.
+The registration is `notes/phaseb-registration.md` (9b80984, with addenda in 78861eb and c60ff0a).
+
+**Update, 19 Dec 15:00: the first reading is done**, for every arm except ours_alpha, which is still training.
+See `results/phaseb_read/report.txt` and `readings.json`. The readings' code (`scripts/phaseb_read.py`)
+came in a95ac6e, before `assemble --test` and `d3 --test` were run. The sections below are the state before
+the reading.
 
 ## Training: all arms trained (§3, §4)
 
@@ -75,8 +78,7 @@ Ours trains on the cells' rigid-body terms only, not their atomic forces (§4).
   - The test cells ran with A1's recipe. Each cell's `node.txt` records the node it ran on (the addendum's item 2).
   - Each LCALCEPS cell took about 4.7-5 h on 19 AMD ranks. ε∞'s diagonal is 1.72-1.79.
 
-## Next (§8's order)
+## Next
 
-1. `scripts/phaseb_read.py`, implementing §5 as written, committed.
-2. `flex_data.py assemble --test` and `d3 --test`. The cells were already parsed by `cell-parse K --test` inside each
-   `run_flex_cells.sh` job. Then the arms' predictions and the reading.
+1. ours_alpha (addendum 2): training 11521458_0-2 on A100s, then `run_phaseb_predict.sh` tasks 4-6, then
+   `phaseb_read.py read` again.
