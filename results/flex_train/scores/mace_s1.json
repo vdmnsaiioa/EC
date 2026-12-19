@@ -1,0 +1,38 @@
+{
+ "tag": "mace_s1",
+ "model": "/home/energy/s234633/EC/results/flex_mace/mace_s1/mace_s1_stagetwo.model",
+ "valid": "data/e4/flex/flex_valid.extxyz",
+ "splits": {
+  "valid": {
+   "cells": {
+    "n": 21,
+    "molecules": 1344,
+    "energy_rmse_per_mol": 0.009098077834957523,
+    "energy_mean_per_mol": 0.004016157062333833,
+    "net_force_rmse": 0.2742428636329993,
+    "net_force_rms_truth": 7.248805099213299,
+    "torque_rmse": 0.18600662203415366,
+    "torque_rms_truth": 6.780664720721327,
+    "atomic_force_rmse": 0.2655757012857727,
+    "net_force_rel": 0.0378328372579313,
+    "torque_rel": 0.0274319155562622
+   },
+   "clusters": {
+    "n": 288,
+    "molecules": 1980,
+    "energy_rmse_per_mol": 0.03769685984210282,
+    "energy_mean_per_mol": 0.001418018829177057,
+    "net_force_rmse": 0.18928114391002845,
+    "net_force_rms_truth": 5.8270020580478175,
+    "torque_rmse": 0.14619257590215584,
+    "torque_rms_truth": 4.262954811128403,
+    "atomic_force_rmse": 0.2208270046607356,
+    "net_force_rel": 0.032483452386739345,
+    "torque_rel": 0.03429371935177954
+   }
+  }
+ },
+ "seconds": 18.138304233551025,
+ "exploratory": true,
+ "written": "2026-12-19 09:14"
+}

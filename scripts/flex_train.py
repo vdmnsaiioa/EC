@@ -232,7 +232,34 @@ def run_train(a):
     print(f"groups: {len(small)} small + {len(large)} large clusters, {len(su['train'][1])} cells; batches "
           f"{kw['batch_sizes']}, L-BFGS chunks {kw['lbfgs_chunks']}, forces {kw['force_mode']}", flush=True)
     t0 = time.time()
+    # 19 Dec (host memory): Adam's end is saved (stem.adam.pkl) and FLEX_STAGE=adam stops there; a run that finds it
+    # skips Adam (steps=0 from the saved parameters: fit_mixed's L-BFGS starts from them with a fresh state, as it
+    # would in one run), so L-BFGS runs in a process and a job of its own, with more host memory (11516051_1 and _2 ran
+    # out of 18G in L-BFGS's second step).  The same training.
+    adam_pkl, adam = stem + ".adam.pkl", None
+    if not a.smoke and os.path.exists(adam_pkl):
+        with open(adam_pkl, "rb") as fh:
+            adam = pickle.load(fh)
+        print(f"seed {a.seed}: Adam's end from {adam_pkl} ({adam['seconds']:.0f} s): L-BFGS only", flush=True)
+    elif not a.smoke:
+        params, info = T.fit_mixed(groups, **{**kw, "lbfgs_steps": 0})
+        adam = {"params": jax.tree_util.tree_map(np.asarray, params), "history": info["history"],
+                "options": info["training_options"], "seconds": time.time() - t0}
+        with open(adam_pkl + ".tmp", "wb") as fh:
+            pickle.dump(adam, fh)
+        os.replace(adam_pkl + ".tmp", adam_pkl)
+        print(f"seed {a.seed}: Adam done, {adam_pkl}", flush=True)
+        if os.environ.get("FLEX_STAGE") == "adam":
+            return
+    if adam is not None:
+        kw.update(steps=0, params_init=adam["params"])
     params, info = T.fit_mixed(groups, **kw)
+    if adam is not None:
+        info = {**info, "history": adam["history"],
+                "training_options": {**info["training_options"], "steps": adam["options"]["steps"],
+                                     "adam_options": adam["options"], "adam_seconds": adam["seconds"],
+                                     "stages": "Adam and L-BFGS in separate processes (19 Dec, host memory)"}}
+        t0 -= adam["seconds"]
     with open(stem + ".params.pkl.tmp", "wb") as fh:
         pickle.dump(jax.tree_util.tree_map(np.asarray, params), fh)
     os.replace(stem + ".params.pkl.tmp", stem + ".params.pkl")
@@ -242,7 +269,7 @@ def run_train(a):
            "sseft": sseft.__version__, **TR.device_record(), "rung_open": repr(su["rung_open"]),
            "rung_cell": repr(su["rung_cell"]), "n_params": B.n_params(params), "readout_held": bool(held),
            "local_fix": "19 Dec memory fix: clusters split at 18 atoms (memory), batches 24+8+3, L-BFGS chunks "
-                        "128/16/3, autotune off, JAX memory fraction 0.95",
+                        "128/16/3, autotune off, JAX memory fraction 0.95; Adam saved and L-BFGS in its own process (host memory)",
            "data": {"clusters_train": len(su["train"][0]), "cells_train": len(su["train"][1]),
                     "clusters_valid": len(su["valid"][0]), "cells_valid": len(su["valid"][1]),
                     "fit": cfg["data"]["fit"], "d3": cfg["data"]["d3_variant"]},
