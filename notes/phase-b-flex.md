@@ -432,3 +432,40 @@ later, for the final model, if needed; the registration's addendum 3).
 **Tests:** `tests/test_flex_flux.py`: the flux is neutral, zero at R0 and past the taper, the same at every image and
 under rotation; forces match finite differences in a field; the field's forces are linear in γ; α is unchanged; the
 fits recover a known γ and a known VASP shape; the training cells are a seeded draw.
+
+## 13. The read-out's Born step on flexible cells, and ours_v3 (21 Dec)
+
+The 20 Dec results (`results/flex_train/STATUS.md`):
+- **ours_alpha** passed T0, T1, T2, T3a and T5a (registered).
+- **The charge flux** took held-out T5b from 0.335 to 0.114, but T5a went from 0.073 to 0.082, above issue 3's
+  0.05.
+- **The γ curve:** one cell and one parameter are enough (γ₁ = 4.31 on all 15 cells); γ₂ is not determined by the
+  data. From here the flux is linear only.
+
+Vadic, 21 Dec: "build the born step now".
+
+- **The step** (`scripts/flex_born.py born-step`, `run_flex_born_step.sh`, one 3090) is T5′'s Born step on the
+  flexible training cells:
+  - **What moves:** the read-out's output layers (3,729 numbers), refitted by L-BFGS-B from the held read-out.
+  - **The Born term:** VASP's field torques and atomic field forces (Z*·E at 0.03 V/Å along x, y, z), each
+    normalised by the truth's sum, weight 1e-3 each.
+  - **The anchors:** the matching's own objective, as T5′'s (`e4_a3_bulk.born_setup`: A1's far probes and the 60
+    calibration clusters).
+  - **The model:** the flexible one, with α(geometry) and the charge flux; its field forces differentiate both.
+  - **The split:** fit-gamma's, the same 15 fitted cells and 5 held out.
+- **γ with it**, by block coordinate descent: round 0 refits the read-out at γ₁ = 4.31 (150 steps); then γ₁ is the
+  closed-form fit of the atomic field forces at that read-out; round 1 refits the read-out at the new γ₁ (50 steps);
+  then γ₁ once more.
+- **Checks:** the Born term's gradient against a central finite difference on one cell, before any step (stops if
+  above 1e-3). On the held-out cells every 5 steps: T5b.
+- **Written:** `results/flex_born/born_step.json` (start, rounds, end: T5a, T5b, the within-molecule part, the Born
+  charges, H along O-H, the anchors, the calibration's read, the far probes), `born_step.readout.pkl` and
+  `gamma_born_step.json`.
+- **ours_v3** (`configs/flex_train_v3.yaml`): ours_v2's recipe with that read-out and γ₁. E₀ is fine-tuned from
+  ours_v2's same seed (`warm_start`, `flex_train.start_params`), with 3,000 Adam steps and then the L-BFGS rule.
+  Read as validation (`run_phaseb_predict.sh` tasks 10-12, `read --tag v3`).
+- **Targets on the held-out training cells:** T5a ≤ 0.05 and T5b ≤ 0.10.
+  - The within-molecule part (0.13) is the flux's form, and the read-out may not move it.
+  - If T5b stays at the band, the next lever is the flux's E∥: the induced dipoles' field too, or an angle factor.
+- `tests/test_flex_born_step.py`: the Born term vanishes at the read-out that made the truth; its gradient matches a
+  finite difference; γ's refit recovers a known γ; the training's start (`start_params`).

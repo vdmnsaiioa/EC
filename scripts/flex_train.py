@@ -159,6 +159,30 @@ def structures(Cl, X, which, d3pins, K, om, S):
     return cl, ce
 
 
+def start_params(cfg, base_params, seed):
+    """(the training's starting parameters, their record): the base run's (the warm start), or a trained arm's where
+    the config gives `warm_start` (a path with {seed}), with the held read-out replaced by `model.readout` where given
+    (flex_born.py born-step's read-out).  21 Dec, configs/flex_train_v3.yaml."""
+    import hashlib
+    import jax
+    p, rec = base_params, {"from": "base"}
+    ws = cfg.get("warm_start")
+    if ws:
+        path = ws.format(seed=seed)
+        with open(path, "rb") as fh:
+            p = jax.tree_util.tree_map(jax.numpy.asarray, pickle.load(fh))
+        rec = {"from": path, "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest()}
+    ro = (cfg.get("model") or {}).get("readout")
+    if ro:
+        with open(ro, "rb") as fh:
+            new = jax.tree_util.tree_map(jax.numpy.asarray, pickle.load(fh))
+        if jax.tree_util.tree_structure(new) != jax.tree_util.tree_structure(p["readout"]):
+            raise SystemExit(f"{ro}: not a read-out of this model")
+        p = {**p, "readout": new}
+        rec["readout"] = {"from": ro, "sha256": hashlib.sha256(open(ro, "rb").read()).hexdigest()}
+    return p, rec
+
+
 def base_run(cfg):
     """(the base variant's cfg, j18, a3, setup, params, record): the rigid recipe's trained run."""
     import e4_a3_bulk as B
@@ -229,6 +253,7 @@ def run_train(a):
     os.makedirs(out, exist_ok=True)
     su = setup_all(cfg)
     bcfg, j18, a3, setup, params0, rec0 = su["base"]
+    params0, start = start_params(cfg, params0, a.seed)          # 21 Dec: v3's warm start and Born read-out
     # 19 Dec (memory): the clusters in two groups, 2-6 molecules (<= 18 atoms) and 12-16, so the small ones
     # pad to 18 atoms, not 48.  fit_mixed adds every group's sums and counts before the means and scales Adam's draws
     # by N/B, so the objective is the same; Adam draws 24 + 8 clusters a step (32, as before) and 3 cells.  L-BFGS's
@@ -288,7 +313,8 @@ def run_train(a):
     rec = {"exploratory": True, "phase": "B", "seed": int(a.seed), "base": cfg["base"], "base_record": rec0["written"],
            "sseft": sseft.__version__, **TR.device_record(), "rung_open": repr(su["rung_open"]),
            "rung_cell": repr(su["rung_cell"]), "n_params": B.n_params(params), "readout_held": bool(held),
-           "alpha_geometry": bool(getattr(su["S"], "alpha_geometry", False)),
+           "alpha_geometry": bool(getattr(su["S"], "alpha_geometry", False)), "start": start,
+           "charge_flux": getattr(su["S"], "charge_flux", None),
            "local_fix": "19 Dec memory fix: clusters split at 18 atoms (memory), batches 24+8+3, L-BFGS chunks "
                         "128/16/3, autotune off, JAX memory fraction 0.95; Adam saved and L-BFGS in its own process (host memory)",
            "data": {"clusters_train": len(su["train"][0]), "cells_train": len(su["train"][1]),

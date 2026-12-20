@@ -70,10 +70,11 @@ TESTS = ("T0", "T1", "T2", "T3a", "T5a", "T5b")
 
 # our arms and the MACE family, with their seeds (section 3); an addendum's arm is added here before the first reading
 OUR_ARMS = {"ours": (0, 1, 2), "rigid": (0,), "ours_alpha": (0, 1, 2),       # ours_alpha: addendum 2 (19 Dec)
-            "ours_v2": (0, 1, 2)}                                              # ours_v2: validation (addendum 3)
+            "ours_v2": (0, 1, 2), "ours_v3": (0, 1, 2)}                        # validation (addendum 3)
 ARM_CONFIGS = {"ours": "configs/flex_train.yaml",        # our trained arms' configs (flex_train.py)
-               "ours_alpha": "configs/flex_train_alpha.yaml", "ours_v2": "configs/flex_train_v2.yaml"}
-VALIDATION_ARMS = ("ours_v2",)                          # after the first reading: no registered prediction (addendum 3)
+               "ours_alpha": "configs/flex_train_alpha.yaml", "ours_v2": "configs/flex_train_v2.yaml",
+               "ours_v3": "configs/flex_train_v3.yaml"}
+VALIDATION_ARMS = ("ours_v2", "ours_v3")                          # after the first reading: no registered prediction (addendum 3)
 MACE_ARMS = {"mace": (0, 1, 2), "maceles": (0, 1, 2), "polarmace": (0, 1, 2)}
 NO_FIELD = ("mace", "maceles")                          # no field input, no response: qualitative by construction
 NOT_READ = {("polarmace", "T3a"): "no route for a periodic cell's polarisation (as in A3)"}
