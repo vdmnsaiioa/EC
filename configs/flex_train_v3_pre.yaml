@@ -1,0 +1,44 @@
+# EXPLORATORY, Claude's (20 Dec; Vadic: reduce time spent waiting): ours_v3's read-out and gamma (the Born step's) on
+# ours_v2's trained E_0, seed 0, BEFORE v3's E_0 fine-tune. Its field readings (T0-T5b) are v3's exactly (E_0 never sees
+# the field; seeds agree to 1e-6); its clusters' and cells' energies and forces (T3b, T8) are NOT v3's: E_0 is v2's.
+# No training: the params are flex_train.start_params(load_config("configs/flex_train_v3.yaml"), None, 0), pickled to
+# results/flex_train_v3_pre/ours_seed0.params.pkl, then run_phaseb_predict's predict with this config (arm ours_v3_pre).
+# Phase B's third flexible recipe, ours_v3 (21 Dec 2026, after B2a's reading; notes/phase-b-flex.md section 13): ours_v2's
+# with the read-out's Born step on flexible cells and gamma's linear term refitted with it (scripts/flex_born.py
+# born-step), E_0 fine-tuned from ours_v2's seed under the new read-out (3,000 Adam steps, then the L-BFGS rule).
+# ours_v2's own header follows.
+# Phase B's second flexible recipe, ours_v2 (19 Dec 2026, after B2a's reading; notes/phase-b-flex.md section 12):
+# ours_alpha's (alpha(geometry), v0.0.55) with B2a's two other fixes, v0.0.56:
+#   - the hydrogen-bond charge flux (T5b): gamma fitted to VASP's Born charges on 20 training cells
+#     (scripts/flex_born.py fit-gamma -> results/flex_born/gamma.json);
+#   - VASP's E1 shape for the VASP cells (flex_monomer.py vasp-fit -> results/flex/fit_vasp_delta.json), so the cells'
+#     labels lose the two codes' monomer mismatch, and the cells now train on every atomic force.
+# Training data only. Built after B2a's reading: read on B2a's sets as validation (registration addendum 3).
+#   FLEX_CONFIG=configs/flex_train_v3.yaml sbatch --reservation=<name> --mem=24G run_flex_train.sh
+out: results/flex_train_v3_pre
+model: {alpha_geometry: true, charge_flux: results/flex_born/gamma_born_step.json,
+        readout: results/flex_born/born_step.readout.pkl}
+warm_start: results/flex_train_v2/ours_seed{seed}.params.pkl   # E_0 from ours_v2's same seed
+data:
+  labels: results/flex_data/labels_a1.npz          # the clusters, assembled (flex_data.py assemble)
+  clusters: data/e4/flex/clusters.npz              # their positions and sets (flex_data.py cut)
+  cells_index: data/e4/flex/cells.npz              # the cells' positions and validation flags (flex_data.py cut)
+  cells_dir: results/flex_data/cells               # VASP's parsed cells (flex_data.py cell-parse)
+  d3: results/flex_data/d3.npz                     # the intermolecular two-body D3 (flex_data.py d3)
+  d3_variant: zero                                 # A2a's: revPBE0-D3(0), two-body
+  fit: results/flex/fit_revpbe0.json               # E1, the charges (from the dipole) and alpha, revPBE0 without D3
+  vasp_monomer: results/e4_a0/vasp_hard/monomer/OUTCAR     # the cells' monomer zero (A1's, the rigid E4 monomer)
+  vasp_e1_delta: results/flex/fit_vasp_delta.json  # VASP's E1 shape less the PySCF fit's (flex_monomer.py vasp-fit)
+  mace_dir: data/e4/flex                           # flex_train.py export-mace: flex_{train,valid}.extxyz
+# Our arm: the recipe that passed T5' (variant adam30kew1w3, ours_born: the read-out refitted on WP5's Born charges,
+# held; E_0 trained under it), warm-started from its seed 0 (Vadic, 18 Dec), the read-out held.
+base: {variant: adam30kew1w3, arm: ours_born, seed: 0}
+training:                                           # over the base variant's (e4_a3_train.fit_kwargs)
+  adam: {steps: 3000, learning_rate: 1.0e-3}        # v3: a fine-tune from ours_v2's E_0       # a fine-tune: a third of the rigid run's steps, a third of its rate
+  # the clusters' every atomic force (PySCF's labels and E1 alike); the cells' rigid-body terms only, until VASP's E1
+  # shape is checked against the PySCF fit's (run_flex_vasp_check.sh): a cell's interaction forces are VASP's plus the
+  # PySCF fit's grad E1, so any difference between the two codes' E1 shapes sits in the cells' intramolecular forces,
+  # and a molecule's net force and torque are free of it (E1 has none). Set [atomic, atomic] once the check agrees.
+  loss: {energy_weight: 1.0, force_weight: 1.0, forces: [atomic, atomic]}   # v2: the cells' atomic forces too
+  lbfgs_max_hours: 30
+seeds: [0, 1, 2]

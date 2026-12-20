@@ -1,0 +1,39 @@
+{
+ "exploratory": true,
+ "base": {
+  "variant": "adam30kew1w3",
+  "arm": "ours_born",
+  "seed": 0
+ },
+ "splits": {
+  "valid": {
+   "clusters": {
+    "n": 288,
+    "molecules": 1980,
+    "energy_rmse_per_mol": 0.9261386525756181,
+    "energy_mean_per_mol": 0.48988073823830014,
+    "net_force_rmse": 4.769555524680406,
+    "net_force_rms_truth": 5.827002058056545,
+    "torque_rmse": 1.8249706939691732,
+    "torque_rms_truth": 4.2629545042879196,
+    "atomic_force_rmse": 8.91889814881545,
+    "net_force_rel": 0.8185264870613717,
+    "torque_rel": 0.42809996966505626
+   },
+   "cells": {
+    "n": 21,
+    "molecules": 1344,
+    "energy_rmse_per_mol": 1.4155412703741905,
+    "energy_mean_per_mol": 1.3705110421707443,
+    "net_force_rmse": 6.721886927662394,
+    "net_force_rms_truth": 7.248805099236555,
+    "torque_rmse": 2.400390243178866,
+    "torque_rms_truth": 6.7806642326397,
+    "atomic_force_rmse": 14.380277436737884,
+    "net_force_rel": 0.927309651127238,
+    "torque_rel": 0.35400517719550884
+   }
+  }
+ },
+ "note": "the rigid recipe's parameters on the flexible model, before the flexible training"
+}

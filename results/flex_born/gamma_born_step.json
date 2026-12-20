@@ -1,0 +1,9 @@
+{
+ "gamma": [
+  4.330642434575913
+ ],
+ "on_A": 5.0,
+ "off_A": 6.0,
+ "from": "born_step.json",
+ "readout": "born_step.readout.pkl"
+}

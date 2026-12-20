@@ -1,0 +1,219 @@
+{
+ "exploratory": true,
+ "phase": "B",
+ "seed": 0,
+ "base": {
+  "variant": "adam30kew1w3",
+  "arm": "ours_born",
+  "seed": 0
+ },
+ "base_record": "2026-12-16 17:20",
+ "sseft": "0.0.56",
+ "jax": "0.10.2",
+ "device": "cuda:0",
+ "platform": "gpu",
+ "peak_gib": 7.612951993942261,
+ "limit_gib": 22.3828125,
+ "rung_open": "Rung(name='M_16C2pm_us_d20_rs', charges=True, dipoles=False, dispersion=True, dispersion8=True, analytic=False, band_fields=2, bf_rs=0.0, bf_fragments=True, bf_E_ref=0.01, bf_l=1.4172944914499999, bf_l_mutual=3.7794519772, bf_near_on=9.448629943, bf_near_off=11.338355931599999, readout='pair', bf_mutual=-1, bf_species=True, msites=True, e0_field=True, e0_field_on=9.448629943, e0_field_off=11.338355931599999, e0_field_unit=0.01, e0_field_whole=True, e0_field_form='mlp', e0_field_cross=False, e0_field_self_on=7.5589039544, e0_field_self_off=9.448629943, e0_field_cross_species=True, pin_q=True, pin_mu=False, pin_alpha=True, pin_alpha2=True, frag_neutral=True, q_unit=1.0, alpha_ref0=1.0, q_scale=1.0, q_ref_start=(), disp_l=3.7794519772, l1=1.4172944914499999, lA=7.5589039544, NA=4, K=8, omega0=0.3, one_oscillator=False, site_energies=True, fragments=True, coulomb_energy=True, global_block=False, periodic=False, ewald_n_max=22, ewald_b_max=4.0, ewald_chunk=0, bf_solver='gmres', bf_tol=1e-10, bf_maxiter=50, bf_restart=30, slab_dipole_correction=False, field_on_permanent=False, rG=10.0, e0={'F': 32, 'T': 2, 'n_rbf': 20, 'r_cut': 11.338355931599999, 'n_species': 56, 'n_rbf_readout': 8})",
+ "rung_cell": "Rung(name='M_16C2pm_us_d20_rs', charges=True, dipoles=False, dispersion=True, dispersion8=True, analytic=False, band_fields=2, bf_rs=0.0, bf_fragments=True, bf_E_ref=0.01, bf_l=1.4172944914499999, bf_l_mutual=3.7794519772, bf_near_on=9.448629943, bf_near_off=11.338355931599999, readout='pair', bf_mutual=-1, bf_species=True, msites=True, e0_field=True, e0_field_on=9.448629943, e0_field_off=11.338355931599999, e0_field_unit=0.01, e0_field_whole=True, e0_field_form='mlp', e0_field_cross=False, e0_field_self_on=7.5589039544, e0_field_self_off=9.448629943, e0_field_cross_species=True, pin_q=True, pin_mu=False, pin_alpha=True, pin_alpha2=True, frag_neutral=True, q_unit=1.0, alpha_ref0=1.0, q_scale=1.0, q_ref_start=(), disp_l=3.7794519772, l1=1.4172944914499999, lA=7.5589039544, NA=4, K=8, omega0=0.3, one_oscillator=False, site_energies=True, fragments=True, coulomb_energy=True, global_block=False, periodic=True, ewald_n_max=22, ewald_b_max=4.0, ewald_chunk=0, bf_solver='gmres', bf_tol=1e-10, bf_maxiter=50, bf_restart=30, slab_dipole_correction=False, field_on_permanent=False, rG=10.0, e0={'F': 32, 'T': 2, 'n_rbf': 20, 'r_cut': 11.338355931599999, 'n_species': 56, 'n_rbf_readout': 8})",
+ "n_params": 61622,
+ "readout_held": true,
+ "alpha_geometry": true,
+ "start": {
+  "from": "base"
+ },
+ "charge_flux": {
+  "gamma": [
+   4.497650322764449,
+   -4.607562925622561
+  ],
+  "on": 9.448630623128851,
+  "off": 11.338356747754622
+ },
+ "local_fix": "19 Dec memory fix: clusters split at 18 atoms (memory), batches 24+8+3, L-BFGS chunks 128/16/3, autotune off, JAX memory fraction 0.95; Adam saved and L-BFGS in its own process (host memory)",
+ "data": {
+  "clusters_train": 2592,
+  "cells_train": 189,
+  "clusters_valid": 288,
+  "cells_valid": 21,
+  "fit": "results/flex/fit_revpbe0.json",
+  "d3": "zero"
+ },
+ "training": {
+  "time": 18475.73382282257,
+  "history": [
+   [
+    0,
+    118.71896149597627,
+    0.0681473389459296,
+    118.65081415703034
+   ],
+   [
+    1000,
+    0.30990846956255197,
+    0.00013726418727031832,
+    0.30977120537528163
+   ],
+   [
+    2000,
+    0.23580576853765348,
+    0.00016072179847204628,
+    0.23564504673918144
+   ],
+   [
+    3000,
+    0.17503471327147363,
+    0.00014553893842187776,
+    0.17488917433305176
+   ],
+   [
+    4000,
+    0.14629848452811164,
+    0.00020631578980943643,
+    0.14609216873830222
+   ],
+   [
+    5000,
+    0.14651699576699495,
+    7.461404217531297e-05,
+    0.14644238172481963
+   ],
+   [
+    6000,
+    0.13627428411401193,
+    0.00010048346768107973,
+    0.13617380064633086
+   ],
+   [
+    7000,
+    0.11812738228443379,
+    0.00016799234510632866,
+    0.11795938993932746
+   ],
+   [
+    8000,
+    0.10940477880039737,
+    8.119062202388848e-05,
+    0.10932358817837348
+   ],
+   [
+    9000,
+    0.11107382142390804,
+    6.983197438777296e-05,
+    0.11100398944952027
+   ],
+   [
+    9999,
+    0.12343018578703623,
+    6.184362779022619e-05,
+    0.123368342159246
+   ]
+  ],
+  "options": {
+   "seed": 0,
+   "steps": 10000,
+   "lr": 0.001,
+   "lr_final_ratio": 0.01,
+   "adam_b1": 0.9,
+   "adam_b2": 0.999,
+   "adam_eps": 1e-08,
+   "w_energy": 1.0,
+   "w_force": 1.0,
+   "force_mode": [
+    "atomic",
+    "atomic",
+    "atomic"
+   ],
+   "scale": 0.0013973067052705213,
+   "groups": [
+    {
+     "rung": "M_16C2pm_us_d20_rs",
+     "periodic": false,
+     "structures": 1854,
+     "batch_size": 24,
+     "lbfgs_chunk": 128
+    },
+    {
+     "rung": "M_16C2pm_us_d20_rs",
+     "periodic": false,
+     "structures": 738,
+     "batch_size": 8,
+     "lbfgs_chunk": 16
+    },
+    {
+     "rung": "M_16C2pm_us_d20_rs",
+     "periodic": true,
+     "structures": 189,
+     "batch_size": 3,
+     "lbfgs_chunk": 3
+    }
+   ],
+   "lbfgs_steps": 500,
+   "lbfgs_memory": 10,
+   "lbfgs_max_linesearch_steps": 20,
+   "readout_held": true,
+   "charge_lr_scale": 1.0,
+   "flexible": true,
+   "warm_start": true,
+   "lbfgs_steps_done": 15,
+   "objective_start": 0.11368090095870052,
+   "objective_end": 0.11343744810229722,
+   "lbfgs_stop_window": 10,
+   "lbfgs_stop_rel": 0.001,
+   "lbfgs_stopped": "rule",
+   "lbfgs_last_loss": 0.11344140516361324,
+   "lbfgs_max_seconds": 108000.0,
+   "adam_options": {
+    "seed": 0,
+    "steps": 10000,
+    "lr": 0.001,
+    "lr_final_ratio": 0.01,
+    "adam_b1": 0.9,
+    "adam_b2": 0.999,
+    "adam_eps": 1e-08,
+    "w_energy": 1.0,
+    "w_force": 1.0,
+    "force_mode": [
+     "atomic",
+     "atomic",
+     "atomic"
+    ],
+    "scale": 0.0013973067052705213,
+    "groups": [
+     {
+      "rung": "M_16C2pm_us_d20_rs",
+      "periodic": false,
+      "structures": 1854,
+      "batch_size": 24,
+      "lbfgs_chunk": 128
+     },
+     {
+      "rung": "M_16C2pm_us_d20_rs",
+      "periodic": false,
+      "structures": 738,
+      "batch_size": 8,
+      "lbfgs_chunk": 16
+     },
+     {
+      "rung": "M_16C2pm_us_d20_rs",
+      "periodic": true,
+      "structures": 189,
+      "batch_size": 3,
+      "lbfgs_chunk": 3
+     }
+    ],
+    "lbfgs_steps": 0,
+    "lbfgs_memory": 10,
+    "lbfgs_max_linesearch_steps": 20,
+    "readout_held": true,
+    "charge_lr_scale": 1.0,
+    "flexible": true,
+    "warm_start": true
+   },
+   "adam_seconds": 11821.427933216095,
+   "stages": "Adam and L-BFGS in separate processes (19 Dec, host memory)"
+  }
+ },
+ "smoke": false,
+ "written": "2026-12-20 17:56"
+}

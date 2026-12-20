@@ -74,6 +74,39 @@ sets validation, so every reading here carries `--tag`).
     0.257, PolarMACE 0.210); the cells' energy 0.053 against 0.049 kcal/mol per molecule.
   - T8 F at 6 / 16 / 32 molecules: 0.198 / 0.315 / 0.452 against 0.184 / 0.295 / 0.431 (5-8 % higher).
 
+**Update, 20 Dec evening: ours_v2's seed 0, the flexible Born step, and ours_v3's field readings** (all exploratory,
+read with `--tag`). From 20 Dec new arms are screened on seed 0 only (Vadic), so ours_v2's seeds 1-2 were cancelled.
+- **ours_v2, seed 0** (Adam 11524185_0, then L-BFGS and the scores 11524186_0, s004, 2 h 23; L-BFGS stopped by the
+  rule after 15 steps, final loss 0.113; peak host memory 29.8 GB. Predictions 11534387, reading 11534391:
+  `results/phaseb_read/report_v2_s0.txt`, `readings_v2_s0.json`). Against ours_alpha's seed 0 and ours_v2_noflux:
+  - T5b 0.344 -> 0.115 (band 0.10, still failing); within each molecule 0.419 -> 0.128. Born charges O -0.941,
+    H +0.471 (VASP -0.948, +0.478). T5a 0.078 -> 0.080.
+  - T1 0.050 / 0.048 / 0.049 -> 0.026 / 0.020 / 0.017. T2 and T3a unchanged (the same alpha(geometry) read-out).
+  - Cells F 0.806 kcal/mol/A (ours_alpha 1.081, noflux 0.806): the 25 % is the cell-force fixes; the flux adds
+    nothing there. Cells E 0.058 kcal/mol per molecule (0.049, 0.053), nearly all a constant offset (mean +0.055).
+  - T8 F at 6 / 16 / 32 molecules: 0.186 / 0.293 / 0.360 (ours_alpha 0.184 / 0.295 / 0.431, noflux 0.198 / 0.315 /
+    0.452; MACE 0.148 / 0.232 / 0.382, MACE-LES 0.138 / 0.211 / 0.270, PolarMACE 0.103 / 0.150 / 0.202).
+- **The flexible Born step** (`flex_born.py born-step`, job 11534324, s004, 1 GPU, 3 h 26;
+  `results/flex_born/born_step.json`, `gamma_born_step.json`; the read-out's pickle stays on Niflheim). Both rounds
+  stopped at their step limits (150, 50). On the 5 held-out cells, before -> after:
+  - T5a 0.083 -> 0.058 (section 13's target 0.05: missed). T5b 0.115 -> 0.082 (target 0.10: met); within each
+    molecule 0.131 -> 0.086.
+  - Born charges O -0.940 (VASP -0.936), H +0.470 (+0.473); H along its O-H +0.750 (+0.748). The 15 fitted cells read
+    the same (T5a 0.059, T5b 0.081).
+  - gamma's linear term 4.313 -> 4.331. The anchors' terms rose: far probes 3.02e-6 -> 3.23e-6 (+7 %), calibration
+    clusters 8.60e-7 -> 9.59e-7 (+12 %); the clusters' polarisability trace ratio 1.00005. T5b was flat at 0.082
+    from round 0's step 140 on. The far probes' line prints nan, as in Phase A's Born-step runs.
+- **ours_v3_pre** (Claude's, exploratory; `configs/flex_train_v3_pre.yaml`): ours_v3's read-out and gamma on ours_v2's
+  trained seed 0, before v3's E_0 fine-tune (no training). The field readings do not depend on E_0, so its T0-T5b are
+  ours_v3's; its T3b and T8 are not. Predictions 11534393, reading 11534394: `report_v3pre.txt`, `readings_v3pre.json`.
+  - Every field reading passes, T5b for the first time in our arms: T5b 0.081 (the held-out training cells' 0.082),
+    T5a 0.058, T1 0.014 / 0.007 / 0.007 (ratio 1.00), T2 0.004 / 0.006 / 0.006, T3a 0.013 (chi 0.7437 against
+    0.7532; v2 0.008). Born charges O -0.946, H +0.473.
+  - Beside, on v2's E_0: cells F 0.792, E 0.064; T8 F 0.190 / 0.296 / 0.377.
+- **ours_v3, seed 0** (`configs/flex_train_v3.yaml`): on sm3090el9_devel, as s004 was full. Adam 11535176 (1 h 09),
+  then L-BFGS and the scores 11535177 (from loss 0.109), the predictions 11534389 (task 10) and `read --tag v3_s0`
+  (11534392).
+
 ## Training: all arms trained (§3, §4)
 
 - **Ours,** seeds 0-2 (`run_flex_train.sh`, `configs/flex_train.yaml`). Each seed is warm-started from
