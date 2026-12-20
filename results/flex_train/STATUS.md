@@ -47,6 +47,19 @@ sets validation, so every reading here carries `--tag`).
   - T5a, the field torques: 0.073 -> 0.082. Above about 0.05, so by issue 3 (`notes/phase-b-flex.md`) the read-out
     needs T5''s Born step again, on the flexible training cells. It is not built; ours_v2 trains without it.
   - The 15 fitted cells read the same (T5b 0.113, T5a 0.082), so the flux does not over-fit.
+- **How many Born-charge cells gamma needs** (Claude's, exploratory; Vadic asked: `scripts/flex_gamma_curve.py`, job
+  11534279, CPU, seconds; `results/flex_born/gamma_curve.json`). gamma is linear in the field forces, so
+  `field.npz` refits it on any subset of the 15 fitted cells; every reading is on the same 5 held-out cells.
+  - **One cell is enough.** Fitted on any single cell: T5b 0.114-0.118 (all 15: 0.114), T5a 0.078-0.088 (0.082),
+    H along its O-H +0.729 to +0.744 (+0.738; VASP +0.748). With 3 cells (all 455 subsets) the 10th-90th
+    percentiles are 0.114-0.115 for T5b and 0.080-0.083 for T5a.
+  - **The linear term is enough.** gamma_1 is 3.76-4.89 from single cells (4.50 from all 15); gamma_2 is not
+    determined by the data (-13.6 to +14.4 from single cells). gamma's linear term alone: 4.31 on all 15 cells,
+    held-out T5b 0.115, T5a 0.083; on one cell, 4.13-4.66, T5b 0.115-0.118.
+  - So the charge flux needs one parameter and the Born charges of one cell (about 170 core-hours on Intel, 90 on
+    an AMD node), not 20 cells (about 3,000 core-hours). T5b's remaining 0.114 is the model's form, not the data.
+  - The limit: all 20 cells are the same liquid at one state point; nothing here tests gamma at another one. The
+    flexible Born step (T5a) refits the read-out and may need more cells.
 - **ours_v2** (`configs/flex_train_v2.yaml`): training on s004 since 12:33, Adam (job 11524185_0-2, 1 GPU) then
   L-BFGS and the scores (11524186_0-2, 2 GPUs); then the predictions (`run_phaseb_predict.sh` tasks 7-9, 11524174)
   and `phaseb_read.py read --tag v2` (11524175).
