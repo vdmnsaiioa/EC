@@ -25,6 +25,42 @@ reads every arm again and leaves the first reading's files untouched).
     cell forces within 15 % of ours'; they are 21 % lower.
   - T8 F at 6 / 16 / 32 molecules: 0.183 / 0.299 / 0.433 (ours 0.194 / 0.340 / 0.511).
 
+**Update, 20 Dec afternoon: v0.0.56's inputs, and one exploratory arm** (all exploratory; addendum 3 makes the test
+sets validation, so every reading here carries `--tag`).
+- **VASP monomer check** (`flex_monomer.py vasp-inputs`, `vasp-read`, `vasp-fit`; `results/flex/vasp_check.json`,
+  `fit_vasp_delta.json`). The 31 inputs in `results/flex/vasp/` stay on Niflheim: they hold POTCARs.
+  - VASP against the monomer fit: rms 0.119 kcal/mol, max 0.27, slope 1.0004.
+  - `vasp-fit` (degree 2, 6 terms): the energies' rms 0.119 -> 0.008 kcal/mol, the forces' 0.687 -> 0.081
+    kcal/mol/A. d(delta)/d(r_OH) at R0 is -8.34e-4 hartree/bohr (the diagnosis estimated 1.4e-3).
+  - ALGO Normal, as `vasp-inputs` writes it, crawls on the boxed monomer: about 185 SCF steps against NELM 150. The
+    27 calculations not yet started were switched to ALGO All (A0's monomer setting, 21 steps), and the 4 that hit
+    NELM were run again with All (Normal at 150 steps was 7-8e-6 eV off). `inputs.json` records it as `algo_note`.
+    `vasp-inputs` should write ALGO All, and `vasp-read`'s `done` should check that the SCF converged, not only that
+    VASP finished.
+- **LCALCEPS on the 20 training cells** (`FLEX_TRAIN=1 run_flex_eps.sh`): job 11523215 on Intel (12 ranks; 11.5-15.9 h
+  a cell, two within 10 min of the 16 h limit) and an AMD node packer, 11523242, for cells 156, 157, 193, 196 and 197
+  (about 4.8 h each). The outputs are under `results/flex_data/eps_train/`, which `.gitignore` excludes. None failed.
+- **The charge flux's gamma** (`flex_born.py fit-gamma`, job 11524171, CPU, 1 h 15; `results/flex_born/gamma.json`):
+  gamma = [4.498, -4.608]. On the 5 held-out cells (21, 84, 156, 157, 193), without the flux -> with it (VASP):
+  - T5b, the atomic field forces: 0.335 -> 0.114 (band 0.10). Within each molecule only: 0.413 -> 0.130.
+  - Born charges: O -0.737 -> -0.937 (-0.936); H +0.368 -> +0.468 (+0.473); H along its O-H +0.444 -> +0.738 (+0.748).
+  - T5a, the field torques: 0.073 -> 0.082. Above about 0.05, so by issue 3 (`notes/phase-b-flex.md`) the read-out
+    needs T5''s Born step again, on the flexible training cells. It is not built; ours_v2 trains without it.
+  - The 15 fitted cells read the same (T5b 0.113, T5a 0.082), so the flux does not over-fit.
+- **ours_v2** (`configs/flex_train_v2.yaml`): training on s004 since 12:33, Adam (job 11524185_0-2, 1 GPU) then
+  L-BFGS and the scores (11524186_0-2, 2 GPUs); then the predictions (`run_phaseb_predict.sh` tasks 7-9, 11524174)
+  and `phaseb_read.py read --tag v2` (11524175).
+- **ours_v2_noflux** (Claude's, exploratory, not registered; `configs/flex_train_v2_noflux.yaml`): ours_v2 without
+  the charge flux, seed 0 only, trained while gamma waited on the cells, to isolate the cell-force fixes (VASP's E1
+  shape and the cells' every atomic force). Training job 11524144 (a100el9, 3 h 05 with the scores; L-BFGS stopped
+  by the rule after 14 steps; final loss 0.120, not comparable with ours_alpha's 0.04, because the cells' atomic
+  forces are now in the loss). Read through a wrapper that adds the arm to `phaseb_read.py`'s tables, leaving the script unchanged:
+  `results/phaseb_read/report_noflux.txt`, `readings_noflux.json`.
+  - The field readings are identical to ours_alpha's (the same read-out, held): T5b 0.344, still failing.
+  - Seed 0 against ours_alpha's seed 0: the cells' atomic forces 0.806 against 1.081 kcal/mol/A (25 % lower; MACE-LES
+    0.257, PolarMACE 0.210); the cells' energy 0.053 against 0.049 kcal/mol per molecule.
+  - T8 F at 6 / 16 / 32 molecules: 0.198 / 0.315 / 0.452 against 0.184 / 0.295 / 0.431 (5-8 % higher).
+
 ## Training: all arms trained (§3, §4)
 
 - **Ours,** seeds 0-2 (`run_flex_train.sh`, `configs/flex_train.yaml`). Each seed is warm-started from
