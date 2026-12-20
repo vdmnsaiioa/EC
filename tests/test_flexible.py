@@ -315,7 +315,7 @@ def test_vasp_check_inputs_and_read(tmp_path):
     e1 = np.array([rec["calcs"][k]["e1_fit_kcal"] for k in names[1:]])
     assert e1.min() < 1.0 and 15.0 < e1.max() < 30.0 and abs(rec["calcs"]["flex_min"]["e1_fit_kcal"]) < 1e-12
     inc = (out / "flex_07" / "INCAR").read_text()
-    for tag in ("ENCUT = 1000", "PRECFOCK = Normal", "ALGO = Normal", "LHFCALC = .TRUE.", "AEXX = 0.25", "GGA = RE",
+    for tag in ("ENCUT = 1000", "PRECFOCK = Normal", "ALGO = All", "LHFCALC = .TRUE.", "AEXX = 0.25", "GGA = RE",
                 "EDIFF = 1E-07", "IDIPOL = 4"):
         assert tag in inc, tag
     pc = (out / "flex_07" / "POSCAR").read_text().splitlines()
@@ -335,6 +335,7 @@ def test_vasp_check_inputs_and_read(tmp_path):
             continue
         e = (-469.0 + 1.01 * (float(m.energy(P[k])) - e_min) * F.EV_PER_HARTREE)
         (out / k / "OUTCAR").write_text(f"  free  energy   TOTEN  =      {e:.10f} eV\n"
+                                        "  aborting loop because EDIFF is reached\n"
                                         "  General timing and accounting informations for this job:\n"
                                         "                  Elapsed time (sec):      612.000\n")
     res = tmp_path / "check.json"

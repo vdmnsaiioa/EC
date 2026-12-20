@@ -807,7 +807,7 @@ def report(res):
         for a in arms:
             r = res["arms"][a]
             v, p = r["verdicts"].get(t, "-"), r["predicted"].get(t, "-")
-            row += f"{v + ' (' + p + ')' + ('' if v == p or v == '-' else ' *'):>22s}"
+            row += f"{v + ' (' + p + ')' + ('' if v == p or '-' in (v, p) else ' *'):>22s}"
         L.append(row)
     L.append("")
     for a in arms:

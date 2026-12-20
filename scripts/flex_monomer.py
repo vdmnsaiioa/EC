@@ -398,7 +398,8 @@ def run_vasp_inputs(a):
     m = M.MonomerSurfaces.load(a.fit)
     pmin = fit_minimum(a.fit)
     text, info = A.potcar(a.potcars, VASP_SUFFIX)
-    extra = {"LDIPOL": ".TRUE.", "IDIPOL": 4, "DIPOL": "0.5 0.5 0.5", "PRECFOCK": "Normal", "ALGO": "Normal"}
+    # ALGO All (20 Dec): under Normal the boxed monomer crawled past NELM 150 (about 185 SCF steps); A0's monomer setting
+    extra = {"LDIPOL": ".TRUE.", "IDIPOL": 4, "DIPOL": "0.5 0.5 0.5", "PRECFOCK": "Normal", "ALGO": "All"}
     items = [("flex_min", pmin, {"index": None})] + [(f"flex_{k:02d}", pos[p["index"]], p) for k, p in enumerate(picks)]
     e_min = float(m.energy(pmin))
     record = {"fit": a.fit, "geometries": a.geometries, "potcars": info, "grid": VASP_GRID, "unit": list(VASP_UNIT),
@@ -426,6 +427,12 @@ def run_vasp_inputs(a):
           f"{np.median(dist):.2f}, max {dist.max():.2f} bead spreads; POTCARs {[v['TITEL'] for v in info.values()]}")
 
 
+def scf_converged(path, nelm=150):
+    """an OUTCAR's last SCF reached EDIFF within NELM steps (20 Dec: a run can finish unconverged at NELM)."""
+    text = open(path, errors="replace").read()
+    return "aborting loop because EDIFF is reached" in text and text.count("LOOP:") < nelm
+
+
 def run_vasp_read(a):
     import e4_a0 as A
     from sseft import monomer as M
@@ -435,7 +442,7 @@ def run_vasp_read(a):
     for name in rec["calcs"]:
         p = os.path.join(a.root, name, "OUTCAR")
         r = A.parse_outcar(p) if os.path.exists(p) else None
-        if r is None or not r["done"] or r["energy_eV"] is None:
+        if r is None or not r["done"] or r["energy_eV"] is None or not scf_converged(p):
             missing.append(name)
             continue
         rows[name] = r
@@ -516,7 +523,8 @@ def run_vasp_fit(a):
     for name in rec["calcs"]:
         f = os.path.join(a.root, name, "OUTCAR")
         r = A.parse_outcar(f, order) if os.path.exists(f) else None
-        if r is not None and r["done"] and r["energy_eV"] is not None and r.get("forces_eV_A") is not None:
+        if (r is not None and r["done"] and r["energy_eV"] is not None and r.get("forces_eV_A") is not None
+                and scf_converged(f)):
             rows[name] = r
     if "flex_min" not in rows or len(rows) < len(pw) + 2:
         raise SystemExit(f"{len(rows)} finished calculations (the minimum among them: {'flex_min' in rows}); "

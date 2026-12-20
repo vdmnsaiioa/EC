@@ -135,7 +135,7 @@ def test_vasp_fit_recovers_a_known_delta(tmp_path, monkeypatch):
         e, g = jax.value_and_grad(lambda y: mv.energy(y))(x)
         stand_in[k] = {"done": True, "energy_eV": (float(e) - 17.0) * ev,
                        "forces_eV_A": -np.asarray(g) * ev / F.BOHR}
-        (out / k / "OUTCAR").write_text("stand-in\n")
+        (out / k / "OUTCAR").write_text("stand-in\n  aborting loop because EDIFF is reached\n")
     monkeypatch.setattr(A, "parse_outcar", lambda path, order=None: stand_in[os.path.basename(os.path.dirname(path))])
     res = tmp_path / "delta.json"
     F.run_vasp_fit(argparse.Namespace(root=str(out), fit=None, degree=2, w_force=1.0, out=str(res)))
