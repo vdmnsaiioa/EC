@@ -70,11 +70,15 @@ TESTS = ("T0", "T1", "T2", "T3a", "T5a", "T5b")
 
 # our arms and the MACE family, with their seeds (section 3); an addendum's arm is added here before the first reading
 OUR_ARMS = {"ours": (0, 1, 2), "rigid": (0,), "ours_alpha": (0, 1, 2),       # ours_alpha: addendum 2 (19 Dec)
-            "ours_v2": (0, 1, 2), "ours_v3": (0, 1, 2)}                        # validation (addendum 3)
+            "ours_v2": (0, 1, 2), "ours_v3": (0, 1, 2),                        # validation (addendum 3)
+            # exploratory, seed 0 (20 Dec): v2 without the flux; v3's read-out on v2's E_0; v3 at energy weight 10
+            "ours_v2_noflux": (0,), "ours_v3_pre": (0,), "ours_v3_ew10": (0,)}
 ARM_CONFIGS = {"ours": "configs/flex_train.yaml",        # our trained arms' configs (flex_train.py)
                "ours_alpha": "configs/flex_train_alpha.yaml", "ours_v2": "configs/flex_train_v2.yaml",
-               "ours_v3": "configs/flex_train_v3.yaml"}
-VALIDATION_ARMS = ("ours_v2", "ours_v3")                          # after the first reading: no registered prediction (addendum 3)
+               "ours_v3": "configs/flex_train_v3.yaml", "ours_v2_noflux": "configs/flex_train_v2_noflux.yaml",
+               "ours_v3_pre": "configs/flex_train_v3_pre.yaml", "ours_v3_ew10": "configs/flex_train_v3_ew10.yaml"}
+VALIDATION_ARMS = ("ours_v2", "ours_v3", "ours_v2_noflux", "ours_v3_pre", "ours_v3_ew10")   # no registered
+#                                                                 prediction: read after the first reading (addendum 3)
 MACE_ARMS = {"mace": (0, 1, 2), "maceles": (0, 1, 2), "polarmace": (0, 1, 2)}
 NO_FIELD = ("mace", "maceles")                          # no field input, no response: qualitative by construction
 NOT_READ = {("polarmace", "T3a"): "no route for a periodic cell's polarisation (as in A3)"}
@@ -843,7 +847,8 @@ def report(res):
                 continue
             sets = {name: m[key]} if name else {f"T8 {s}": v for s, v in m[key].items()}
             for nm, x in sets.items():
-                L.append(f"  {nm}: E {x['energy_rmse_per_mol']:.3f} kcal/mol/molecule, F {x['atomic_force_rmse']:.3f}"
+                L.append(f"  {nm}: E {x['energy_rmse_per_mol']:.3f} kcal/mol/molecule (mean "
+                         f"{x.get('energy_mean_per_mol', float('nan')):+.3f}), F {x['atomic_force_rmse']:.3f}"
                          f" (intramolecular {x['intra_force_rmse']:.3f}), net {x['net_force_rmse']:.3f} "
                          f"({x['net_force_rel']:.1%}), torque {x['torque_rmse']:.3f} ({x['torque_rel']:.1%})")
         sc = res["arms"][a].get("seed_check")

@@ -469,3 +469,58 @@ Vadic, 21 Dec: "build the born step now".
   - If T5b stays at the band, the next lever is the flux's E∥: the induced dipoles' field too, or an angle factor.
 - `tests/test_flex_born_step.py`: the Born term vanishes at the read-out that made the truth; its gradient matches a
   finite difference; γ's refit recovers a known γ; the training's start (`start_params`).
+
+## 14. The energy-weight screen, and the headline's order (20 Dec)
+
+Vadic, 20 Dec, after Park et al. (Nat. Commun., 19 Dec): "the headline"; one paper, the interface first. Exploratory,
+seed 0 (Vadic, 20 Dec: new arms are screened on seed 0).
+
+**The cells' energy offset.** On B2a's sets and on the training side's validation tenth, our flexible arms' cells come
+out under-bound and the 32-molecule clusters over-bound. ours_v2 reads +0.055 kcal/mol per molecule on the test cells
+(sd 0.017) and −0.035 on the 32s. The validation tenth reads +0.031 to +0.036 on cells and 0.001 to 0.004 on clusters.
+MACE-LES reads +0.004. The cells' energy error is almost all this shift: without it 0.017 is left.
+
+**The cause, from the training records** (the history's [step, total, energy term, force term]):
+
+| run | energy weight | energy share of the loss | cells' mean offset (validation) |
+| --- | --- | --- | --- |
+| Phase A ew0p1 (rigid, 3,000 steps) | 0.1 | 0.04 % | +0.016 |
+| Phase A ew1 (rigid, 3,000 steps) | 1 | 0.45 % | +0.001 |
+| Phase A adam30kew1 | 1 | 0.78 % | −0.002 |
+| ours_v2 (flexible, atomic forces) | 1 | 0.05 % | +0.035 |
+
+- **The flexible fit's atomic forces made the force term about 10 × larger.** At weight 1 the energy is back at
+  ew0p1's share, and the cells shift as ew0p1's did.
+- **Forces cannot see a shift between bulk and clusters.**
+
+**The screen:** `configs/flex_train_v3_ew10.yaml` is v3's recipe at energy weight 10, warm-started from v2, seed 0:
+
+```
+FLEX_CONFIG=configs/flex_train_v3_ew10.yaml sbatch --reservation=<name> --mem=24G --array=0 run_flex_train.sh
+sbatch --reservation=<name> --array=15 run_phaseb_predict.sh       # arm ours_v3_ew10, once trained
+python scripts/phaseb_read.py read --tag ew10
+```
+
+The report now prints each set's mean energy offset. The rule is set before the run:
+
+- **Adopt ew10** if the cells' mean offset on the validation tenth falls below 0.01 kcal/mol per molecule, and the
+  cells' and clusters' atomic force errors rise by at most 5 % over ours_v3 seed 0's.
+- **Otherwise freeze ours_v3** and state the offset as a limit.
+
+The field readings do not depend on E₀, so the frozen model's T0–T5b are v3_pre's either way.
+
+**The order to the headline (one paper):**
+
+1. **Freeze the model:** ours_v3 s0, and the screen beside it.
+2. **The speed bench on slabs** (`run_flex_speed.sh`, `speed_bench.py flex`): double and single precision on 256–4096
+   molecule slabs, single's forces against double's (MD's rule), ns/day at 0.5 fs, the projection to 10⁴ atoms.
+3. **B3, the interface against DFT** (`notes/phaseb-b3-registration.md`, DRAFT; `scripts/phaseb_interface.py`): the
+   dry run, sampling and cut now; the registration once §11's list is done; then the labels.
+4. **The MACELES-uiu arm:** after these, to be read on B2a's sets and on B3.
+5. **Phase C:** the neat interface's SFG first, then a charged layer with counter-ions.
+
+**The model in a slab** (`tests/test_flex_slab.py`): v3's parts (the flexible charges, α(geometry), the charge flux, the
+response switched on) under the
+slab's boundary condition give forces that match finite differences under a normal field. The field forces are
+exactly linear in the field, so ±E differences have no quadratic part. Moving the slab along its normal, or wrapping
+it in the plane, changes nothing.

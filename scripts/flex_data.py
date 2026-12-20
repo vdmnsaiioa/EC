@@ -89,14 +89,16 @@ def box_side(n):
 
 
 # ------------------------------------------------------------------------------------------------- the model
-def qtip4pf_system(n, L, cutoff=None, contract=1):
+def qtip4pf_system(n, L, cutoff=None, contract=1, Lz=None):
     """an OpenMM System of n q-TIP4P/F waters in a cubic box of side L (A): particles O, H, H, M a molecule (M a
-    virtual site); the reciprocal space in force group 1 (contracted when contract > 0)."""
+    virtual site); the reciprocal space in force group 1 (contracted when contract > 0).  Lz (20 Dec, B3's slabs,
+    scripts/phaseb_interface.py): the box's side along z instead of L, the vacuum above a slab."""
     import openmm as mm
     p = QTIP4PF
     s = mm.System()
     Ln = L / 10.0
-    s.setDefaultPeriodicBoxVectors(mm.Vec3(Ln, 0, 0), mm.Vec3(0, Ln, 0), mm.Vec3(0, 0, Ln))
+    Lzn = (Lz if Lz is not None else L) / 10.0
+    s.setDefaultPeriodicBoxVectors(mm.Vec3(Ln, 0, 0), mm.Vec3(0, Ln, 0), mm.Vec3(0, 0, Lzn))
     nb = mm.NonbondedForce()
     nb.setNonbondedMethod(mm.NonbondedForce.PME)
     cut = cutoff if cutoff is not None else min(9.0, 0.5 * L - 0.01)
@@ -239,8 +241,9 @@ def run_sample(a):
 
 def whole(X, L):
     """(n, 3, 3) A: the O, H, H of each water from OpenMM's positions (4n, 3), each H at its image nearest its O (the
-    integrator does not wrap, so this only guards)."""
+    integrator does not wrap, so this only guards).  L the cubic side, or the box's three sides (B3's slabs)."""
     W = np.asarray(X, float).reshape(-1, 4, 3)[:, :3].copy()
+    L = np.asarray(L, float)
     d = W[:, 1:] - W[:, :1]
     W[:, 1:] = W[:, :1] + d - np.round(d / L) * L
     return W

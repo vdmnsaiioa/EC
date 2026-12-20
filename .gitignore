@@ -40,3 +40,7 @@ POTCAR
 /results/flex_data/vasp_test/
 /results/flex_data/eps_test/
 /results/flex_data/eps_train/
+# Phase B, B3: the slabs' VASP run directories (POTCARs, WAVECARs); the parsed units are committed
+/results/phaseb_b3/vasp/
+# the flexible speed bench's saved forces (the precision check reads them on Niflheim)
+/results/speed_bench/*.forces.npy

@@ -18,8 +18,17 @@ vectors inside k_max), and for ours the number of dipole-field products per step
 transposed, counted in a separate untimed call).  An out-of-memory or other error is recorded and the run ends.
 
     python scripts/speed_bench.py run --arm ours --rep 2,2,2 [--slab 15] [--params P] [--x32]
+    python scripts/speed_bench.py flex --rep 2,2,2 --slab 30 [--arm ours_v3] [--x32]    # Phase B's flexible model
     python scripts/speed_bench.py mace --model M --name maceles --rep 2,2,2
     python scripts/speed_bench.py report          # the table, the scaling exponents, the projection to 10^4 atoms
+
+flex (20 Dec, Phase C's question, exploratory): a trained flexible arm of scripts/phaseb_read.py (ours_v3 by default,
+ours_v3_pre while v3 trains; its config and params as the reading loads them) on the flexible cells' first training cell
+(data/e4/flex/cells.npz) replicated, as a liquid-vapour slab (--slab GAP: the box lengthened along z, the slab's dipole
+correction on) or bulk (--slab 0).  The step is 0.5 fs (flexible MD), so ns/day is a quarter of a rigid step's.  Up to
+FORCES_UP_TO molecules the forces are saved beside the record (<tag>.forces.npy), and the report compares single
+precision's with double's at the same box: the precision check MD needs (relative rms <= 1e-4, largest <= 1e-3 of the
+largest force, run_precision_check.sh's rule).
 """
 import argparse
 import glob
@@ -44,6 +53,10 @@ CELLS = "results/e4_a1/a1_cells_n64.npz"
 ARMS = {"ours": "M_16C2pm_us_d20_rs", "dagger": "M_16pm_us_d20", "e0": "M_inf"}
 JOB20_PARAMS = "results/e4_job20/M_16C2pm_us_d20_rs_seed0.params.pkl"
 STEP_FS = 2.0                                      # rigid water, as E4's MD (sseft/rigidmd.py)
+STEP_FS_FLEX = 0.5                                 # flexible water (Phase B: the sampler's, q-TIP4P/F's)
+FLEX_CELLS = "data/e4/flex/cells.npz"
+FORCES_UP_TO = 512                                 # molecules: forces saved for the precision comparison
+PRECISION_RULE = (1e-4, 1e-3)                      # rel. rms, largest / largest force (run_precision_check.sh)
 TARGET_ATOMS = 10_000
 
 
@@ -60,6 +73,49 @@ def supercell(rep, slab=0.0, path=CELLS):
         cell[2, 2] += slab
         P = P + np.array([0.0, 0.0, slab / 2])
     return P, cell, np.asarray(d["site_q"], float), float(d["site_gamma"])
+
+
+def flex_supercell(rep, slab=0.0, path=FLEX_CELLS):
+    """(positions A (3n, 3), cell A (3, 3)): the flexible set's first training cell (64 molecules, O H H, whole)
+    replicated rep = (a, b, c) times; with slab > 0 the box lengthened along z by slab and the molecules moved up by
+    half of it (A0's construction).  Each molecule is made whole about its O first, so no molecule straddles the new
+    face along z."""
+    d = np.load(path, allow_pickle=False)
+    f = int(np.flatnonzero(~np.asarray(d["valid"], bool))[0])
+    L = np.diag(np.asarray(d["cell"], float))
+    W = np.asarray(d["positions"][f], float).reshape(-1, 3, 3)
+    W = W - W[:, :1]
+    W = W - np.round(W / L) * L                                 # each H at its image nearest its O
+    O = np.asarray(d["positions"][f], float).reshape(-1, 3, 3)[:, 0] % L
+    W = W + O[:, None, :]
+    a, b, c = rep
+    P = np.concatenate([W + np.array([i, j, k]) * L for i in range(a) for j in range(b) for k in range(c)])
+    cell = np.diag(L * np.array([a, b, c], float))
+    if slab > 0:
+        cell[2, 2] += slab
+        P = P + np.array([0.0, 0.0, slab / 2])
+    return P.reshape(-1, 3), cell
+
+
+def precision_rows(out=OUT):
+    """[(tag, n_mol, slab, rel rms, largest / largest force, fit for MD)]: every single-precision flexible record's saved
+    forces against the double-precision ones at the same box."""
+    rows = []
+    for p in sorted(glob.glob(os.path.join(out, "flex_*_x32.forces.npy"))):
+        q = p.replace("_x32.forces.npy", ".forces.npy")
+        if not os.path.exists(q):
+            continue
+        f32, f64 = np.load(p).astype(float), np.load(q).astype(float)
+        if f32.shape != f64.shape:
+            continue
+        d = f32 - f64
+        rel = float(np.sqrt(np.mean(d ** 2)) / np.sqrt(np.mean(f64 ** 2)))
+        big = float(np.max(np.abs(d)) / np.max(np.abs(f64)))
+        tag = os.path.basename(q)[:-len(".forces.npy")]
+        rec = json.load(open(os.path.join(out, tag + ".json"))) if os.path.exists(os.path.join(out, tag + ".json")) else {}
+        rows.append((tag, rec.get("n_mol"), rec.get("slab_gap_A"), rel, big,
+                     rel <= PRECISION_RULE[0] and big <= PRECISION_RULE[1]))
+    return rows
 
 
 def grid_counts(cell_bohr, l, b_max, n_max):
@@ -186,6 +242,62 @@ def run(a):
     print(save(rec))
 
 
+def flex(a):
+    """a trained flexible arm (scripts/phaseb_read.py's loading, --arm) on the flexible cell's supercell, bulk or slab:
+    compile time, the median step, peak memory, ns/day at 0.5 fs; the forces saved up to FORCES_UP_TO molecules."""
+    import jax
+    from dataclasses import replace
+    import phaseb_read as PR
+    rep = tuple(int(x) for x in a.rep.split(","))
+    P, cell = flex_supercell(rep, a.slab, a.cells)
+    n = len(P) // 3
+    rec = {"tag": tag("flex_" + a.arm, n, a.slab, a.x32), "arm": "flex_" + a.arm, "model": a.arm, "seed": a.seed,
+           "n_mol": n, "atoms": 3 * n, "rep": rep, "slab_gap_A": a.slab, "cell_A": np.diag(cell).tolist(),
+           "x32": bool(a.x32), "step_fs": STEP_FS_FLEX,
+           "node": os.environ.get("SLURMD_NODENAME") or socket.gethostname(), "written": time.strftime("%Y-%m-%d %H:%M")}
+    try:
+        m = PR.load_arm(a.arm, a.seed)
+        if a.x32:
+            jax.config.update("jax_enable_x64", False)          # after every import (sseft turns x64 on)
+            m["params"] = jax.tree_util.tree_map(lambda x: jax.numpy.asarray(x, jax.numpy.float32), m["params"])
+        st = m["pin"]([P], cell)[0]
+        rung = m["in_cell"](np.asarray(st.cell))
+        if a.slab > 0:
+            rung = replace(rung, slab_dipole_correction=True)
+        cube, sphere = grid_counts(np.asarray(st.cell), rung.l1, rung.ewald_b_max, rung.ewald_n_max)
+        rec.update(ewald_n_max=int(rung.ewald_n_max), k_cube_evaluated=cube, k_inside_kmax=sphere,
+                   solver=rung.bf_solver if rung.bf_mutual else None)
+        b = PR._one(st, m["K"])
+        f = PR.ef_fn(m, rung)
+        t0 = time.time()
+        E, F = f(b)
+        F.block_until_ready()
+        rec["compile_and_first_s"] = time.time() - t0
+        rec["energy_hartree"] = float(np.asarray(E))
+        Fn = np.asarray(F)[:3 * n]
+        rec["finite"] = bool(np.all(np.isfinite(Fn)))
+        ts = []
+        for _ in range(int(a.repeats)):
+            t = time.time()
+            E, F = f(b)
+            F.block_until_ready()
+            ts.append(time.time() - t)
+        rec.update(step_s=float(np.median(ts)), step_s_all=ts, **device_record())
+        rec["ns_per_day"] = 86400.0 / rec["step_s"] * STEP_FS_FLEX * 1e-6
+        print(f"{rec['tag']}: {rec['step_s']:.3f} s a step ({rec['ns_per_day']:.4f} ns/day at 0.5 fs), compile "
+              f"{rec['compile_and_first_s']:.0f} s, peak {rec.get('peak_gib')} GiB, n_max {rung.ewald_n_max}", flush=True)
+        if n <= FORCES_UP_TO:
+            os.makedirs(OUT, exist_ok=True)
+            np.save(os.path.join(OUT, rec["tag"] + ".forces.npy"), Fn.astype(np.float64))
+    except Exception as e:                              # noqa: BLE001 -- out of memory and the like: recorded
+        rec.update(error=f"{type(e).__name__}: {str(e)[:2000]}", traceback=traceback.format_exc()[-4000:],
+                   **device_record())
+        print(f"{rec['tag']}: FAILED {rec['error'][:300]}", flush=True)
+        save(rec)
+        sys.exit(2)
+    print(save(rec))
+
+
 def count_products(rung, params, b, PB):
     """the dipole-field products (periodic.dipole_matvec_pbc) one energy-and-forces evaluation makes: GMRES's
     iterations, the forward solve and the transposed one of the gradient.  An untimed call with a host counter."""
@@ -271,18 +383,27 @@ def report(a):
                          f"k {r.get('k_cube_evaluated', '-')}  products {r.get('dipole_products_per_step', '-')}"
                          + ("" if r.get("finite", True) else "  NON-FINITE FORCES: the timing only"))
         bulk = [r for r in rs if "error" not in r and not r.get("slab_gap_A") and r.get("finite", True)]
+        if arm.startswith("flex_"):                     # Phase C's boxes are slabs: the slope over the slabs
+            bulk = [r for r in rs if "error" not in r and r.get("slab_gap_A") and r.get("finite", True)] or bulk
         if len(bulk) >= 2:
             top = bulk[-3:]
             x, y = np.log([r["atoms"] for r in top]), np.log([r["step_s"] for r in top])
             slope = float(np.polyfit(x, y, 1)[0])
             t10k = float(top[-1]["step_s"] * (TARGET_ATOMS / top[-1]["atoms"]) ** slope)
-            summary[arm] = {"slope": slope, "step_s_at_1e4_atoms": t10k, "ns_per_day_at_1e4": 86400 / t10k * STEP_FS * 1e-6,
-                            "largest_atoms_run": top[-1]["atoms"]}
+            dt = float(top[-1].get("step_fs", STEP_FS))
+            summary[arm] = {"slope": slope, "step_s_at_1e4_atoms": t10k, "ns_per_day_at_1e4": 86400 / t10k * dt * 1e-6,
+                            "largest_atoms_run": top[-1]["atoms"], "step_fs": dt}
             lines.append(f"  slope {slope:.2f} (time ~ atoms^slope over {', '.join(str(r['atoms']) for r in top)} atoms); "
                          f"at 10^4 atoms about {t10k:.2f} s a step, {summary[arm]['ns_per_day_at_1e4']:.4f} ns/day "
                          f"({summary[arm]['ns_per_day_at_1e4'] / 32:.5f} with 32 beads)")
+    prec = precision_rows()
+    if prec:
+        lines.append("single against double precision, the flexible arm's forces (MD needs rel. rms <= 1e-4, largest <= "
+                     "1e-3 of the largest force):")
+        for t, n, gap, rel, big, ok in prec:
+            lines.append(f"  {t}: rel. rms {rel:.2e}, largest {big:.2e}  {'fit for MD' if ok else 'NOT fit for MD'}")
     print("\n".join(lines))
-    json.dump({"summary": summary, "written": time.strftime("%Y-%m-%d %H:%M")},
+    json.dump({"summary": summary, "precision": [list(r) for r in prec], "written": time.strftime("%Y-%m-%d %H:%M")},
               open(os.path.join(OUT, "summary.json"), "w"), indent=1)
 
 
@@ -299,6 +420,14 @@ def main():
     r.add_argument("--x32", action="store_true", help="single precision (exploratory: the harness is written for x64)")
     r.add_argument("--no_count", action="store_true", help="skip counting the dipole-field products")
     r.add_argument("--config", default="configs/e4_a3.yaml")
+    fx = sub.add_parser("flex")
+    fx.add_argument("--arm", default="ours_v3", help="a trained flexible arm of scripts/phaseb_read.py")
+    fx.add_argument("--seed", type=int, default=0)
+    fx.add_argument("--rep", default="1,1,1", help="replicas of the 64-molecule flexible cell along a, b, c")
+    fx.add_argument("--slab", type=float, default=0.0, help="A of vacuum along z (0: bulk)")
+    fx.add_argument("--repeats", type=int, default=5)
+    fx.add_argument("--x32", action="store_true", help="single precision (MD's; the report checks it against double)")
+    fx.add_argument("--cells", default=FLEX_CELLS)
     m = sub.add_parser("mace")
     m.add_argument("--model", required=True)
     m.add_argument("--name", default="mace")
@@ -309,7 +438,7 @@ def main():
     sub.add_parser("report")
     a = ap.parse_args()
     os.chdir(REPO)
-    {"run": run, "mace": mace, "report": report}[a.cmd](a)
+    {"run": run, "flex": flex, "mace": mace, "report": report}[a.cmd](a)
 
 
 if __name__ == "__main__":
