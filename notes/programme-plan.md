@@ -4,6 +4,12 @@
 not a pre-registration. Phase A's battery is designed here and registered, with its bands, before any of its test
 labels exist.*
 
+*21 Dec 2026: Phase B is re-scoped to one paper on what energy and force labels determine in a model's electrostatics,
+and when a model transfers across boundary conditions (§3, §5). It merges Vadic's refined goal with his agent's
+projection framework. Dropped from B: the IR spectrum and the path-integral stack, comparison to experiment as a claim,
+the interface's dielectric profile, the CCSD(T) pins, ε_s as a claim. Paused: classical flexible MD. Phase C is
+unchanged.*
+
 ## 1. The claim we build toward
 
 > An atomistic model whose long-range electrostatics is fixed by symmetry and matched to quantum mechanics is right
@@ -18,6 +24,12 @@ labels exist.*
 - **Energy and force errors cannot detect electrostatic failures.** A new benchmark (EPhEct, arXiv 2608.14153) proposes
   tests and leaves the evaluation of existing potentials for future work: "no one-size-fits-all solution" yet.
 - **The breakdown of isotropic screening at interfaces is "a central open question"** (Stärk … Loche, arXiv 2601.03656).
+  - *Corrected 21 Dec 2026, after reading the paper:* this misdescribes it. The paper is "Simultaneous Learning of
+    Static and Dynamic Charges" (Stärk, Stooß, Langer, Rumiantsev, Schlaich, Ceriotti, Loche). It studies bulk water
+    and clusters of 1–20 molecules, not interfaces. The open question it names is whether static and dynamic (Born)
+    charges should be learned together. On interfaces it has one sentence, asserted and not tested: "the assumptions
+    of homogeneous and isotropic screening break down in inhomogeneous environments such as interfaces". See
+    `paper-pivot-2026-12-21.md` §2–§3 for how it bears on the paper.
 - **Precedent for Nature:** an ML potential with a high-level reference answering a question about water
   (Kapil et al., Nature 609, 512, 2022, the phase diagram of nanoconfined water).
 
@@ -44,7 +56,7 @@ share.
 | phase | what | length | gate | the paper it supports alone |
 |---|---|---|---|---|
 | **A** | the battery: every arm on electrostatic observables across boundary conditions, one DFT truth | 7–8 weeks | §4.6 | theory and diagnostics: Nature Computational Science, PRX |
-| **B** | flexible water; the response calibrated on the liquid; ε_∞, Born charges, IR, the interface checked against DFT and experiment | 2–3 months | B's own registration | the method: Nature Communications, Nature Computational Science |
+| **B** | flexible water as the testbed for one paper: what energy and force labels determine in a model's electrostatics, when a model transfers across boundary conditions, and which labels or structure recover the rest; the interface test B3 decides (§5) | 2–3 months | B2a (registered 19 Dec); B3's registration | the identifiability paper: Nature Communications; else Nature Computational Science |
 | **C** | one science question at scale, against experiment | 3–6 months | the target's choice (§6) | Nature, Nature Physics |
 
 **Before A: job 17P** (`e4-job17p-preregistration.md`, registered 29 Nov). PolarMACE on MB-pol, against job 17's far
@@ -177,19 +189,153 @@ the forces' noise. A test whose signal is below 3× its noise is dropped.
 
 Job 19 becomes Phase A's open-boundary part (T1, T2, T8). Its dry run stands.
 
-## 5. Phase B, outlined
+## 5. Phase B: the identifiability paper
 
-- **Flexible water in the harness:** intramolecular degrees of freedom in E₀; the pins as functions of the monomer's
-  geometry (its dipole and polarisability surfaces from DFT).
-- **The response calibrated on the liquid's DFT ε_∞:** affordable at DFT, unlike at CCSD(T). This answers job 18's
-  weakness.
-- **Checked against DFT and experiment:**
-  - ε_∞ (experiment about 1.78);
-  - Born effective charges and the IR spectrum;
-  - the static ε from MD (experiment about 78);
-  - the liquid–vapour interface's dielectric profile.
-- **The reference beyond DFT where it matters:** CCSD(T) for the monomer's and dimer's properties (the pins), not for
-  condensed phases.
+*Re-scoped 21 Dec 2026. It replaces the outline of 29 Nov, whose items are marked in §5.3. A plan, not a registration.
+The literature and the evidence in hand are in `paper-pivot-2026-12-21.md` (project); this section replaces its §4
+title and its §5 order.*
+
+**Working title:** "Identifiability and transferability of electrostatics in machine-learned interatomic potentials".
+
+**The claim.** Energies and forces determine a model's long-range electrostatics only through the part of its effect
+that the short-range model cannot imitate, and training may not find even that. The paper measures that part. It
+separates the failures the part explains (ambiguity) from those only structure fixes (misspecification: a local
+response cannot be right in two boundary conditions). It gives an architecture that removes both with a few response
+labels, tested at an interface no model trained on.
+
+**Three questions:**
+
+1. *Identifiability:* what do energy and force labels determine in a model's electrostatics?
+2. *Transferability:* when does a model right in its training boundary condition stay right in another?
+3. *Recoverability:* which labels and which structure recover the rest, and how many labels does it take?
+
+### 5.1 Contribution I: what the labels determine
+
+- **η, the identifying part.** For a long-range change δφ (a charge scale, a polarisability scale, γ), η is the share
+  of its effect on the training residuals that no short-range change can absorb:
+  η = ‖(I − P_SR) J_LR δφ‖ / ‖J_LR δφ‖, with P_SR the projector onto the span of the short-range model's residual
+  Jacobian. J_LRᵀ (I − P_SR) J_LR is the profiled information, a Schur complement.
+  - *In hand (MB-pol truth, registered):* jobs 13–14 measured it from the profile's curvature against the walls':
+    1.00 % at 12 Å, 1.14 % at 6 Å, 1.65 % at 4.5 Å.
+- **Identification is not recovery.** In job 14, η barely moved with reach. Yet at 4.5 Å the learned charges ended at
+  one scale from both starts, while at 12 Å runs from the two sides stopped about 0.3 apart. The data's pull was the
+  same at every reach; a two-layer short-range model commits to the scale it trains at. Whether training finds a
+  weakly identified scale is dynamics, a separate part of the account, and η does not predict it.
+- **Representability, not reach.** What the short-range model can represent sets η. Reach against the training cell is
+  one factor, a weak one by job 14; capacity and the data are others.
+- **Measured on observables.** A parameter-space eigenvector depends on how the parameters are normalised. The
+  invariant number is the least rise in training loss that moves an observable A (ε∞, the far field, a Born-charge
+  slope) by δA. To second order it is δA² / (2 J_A I⁺ J_Aᵀ) for a loss ½‖r‖², with I the profiled information.
+  Beyond that it is measured by retraining with A held at a target, the short-range model converged at each target
+  (jobs 10–14's polishes). This works for the MACE models, where the projector is impractical.
+- **Response labels.** A label the short-range model cannot touch has η = 1.
+  - Ours never feeds the field to the short-range model, so every field-derivative label is fully informative: γ is a
+    least-squares fit before training, and one cell and one parameter suffice (`phase-b-flex.md` §12–§13). The
+    read-out's Born step uses 15 cells.
+  - η = 1 does not make every long-range direction determined: γ₂ was not.
+  - Where the charges share a backbone with the energy (MACE-LES with Born-charge labels), η < 1.
+- **Two failure modes, two cures.**
+  - *Ambiguity:* the data determine a direction weakly, or training does not reach it. Examples: PolarMACE's response
+    4–43 × apart between seeds (job 17P); learned charges ending where they started (jobs 9–13). Response labels cure
+    it, or a short-range model that does not commit.
+  - *Misspecification:* reproducible and wrong. Latent charges carry the bulk's screening (Phase A's T1: MACE-LES,
+    patched, reads 0.45–0.49 low, about 1 − 1/ε∞). A local response misses the depolarising field (below). Only
+    structure cures it.
+  - The literature's fitted screening constants for one liquid (√ε∞ from 1.22 to 1.97) mix the two. The reach and
+    training-mix ladders (§5.3, item 4) separate them.
+- **Proposition: a local response cannot transfer across boundary conditions.**
+  - An interior molecule, farther than the model's reach from any surface, feels the applied field E₀ in tin-foil
+    bulk, E₀/ε in a slab under a normal field and 3E₀/(ε+2) in a sphere (ε is ε∞ with the nuclei clamped).
+  - A model whose response at each atom is a function of its environment and E₀ gives one answer in all three. So it
+    is right in at most one, whatever it was trained on.
+  - Transfer needs the long-range coupling among induced dipoles, the depolarising field: ours, SCFNN, PENNe. Whether
+    MACE-POLAR-1 and MACELES-uiu carry it is read from their code before their predictions are written.
+  - *In hand:* in our DFT labels a slab's atoms feel 0.556 of the bulk's force per unit applied field (1/ε∞ = 0.570;
+    `results/phaseb_b3/effect_sizes.json`). De Kam et al.'s short-range model "overestimates the response nearly
+    twofold" on a film thicker than its training films (arXiv:2611.21026).
+  - *Not exclusive to our class:* fixed-D simulation (Zhang & Sprik, arXiv:1510.00643) needs only a conservative model
+    with a field-dependent energy.
+- **Cite first:**
+  - profile likelihood (Raue et al., Bioinformatics 2009);
+  - sloppiness of interatomic potentials (Kurniawan, Transtrum, Tadmor et al., arXiv:2112.10851);
+  - Ibrahim's gauge freedom (arXiv:2611.06575), the η = 0 case;
+  - Stärk et al. (arXiv:2601.03656), one screening constant failing across bulk and clusters.
+
+### 5.2 Contribution II: an architecture that removes both
+
+- **The energy** U_mono + U_0 + U_perm + [U_ind^full(E) − U_ind^near(0)] + U_disp: the monomer's surfaces; a
+  short-range network (E₀) that never sees the field; permanent electrostatics, induction and dispersion from sources
+  pinned to the monomer's own properties.
+- **A local response with a global coupling:** p = C(E_source + Tp). C is local (the monomer's α(geometry) and the
+  read-out); T is the dipole tensor. The depolarising field the proposition asks for is there by construction.
+- **The near-field subtraction** is range-separated and taken at zero field, so every electrical derivative comes from
+  the full induction. It is a physical choice, not the projector. η of the near-field part against the far's tests it
+  (§5.3, item 6).
+- **Derivatives calibrated selectively.**
+  - The Born step refits only the read-out's output layers to Born charges.
+  - The charge flux Δq_H = γ(r_OH − r₀)E∥ enters the Born charges and the zero-field electrostatics. It leaves the
+    clamped-nuclei α unchanged.
+- **One model in open, periodic and slab boundary conditions** (Ewald; the slab dipole correction, v0.0.53).
+- *Evidence:* Phase A's battery and B2a (both registered; v3 passes every field reading on validation); the label
+  budget (`paper-pivot-2026-12-21.md`, S4); B3.
+
+### 5.3 The experiments
+
+| | item | serves | cost (estimate) | status |
+|---|---|---|---|---|
+| 1 | Freeze the flexible model: read ours_v3 seed 0; the energy-weight screen (ew10; its rule is in `phase-b-flex.md` §14) | II; B3 needs a frozen arm | one GPU training | kept; now |
+| 2 | MACE-LES's Born-charge slopes against VASP for the arms we have (`compute_bec` on the LCALCEPS cells; the prediction is the pivot note's S2) | I: misspecification | minutes | kept; now |
+| 3 | MACELES-uiu at Park's settings (1 × 4.5 Å) and ours (2 × 6 Å), seed 0, after a predictions addendum | I; II's nearest competitor | about 7–13 GPU-h | kept |
+| 4 | MACE-LES ladders, seed 0: reach (1 × 4.5 Å, 1 × 6 Å); training mix (cells alone; cells and clusters) | I: ambiguity against misspecification | about 10 GPU-h | kept; the mix ladder is new |
+| 5 | η in the harness, linearised and matrix-free (JAX): the charge scale, the α scale, γ; across reach, cell size, far clusters and labels. Checked against jobs 13–14's profiles on MB-pol, then at revPBE0 | I | CPU | new |
+| 6 | η of the near-field induction against the far's | II: the subtraction | CPU | new |
+| 7 | Observable cost for MACE-LES and MACELES-uiu: the quadratic estimate, then profiles at three targets where it matters | I | about 15–20 GPU-h | new |
+| 8 | Label-supervised local arms: MACE-LES with Born-charge labels; Stärk et al.'s uncoupled Born-charge model | the proposition's test; II's competitors | about 5–10 GPU-h | kept (pivot item 11) |
+| 9 | Field forces on clusters: finite fields on test clusters (PySCF) | the proposition's third boundary condition, beside T5b (bulk) and B3b (slab) | GPU-hours | kept (pivot item 12) |
+| 10 | B3, the interface against DFT (`phaseb-b3-registration.md`, DRAFT): sampling, cut and dry run now; registered with every arm's prediction; then the labels | the decisive frozen test | 3,000–3,800 core-h | kept; re-framed |
+| 11 | Our bulk–cluster energy offset as a weak direction set by the loss weights (forces cannot see it; the energy term was 0.05 % of the loss) | I, an example; our own limit | in item 1 | new; a paragraph |
+| 12 | The speed bench on slabs | Phase C's cost | 1 GPU, 4 h | only on an idle reserved GPU |
+
+**Dropped from B** (the 29 Nov outline and the pivot note):
+
+- *The IR spectrum and the path-integral stack* (i-PI, TRPMD, CMD): published by others (Park et al.), and not needed
+  for the claim.
+- *Comparison to experiment as a claim* (ε∞ 1.78, ε_s 78, IR): the reference is DFT throughout; experiment is context.
+- *The interface's dielectric profile:* at the molecular scale its meaning depends on the charge representation, as
+  φ(z)'s does (§4.4). It is also the Loche group's ground.
+- *CCSD(T) for the pins:* one truth, revPBE0-D3, throughout.
+- *ε_s as a claim* (the pivot note's item 4; `eps-s-prior-art.md`): not novel, and fixed D is not exclusive to our
+  class. The rigid runs in hand (tin-foil 73.3 ± 2.7, fixed D 82.2 ± 6.0) stay exploratory, the SI at most. No new ε_s
+  runs.
+
+**Paused:** classical flexible MD (the pivot note's item 7: ε_s and g_OO from the flexible model). It resumes only if
+a referee asks for a dynamical observable, or for Phase C.
+
+### 5.4 Order, and when to change course
+
+- **Now, while the GPU reservation lasts (to 26 Dec, per the 13 Dec runbook):**
+  - items 1, 3 and 4 on GPU; item 2 on CPU (inference on a few cells);
+  - Claude builds 2–4 first (the slope reader, MACELES-uiu's `les.yaml` with its addendum, the ladders' configs),
+    then 5–6 (CPU);
+  - B3's sampling, cut and dry run beside them.
+- **Before B3's labels:** B3 registered, with every arm's prediction, the proposition's for the local arms (item 8)
+  included.
+- **After:** B3's labels; items 7–9; the theory written (the proposition and the η measurements); the paper.
+
+**Decision points:**
+
+- **Item 5 against jobs 13–14.** If the linearised η misses the profiles' 1.00–1.65 %, the paper's η numbers come from
+  profiles (slower; GPU).
+- **Items 2–4.** If MACE-LES's Born-charge slope moves with neither reach nor training mix, the revPBE0 exhibit is T1's
+  misspecification alone, and the ambiguity half rests on MB-pol's jobs 9–16.
+- **B3 and item 9.** If a local-response arm is right in the slab and the clusters as well as in the bulk, the
+  proposition fails in practice. Find out why before writing.
+- **MACELES-uiu passes T1, T2, T4b and B3,** on seed 0 and then on two more seeds. Then II is one constructive case of
+  several. I stands, and the venue drops to Nature Computational Science (the pivot note's §6).
+- **B3 fails for ours.** It is reported. The interface claim rests on T4b (rigid, registered) until a fix passes a
+  further test.
+
+**Venues, in order:** Nature Communications; Nature Computational Science; PRX Intelligence or JCTC.
 
 ## 6. Phase C: the science question, chosen early
 

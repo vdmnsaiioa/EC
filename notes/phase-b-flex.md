@@ -511,6 +511,10 @@ The field readings do not depend on E₀, so the frozen model's T0–T5b are v3_
 
 **The order to the headline (one paper):**
 
+*Superseded 21 Dec by `notes/programme-plan.md` §5.4: one paper on what energy and force labels determine in a model's
+electrostatics, and when it transfers. Item 1 below carries over as is; item 2 runs only on an idle reserved GPU; item
+3 stays, re-framed as that paper's decisive test; item 4 comes earlier, on seed 0; item 5 stays Phase C's.*
+
 1. **Freeze the model:** ours_v3 s0, and the screen beside it.
 2. **The speed bench on slabs** (`run_flex_speed.sh`, `speed_bench.py flex`): double and single precision on 256–4096
    molecule slabs, single's forces against double's (MD's rule), ns/day at 0.5 fs, the projection to 10⁴ atoms.

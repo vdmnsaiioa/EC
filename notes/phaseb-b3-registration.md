@@ -1,6 +1,7 @@
 # Phase B, B3: flexible water's liquid–vapour interface against revPBE0-D3(0) — DRAFT
 
-*Draft of 20 Dec 2026, Claude's, for Vadic ("the headline": one paper, the interface first). **Not registered.** It is
+*Draft of 20 Dec 2026, Claude's, for Vadic ("the headline": one paper, the interface first); re-framed 21 Dec as the
+identifiability paper's decisive transfer test (`notes/programme-plan.md` §5). **Not registered.** It is
 registered by the commit that turns this line into "Registered <date>" after §11's list is done. From that commit
 `scripts/phaseb_interface.py` writes and parses B3's VASP inputs; until then it refuses (`e4_a3.registration` on this
 note). After it, nothing in §§2–8 changes, and anything added later is labelled exploratory, except an arm added by a
@@ -8,15 +9,19 @@ dated addendum before any B3 label exists (§5).*
 
 ## 1. Why
 
-- **The headline's interface half.** The paper's claim is that the model's electrostatics are right across boundary
-  conditions where learned long range fails. Phase A and B2a show it in vacuum, in the bulk and under bulk fields.
-  Phase C needs it where SFG happens: at the liquid–vapour interface of flexible water.
+- **The paper's decisive transfer test** (`notes/programme-plan.md` §5): slabs no model trained on, read against DFT
+  on the same positions. Phase A and B2a cover vacuum, the bulk and bulk fields.
+  - The plan's proposition: a response local in the applied field cannot be right in both the bulk and a slab. A
+    slab's interior feels E₀/ε∞; in our DFT labels its atoms feel 0.556 of the bulk's force per unit applied field
+    (§7).
+  - So a local response fed the vacuum field should read about 1.8 × in B3b, and a model with the depolarising
+    coupling should read right.
 - **The competition.** Park … Cheng, Nat. Commun. (19 Dec 2026), get water's Born charges, Raman and a qualitative
   water–air VSFG from a learned long range (MACELES-uiu, energies and forces alone). Their screening is a scalar ε_e
   set from the input ε∞, which they themselves call "not generally justified for heterogeneous systems such as
   interfaces". Nobody has checked a model's interfacial response against DFT on the same structures.
-- **What SFG is built from:** the dipole's velocity along the normal (the Born charges' rows for a field along z) and
-  the in-plane polarisability. B3 reads both against VASP, on slabs no model has trained on.
+- **What it reads:** the dipole's response along the normal (the Born charges' rows for a field along z) and the
+  in-plane polarisability. These are also what SFG is built from (Phase C).
 
 ## 2. The reference
 
@@ -73,6 +78,11 @@ B2a's cells.
     B3a is not read: it has no slab dipole route, as in A3.
 - **MACELES-uiu** (Park et al.) only by a dated addendum before any B3 label exists, stating its field route in the
   slab. Its own route is Born charges × the macroscopic field with a scalar ε_e. Otherwise it is not an arm.
+- **Label-supervised local arms** (`notes/programme-plan.md` §5.3, item 8): MACE-LES with Born-charge labels, and
+  Stärk et al.'s uncoupled Born-charge model, trained on the flexible training cells' Born charges.
+  - Each is an arm only if it is built before the registration, or enters by a dated addendum before any B3 label.
+  - Its field route in the slab is stated with it. Fed the vacuum field, the proposition predicts a qualitative B3b
+    failure (about 1.8 ×). Fed Park's macroscopic field E₀/ε∞, the interior can come out right, and B3c decides.
 
 ## 6. The tests
 
@@ -176,4 +186,10 @@ and 0.1 V/Å; read in A3, so no B3 label is looked at). Computed 20 Dec:
 4. The reader (`phaseb_interface.py predict` and `read`) written and committed before the registration, as B2a's
    (`scripts/phaseb_read.py`, a95ac6e).
 5. MACELES-uiu: in (an addendum with its route) or out.
-6. Vadic's go.
+6. The label-supervised local arms (§5): in, with their routes and predictions, or out.
+7. For every arm, whether its response carries the depolarising field, stated before its prediction.
+   - PolarMACE's 1.8 × (§8) assumes it does not. Read its code.
+   - A fully self-consistent response routed through the tin-foil box would read about 1.24 × instead. The box holds
+     the cell's mean field at the vacuum field, so the interior gets ε L / (t + ε g) of the truth's field: t ≈ 12.4 Å
+     of liquid, g = 15 Å of vacuum, L = 27.42 Å.
+8. Vadic's go.
