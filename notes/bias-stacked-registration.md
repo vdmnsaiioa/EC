@@ -99,3 +99,42 @@ a task, so 10–12 GPU-hours for the six. A CPU would take 20–50 times as long
 - **Read beside, no band:** η against r12's students'.
 - **Cost:** J on the dagger at about r12's cost an iteration; the full model only for r, b and one JVP. About 2–3
   GPU-hours.
+
+## 6. The reading (23 Dec 2026)
+
+`bias_stacked.py read` on the six registered tasks (commit ab17440; `results/bias_stacked/reading.txt`). The primary λ is
+10⁻¹¹ σ_max² in all six: λ = 0 had not converged by k = 400. P0 holds in all six: the walls are 0.9987–0.9988 of job
+13's law, and the objective is reproduced exactly.
+
+| tag | η | P1: κ against the measured | P2: c_pred (c*) | P3: far, near |
+| --- | --- | --- | --- | --- |
+| r12_q100 | 0.0060 | 0.31, fails | 0.938 (1.070), fails | 0.835, 0.986: a fails, b holds |
+| r12_q110 | 0.0051 | 0.28, fails | 1.031 (1.070), holds | 0.776, 1.174: a holds, b holds |
+| r6_q100 | 0.0068 | 0.32, fails | 0.939 (1.054), fails | 0.908, 1.336: a holds, b holds |
+| r6_q110 | 0.0061 | 0.32, fails | 0.950 (1.054), fails | 0.931, 1.264: a holds, b holds |
+| r45_q100 | 0.0116 | 0.49, fails | 0.940 (1.006), fails | 0.934, 1.270: a holds, b holds |
+| r45_q110 | 0.0115 | 0.57, holds | 0.955 (1.006), fails | 0.947, 1.508: a holds, b fails |
+
+**What it says:**
+
+- **P1 and P2 fail, five of six each.** The linear profile from one trained network is 2–3.5 times flatter than the
+  measured one. Its minimum lies at 0.94–0.95 from five of the six references, 0.05–0.13 below the measured c*, and it
+  moves with the reference (12 Å: 0.938 from 1.0, 1.031 from 1.1). The stacked linear computation does not predict the
+  trained scale. By the stop rule proposed on 22 Dec (in conversation, not registered: P2 failing at two of the three
+  reaches), the predictive headline is dead.
+- **P3 holds five of six on each part.** The far part prefers 0.78–0.95 (check (a)'s long-wavelength 0.84), the near
+  part 0.99–1.51. The compromise between distances is supported, but it is read through the same linear machinery
+  that fails P1 and P2, so it is suggestive only.
+- **η** at the primary λ is 0.5–1.2 %, the order of jobs 13–14's profiles (1.00–1.65 %).
+
+**Exploratory, after the reading (not registered):**
+
+- **The trained networks are not at their optimum in θ.** The envelope slopes 2bᵀr scatter from −27 to +150 and
+  change sign between neighbouring references; the projected slopes are all positive (2.4 to 25). The small-λ linear
+  profile describes a network trained to convergence around each reference. Jobs 11 and 14's profiles came from 1000
+  L-BFGS steps with the objective still falling (job 14 §7). The likeliest reading: the learned scale depends on where
+  training stops, which a theory of the data alone cannot predict.
+- **At larger λ** (10⁻⁷ σ_max², standing in for less training) the curvature exceeds the measured one and c_pred moves
+  to 0.99–1.08. Choosing λ now to match would be a forking path; it is not a reading.
+- **Addendum 1's task 6 (E4's model) is held.** Its P4 would be read through the same machinery, whose c_pred sits
+  0.05–0.13 below the students' measured c*, so a pass or a fail could not be told from that offset.
