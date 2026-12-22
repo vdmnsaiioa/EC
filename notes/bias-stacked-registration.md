@@ -77,3 +77,25 @@ The measured profiles (jobs 11 and 14, registered constructions):
 From jobs 10–14's polishing times, an iteration (a JVP and a VJP over the 180 training cells) costs about 3 s at 4.5 Å,
 10 s at 6 Å and 14 s at 12 Å on an RTX 3090. Two bidiagonalisations of at most 400 iterations: about 0.5, 2 and 3.5 h
 a task, so 10–12 GPU-hours for the six. A CPU would take 20–50 times as long, so this is GPU work.
+
+## 5. Addendum 1 (22 Dec 2026, before any run): our architecture, E4's own model
+
+- **The run** (`run_bias_stacked.sh` task 6, tag dprime_r12):
+  - `configs/e4_job11d.yaml`, M_16C2pm_us_d20 (D'): MB-pol's site model pinned (O, H, H, M), the read-out's response
+    held from job 5, E₀ with its field term, the c₆ band at 2.0 Å;
+  - `results/e4_job11/M_16C2pm_us_d20_seed0.params.pkl`, job 11's polish on job 7's settings: the same objective,
+    training cells and reach (12 Å) as r12's O/H students. No split.
+- **The scale:** every pinned site charge times c, with c₀ = 1 (MB-pol's own). It moves everything that reads those
+  charges: the band, the response (the read-out reads their field), and E₀'s field term.
+- **J is taken on the dagger** M_16pm_us_d20, the same model less its read-out. D''s response is a constant of every
+  trained parameter (`model.response_constant`). The script checks the full model's JVP against the dagger's along one
+  direction (to 1e-6) and stops otherwise. The read-out is held in training, so it is not in θ.
+- **P4, the architecture's bias.** At the primary λ, c_pred within 1.00 ± 0.02: pass. Within ± 0.05: near. Otherwise:
+  fail.
+  - In the bias formula's terms: with the omitted physics included, d ≈ 0, so δc ≈ 0. Energies and forces should then
+    prefer the monomer's own charges, where the O/H students at the same reach prefer 1.07.
+  - A fail means our architecture also absorbs missing physics into its charge scale, and the claim that it is
+    unbiased by construction does not hold.
+- **Read beside, no band:** η against r12's students'.
+- **Cost:** J on the dagger at about r12's cost an iteration; the full model only for r, b and one JVP. About 2–3
+  GPU-hours.

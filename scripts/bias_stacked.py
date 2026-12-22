@@ -24,6 +24,14 @@ and the rest, b = b_near + b_far, and runs a second bidiagonalisation from b_far
 then gives each part's preferred scale alone, and the joint one.
 
 In the s-units of jobs 13-14 (the charges at s c): profile curvature c^2 kappa, walls c^2 walls (job 13: 1.087e6 c^4).
+
+Two kinds of student (charge_mode): "atom", jobs 7-14's O/H charges scaled by Rung.q_scale; and "site", MB-pol's site
+model pinned -- E4's own model D' (addendum 1):
+    python scripts/bias_stacked.py run --config configs/e4_job11d.yaml --rung M_16C2pm_us_d20 --dagger M_16pm_us_d20 \
+        --params results/e4_job11/M_16C2pm_us_d20_seed0.params.pkl --out results/bias_stacked/dprime_r12_s0.json
+There every site charge is scaled through the batch (c0 = 1), the held read-out is left out of theta, and J is taken on
+the dagger (the model less its read-out), which is exact because D''s response is a constant of every trained parameter;
+the full model's JVP is checked against the dagger's along one direction.
 """
 import argparse
 import json
@@ -134,7 +142,22 @@ def residual_parts(data, chunk):
 
 # ---- the run ----
 
-def load(config, rung_name, params_path, train_path=None):
+HELD = ("readout",)                             # parameters held through training (the read-out, matched before it)
+
+
+def charge_mode(rung):
+    """"atom": O/H charges pinned and scaled by Rung.q_scale, E_0 blind to the band (jobs 7-14's students, M_1q...);
+    "site": MB-pol's site model pinned (O, H, H and the M-site; Rung.msites), scaled here through the batch's pinned
+    charges -- E4's own model D' (M_16C2pm_us_d20) and its dagger. The scale then moves every term that reads the pinned
+    charges: the band, the response (the read-out reads their field), and E_0's field term."""
+    if rung.charges and rung.pin_q and rung.msites:
+        return "site"
+    if rung.charges and rung.pin_q and rung.band_fields < 0 and not rung.e0_field:
+        return "atom"
+    raise ValueError(f"{rung.name}: bias_stacked needs pinned charges: O/H atoms (M_1q...) or MB-pol's site model (D')")
+
+
+def load(config, rung_name, params_path, train_path=None, dagger_name=None):
     cfg = E.load_config(config)
     dcfg, tr = cfg["data"], cfg["training"]
     L0 = int(dcfg["train_size"])
@@ -147,8 +170,18 @@ def load(config, rung_name, params_path, train_path=None):
     ls = tr["loss"]
     if ls["forces"] != "rigid":
         raise ValueError("bias_stacked builds the rigid force term only")
-    if not (rung.charges and rung.pin_q and not rung.msites and rung.band_fields < 0):
-        raise ValueError(f"{rung_name}: bias_stacked needs pinned O/H charges and an E_0 blind to the band (M_1q...)")
+    mode = charge_mode(rung)
+    dagger = None
+    if rung.band_fields >= 0:
+        # a response: J is taken on the dagger (the same less its read-out), exact when the response is a constant of
+        # every trained parameter (model.response_constant: D'); checked on one direction in run()
+        if not M.response_constant(rung):
+            raise ValueError(f"{rung_name}'s response depends on trained parameters: J cannot be taken on a dagger")
+        if not dagger_name:
+            raise ValueError(f"{rung_name} has a response: name its dagger (--dagger, e.g. M_16pm_us_d20)")
+        dagger, _ = E.rungs_for(dagger_name, cfg, train[0].cell)
+        if not M.is_response_free(rung, dagger):
+            raise ValueError(f"{dagger_name} is not {rung_name} less its response")
     chunk = E.divisor_at_most(len(train), int(tr["lbfgs"]["chunk_size"]))
     if params_path:
         with open(params_path, "rb") as fh:
@@ -156,12 +189,21 @@ def load(config, rung_name, params_path, train_path=None):
     else:
         params = M.init_params(jax.random.PRNGKey(0), rung, energy_scale=scale)
     params = jax.tree_util.tree_map(jnp.asarray, params)
-    return dict(cfg=cfg, train=train, train_path=path, scale=scale, rung=rung, w_e=float(ls["energy_weight"]),
+    return dict(cfg=cfg, train=train, train_path=path, scale=scale, rung=rung, mode=mode, dagger=dagger,
+                w_e=float(ls["energy_weight"]),
                 w_f=float(ls["force_weight"]), chunk=chunk, params=params, data=S.pad_batch(train, n_freq=rung.K))
 
 
 def with_scale(rung, c):
     return replace(rung, q_scale=float(c))
+
+
+def scaled(rung, data, mode, c):
+    """(rung, data) with the pinned charges at c times the reference: q_scale for "atom" (c absolute, as jobs 7-14's
+    scan), the batch's site charges for "site" (c relative to MB-pol's, so c0 = 1)."""
+    if mode == "atom":
+        return with_scale(rung, c), data
+    return rung, {**data, "pin_q_site": c * data["pin_q_site"], "vs_q": c * data["vs_q"]}
 
 
 def with_edge(rung, cell_bohr, edge_angstrom):
@@ -261,41 +303,60 @@ def analyse(U, B, beta1, lam_grid, vectors):
 
 def run(a):
     t_all = time.time()
-    L = load(a.config, a.rung, a.params, a.train)
-    rung, data, chunk = L["rung"], L["data"], L["chunk"]
+    L = load(a.config, a.rung, a.params, a.train, a.dagger)
+    rung, data, chunk, mode, dagger = L["rung"], L["data"], L["chunk"], L["mode"], L["dagger"]
+    if a.split_angstrom and mode != "atom":
+        raise ValueError("the band's near/far split is defined for the O/H students (mode atom) only")
     params = L["params"]
-    c0 = float(rung.q_scale)
+    c0 = float(rung.q_scale) if mode == "atom" else 1.0
     sums = T.make_chunked_sums(rung, L["scale"], data, L["w_f"], chunk, "rigid")
     se, ce, sf, cf = (float(x) for x in sums(params))
     loss_ref = L["w_e"] * se / max(ce, 1.0) + L["w_f"] * sf / max(cf, 1.0)
     fl = E.final_loss(params, rung, L["train"], L["scale"], L["w_e"], L["w_f"], chunk, "rigid")
-    mk = lambda rg: jax.jit(make_residual(rg, L["scale"], L["w_e"], L["w_f"], ce, cf, data, chunk))   # noqa: E731
+    mk = lambda rg, dat=data: jax.jit(make_residual(rg, L["scale"], L["w_e"], L["w_f"], ce, cf, dat, chunk))  # noqa
+    at = lambda c: mk(*scaled(rung, data, mode, c))                                                          # noqa
     r_fn = mk(rung)
     r = np.asarray(r_fn(params))
     loss = float(r @ r)
-    print(f"{a.rung} at c = {c0}: {len(L['train'])} frames, |r|^2 = {loss:.10e}; the training objective "
-          f"{loss_ref:.10e}; e4_water.final_loss {fl['total']:.10e}", flush=True)
+    print(f"{a.rung} ({mode} charges) at c = {c0}: {len(L['train'])} frames, |r|^2 = {loss:.10e}; the training "
+          f"objective {loss_ref:.10e}; e4_water.final_loss {fl['total']:.10e}", flush=True)
     if abs(loss / loss_ref - 1) > 1e-8:
         raise RuntimeError("the residual vector does not reproduce the training objective")
 
-    rp, rm = np.asarray(mk(with_scale(rung, c0 + H_C))(params)), np.asarray(mk(with_scale(rung, c0 - H_C))(params))
+    rp, rm = np.asarray(at(c0 + H_C)(params)), np.asarray(at(c0 - H_C)(params))
     b = (rp - rm) / (2 * H_C)
     walls = float((rp @ rp - 2 * loss + rm @ rm) / H_C ** 2)
     quad_err = float(np.abs(rp + rm - 2 * r - (H_C ** 2) * 2 * (b / (2 * c0))).max() / max(np.abs(b).max(), 1e-300))
     print(f"  |b|^2 {b @ b:.6e}; walls d2L/dc2 {walls:.6e} (2|b|^2 {2 * b @ b:.6e}); in s-units {c0 ** 2 * walls:.6e} "
-          f"(job 13: 1.087e6 c^4 = {1.087e6 * c0 ** 4:.6e}); quadratic-in-c check {quad_err:.1e}", flush=True)
+          f"(job 13's O/H students: 1.087e6 c^4 = {1.087e6 * c0 ** 4:.6e}); quadratic-in-c check {quad_err:.1e} "
+          f"(exact for mode atom; for site, the response and E_0's field term are not quadratic in c)", flush=True)
 
-    flat, unravel = ravel_pytree(params)
-    f_flat = lambda th: r_fn(unravel(th))                                       # noqa: E731
+    # J on the trained parameters only: the held read-out out of theta; on the dagger when there is a response
+    held = {k: v for k, v in params.items() if k in HELD}
+    theta = {k: v for k, v in params.items() if k not in HELD}
+    flat, unravel = ravel_pytree(theta)
+    j_fn = mk(dagger) if dagger is not None else r_fn
+    f_flat = (lambda th: j_fn(unravel(th))) if dagger is not None else (lambda th: j_fn({**unravel(th), **held}))
     jv_j = jax.jit(lambda t: jax.jvp(f_flat, (flat,), (t,))[1])
     jtv_j = jax.jit(lambda u: jax.vjp(f_flat, flat)[1](u)[0])
     jv = lambda x: np.array(jv_j(jnp.asarray(x)))                               # noqa: E731
     jtv = lambda y: np.array(jtv_j(jnp.asarray(y)))                             # noqa: E731
     rng = np.random.default_rng(0)
     xt, yt = rng.normal(size=flat.size), rng.normal(size=r.size)
+    dagger_check = None
+    if dagger is not None:
+        # the response is a constant of theta: the full rung's JVP along one direction must be the dagger's
+        full_flat = lambda th: r_fn({**unravel(th), **held})                    # noqa: E731
+        jf = np.asarray(jax.jit(lambda t: jax.jvp(full_flat, (flat,), (t,))[1])(jnp.asarray(xt)))
+        jd = jv(xt)
+        dagger_check = float(np.linalg.norm(jf - jd) / np.linalg.norm(jf))
+        print(f"  J on the dagger {dagger.name}: the full rung's JVP agrees to {dagger_check:.1e}; held: "
+              f"{sorted(held)}", flush=True)
+        if dagger_check > 1e-6:
+            raise RuntimeError("the response is not a constant of the trained parameters: J cannot be the dagger's")
     dot1, dot2 = float(jv(xt) @ yt), float(xt @ jtv(yt))
     grad_theta = jtv(r)
-    print(f"  {flat.size} parameters, {r.size} residuals; dot-product test {abs(dot1 - dot2) / abs(dot1):.1e}; "
+    print(f"  {flat.size} trained parameters, {r.size} residuals; dot-product test {abs(dot1 - dot2) / abs(dot1):.1e}; "
           f"|J^T r| {np.linalg.norm(grad_theta):.3e} against |J^T b| {np.linalg.norm(jtv(b)):.3e} (optimality)",
           flush=True)
 
@@ -313,7 +374,8 @@ def run(a):
     t0 = time.time()
     U, B, beta1, log = gkl(jv, jtv, b, a.kmax, lam_grid, log_every=a.log_every, tol=a.tol)
     R, dots, sig = analyse(U, B, beta1, lam_grid, {"r": r, "b": b})
-    out = {"rung": a.rung, "c": c0, "params": a.params, "config": a.config, "train": L["train_path"],
+    out = {"rung": a.rung, "mode": mode, "dagger": a.dagger, "dagger_check": dagger_check, "held": sorted(held),
+           "c": c0, "params": a.params, "config": a.config, "train": L["train_path"],
            "frames": len(L["train"]), "n_params": int(flat.size), "n_residuals": int(r.size),
            "loss": loss, "loss_check": {"objective": loss_ref, "final_loss": fl},
            "b2": float(b @ b), "walls": walls, "walls_s_units": c0 ** 2 * walls, "job13_walls_s_units": 1.087e6 * c0 ** 4,
@@ -396,7 +458,28 @@ WALLS_S = 1.087e6                                           # job 13: the walls 
 P0_TOL, P1_FACTOR, P2_BAND, P3_FAR = 0.02, 2.0, 0.05, (0.74, 0.94)
 
 
+P4_BAND, P4_NEAR = 0.02, 0.05                               # addendum 1: E4's model, c_pred against 1
+
+
+def verdicts_site(tag, res):
+    out = {"tag": tag, "mode": "site", "c_ref": res["c"],
+           "P0": {"loss_check": res["loss"] / res["loss_check"]["final_loss"]["total"],
+                  "dagger_check": res.get("dagger_check")}}
+    pi = res.get("primary")
+    if pi is None:
+        out["status"] = "not converged: rerun once with kmax doubled before reading"
+        return out
+    row = res["ridge"][pi]
+    off = row["c_pred"] - 1.0
+    out.update(primary_lam_rel=row["lam_rel"], eta=row["eta"])
+    out["P4"] = {"c_pred": row["c_pred"], "c_pred_envelope": row["c_pred_envelope"], "off": off,
+                 "verdict": "pass" if abs(off) <= P4_BAND else "near" if abs(off) <= P4_NEAR else "fail"}
+    return out
+
+
 def verdicts(tag, res):
+    if res.get("mode") == "site":
+        return verdicts_site(tag, res)
     reach = tag.split("_")[0]
     cs, curv = C_STAR[reach], CURV_S[reach] / C_STAR[reach] ** 2
     out = {"tag": tag, "c_ref": res["c"], "c_star": cs}
@@ -435,6 +518,13 @@ def read(a):
         with open(path) as fh:
             rows.append(verdicts(tag, json.load(fh)))
     for v in rows:
+        if v.get("mode") == "site":
+            if "P4" in v:
+                print(f"{v['tag']:10s} (E4's model) c_pred {v['P4']['c_pred']:.4f} (envelope {v['P4']['c_pred_envelope']:.4f}),"
+                      f" eta {v['eta']:.4f}: P4 {v['P4']['verdict']}")
+            else:
+                print(f"{v['tag']:10s} (E4's model): {v['status']}")
+            continue
         line = f"{v['tag']:10s} c {v['c_ref']:.2f}: P0 walls {v['P0']['walls_ratio']:.4f} {'holds' if v['P0']['holds'] else 'FAILS'}"
         if "P1" in v:
             line += (f"; eta {v['eta']:.4f}; P1 curvature x{v['P1']['ratio']:.2f} {'holds' if v['P1']['holds'] else 'fails'}"
@@ -460,6 +550,7 @@ def main():
     p.add_argument("--rung", required=True)
     p.add_argument("--params", default=None, help="the trained run's .params.pkl (none: the initialisation, a test)")
     p.add_argument("--train", default=None, help="another training file than the config's (a test)")
+    p.add_argument("--dagger", default=None, help="a rung with a response: its dagger, on which J is taken")
     p.add_argument("--kmax", type=int, default=400)
     p.add_argument("--tol", type=float, default=1e-4)
     p.add_argument("--log_every", type=int, default=25)

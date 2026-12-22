@@ -85,3 +85,14 @@ def test_residual_reproduces_the_objective(tmp_path):
     rp, rm = f(c0 + h), f(c0 - h)
     b = (rp - rm) / (2 * h)
     assert np.abs(rp + rm - 2 * r - h * h * b / c0).max() <= 1e-9 * np.abs(b).max()
+
+
+def test_site_charges_scale_through_the_batch():
+    data = {"pin_q_site": np.array([0.0, 0.5, 0.5]), "vs_q": np.array([-1.0]), "positions": np.zeros((3, 3))}
+
+    class R:                                                   # a stand-in rung: scaled() only reads nothing of it
+        q_scale = 1.0
+    rung_c, data_c = BS.scaled(R(), data, "site", 1.1)
+    assert rung_c is not None and np.allclose(data_c["pin_q_site"], [0.0, 0.55, 0.55])
+    assert np.allclose(data_c["vs_q"], [-1.1]) and data_c["positions"] is data["positions"]
+    assert np.allclose(data["vs_q"], [-1.0])                   # the original batch is untouched
