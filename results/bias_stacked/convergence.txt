@@ -1,0 +1,138 @@
+== r12_q110 (logs/bias_stacked_11566516_0.out)
+Node: s004.nifl.fysik.dtu.dk  Date: Tue Dec 22 11:27:46 PM CET 2026  Git commit: f2d4d2fd3cde0edf23a301620a8402bd30235318  Task: 0 (r12_q110)
+M_1q110 at c = 1.1: 180 frames, |r|^2 = 2.1093689464e+01; the training objective 2.1093689464e+01; e4_water.final_loss 2.1093689464e+01
+  |b|^2 6.567697e+05; walls d2L/dc2 1.313562e+06 (2|b|^2 1.313539e+06); in s-units 1.589410e+06 (job 13: 1.087e6 c^4 = 1.591477e+06); quadratic-in-c check 8.5e-15
+  46516 parameters, 69300 residuals; dot-product test 2.2e-14; |J^T r| 5.205e+01 against |J^T b| 1.020e+07 (optimality)
+    k 100: R/|b|^2 at lam 0 4.6135e-05, at lam_mid 1.3501e-04  [300 s]
+    k 200: R/|b|^2 at lam 0 2.5041e-05, at lam_mid 1.3501e-04  [603 s]
+    k 300: R/|b|^2 at lam 0 1.8341e-05, at lam_mid 1.3501e-04  [909 s]
+    k 400: R/|b|^2 at lam 0 1.4962e-05, at lam_mid 1.3501e-04  [1217 s]
+  primary lambda (the smallest converged over the last 4 log points): lam/smax^2 1e-11; eta 0.0051, profile curvature (s-units) 4.1814e+01, c_pred 1.0315
+  split at 4.8 A: |b_far|^2 / |b|^2 0.0006, |b_near|^2 / |b|^2 0.9511
+    k 100: R/|b|^2 at lam 0 9.5692e-03, at lam_mid 1.4122e-02  [300 s]
+    k 200: R/|b|^2 at lam 0 6.8808e-03, at lam_mid 1.4122e-02  [603 s]
+    k 300: R/|b|^2 at lam 0 5.5755e-03, at lam_mid 1.4122e-02  [908 s]
+    k 400: R/|b|^2 at lam 0 4.7985e-03, at lam_mid 1.4122e-02  [1216 s]
+  split, primary lambda: near alone 1.0369, far alone 0.8605; joint near 1.1741, joint far 0.7760
+  lam/smax^2 0e+00: eta 0.0039, profile curvature (s-units) 2.3781e+01, c_pred 1.0221 (envelope -0.1368)
+  lam/smax^2 1e-12: eta 0.0042, profile curvature (s-units) 2.7781e+01, c_pred 1.0242 (envelope 0.0413)
+  lam/smax^2 3e-10: eta 0.0076, profile curvature (s-units) 9.2983e+01, c_pred 1.0514 (envelope 0.7837)
+  lam/smax^2 1e-07: eta 0.0156, profile curvature (s-units) 3.8880e+02, c_pred 1.0783 (envelope 1.0244)
+  lam/smax^2 3e-05: eta 0.0797, profile curvature (s-units) 1.0100e+04, c_pred 1.0988 (envelope 1.0971)
+  lam/smax^2 1e-02: eta 0.3454, profile curvature (s-units) 1.8961e+05, c_pred 1.0999 (envelope 1.0998)
+written results/bias_stacked/r12_q110_s0.json [2606 s]
+== r12_q100 (logs/bias_stacked_11566516_1.out)
+Node: s004.nifl.fysik.dtu.dk  Date: Tue Dec 22 11:27:46 PM CET 2026  Git commit: f2d4d2fd3cde0edf23a301620a8402bd30235318  Task: 1 (r12_q100)
+M_1q100 at c = 1.0: 180 frames, |r|^2 = 2.1641219387e+01; the training objective 2.1641219387e+01; e4_water.final_loss 2.1641219387e+01
+  |b|^2 5.427848e+05; walls d2L/dc2 1.085582e+06 (2|b|^2 1.085570e+06); in s-units 1.085582e+06 (job 13: 1.087e6 c^4 = 1.087000e+06); quadratic-in-c check 8.5e-15
+  46516 parameters, 69300 residuals; dot-product test 8.9e-15; |J^T r| 8.769e+01 against |J^T b| 1.356e+07 (optimality)
+    k 100: R/|b|^2 at lam 0 5.8732e-05, at lam_mid 2.3055e-04  [302 s]
+    k 200: R/|b|^2 at lam 0 2.8262e-05, at lam_mid 2.3055e-04  [607 s]
+    k 300: R/|b|^2 at lam 0 1.9903e-05, at lam_mid 2.3055e-04  [913 s]
+    k 400: R/|b|^2 at lam 0 1.6161e-05, at lam_mid 2.3055e-04  [1221 s]
+  primary lambda (the smallest converged over the last 4 log points): lam/smax^2 1e-11; eta 0.0060, profile curvature (s-units) 3.8922e+01, c_pred 0.9382
+  split at 4.8 A: |b_far|^2 / |b|^2 0.0006, |b_near|^2 / |b|^2 0.9511
+    k 100: R/|b|^2 at lam 0 1.0366e-02, at lam_mid 1.5987e-02  [300 s]
+    k 200: R/|b|^2 at lam 0 7.1542e-03, at lam_mid 1.5987e-02  [603 s]
+    k 300: R/|b|^2 at lam 0 5.7535e-03, at lam_mid 1.5987e-02  [908 s]
+    k 400: R/|b|^2 at lam 0 4.9875e-03, at lam_mid 1.5987e-02  [1216 s]
+  split, primary lambda: near alone 0.9287, far alone 0.8180; joint near 0.9863, joint far 0.8351
+  lam/smax^2 0e+00: eta 0.0040, profile curvature (s-units) 1.7544e+01, c_pred 0.9266 (envelope 0.3004)
+  lam/smax^2 1e-12: eta 0.0046, profile curvature (s-units) 2.2986e+01, c_pred 0.9305 (envelope 0.4660)
+  lam/smax^2 3e-10: eta 0.0097, profile curvature (s-units) 1.0155e+02, c_pred 0.9697 (envelope 0.8791)
+  lam/smax^2 1e-07: eta 0.0206, profile curvature (s-units) 4.5853e+02, c_pred 0.9960 (envelope 0.9732)
+  lam/smax^2 3e-05: eta 0.1030, profile curvature (s-units) 1.1521e+04, c_pred 1.0000 (envelope 0.9989)
+  lam/smax^2 1e-02: eta 0.2253, profile curvature (s-units) 5.5081e+04, c_pred 0.9999 (envelope 0.9998)
+written results/bias_stacked/r12_q100_s0.json [2611 s]
+== r6_q110 (logs/bias_stacked_11566516_2.out)
+Node: s004.nifl.fysik.dtu.dk  Date: Tue Dec 22 11:27:46 PM CET 2026  Git commit: f2d4d2fd3cde0edf23a301620a8402bd30235318  Task: 2 (r6_q110)
+M_1q110 at c = 1.1: 180 frames, |r|^2 = 2.6483285630e+01; the training objective 2.6483285630e+01; e4_water.final_loss 2.6483285630e+01
+  |b|^2 6.567697e+05; walls d2L/dc2 1.313676e+06 (2|b|^2 1.313539e+06); in s-units 1.589548e+06 (job 13: 1.087e6 c^4 = 1.591477e+06); quadratic-in-c check 1.3e-14
+  28276 parameters, 69300 residuals; dot-product test 1.5e-13; |J^T r| 5.734e+02 against |J^T b| 7.316e+06 (optimality)
+    k 100: R/|b|^2 at lam 0 5.6326e-05, at lam_mid 1.0691e-04  [147 s]
+    k 200: R/|b|^2 at lam 0 3.8091e-05, at lam_mid 1.0691e-04  [296 s]
+    k 300: R/|b|^2 at lam 0 3.1910e-05, at lam_mid 1.0691e-04  [448 s]
+    k 400: R/|b|^2 at lam 0 2.8737e-05, at lam_mid 1.0691e-04  [601 s]
+  primary lambda (the smallest converged over the last 4 log points): lam/smax^2 1e-11; eta 0.0061, profile curvature (s-units) 5.9942e+01, c_pred 0.9499
+  split at 2.4 A: |b_far|^2 / |b|^2 0.0379, |b_near|^2 / |b|^2 0.6497
+    k 100: R/|b|^2 at lam 0 1.3089e-03, at lam_mid 2.0864e-03  [147 s]
+    k 200: R/|b|^2 at lam 0 9.1732e-04, at lam_mid 2.0864e-03  [296 s]
+    k 300: R/|b|^2 at lam 0 7.7924e-04, at lam_mid 2.0864e-03  [448 s]
+    k 400: R/|b|^2 at lam 0 7.0748e-04, at lam_mid 2.0864e-03  [601 s]
+  split, primary lambda: near alone 1.0844, far alone 0.9366; joint near 1.2638, joint far 0.9314
+  lam/smax^2 0e+00: eta 0.0054, profile curvature (s-units) 4.5674e+01, c_pred 0.9399 (envelope -2.8791)
+  lam/smax^2 1e-12: eta 0.0056, profile curvature (s-units) 4.9046e+01, c_pred 0.9424 (envelope -2.6056)
+  lam/smax^2 3e-10: eta 0.0076, profile curvature (s-units) 9.1528e+01, c_pred 0.9775 (envelope -0.8856)
+  lam/smax^2 1e-07: eta 0.0137, profile curvature (s-units) 2.9638e+02, c_pred 1.0551 (envelope 0.4868)
+  lam/smax^2 3e-05: eta 0.0405, profile curvature (s-units) 2.6018e+03, c_pred 1.0945 (envelope 1.0301)
+  lam/smax^2 1e-02: eta 0.3054, profile curvature (s-units) 1.4820e+05, c_pred 1.0996 (envelope 1.0988)
+written results/bias_stacked/r6_q110_s0.json [1322 s]
+== r6_q100 (logs/bias_stacked_11566516_3.out)
+Node: s004.nifl.fysik.dtu.dk  Date: Tue Dec 22 11:27:46 PM CET 2026  Git commit: f2d4d2fd3cde0edf23a301620a8402bd30235318  Task: 3 (r6_q100)
+M_1q100 at c = 1.0: 180 frames, |r|^2 = 2.9749926627e+01; the training objective 2.9749926627e+01; e4_water.final_loss 2.9749926627e+01
+  |b|^2 5.427848e+05; walls d2L/dc2 1.085560e+06 (2|b|^2 1.085570e+06); in s-units 1.085560e+06 (job 13: 1.087e6 c^4 = 1.087000e+06); quadratic-in-c check 8.2e-15
+  28276 parameters, 69300 residuals; dot-product test 1.7e-14; |J^T r| 6.533e+01 against |J^T b| 1.137e+07 (optimality)
+    k 100: R/|b|^2 at lam 0 6.9524e-05, at lam_mid 1.9090e-04  [149 s]
+    k 200: R/|b|^2 at lam 0 4.2201e-05, at lam_mid 1.9090e-04  [300 s]
+    k 300: R/|b|^2 at lam 0 3.3638e-05, at lam_mid 1.9090e-04  [454 s]
+    k 400: R/|b|^2 at lam 0 2.9684e-05, at lam_mid 1.9090e-04  [609 s]
+  primary lambda (the smallest converged over the last 4 log points): lam/smax^2 1e-11; eta 0.0068, profile curvature (s-units) 5.0534e+01, c_pred 0.9394
+  split at 2.4 A: |b_far|^2 / |b|^2 0.0379, |b_near|^2 / |b|^2 0.6497
+    k 100: R/|b|^2 at lam 0 1.5181e-03, at lam_mid 3.1456e-03  [149 s]
+    k 200: R/|b|^2 at lam 0 9.9518e-04, at lam_mid 3.1456e-03  [300 s]
+    k 300: R/|b|^2 at lam 0 8.1560e-04, at lam_mid 3.1456e-03  [454 s]
+    k 400: R/|b|^2 at lam 0 7.2869e-04, at lam_mid 3.1456e-03  [609 s]
+  split, primary lambda: near alone 1.1827, far alone 0.9255; joint near 1.3356, joint far 0.9081
+  lam/smax^2 0e+00: eta 0.0054, profile curvature (s-units) 3.2224e+01, c_pred 0.9190 (envelope 1.3135)
+  lam/smax^2 1e-12: eta 0.0059, profile curvature (s-units) 3.7454e+01, c_pred 0.9244 (envelope 1.2697)
+  lam/smax^2 3e-10: eta 0.0093, profile curvature (s-units) 9.3852e+01, c_pred 0.9869 (envelope 1.1076)
+  lam/smax^2 1e-07: eta 0.0182, profile curvature (s-units) 3.6115e+02, c_pred 1.0090 (envelope 1.0280)
+  lam/smax^2 3e-05: eta 0.0722, profile curvature (s-units) 5.6584e+03, c_pred 1.0011 (envelope 1.0018)
+  lam/smax^2 1e-02: eta 0.2231, profile curvature (s-units) 5.4035e+04, c_pred 1.0003 (envelope 1.0002)
+written results/bias_stacked/r6_q100_s0.json [1339 s]
+== r45_q110 (logs/bias_stacked_11566425_4.out)
+Node: s004.nifl.fysik.dtu.dk  Date: Tue Dec 22 11:04:19 PM CET 2026  Git commit: f2d4d2fd3cde0edf23a301620a8402bd30235318  Task: 4 (r45_q110)
+M_1q110 at c = 1.1: 180 frames, |r|^2 = 3.3907420822e+01; the training objective 3.3907420822e+01; e4_water.final_loss 3.3907420822e+01
+  |b|^2 6.567697e+05; walls d2L/dc2 1.313515e+06 (2|b|^2 1.313539e+06); in s-units 1.589353e+06 (job 13: 1.087e6 c^4 = 1.591477e+06); quadratic-in-c check 8.7e-15
+  28276 parameters, 69300 residuals; dot-product test 2.1e-14; |J^T r| 4.439e+02 against |J^T b| 7.157e+06 (optimality)
+    k 100: R/|b|^2 at lam 0 1.6195e-04, at lam_mid 2.1895e-04  [147 s]
+    k 200: R/|b|^2 at lam 0 1.3228e-04, at lam_mid 2.1895e-04  [296 s]
+    k 300: R/|b|^2 at lam 0 1.1964e-04, at lam_mid 2.1895e-04  [448 s]
+    k 400: R/|b|^2 at lam 0 1.1195e-04, at lam_mid 2.1895e-04  [601 s]
+  primary lambda (the smallest converged over the last 4 log points): lam/smax^2 1e-11; eta 0.0115, profile curvature (s-units) 2.0839e+02, c_pred 0.9548
+  split at 1.8 A: |b_far|^2 / |b|^2 0.1762, |b_near|^2 / |b|^2 0.3380
+    k 100: R/|b|^2 at lam 0 8.8005e-04, at lam_mid 1.1552e-03  [147 s]
+    k 200: R/|b|^2 at lam 0 7.3165e-04, at lam_mid 1.1552e-03  [297 s]
+    k 300: R/|b|^2 at lam 0 6.6450e-04, at lam_mid 1.1552e-03  [448 s]
+    k 400: R/|b|^2 at lam 0 6.2265e-04, at lam_mid 1.1552e-03  [602 s]
+  split, primary lambda: near alone 0.6851, far alone 0.9519; joint near 1.5078, joint far 0.9470
+  lam/smax^2 0e+00: eta 0.0106, profile curvature (s-units) 1.7793e+02, c_pred 0.9523 (envelope 1.2856)
+  lam/smax^2 1e-12: eta 0.0108, profile curvature (s-units) 1.8636e+02, c_pred 0.9526 (envelope 1.2772)
+  lam/smax^2 3e-10: eta 0.0128, profile curvature (s-units) 2.6196e+02, c_pred 0.9681 (envelope 1.2260)
+  lam/smax^2 1e-07: eta 0.0172, profile curvature (s-units) 4.6985e+02, c_pred 1.0240 (envelope 1.1703)
+  lam/smax^2 3e-05: eta 0.0650, profile curvature (s-units) 6.7202e+03, c_pred 1.0942 (envelope 1.1049)
+  lam/smax^2 1e-02: eta 0.3321, profile curvature (s-units) 1.7531e+05, c_pred 1.0997 (envelope 1.1002)
+written results/bias_stacked/r45_q110_s0.json [1319 s]
+== r45_q100 (logs/bias_stacked_11566425_5.out)
+Node: s004.nifl.fysik.dtu.dk  Date: Tue Dec 22 11:04:19 PM CET 2026  Git commit: f2d4d2fd3cde0edf23a301620a8402bd30235318  Task: 5 (r45_q100)
+M_1q100 at c = 1.0: 180 frames, |r|^2 = 3.4987467068e+01; the training objective 3.4987467068e+01; e4_water.final_loss 3.4987467068e+01
+  |b|^2 5.427848e+05; walls d2L/dc2 1.085636e+06 (2|b|^2 1.085570e+06); in s-units 1.085636e+06 (job 13: 1.087e6 c^4 = 1.087000e+06); quadratic-in-c check 8.8e-15
+  28276 parameters, 69300 residuals; dot-product test 8.8e-14; |J^T r| 4.573e+02 against |J^T b| 8.249e+06 (optimality)
+    k 100: R/|b|^2 at lam 0 1.7350e-04, at lam_mid 2.8806e-04  [148 s]
+    k 200: R/|b|^2 at lam 0 1.3560e-04, at lam_mid 2.8806e-04  [298 s]
+    k 300: R/|b|^2 at lam 0 1.2076e-04, at lam_mid 2.8806e-04  [451 s]
+    k 400: R/|b|^2 at lam 0 1.1272e-04, at lam_mid 2.8806e-04  [606 s]
+  primary lambda (the smallest converged over the last 4 log points): lam/smax^2 1e-11; eta 0.0116, profile curvature (s-units) 1.4698e+02, c_pred 0.9399
+  split at 1.8 A: |b_far|^2 / |b|^2 0.1762, |b_near|^2 / |b|^2 0.3380
+    k 100: R/|b|^2 at lam 0 9.2463e-04, at lam_mid 1.3940e-03  [148 s]
+    k 200: R/|b|^2 at lam 0 7.4632e-04, at lam_mid 1.3940e-03  [299 s]
+    k 300: R/|b|^2 at lam 0 6.6892e-04, at lam_mid 1.3940e-03  [452 s]
+    k 400: R/|b|^2 at lam 0 6.2578e-04, at lam_mid 1.3940e-03  [607 s]
+  split, primary lambda: near alone 0.9492, far alone 0.9381; joint near 1.2702, joint far 0.9341
+  lam/smax^2 0e+00: eta 0.0106, profile curvature (s-units) 1.2236e+02, c_pred 0.9364 (envelope 0.4586)
+  lam/smax^2 1e-12: eta 0.0109, profile curvature (s-units) 1.2897e+02, c_pred 0.9370 (envelope 0.4863)
+  lam/smax^2 3e-10: eta 0.0135, profile curvature (s-units) 1.9800e+02, c_pred 0.9536 (envelope 0.6654)
+  lam/smax^2 1e-07: eta 0.0208, profile curvature (s-units) 4.6941e+02, c_pred 0.9931 (envelope 0.8589)
+  lam/smax^2 3e-05: eta 0.0578, profile curvature (s-units) 3.6323e+03, c_pred 0.9983 (envelope 0.9818)
+  lam/smax^2 1e-02: eta 0.2175, profile curvature (s-units) 5.1371e+04, c_pred 0.9998 (envelope 0.9987)
+written results/bias_stacked/r45_q100_s0.json [1332 s]

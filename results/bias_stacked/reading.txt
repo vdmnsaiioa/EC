@@ -1,0 +1,6 @@
+r12_q100   c 1.00: P0 walls 0.9987 holds; eta 0.0060; P1 curvature x0.31 fails; P2 c_pred 0.938 (c* 1.070) fails; P3 far 0.835, near 0.986: a fails, b holds
+r12_q110   c 1.10: P0 walls 0.9987 holds; eta 0.0051; P1 curvature x0.28 fails; P2 c_pred 1.031 (c* 1.070) holds; P3 far 0.776, near 1.174: a holds, b holds
+r45_q100   c 1.00: P0 walls 0.9987 holds; eta 0.0116; P1 curvature x0.49 fails; P2 c_pred 0.940 (c* 1.006) fails; P3 far 0.934, near 1.270: a holds, b holds
+r45_q110   c 1.10: P0 walls 0.9987 holds; eta 0.0115; P1 curvature x0.57 holds; P2 c_pred 0.955 (c* 1.006) fails; P3 far 0.947, near 1.508: a holds, b fails
+r6_q100    c 1.00: P0 walls 0.9987 holds; eta 0.0068; P1 curvature x0.32 fails; P2 c_pred 0.939 (c* 1.054) fails; P3 far 0.908, near 1.336: a holds, b holds
+r6_q110    c 1.10: P0 walls 0.9988 holds; eta 0.0061; P1 curvature x0.32 fails; P2 c_pred 0.950 (c* 1.054) fails; P3 far 0.931, near 1.264: a holds, b holds
