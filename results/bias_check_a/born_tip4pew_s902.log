@@ -1,0 +1,21 @@
+MB-pol rigid monomer: |mu0| 0.38804 e A = 1.8639 D; site q [0.0, 0.57765, 0.57765, -1.1553], M-site gamma 0.42671
+self-check, the permanent part's rotation derivative against e x mu0: max error 1.8e-07 e A
+one evaluation 0.25 s
+frame 0: s 1.0807, eps_inf 1.6812, 32 molecules, 73 s
+frame 1: s 1.0860, eps_inf 1.6832, 32 molecules, 66 s
+frame 2: s 1.1017, eps_inf 1.6807, 32 molecules, 73 s
+frame 3: s 1.1110, eps_inf 1.6820, 32 molecules, 74 s
+frame 4: s 1.0910, eps_inf 1.6826, 32 molecules, 69 s
+frame 5: s 1.0911, eps_inf 1.6802, 32 molecules, 70 s
+frame 6: s 1.0513, eps_inf 1.6782, 32 molecules, 95 s
+frame 7: s 1.0721, eps_inf 1.6805, 32 molecules, 83 s
+{
+ "s": 1.085634912131139,
+ "s_sem": 0.006477726493413811,
+ "c_pred_job5_eps": 0.8354746336374169,
+ "c_pred_frames_eps": 0.8373196568182214,
+ "eps_inf_mean": 1.6810670218543078,
+ "perp_fraction": 0.2593501994326816,
+ "translational_over_bare_rms": 0.6955575439161611,
+ "verdict": "fail"
+}
