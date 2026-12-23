@@ -3,13 +3,40 @@
 *23 Dec 2026, Claude's, for Vadic ("see if there are places where our theory can be improved"). Exploratory throughout:
 written after the stacked computation's readings (`bias-stacked-registration.md` §6) and before any result of option 2
 (`bias-continuation-registration.md`; none is on GitHub at 80d0734). No registered band, construction or gate changes.
-§4's expectations were written and committed before its computation ran. Code: `scripts/bias_anchors.py`,
-`tests/test_bias_anchors.py`; the numbers of §3 are read from `results/bias_stacked/*.json`.*
+§4's expectations were committed before their computations ran: A1–A6 at 15:28 CET, A7–A9 at 15:44, A10 at 16:03
+(the commits' author dates). Code: `scripts/bias_anchors.py`, `tests/test_bias_anchors.py`, `run_bias_anchors.sh`;
+the numbers of §3 are read from `results/bias_stacked/*.json`, those of §4 from `results/bias_anchors/*.json`.*
+
+## 0. In short
+
+**Three changes to the theory matter most.**
+
+1. **η was measured against a constant the network absorbs for free** (§2.1). With that constant out, the network
+   leaves 13–27 % of the band's dependence on the scale unabsorbed at the jobs' budget, not 1–2 %. Call it η′.
+2. **The bulk has not one preferred scale but a ladder of them** (§4). The rung is set by how much of the many-body
+   electrostatics the short-range model has absorbed. Without any network (labels, the band, and a linear local
+   basis inside 4.5 Å):
+
+   | the short-range model absorbs | η′ | the scale left for the band | it is |
+   |---|---|---|---|
+   | nothing | 1 | 1.49 | the liquid's mean dipole over the monomer's (1.478) |
+   | pair potentials | 0.16 | 1.12 | the electronic-continuum value, 1.478/√ε∞ = 1.14 |
+   | and three-body terms, radial | 0.10 | 0.93–0.97 | |
+   | and three-body terms with angles | 0.09 | 0.79–0.86 | at check (a)'s far-field value, 0.835 |
+
+3. **The training budget decides the rung** (§2.3, §5.1). The jobs' pinned minima (1.05–1.12) sit at the pair rung.
+   The stacked computation's 0.94–0.95 sits between the pair and three-body rungs, in η′ as in scale.
+
+**The ledger.** I wrote ten expectations before computing (A1–A10). Four held and six failed. The ladder is what the
+computations showed, not what I predicted: it is after the fact, on TIP4P-Ew frames, and needs a test of its own
+before it carries a claim (§5.5).
+
+**Nothing registered changes.** The failures of check (a), P1 and P2 stand, and so does option 2's stop rule (§5.4).
 
 ## 1. The theory as it stands, and what has been tested
 
-A student is a short-range network E₀(θ) plus a band of O/H charges at c times MB-pol's dipole. Its objective is a sum
-of squares, L = |r(θ, c)|². With b = ∂r/∂c and J = ∂r/∂θ at a trained network:
+A student is a short-range network E₀(θ) plus a band of O/H charges at c times MB-pol's dipole. Its objective is a
+sum of squares, L = |r(θ, c)|². With b = ∂r/∂c and J = ∂r/∂θ at a trained network:
 
 - R(λ) = λ bᵀ(JJᵀ + λ)⁻¹ b is the part of b the network cannot absorb, and η = √(R/|b|²);
 - the profile's curvature is 2R and its minimum is c_pred = c − eᵀr/R, with e = λ(JJᵀ + λ)⁻¹ b.
@@ -28,6 +55,9 @@ of squares, L = |r(θ, c)|². With b = ∂r/∂c and J = ∂r/∂θ at a trained
 ## 2. Seven places it can be improved
 
 ### 2.1 η is normalised by a constant the network absorbs for free
+
+*(Added after §4: the gauge is 99.53 % of |e|² on §4's frames, and the energies' fluctuation is 15–17 % of the rest,
+so the η′ below are about 8 % too high. §0 and §4.3 carry the corrected values.)*
 
 - **What is wrong.** 99.50 % of |b|² sits in the 180 energy residuals (`b2_parts`). Nearly all of that should be one
   number: the band's mean energy, which moves as c² in every frame alike (§4 measures the split on its own frames).
@@ -103,6 +133,10 @@ of squares, L = |r(θ, c)|². With b = ∂r/∂c and J = ∂r/∂θ at a trained
   theory's domain is the one-layer students; the check says so before any profile is measured.
 
 ### 2.5 The physics is resolved by wavevector; the far-field piece is right
+
+*(Added after §4: this section's numbers did not survive. Without a network the far field does not show 0.835 in
+this cell, and absorbing by range does not lower the scale. What lowers it is the body order of what is absorbed
+(§4.7). The section is left as written.)*
 
 - **What is wrong.** Check (a) asked one number, the long-wavelength scale, to be the learned scale. The stacked
   computation's split then showed the learned scale is whatever the *unabsorbed* part of the band prefers.
@@ -282,8 +316,8 @@ Two of six hold. The pair basis is converged: Gaussians every 0.15 Å give the s
   | 4.5 Å | 0.157 ± 0.003 | 0.139 | 0.22 (0.27 on job 15's profile) |
   | 6 Å | 0.086 ± 0.003 | 0.071 | 0.15 |
 
-  The network at its linearised optimum absorbs 11–17 % more than a two-body model of the same range can. At the
-  jobs' budget it had absorbed less than the two-body model.
+  The network at its linearised optimum leaves 11–17 % less than a two-body model of the same range. At the jobs'
+  budget it had left more than the two-body model.
 - **The scale a pair model leaves is where the measured minima are.**
 
   | range | pair model, no network | measured pinned minimum | linear computation, λ → 0 |
@@ -293,8 +327,10 @@ Two of six hold. The pair basis is converged: Gaussians every 0.15 Å give the s
 
   I expected 0.78–0.95 here (A5), so this agreement was not sought. It is still after the fact, on TIP4P-Ew frames,
   and on two reaches.
-- **The number has a name.** The electronic-continuum correction (Leontyev and Stuchebrukhov) scales the liquid's
-  dipole by 1/√ε∞: 1.478/√1.681 = 1.14 for MB-pol. Check (a) scaled the Born charge instead (1.086/√1.681 = 0.835).
+- **The number has a name.** The electronic-continuum correction (Leontyev and Stuchebrukhov, Phys. Chem. Chem.
+  Phys. 13 (2011); arXiv:1505.04576: "q_i^eff = q_i / sqrt(eps_el)", and for water a liquid dipole of about 3 D over
+  √1.78 gives the 2.3 D of TIP3P and SPC/E) scales the liquid's dipole by 1/√ε∞: 1.478/√1.681 = 1.14 for MB-pol.
+  Check (a) scaled the Born charge instead (1.086/√1.681 = 0.835).
   The Born charge is the right dipole for the response to moving a molecule at k → 0. The dressed dipole is the
   right one for the forces between polarised molecules beyond a cutoff, which is what a short-range model leaves to
   the band.
@@ -320,8 +356,8 @@ Two of six hold. The pair basis is converged: Gaussians every 0.15 Å give the s
 - **A9's failure is informative.** With nothing absorbed, the whole of MB-pol asks 0.80 of the band, because its
   short-range repulsion is correlated with the band. Once pair potentials are absorbed, the scale is 1.04–1.11
   whatever the truth's many-body short-range terms do: they are not correlated with the band's far field.
-  - So the scale needs no decomposition of the truth: labels, the band and a pair basis are enough. That holds for
-    DFT labels as it does for MB-pol's.
+  - So the scale needs no decomposition of the truth: labels, the band and a pair basis are enough. The same
+    computation can be run on DFT labels.
   - And the stacked computation's common offset (0.94–0.96 from every network) is not explained by unfitted
     short-range terms at the level of a pair model. I had offered that explanation; it is withdrawn.
 
@@ -338,10 +374,162 @@ angular (l = 1), Gaussians every 0.5 Å inside r_c. Still linear, still without 
 Chance absorption by K columns in N rows removes about K/2N of any vector's amplitude (1–2 % here); A10's 5 % is
 beyond that.
 
-### 4.7 Read of A10
+### 4.7 Read of A10 (both seeds; `anchors_s90{3,4}_three_body.json`)
 
-*(to be filled)*
+| absorbed inside r_c | 4.5 Å: η′ | scale, seeds 903 / 904 | the whole of MB-pol as the truth (903) | 6 Å: η′ | scale, seeds 903 / 904 | the whole of MB-pol (903) |
+|---|---|---|---|---|---|---|
+| pair potentials | 0.157 / 0.155 | 1.117 / 1.121 | 1.103 | 0.086 / 0.083 | 1.079 / 1.093 | 1.058 |
+| and three-body, radial | 0.097 / 0.095 | 0.968 / 0.934 | 0.989 | 0.029 / 0.028 | 0.940 / 0.973 | 0.881 |
+| and three-body with angles | 0.092 / 0.089 | 0.846 / 0.791 | 0.857 | 0.026 / 0.025 | 0.905 / 0.951 | 0.904 |
+| control: the three-body columns with their frames permuted (904) | 0.152 | 1.116 | | 0.080 | 1.087 | |
+
+(bootstrap errors: 0.014–0.039 on the scales at 4.5 Å, 0.03–0.10 at 6 Å, where little of the band is left)
+
+**A10 fails.** I expected the scale to stay within [1.03, 1.15]. It falls below 1.0 at both ranges, on both seeds and
+both truths.
+
+- **The control holds.** The same number of columns, with their frames permuted, leaves the pair model's numbers
+  where they were. The fall is what the three-body terms know about each frame, not their number.
+- **The basis is converged in its radial part:** Gaussians every 0.4 Å give 0.974 and 0.861 at 4.5 Å, against 0.968
+  and 0.846 every 0.5 Å. Terms beyond l = 1 and four-body terms were not tried.
+- **Why three-body terms matter.** A term centred on atom i couples two of its neighbours, which can be up to 2 r_c
+  apart. So an atom-centred many-body model reaches past its pair cutoff: 9 Å of a 12.4 Å cell at r_c = 4.5 Å, the
+  whole cell at 6 Å. That is why η′ falls to 0.03 at 6 Å.
+- **This basis is the leading many-body term of our own E₀.** One PaiNN-style block sums scalar, vector and rank-2
+  messages over neighbours and passes them through a nonlinear read-out. Its second-order expansion contains these
+  products, and an l = 2 product this basis lacks.
+- **The lever is body order, not range.** Pair potentials give 1.06–1.12 at every range from 3 to 6 Å (A8), while η′
+  falls fourfold. Three-body terms move the scale by 0.1–0.3 at one range.
 
 ## 5. What this changes, and what it does not
 
-*(to be filled after §4.7)*
+### 5.1 The picture now
+
+Everything measured so far, placed by how much the short-range model had absorbed (4.5 Å unless said; η′ like for
+like, the networks' values of §3.1 times 0.92):
+
+| | η′ | scale | source |
+|---|---|---|---|
+| nothing absorbed | 1 | 1.49 | §4.3 |
+| the jobs' pinned profiles, at their budget | 0.15–0.27 by construction | 1.05–1.2 (flat bottom; 1.123 on job 15's construction) | jobs 14–15 |
+| a pair model | 0.16 | 1.12 | §4.3, §4.5 |
+| job 14's learned charges (with a charge head: another model) | — | 0.97–0.99 | job 14 |
+| the trained network at its linearised optimum | 0.14 | 0.94–0.95 | the stacked computation, λ → 0 |
+| pairs and three-body, radial | 0.10 | 0.93–0.97 | §4.7 |
+| pairs and three-body with angles | 0.09 | 0.79–0.86 | §4.7 |
+| the 12 Å networks' far part alone | — | 0.81–0.88 | the stacked computation's split |
+| check (a): Born charge over √ε∞ | — | 0.835 | `bias-check-a.md` |
+
+- **One ordering fits all of it:** the more the short-range model has absorbed, the lower the scale the band is left
+  with.
+- **The two classical numbers are two of its rungs.** The electronic-continuum value (the dressed dipole, screened
+  once) is the pair rung. The Born-charge value (the response to moving a molecule) is among the low rungs.
+- **Where the low rungs end is open.** In a 12.4 Å cell a many-body model of 4.5 Å already reaches most of the cell,
+  so there is little left to identify, and the scale of what is left need not settle at 0.835. Job 15's MACE-LES
+  (two layers of 6 Å, higher body order, atomic forces) ended at 0.59–0.61: lower still, in the ladder's direction,
+  and not explained here.
+
+### 5.2 The registered failures, re-read (they stand)
+
+- **Check (a)** asked the bottom of the ladder to be the students' scale. The students were near the pair rung.
+  The right anchor for a short-range model that absorbs pair terms is the dressed dipole over √ε∞, 1.14. That lies
+  0.01 above check (a)'s registered pass band [1.006, 1.13]: it would have read "near".
+- **P1 and P2.** The stacked computation describes the network at its linearised optimum: more absorbed than the
+  jobs' networks were (η′ 0.14 against 0.15–0.27), and lower on the ladder (0.94–0.95 against 1.05–1.2). Both of its
+  numbers lie between the pair rung and the three-body rung. So it may have been right about a converged network and
+  wrong only as a prediction of profiles measured at the jobs' budget. That is H_stop of the continuation's
+  registration, which arms C and F test.
+- **A caution.** This is the fourth account of the same six numbers, after the far field, the near/far compromise and
+  the budget filter. It is the first that was computed blind, against what I expected, and replicated. It is still
+  an account made after the numbers.
+
+### 5.3 For the mechanism paper
+
+- **Replace η by η′,** and quote it with the budget: 13–27 % at the jobs' budget, 5–14 % at the linearised optimum,
+  and falling slowly with training (η ∝ k^−0.1 to k^−0.4).
+- **A bound that needs no network.** A pair model's η′ is 0.157 at 4.5 Å and 0.086 at 6 Å; the trained networks
+  leave 11–17 % less (0.139, 0.071). It takes minutes on one core.
+- **The ladder as the central result.** "The same data teach different electrostatic scales to models that absorb
+  different amounts of the many-body electrostatics." It ties the electronic-continuum correction and the Born-charge
+  relation of the LES papers to one mechanism.
+  - Both ends are known. Kim and Cheng (arXiv:2512.18029) define the Born charge from the latent charges with a
+    factor √ε∞; Stärk et al. (Phys. Chem. Chem. Phys. 2026, d6cp00911e) fit that factor, g = 1.974 for bulk and
+    clusters together, and find one global factor breaks down in clusters.
+  - In those two papers and in Cheng's LES paper (arXiv:2408.15165) I found no mention of the electronic-continuum
+    correction, and no statement that the learned charge depends on what the short-range model absorbs. The pages
+    were read in part; a full prior-art search for this has not been done.
+- **What the ladder says about that factor.** With MB-pol's rotational Born charge at 1.086 (check (a)), the ratio g
+  of Born charge to learned charge is 1.086/c:
+
+  | rung | c | g |
+  |---|---|---|
+  | nothing absorbed | 1.49 | 0.73 |
+  | pairs (the jobs' pinned minima are here) | 1.12 | 0.97 |
+  | three-body, radial (the stacked computation's networks are here) | 0.93–0.97 | 1.12–1.17 |
+  | three-body with angles | 0.79–0.86 | 1.26–1.37 |
+  | g = √ε∞ exactly | 0.835 | 1.30 |
+
+  So "Born charge = √ε∞ × learned charge" holds on one rung only. A model at the pair rung has g ≈ 1: its charges
+  are already the Born charges. That is a prediction for the headline plan's E4 (MACE-LES's Born-charge slope).
+- **Our architecture in this language:** with the response in the band, the band is the truth's electrostatics,
+  and every rung reads 1. The ladder collapses. That is a statement about the model class, true by construction; it
+  does not need D′'s P4.
+- **Retire** "√ε∞ as the bulk's special case" (headline plan §2, G1) in favour of the two anchors.
+
+### 5.4 For the predictive line
+
+- **The stop rule stands as registered.** If none of B2, BF and B3 holds, the prediction of a trained scale from one
+  trained network's Jacobian is dropped, with no new λ rule, construction, reference, reach, seed, gate or
+  continuation.
+- **What I now expect of option 2** (a forecast; the registered predictions of 23 Dec are unchanged):
+  - BF is more likely to hold than I registered. The stacked computation's 0.94–0.955 is where the ladder puts a
+    converged network, and job 15's species-only scales moved 0.02–0.06 per 250 steps.
+  - B1 and B2 will likely fail on rate: the from-scratch profile moves down, but not by 0.03 in 2000 steps.
+- **The surrogate is a different predictor, not a rescue of that one.** It uses no trained network. For students
+  whose short-range model is linear in its parameters (pair potentials, cluster expansions) it is exact, and the
+  scale and η′ follow from the labels in minutes. For deep networks it gives the rungs; the budget picks one.
+  Whether to build a predictive claim on it is a new decision, with a new registration, and it is Vadic's.
+
+### 5.5 What would test the ladder
+
+| | test | cost | what it decides |
+|---|---|---|---|
+| 1 | option 2 as registered, read beside §6's directions | running | whether training moves the students down the ladder |
+| 2 | **A11:** the surrogate on E4's own training frames with E4's labels (`run_bias_anchors.sh`; no MBX needed). Expected, written now: at 4.5 Å the pair rung within 1.05–1.15 with η′ within 0.14–0.18; the radial rung within 0.90–1.02; the rung with angles within 0.76–0.90; at 6 Å the pair rung within 1.01–1.11 | under an hour on 8 cores on Niflheim | removes the TIP4P-Ew deviation; the rungs on the students' own data |
+| 3 | the rungs for E1's synthetic truths before any training: at λ = 0 every rung must read 1.00, and the ladder must open with λ | CPU, once E1's labeller exists | a dose-response prediction, registered before the students are trained |
+| 4 | body order in a mainstream model: MACE-LES at correlation order 1 against 3 on the same data | a few GPU days | the ladder's central statement on an architecture that is not ours |
+| 5 | l = 2 and four-body terms; a 256-molecule cell | CPU hours | where the low rungs end, and the cell's part in it |
+
+### 5.6 What is not explained
+
+- **The two-layer students.** Their two references do not see each other (§2.4). The surrogate has no two-layer rung.
+- **D′'s 0.959** (§2.7).
+- **MACE-LES's 0.59–0.61** (§5.1).
+- **The lowest band's 1.2 ± 0.1** without a network (§4.3), against 0.81–0.88 through the 12 Å networks.
+- **The pinned profile's shape** at 4.5 Å: flat to 1.2, steep beyond. A linear model's profile is a parabola in c².
+
+## 6. Stated before option 2's results (not gates; nothing registered changes)
+
+*Written 23 Dec, about 17:15 CET; GitHub's head was 80d0734, with no result of option 2.*
+
+If the students move down the ladder as they train:
+
+| arm | direction | fails if |
+|---|---|---|
+| C | the six-pin minimum does not rise, and the curvature does not grow | c*_C(3000) > c*_C(1000) + 0.01, or L″_C(3000) > L″_C(1000) |
+| F | both released scales end below their starts, and closer to each other | either ends above its start, or their gap exceeds 0.10 |
+| W | the warm-started minimum lies below the from-scratch one | c*_W(3000) ≥ c*_C(3000) |
+| L | the linearised optimum does not move with 2000 more steps | the Gauss–Newton c_pred at 3000 steps differs from its 1000-step value by more than 0.03 at either reference |
+
+If two or more of the four fail, the students are not on the ladder, whatever the surrogate shows.
+
+## Sources
+
+- I. Leontyev and A. Stuchebrukhov, "Accounting for electronic polarization in non-polarizable force fields":
+  https://arxiv.org/pdf/1505.04576
+- D. Kim and B. Cheng, "Long-range electrostatics for machine learning interatomic potentials is easier than we
+  thought": https://arxiv.org/html/2512.18029v1
+- P. Stärk et al., "Simultaneous learning of static and dynamic charges", Phys. Chem. Chem. Phys. (2026):
+  https://pubs.rsc.org/en/content/articlepdf/2026/cp/d6cp00911e
+- B. Cheng, "Latent Ewald summation for machine learning of long-range interactions":
+  https://arxiv.org/html/2408.15165v1

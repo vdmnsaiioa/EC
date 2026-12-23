@@ -1,7 +1,8 @@
 """
-bias_anchors.py -- the bias theory without a network (notes/bias-theory-audit.md section 4): which charge scale MB-pol's
-own electrostatics ask of the students' band, wavevector band by wavevector band, and what a local pair model of range
-r_c would leave of it. CPU only.
+bias_anchors.py -- the bias theory without a network (notes/bias-theory-audit.md section 4): which charge scale the
+labels ask of the students' band once a linear local model has absorbed what it can (nothing; pair potentials inside
+r_c; pairs and a local three-body basis), and how much of the band's dependence on the scale that model leaves. CPU
+only.
 
     python scripts/bias_anchors.py frames --seed 903 --frames 48 --out results/bias_anchors/frames_tip4pew_s903.npz
     python scripts/bias_anchors.py label  --mbx DIR --frames results/bias_anchors/frames_tip4pew_s903.npz \
@@ -9,7 +10,8 @@ r_c would leave of it. CPU only.
     python scripts/bias_anchors.py run    --data results/bias_anchors/elec_tip4pew_s903.npz \
         --out results/bias_anchors/anchors_s903.json
     (label --full_out FILE and run --also FILE: the whole of MB-pol as a second truth, where the pair model is all the
-    short-range model there is.)
+    short-range model there is. run --data takes any E4 data file: on E4's own training cells its labels are the
+    whole of MB-pol, and no MBX is needed -- run_bias_anchors.sh.)
 
 The students of jobs 7-15 are E_0 (short-range) plus a band of O/H charges at c times MB-pol's dipole, kernel
 erf(r/l1)/r, l1 = 0.75 A. In s = c^2 their residual is exactly linear: r = rho(theta) + s e, with e the band at c = 1 in
@@ -32,7 +34,8 @@ of everything first.
                H-H, switched off over the last 1 A): what a local two-body model of range r_c cannot absorb.
                eta'_2b = |F e| / |e| bounds the network's from above, as far as the network contains the pair class.
   three_body   the same with a local three-body basis added (--three_body): products of two neighbour sums around
-               each atom, radial and angular (l = 1); a many-body short-range model that is still linear.
+               each atom, radial and angular (l = 1); a many-body short-range model that is still linear. Its control:
+               the same columns with their frames permuted.
 
 Errors: a bootstrap over frames.
 """
@@ -54,7 +57,7 @@ sys.path.insert(0, HERE)
 EDGES = (4.8, 2.4, 1.2)                         # A: the wavevector bands' edges, above the students' l1 = 0.75
 CUM_EDGES = (4.8, 2.4, 1.8)                     # A: bias_stacked's splits at reaches 12, 6 and 4.5 A
 RCUTS = (3.0, 4.5, 6.0)                         # A: the pair models' ranges
-PAIR_STEP, PAIR_START, PAIR_SWITCH = 0.25, 1.0, 1.0        # A: the Gaussians' spacing (= width), first centre, the switch
+PAIR_STEP, PAIR_START, PAIR_SWITCH = 0.25, 1.0, 1.0        # A: the Gaussians' spacing (= width), first centre, switch
 
 
 # ---- frames and the truth's electrostatics ----
@@ -103,8 +106,8 @@ def label(a):
         p[i, x] += 1e-3; m[i, x] -= 1e-3
         fd = (truth.energy_kcal(p, cell) - truth.energy_kcal(m, cell)) / 2e-3
         worst = max(worst, abs(fd - g0[i, x]) / max(abs(g0[i, x]), 1e-3))
-    print(f"electrostatics alone: switched-off terms {off:.1e} hartree; energy {comp['electrostatics']:.8f} against the "
-          f"full model's term {cf['electrostatics']:.8f} hartree; gradient against finite differences {worst:.1e}",
+    print(f"electrostatics alone: switched-off terms {off:.1e} hartree; energy {comp['electrostatics']:.8f} against "
+          f"the full model's term {cf['electrostatics']:.8f} hartree; gradient against finite differences {worst:.1e}",
           flush=True)
     if off > 1e-12 or abs(comp["electrostatics"] - cf["electrostatics"]) > 1e-8 or worst > 1e-4:
         raise RuntimeError("MBX's electrostatics alone do not check")
@@ -274,7 +277,7 @@ def three_body_columns(batch, r_cut, step=0.5, start=1.5, switch=PAIR_SWITCH):
             H = w * (-(r - mu) / step ** 2 * g * cut + g * dcut) * ang       # d G / d r_ij, per bohr
             rho.append(G.sum(axis=1))
             V.append(np.einsum("ij,ijx->ix", G, u))
-            Ta = H[:, :, None] * u                                           # d rho_i / d r_i = sum_j T_ij; / d r_j = -T_ij
+            Ta = H[:, :, None] * u                              # d rho_i / d r_i = sum_j T_ij; d rho_i / d r_j = -T_ij
             T.append(Ta); S0.append(Ta.sum(axis=1))
             Da = H[:, :, None, None] * uu + (G / rb)[:, :, None, None] * (eye3 - uu)   # d V_i / d r_i = sum_j D_ij
             D.append(Da); S1.append(Da.sum(axis=1))
@@ -288,8 +291,9 @@ def three_body_columns(batch, r_cut, step=0.5, start=1.5, switch=PAIR_SWITCH):
                 Fo.append(-grad)
             for a, b in iu:
                 E.append(float(np.sum(m[:, None] * V[a] * V[b])))
-                grad = np.einsum("kxy,ky->kx", S1[a], m[:, None] * V[b]) + np.einsum("kxy,ky->kx", S1[b], m[:, None] * V[a]) \
-                    - np.einsum("ikxy,iy->kx", D[a], m[:, None] * V[b]) - np.einsum("ikxy,iy->kx", D[b], m[:, None] * V[a])
+                Va, Vb = m[:, None] * V[a], m[:, None] * V[b]
+                grad = np.einsum("kxy,ky->kx", S1[a], Vb) + np.einsum("kxy,ky->kx", S1[b], Va) \
+                    - np.einsum("ikxy,iy->kx", D[a], Vb) - np.einsum("ikxy,iy->kx", D[b], Va)
                 Fo.append(-grad)
         Es.append(E); Fs.append(Fo)
     return np.array(Es), np.array(Fs)
@@ -318,13 +322,18 @@ def root(s):
 
 def analyse(vec, kind, frame, absorb=None, edges=EDGES, cum_edges=CUM_EDGES, rows=None):
     """every reading from the metric vectors vec = {"e": the band, ("e", L): the band at edge L, "t": the truth}, on
-    the rows `rows` (a bootstrap's), with the gauge and the columns `absorb` projected out."""
+    the rows `rows` (a bootstrap's), with the gauge and the columns `absorb` projected out (one factorisation for
+    every vector)."""
     idx = np.arange(len(kind)) if rows is None else rows
     k = kind[idx]
     G = (k == 0).astype(float)[:, None]                          # the gauge: one constant over the energies
     A = G if absorb is None else np.concatenate([G, absorb[idx]], axis=1)
-    P = lambda v: lstsq_proj(A, v[idx])                          # noqa: E731
-    e, t = P(vec["e"]), P(vec["t"])
+    Ls = sorted(set(edges) | set(cum_edges), reverse=True)
+    V = np.stack([vec["e"][idx], vec["t"][idx]] + [vec[("e", L)][idx] for L in Ls], axis=1)
+    coef, *_ = np.linalg.lstsq(A, V, rcond=1e-10)
+    V = V - A @ coef
+    e, t = V[:, 0], V[:, 1]
+    lowpass = {L: V[:, 2 + i] for i, L in enumerate(Ls)}
     out = {"c_total": root(e @ t / (e @ e))}
     for name, m in (("energy", k == 0), ("translation", k == 1), ("rotation", k == 2), ("forces", k > 0)):
         out[f"c_{name}"] = root(e[m] @ t[m] / (e[m] @ e[m]))
@@ -337,14 +346,14 @@ def analyse(vec, kind, frame, absorb=None, edges=EDGES, cum_edges=CUM_EDGES, row
         out["gauge_fraction"] = float(1.0 - eg @ eg / (raw @ raw))
         out["energy_fraction"] = float(raw[k == 0] @ raw[k == 0] / (raw @ raw))
     # the wavevector bands: e(L1), e(L2) - e(L1), ..., e - e(Ln), jointly
-    low = [P(vec[("e", L)]) for L in edges]
+    low = [lowpass[L] for L in edges]
     bands = [low[0]] + [low[i] - low[i - 1] for i in range(1, len(low))] + [e - low[-1]]
     s = scales(bands, t)
     out["c_bands"] = [root(x) for x in s]
     out["band_weights"] = [float(b @ b / (e @ e)) for b in bands]
     out["c_cumulative"] = {}
     for L in cum_edges:
-        far = P(vec[("e", L)])
+        far = lowpass[L]
         near = e - far
         sj = scales([far, near], t)
         alone = 1.0 + far @ (t - e) / (far @ far)
@@ -402,9 +411,9 @@ def run(a):  # noqa: C901
     sd = res["none_sd"]
     ep = base["e2_parts"]
     tot = sum(ep.values())
-    print(f"the band's derivative: {base['energy_fraction']:.4%} of |e|^2 is in the energies and {base['gauge_fraction']:.4%}"
-          f" is the constant (the gauge); the gauge apart: energies {ep['energy'] / tot:.3%}, net forces "
-          f"{ep['translation'] / tot:.1%}, torques {ep['rotation'] / tot:.1%}")
+    print(f"the band's derivative: {base['energy_fraction']:.4%} of |e|^2 is in the energies and "
+          f"{base['gauge_fraction']:.4%} is the constant (the gauge); the gauge apart: energies "
+          f"{ep['energy'] / tot:.3%}, net forces {ep['translation'] / tot:.1%}, torques {ep['rotation'] / tot:.1%}")
     print(f"one scale for the whole band: c {base['c_total']:.3f} +- {sd['c_total']:.3f} (forces alone "
           f"{base['c_forces']:.3f} +- {sd['c_forces']:.3f}; net forces {base['c_translation']:.3f}, torques "
           f"{base['c_rotation']:.3f}, energies {base['c_energy']:.3f})")
@@ -416,8 +425,8 @@ def run(a):  # noqa: C901
     for L in CUM_EDGES:
         r, s = base["c_cumulative"][str(L)], sd["c_cumulative"][str(L)]
         print(f"split at {L} A: far {r['far_joint']:.3f} +- {s['far_joint']:.3f}, near {r['near_joint']:.3f} +- "
-              f"{s['near_joint']:.3f} (jointly); far alone {r['far_alone']:.3f} +- {s['far_alone']:.3f}; the far part's "
-              f"weight {r['far_weight']:.4f}")
+              f"{s['near_joint']:.3f} (jointly); far alone {r['far_alone']:.3f} +- {s['far_alone']:.3f}; the far "
+              f"part's weight {r['far_weight']:.4f}")
     res["pairs"] = {}
     for rc in a.rcuts:
         t0 = time.time()
@@ -460,8 +469,16 @@ def run(a):  # noqa: C901
         half = A3.shape[1] // 4                                  # per centre: radial products, then angular
         radial = np.concatenate([A3[:, :half], A3[:, 2 * half:3 * half]], axis=1)
         row = {}
+        # the control: the same three-body columns with their frames permuted (each frame's rows given another
+        # frame's), which keeps their number and statistics and breaks what they know about this frame
+        F = int(frame.max()) + 1
+        perm = np.roll(np.arange(F), F // 2 + 1)
+        order = np.argsort(frame, kind="stable").reshape(F, -1)              # each frame's rows, in a fixed order
+        A3c = np.empty_like(A3)
+        A3c[order.reshape(-1)] = A3[order[perm].reshape(-1)]
         for name, cols in (("pairs", A2), ("pairs_radial", np.concatenate([A2, radial], axis=1)),
-                           ("pairs_radial_angular", np.concatenate([A2, A3], axis=1))):
+                           ("pairs_radial_angular", np.concatenate([A2, A3], axis=1)),
+                           ("pairs_shuffled_three_body", np.concatenate([A2, A3c], axis=1))):
             r = analyse(vec, kind, frame, absorb=cols)
             bt = bootstrap(vec, kind, frame, a.boot3, 3, absorb=cols)
             row[name] = {"columns": int(cols.shape[1]), "chance": float(math.sqrt(1.0 - cols.shape[1] / len(kind))),
