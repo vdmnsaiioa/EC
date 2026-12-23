@@ -136,5 +136,17 @@ a task, so 10–12 GPU-hours for the six. A CPU would take 20–50 times as long
   training stops, which a theory of the data alone cannot predict.
 - **At larger λ** (10⁻⁷ σ_max², standing in for less training) the curvature exceeds the measured one and c_pred moves
   to 0.99–1.08. Choosing λ now to match would be a forking path; it is not a reading.
-- **Addendum 1's task 6 (E4's model) is held.** Its P4 would be read through the same machinery, whose c_pred sits
-  0.05–0.13 below the students' measured c*, so a pass or a fail could not be told from that offset.
+- **Addendum 1's task 6 (E4's model) was proposed for holding,** since its P4 is read through the same machinery,
+  whose c_pred sits 0.05–0.13 below the students' measured c*. It had already been submitted with the array and ran.
+
+**Task 6, read 23 Dec (caa46b3):** c_pred 0.959 at the primary λ (10⁻¹² σ_max²; envelope 0.810), η 0.0086. **P4: near**
+(0.041 below 1.00; pass needed 0.02). Read beside the six: every Gauss–Newton step in this computation lands at
+0.94–0.96, for E4's model with MB-pol's own charges as for the O/H students at every reach (one exception, r12_q110 at
+1.031). The measured minima differ (1.0 expected for D', 1.05–1.12 for the students). The computation's c_pred does
+not follow the model's optimum. P4's "near" is the same offset, not support.
+
+**Exploratory, the 4.5 Å pair at kmax 800 (caa46b3, `exploratory_kmax800/`; not registered):** the primary λ moves
+from 10⁻¹¹ to 10⁻¹³ σ_max². c_pred barely moves (0.937, 0.953). The curvature keeps falling (P1's ratio 0.38, 0.46
+from 0.49, 0.57): at kmax 400 the small-λ curvature and η were not converged, so they are upper bounds. The far part is
+stable (0.924, 0.942); the near part is not (2.15, 1.96; near alone 0.86 and −0.25). P3's support for a near/far
+compromise does not survive the longer run on its near side. The registered kmax-400 readings stand.

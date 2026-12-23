@@ -32,6 +32,17 @@ model pinned -- E4's own model D' (addendum 1):
 There every site charge is scaled through the batch (c0 = 1), the held read-out is left out of theta, and J is taken on
 the dagger (the model less its read-out), which is exact because D''s response is a constant of every trained parameter;
 the full model's JVP is checked against the dagger's along one direction.
+
+--full_hessian (notes/bias-continuation-registration.md) adds the exact second-order profile beside the Gauss-Newton
+one, for the O/H students without a dagger. With L/2 = |r|^2 / 2, its Hessian in theta is G = J^T J + S, S = sum_i r_i
+d2 r_i / dtheta2, applied by forward-over-reverse differentiation; p = d(J^T r)/dc by central differences in c (J^T b
+for these students, checked); h = d2(L/2)/dc2 = walls / 2. A Lanczos run on G started at p (full reorthogonalisation)
+gives, for every lambda, the profile's curvature k = h - p^T (G + lam)^-1 p and slope s = b^T r - p^T (G + lam)^-1 J^T r
+of the quadratic model of L/2 in (theta, c) with the ridge on theta; c_pred = c - s / k. With S = 0 these are R and
+e^T r of the Gauss-Newton computation. The reading is taken at the Gauss-Newton run's primary lambda.
+
+The continuation's reading (notes/bias-continuation-registration.md section 3):
+    python scripts/bias_stacked.py read_cont
 """
 import argparse
 import json
@@ -301,6 +312,136 @@ def analyse(U, B, beta1, lam_grid, vectors):
     return R, dots, sig
 
 
+def lanczos(hv, p, kmax, log_every=25, say=print, monitor=None):
+    """Lanczos on the symmetric operator hv started at p, full reorthogonalisation (twice): returns Q (k rows), the
+    tridiagonal's diagonal alphas (k) and off-diagonal betas (k - 1), |p|, and monitor(alphas, betas, Q so far) every
+    log_every steps."""
+    pn = float(np.linalg.norm(p))
+    Q = np.zeros((kmax, p.size))
+    Q[0] = p / pn
+    alphas, betas, log = [], [], []
+    t0 = time.time()
+    for i in range(kmax):
+        w = hv(Q[i])
+        alpha = float(Q[i] @ w)
+        alphas.append(alpha)
+        w = w - alpha * Q[i] - (betas[-1] * Q[i - 1] if i > 0 else 0.0)
+        for _ in range(2):
+            w = w - Q[:i + 1].T @ (Q[:i + 1] @ w)
+        beta = float(np.linalg.norm(w))
+        last = i == kmax - 1 or beta < 1e-10 * max(abs(x) for x in alphas)   # the Krylov space is exhausted
+        if monitor is not None and ((i + 1) % log_every == 0 or last):
+            entry = {"k": i + 1, "seconds": time.time() - t0}
+            entry.update(monitor(np.array(alphas), np.array(betas), Q[:i + 1]))
+            log.append(entry)
+            say(f"    k {i + 1}: " + ", ".join(f"{k} {v:.6e}" for k, v in entry.items()
+                                                if k not in ("k", "seconds") and isinstance(v, float))
+                + f"  [{time.time() - t0:.0f} s]", flush=True)
+        if last:
+            break
+        betas.append(beta)
+        Q[i + 1] = w / beta
+    k = len(alphas)
+    return Q[:k].copy(), np.array(alphas), np.array(betas[:k - 1]), pn, log
+
+
+def full_profile(alphas, betas, pn, qg, h, gc, c0, lam_grid):
+    """the exact second-order profile from the Lanczos tridiagonal T (Q G Q^T) started at p: for every lambda the
+    curvature k = h - |p|^2 e1^T (T + lam)^-1 e1 and slope s = gc - |p| e1^T (T + lam)^-1 qg (qg = Q J^T r), in units of
+    L/2; None where T + lam is not positive definite (theta is not at a minimum of the quadratic model)."""
+    T = np.diag(alphas) + np.diag(betas, 1) + np.diag(betas, -1)
+    th, W = np.linalg.eigh(T)
+    w0, wg = W[0], W.T @ qg
+    rows = []
+    for lam in lam_grid:
+        d = th + lam
+        if d.min() <= 0:
+            rows.append(None)
+            continue
+        quad = pn * pn * float(np.sum(w0 * w0 / d))
+        cross = pn * float(np.sum(w0 * wg / d))
+        k, s = h - quad, gc - cross
+        rows.append({"k": k, "s": s, "c_pred": c0 - s / k if k != 0 else float("nan")})
+    return rows, th
+
+
+def full_hessian(a, out, rows, flat, unravel, held, at, f_flat, jv, jtv, r, b, walls, grad_theta, c0, lam_rel,
+                 lam_grid):
+    """the exact second-order profile (--full_hessian; the module's docstring)."""
+    if out["mode"] != "atom" or out["dagger"] is not None:
+        raise ValueError("--full_hessian is defined for the O/H students (mode atom, no dagger)")
+
+    def grad_half(th):                                         # J^T r = d(L/2)/dtheta
+        rr, vjp = jax.vjp(f_flat, th)
+        return vjp(rr)[0]
+
+    hv_j = jax.jit(lambda v: jax.jvp(grad_half, (flat,), (v,))[1])
+    hv = lambda x: np.array(hv_j(jnp.asarray(x)))              # noqa: E731
+
+    def g_theta(c):                                            # J^T r at the scale c, theta fixed
+        fc = at(c)
+        fl = lambda th: fc({**unravel(th), **held})            # noqa: E731
+        rr, vjp = jax.vjp(fl, flat)
+        return np.asarray(vjp(rr)[0])
+
+    p = (g_theta(c0 + H_C) - g_theta(c0 - H_C)) / (2 * H_C)
+    jtb = jtv(b)
+    p_check = float(np.linalg.norm(p - jtb) / np.linalg.norm(jtb))
+    rng = np.random.default_rng(1)
+    x1, x2 = rng.normal(size=flat.size), rng.normal(size=flat.size)
+    h1, h2 = hv(x1), hv(x2)
+    sym = float(abs(x2 @ h1 - x1 @ h2) / abs(x2 @ h1))
+    s1 = h1 - jtv(jv(x1))                                      # S x1
+    s_frac = float(np.linalg.norm(s1) / np.linalg.norm(h1))
+    h, gc = walls / 2, float(b @ r)
+    pi = out["primary"]
+    watch = [i for i in sorted({0, len(lam_rel) // 2, pi if pi is not None else 0})]
+    print(f"  full Hessian: p against J^T b {p_check:.1e}; symmetry {sym:.1e}; |S x| / |G x| along a random x "
+          f"{s_frac:.3e}; h = walls / 2 {h:.6e} against |b|^2 {float(b @ b):.6e}", flush=True)
+    t0 = time.time()
+
+    def monitor(al, be, Qk):
+        rr, _ = full_profile(al, be, pn, Qk @ grad_theta, h, gc, c0, lam_grid[watch])
+        return {f"k(lam/smax^2 {lam_rel[i]:.0e})": (row["k"] if row else float("nan")) for i, row in zip(watch, rr)}
+
+    pn = float(np.linalg.norm(p))
+    Q, al, be, pn, log = lanczos(hv, p, a.kmax, log_every=a.log_every, monitor=monitor)
+    fr, ritz = full_profile(al, be, pn, Q @ grad_theta, h, gc, c0, lam_grid)
+    frows = []
+    for i, lr in enumerate(lam_rel):
+        row = fr[i]
+        if row is None:
+            frows.append({"lam_rel": float(lr), "positive_definite": False})
+            continue
+        k = row["k"]
+        frows.append({"lam_rel": float(lr), "positive_definite": True, "convex": bool(k > 0), "k": k, "kappa": 2 * k,
+                      "kappa_s_units": 2 * c0 ** 2 * k, "eta": math.sqrt(max(k, 0.0) / float(b @ b)),
+                      "slope": 2 * row["s"], "c_pred": row["c_pred"],
+                      "gn_R": rows[i]["R"], "gn_c_pred": rows[i]["c_pred"]})
+    conv = None
+    if pi is not None and len(log) > a.converged_back:
+        key = f"k(lam/smax^2 {lam_rel[pi]:.0e})"
+        now, before = log[-1].get(key), log[-1 - a.converged_back].get(key)
+        if now is not None and before is not None and now == now and before == before:
+            conv = abs(now - before) / max(abs(now), 1e-300)
+    res = {"p_check": p_check, "symmetry": sym, "S_fraction": s_frac, "h": h, "gc": gc, "k": int(al.size),
+           "lanczos_seconds": time.time() - t0, "ritz_min": float(ritz.min()), "ritz_max": float(ritz.max()),
+           "ritz_min_rel": float(ritz.min()) / out["sigma_max2"], "log": log, "rows": frows, "primary": pi,
+           "primary_change": conv}
+    if pi is not None:
+        row = frows[pi]
+        if row["positive_definite"]:
+            if not row["convex"]:
+                print("  full Hessian at the primary lambda: the profile is not convex in c (no minimum)", flush=True)
+            print(f"  full Hessian at the primary lambda (lam/smax^2 {lam_rel[pi]:.0e}): eta {row['eta']:.4f}, profile "
+                  f"curvature (s-units) {row['kappa_s_units']:.4e}, c_pred {row['c_pred']:.4f} (Gauss-Newton "
+                  f"{row['gn_c_pred']:.4f}); its change over the last {a.converged_back} log points {conv}", flush=True)
+        else:
+            print(f"  full Hessian at the primary lambda: G + lam is not positive definite (smallest Ritz value "
+                  f"{ritz.min():.3e}, lam {lam_grid[pi]:.3e})", flush=True)
+    return res
+
+
 def run(a):
     t_all = time.time()
     L = load(a.config, a.rung, a.params, a.train, a.dagger)
@@ -399,6 +540,10 @@ def run(a):
         print(f"  primary lambda (the smallest converged over the last {a.converged_back} log points): "
               f"lam/smax^2 {lam_rel[pi]:.0e}; eta {rows[pi]['eta']:.4f}, profile curvature (s-units) "
               f"{rows[pi]['kappa_s_units']:.4e}, c_pred {rows[pi]['c_pred']:.4f}", flush=True)
+
+    if a.full_hessian:
+        out["full"] = full_hessian(a, out, rows, flat, unravel, held, at, f_flat, jv, jtv, r, b, walls, grad_theta,
+                                   c0, lam_rel, lam_grid)
 
     if a.split_angstrom:
         cell = L["train"][0].cell
@@ -540,11 +685,191 @@ def read(a):
     return rows
 
 
+# ---- the continuation's registered reading (notes/bias-continuation-registration.md section 3) ----
+
+CONT_C = (0.90, 0.95, 1.00, 1.05, 1.10, 1.20)               # arm C: the from-scratch profile's pins
+CONT_W = (0.90, 0.95, 1.05, 1.10)                           # arm W: the warm-started profile's, its centre arm C's 1.00
+CONT_1000 = {1.00: "e4_job14_r45", 1.10: "e4_job14_r45"}    # where arm C's runs stood at 1000 steps (else e4_job15_a)
+CONT_F = {"M_1zr100": "r45_q100", "M_1zr110": "r45_q110"}  # arm F's releases and the stacked computation's networks
+PERMANENT_DEBYE = 1.864                                     # a learned scale: its dipole on the test cells over this
+B_BAND, B1_MOVE, B_CURV, B_CONV = 0.05, 0.03, 2.0, 0.01
+
+
+def cont_run(root, sub, c):
+    """a polished run's training objective, and its fall over the last 250 L-BFGS steps (relative)."""
+    with open(os.path.join(root, "results", sub, f"{E.scan_rung(c)}_seed0.json")) as fh:
+        tr = json.load(fh)["training"]
+    tot = float(tr["final_loss"]["total"])
+    o = {int(k): float(v) for k, v in (tr.get("lbfgs_trace") or []) if v is not None}
+    fall = None
+    if o:
+        last = max(o)
+        prev = [k for k in o if k <= last - 250]
+        if prev:
+            fall = (o[max(prev)] - o[last]) / o[max(prev)]
+    return tot, fall
+
+
+def released_c(root, sub, rung):
+    """a learned run's scale: its learned dipole on the test cells of 64 molecules over 1.864 D (jobs 7-15)."""
+    path = os.path.join(root, "results", sub, f"{rung}_seed0.json")
+    if not os.path.exists(path):
+        return None
+    with open(path) as fh:
+        v = json.load(fh)["readings"]["cells"].get("64", {}).get("test", {}).get("learned_sources", {})
+    return float(v["dipole_debye"][0]) / PERMANENT_DEBYE if "dipole_debye" in v else None
+
+
+def stacked_c_pred(root, tag):
+    """the registered stacked computation's c_pred at its primary lambda (results/bias_stacked)."""
+    path = os.path.join(root, "results", "bias_stacked", f"{tag}_s0.json")
+    if not os.path.exists(path):
+        return None
+    with open(path) as fh:
+        d = json.load(fh)
+    return None if d["primary"] is None else float(d["ridge"][d["primary"]]["c_pred"])
+
+
+def parabola(cs, Ls):
+    """the registered construction: the least-squares parabola in c through the pins; its minimum, curvature L'' (and
+    in s-units, c*^2 L''), rms misfit; c_star None if it is not convex."""
+    a2, a1, a0 = np.polyfit(np.asarray(cs, float), np.asarray(Ls, float), 2)
+    rms = float(np.sqrt(np.mean((np.polyval([a2, a1, a0], cs) - np.asarray(Ls)) ** 2)))
+    if a2 <= 0:
+        return {"c_star": None, "curv": float(2 * a2), "rms": rms, "convex": False}
+    cs_ = float(-a1 / (2 * a2))
+    return {"c_star": cs_, "curv": float(2 * a2), "curv_s": float(2 * a2 * cs_ ** 2), "rms": rms, "convex": True}
+
+
+def cont_linear(root, tag):
+    path = os.path.join(root, "results", "bias_cont", f"{tag}.json")
+    if not os.path.exists(path):
+        return None
+    with open(path) as fh:
+        d = json.load(fh)
+    pi = d["primary"]
+    if pi is None:
+        return {"tag": tag, "status": "no converged lambda"}
+    g, f = d["ridge"][pi], d["full"]["rows"][pi]
+    ok_full = bool(f.get("positive_definite")) and bool(f.get("convex")) and d["full"]["primary_change"] is not None \
+        and d["full"]["primary_change"] <= B_CONV          # a profile that is not convex in c has no minimum
+    return {"tag": tag, "c": d["c"], "lam_rel": d["lam_rel"][pi], "loss": d["loss"],
+            "gn": {"c_pred": g["c_pred"], "c_pred_envelope": g["c_pred_envelope"], "kappa": g["kappa"], "eta": g["eta"]},
+            "full": {"usable": ok_full, "positive_definite": bool(f.get("positive_definite")),
+                     "change": d["full"]["primary_change"], "ritz_min_rel": d["full"]["ritz_min_rel"],
+                     "S_fraction": d["full"]["S_fraction"], "p_check": d["full"]["p_check"],
+                     **({"c_pred": f["c_pred"], "kappa": f["kappa"], "eta": f["eta"]} if f.get("positive_definite")
+                        else {})}}
+
+
+def read_cont(a):  # noqa: C901
+    root = a.root
+    out = {"profiles": {}, "linear": {}, "verdicts": {}}
+    prof = {}
+    for label, pts in (("C1000", [(c, CONT_1000.get(c, "e4_job15_a")) for c in CONT_C]),
+                       ("C2000", [(c, "bias_cont_c1") for c in CONT_C]),
+                       ("C3000", [(c, "bias_cont_c2") for c in CONT_C]),
+                       ("W2000", [(c, "bias_cont_w1") for c in CONT_W] + [(1.00, "bias_cont_c1")]),
+                       ("W3000", [(c, "bias_cont_w2") for c in CONT_W] + [(1.00, "bias_cont_c2")])):
+        try:
+            runs = {c: cont_run(root, sub, c) for c, sub in pts}
+        except FileNotFoundError as err:
+            print(f"{label}: missing ({err.filename})")
+            continue
+        cs = sorted(runs)
+        pr = parabola(cs, [runs[c][0] for c in cs])
+        pr["points"] = {f"{c:.2f}": {"loss": runs[c][0], "fall_last_250": runs[c][1]} for c in cs}
+        prof[label] = pr
+        falls = [v[1] for v in runs.values() if v[1] is not None]
+        print(f"{label}: " + ", ".join(f"{c:.2f} {runs[c][0]:.3f}" for c in cs)
+              + (f"; c* {pr['c_star']:.4f}, L'' {pr['curv']:.1f} (s-units {pr['curv_s']:.1f})" if pr["convex"]
+                 else "; not convex") + f", rms {pr['rms']:.3f}"
+              + (f"; the objective's fall over the last 250 steps {min(falls):.1%} to {max(falls):.1%}" if falls else ""))
+    out["profiles"] = prof
+    lin = {t: cont_linear(root, t) for t in ("lin_q100_k1000", "lin_q110_k1000", "lin_q100_k3000", "lin_q110_k3000")}
+    out["linear"] = lin
+    for t, v in lin.items():
+        if v is None:
+            print(f"{t}: missing")
+        elif "gn" not in v:
+            print(f"{t}: {v['status']}")
+        else:
+            fu = v["full"]
+            print(f"{t}: c {v['c']:.2f}, lam/smax^2 {v['lam_rel']:.0e}; Gauss-Newton c_pred {v['gn']['c_pred']:.4f} "
+                  f"(envelope {v['gn']['c_pred_envelope']:.4f}), kappa {v['gn']['kappa']:.1f}, eta {v['gn']['eta']:.4f}; "
+                  + (f"full c_pred {fu['c_pred']:.4f}, kappa {fu['kappa']:.1f}, eta {fu['eta']:.4f}"
+                     if fu["positive_definite"] else "full: not positive definite")
+                  + f" (change {fu['change']}, usable {fu['usable']}; smallest Ritz / smax^2 {fu['ritz_min_rel']:.2e};"
+                  f" |S x|/|G x| {fu['S_fraction']:.2e}; p check {fu['p_check']:.1e})")
+
+    def within(pred, ref):
+        return pred is not None and ref is not None and abs(pred - ref) <= B_BAND
+
+    V = out["verdicts"]
+    c1, c3 = (prof.get(k, {}).get("c_star") for k in ("C1000", "C3000"))
+    w3 = prof.get("W3000", {}).get("c_star")
+    if c1 is not None and c3 is not None:
+        V["B1"] = {"c_star_1000": c1, "c_star_3000": c3, "move": c3 - c1, "holds": c3 <= c1 - B1_MOVE}
+    refs3 = [lin.get("lin_q100_k3000"), lin.get("lin_q110_k3000")]
+    if "C3000" in prof and all(v and "gn" in v for v in refs3):
+        V["B2"] = {"c_star": c3, "c_pred": [v["gn"]["c_pred"] for v in refs3],
+                   "holds": all(within(v["gn"]["c_pred"], c3) for v in refs3)}
+        V["B3"] = {"c_star": c3, "c_pred": [v["full"].get("c_pred") for v in refs3],
+                   "usable": [v["full"]["usable"] for v in refs3],
+                   "holds": all(v["full"]["usable"] and within(v["full"].get("c_pred"), c3) for v in refs3)}
+        curv = prof["C3000"]["curv"]
+        V["curvature_3000"] = {"measured": curv,
+                               "gn_ratio": [v["gn"]["kappa"] / curv for v in refs3],
+                               "full_ratio": [v["full"].get("kappa", float("nan")) / curv for v in refs3]}
+    l1 = lin.get("lin_q100_k1000")
+    if "W3000" in prof and l1 and "gn" in l1:
+        V["B4"] = {"c_star_warm": w3, "c_pred": l1["gn"]["c_pred"], "holds": within(l1["gn"]["c_pred"], w3)}
+        V["B5"] = {"c_star_warm": w3, "c_pred": l1["full"].get("c_pred"), "usable": l1["full"]["usable"],
+                   "holds": l1["full"]["usable"] and within(l1["full"].get("c_pred"), w3)}
+    rel = {}
+    for rung, tag in CONT_F.items():
+        rel[rung] = {"c0": float(E.STARTS[rung]), "c_2000": released_c(root, "bias_cont_f1", rung),
+                     "c_3000": released_c(root, "bias_cont_f2", rung), "c_pred": stacked_c_pred(root, tag)}
+        lk = lin.get(f"lin_q{tag[-3:]}_k1000")
+        rel[rung]["c_pred_full"] = lk["full"].get("c_pred") if lk and "full" in lk and lk["full"]["usable"] else None
+    out["released"] = rel
+    for rung, v in rel.items():
+        print(f"{rung}: released at {v['c0']:.2f}; c at 2000 steps {v['c_2000']}, at 3000 {v['c_3000']}; the stacked "
+              f"computation's c_pred {v['c_pred']}, the full Hessian's {v['c_pred_full']}")
+    if all(v["c_3000"] is not None and v["c_pred"] is not None for v in rel.values()):
+        V["BF"] = {"c_end": [v["c_3000"] for v in rel.values()], "c_pred": [v["c_pred"] for v in rel.values()],
+                   "holds": all(within(v["c_pred"], v["c_3000"]) for v in rel.values())}
+        V["BF_full"] = {"c_pred": [v["c_pred_full"] for v in rel.values()],
+                        "holds": all(within(v["c_pred_full"], v["c_3000"]) for v in rel.values())}
+    if all(k in V for k in ("B2", "B3", "BF")):
+        V["decision"] = ("the predictive headline continues: the Gauss-Newton computation predicts the trained profile's "
+                         "minimum" if V["B2"]["holds"] else
+                         "the predictive headline continues: the Gauss-Newton computation predicts where a released "
+                         "scale goes" if V["BF"]["holds"] else
+                         "the predictive headline continues in its reduced form: the full Hessian predicts the trained "
+                         "profile's minimum" if V["B3"]["holds"] else
+                         "option 1: the mechanism paper; the predictive line stops here")
+    for k in ("B1", "B2", "B3", "BF", "B4", "B5", "BF_full"):
+        if k in V:
+            print(f"{k}: " + ", ".join(f"{x} {y}" for x, y in V[k].items()))
+    if "curvature_3000" in V:
+        print("curvature at 3000 (predicted / measured): " + ", ".join(
+            f"{x} {y}" for x, y in V["curvature_3000"].items()))
+    if "decision" in V:
+        print(f"decision (registered): {V['decision']}")
+    os.makedirs(os.path.join(root, "results", "bias_cont"), exist_ok=True)
+    with open(os.path.join(root, "results", "bias_cont", "reading.json"), "w") as fh:
+        json.dump(out, fh, indent=1)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     rd = sub.add_parser("read")
     rd.add_argument("--dir", default=os.path.join(REPO, "results", "bias_stacked"))
+    rc = sub.add_parser("read_cont")
+    rc.add_argument("--root", default=REPO, help="the repository whose results/ is read")
     p = sub.add_parser("run")
     p.add_argument("--config", required=True)
     p.add_argument("--rung", required=True)
@@ -556,10 +881,13 @@ def main():
     p.add_argument("--log_every", type=int, default=25)
     p.add_argument("--split_angstrom", type=float, default=None)
     p.add_argument("--converged_back", type=int, default=4, help="log points back for the primary lambda's test")
+    p.add_argument("--full_hessian", action="store_true", help="the exact second-order profile beside the Gauss-Newton")
     p.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.cmd == "read":
         read(a)
+    elif a.cmd == "read_cont":
+        read_cont(a)
     else:
         run(a)
 

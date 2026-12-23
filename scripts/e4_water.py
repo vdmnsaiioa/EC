@@ -180,6 +180,14 @@ for _name in TRANSPLANT:
     E3.RUNGS.setdefault(_name, M.with_rung(E3.RUNGS[scan_rung(1.1)], name=_name))
 STARTS.update(RELEASE_C)
 STARTS.update(SPECIES_C)
+# the bias theory's continuation (v0.0.57; notes/bias-continuation-registration.md), arm F: learned charges by species
+# alone (one free scale for water, the charge head held) released from job 14's polished M_1q100 and M_1q110 at a reach
+# of 4.5 A -- where the scale goes from a trained network, against the stacked computation's c_pred
+RELEASE_F = {"M_1zr100": 1.0, "M_1zr110": 1.1}
+for _name in RELEASE_F:
+    E3.RUNGS.setdefault(_name, M.with_rung(E3.RUNGS["M_1"], name=_name, q_unit=Q_UNIT_WARM))
+STARTS.update(RELEASE_F)
+SPECIES_ONLY = SPECIES_ONLY + tuple(RELEASE_F)
 
 # job 15 (v0.0.40; notes/e4-job15-preregistration.md): job 7's scan resolved between 0.9 and 1.3 (the pinned O/H charges
 # at c, as job 7's M_1q rungs), for the profile's minimum at E_0's reach of 4.5 A; and E_0 grown by a message-passing
