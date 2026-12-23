@@ -1,6 +1,6 @@
 # The bias theory's continuation: option 2, with its hard stop — registration
 
-*Registered 23 Dec 2026, before any run. Vadic chose option 2 on 23 Dec, after the stacked computation's reading
+*Registered 23 Dec 2026, before any run; read the same evening (§7). Vadic chose option 2 on 23 Dec, after the stacked computation's reading
 (`bias-stacked-registration.md` §6). Code: `scripts/bias_stacked.py` (`run --full_hessian`, `read_cont`),
 `scripts/e4_water.py` v0.0.57 (arm F's two rungs), `configs/bias_cont_{c,w,f}{1,2}.yaml`, `run_bias_cont.sh`. Seed 0,
 E₀ of one layer of 4.5 Å, the O/H students of jobs 14–15.*
@@ -183,3 +183,30 @@ sbatch run_bias_cont.sh                                                # tasks 0
 sbatch --array=14,15 --dependency=afterok:<JOBID>_2:<JOBID>_4 run_bias_cont.sh
 python scripts/bias_stacked.py read_cont                               # after all sixteen
 ```
+
+## 7. Read, 23 Dec 2026 (GitHub 7be79df; `results/bias_cont/reading.txt`)
+
+*Recorded here 24 Dec by the planning session. §§1–6 are unchanged.*
+
+All sixteen tasks finished, seed 0. Tasks 12–13 reproduce the stacked computation's c_pred (0.9399, 0.9548).
+
+| | reading | holds | I had predicted |
+|---|---|---|---|
+| B1 | c*_C 1.118 at 1000 steps, 1.142 at 3000: up 0.024 | no | fails |
+| B2 | GN 0.937 and 0.955 against 1.142 | no | fails |
+| **BF** | **released scales 0.984 and 0.995 against 0.940 and 0.955** | **yes** | fails |
+| B3, B5, BF_full | the full Hessian is not positive definite at the primary λ, in all four linear tasks: unusable | no | fails |
+| B4 | GN 0.940 against c*_W 1.010 | no | holds |
+
+**The registered decision is number 2: the predictive headline continues.** GN predicts where a released scale goes.
+
+**How much that carries (exploratory).**
+
+- **BF is a weak pass.** Its misses are 0.045 and 0.040 in a band of 0.05. Guessing 1.00 for both would have missed by
+  0.016 and 0.005.
+- What GN has right is the direction. From 1.00 and from 1.10 the scale moves down, and the two end 0.011 apart.
+- B4 fails, so the local computation does not describe the warm-started pinned profile either. My account of the
+  failures, "local, not global", is not supported.
+- The profiles are still falling (2–4 % of the objective over the last 250 steps), and the parabolas' residuals
+  (rms 0.2–0.4) are as large as the differences between neighbouring pins. Neither c*_C nor c*_W is a converged number.
+- It is one seed at one reach. Another seed and a second reach would be needed before BF carries a claim.

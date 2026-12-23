@@ -9,6 +9,10 @@ the numbers of §3 are read from `results/bias_stacked/*.json`, those of §4 fro
 
 ## 0. In short
 
+*Read since (§7, 24 Dec): on E4's own frames the ladder keeps its order at 4.5 Å but sits about 0.1 lower. Its pair rung
+is at 1.01, so point 2's electronic-continuum reading (1.14) and point 3's match with the measured minima do not carry
+over.*
+
 **Three changes to the theory matter most.**
 
 1. **η was measured against a constant the network absorbs for free** (§2.1). With that constant out, the network
@@ -522,6 +526,44 @@ If the students move down the ladder as they train:
 | L | the linearised optimum does not move with 2000 more steps | the Gauss–Newton c_pred at 3000 steps differs from its 1000-step value by more than 0.03 at either reference |
 
 If two or more of the four fail, the students are not on the ladder, whatever the surrogate shows.
+
+## 7. Read afterwards: the surrogate on E4's frames, and option 2 (recorded 24 Dec)
+
+*Exploratory. §§0–6 stand as written, apart from the dated pointer in §0.*
+
+**A11, the surrogate on E4's own training cells** (180 cells of 64 molecules, MB-pol labels; job 11572939, GitHub
+080649c; `results/bias_anchors/anchors_e4_train.*`), against §5.5's expectations:
+
+| | expected | read | |
+|---|---|---|---|
+| 4.5 Å, pairs | 1.05–1.15, η′ 0.14–0.18 | 1.006 ± 0.010, η′ 0.182 | outside, both |
+| 4.5 Å, and three-body, radial | 0.90–1.02 | 0.914 ± 0.011 | inside |
+| 4.5 Å, and three-body with angles | 0.76–0.90 | 0.821 ± 0.010 | inside |
+| 4.5 Å, control with shuffled three-body columns | — | 1.008 | as the pairs |
+| 6 Å, pairs | 1.01–1.11 | 0.909 ± 0.017 | outside |
+| 6 Å, radial; with angles | — | 0.799 ± 0.050; 0.880 ± 0.037 | not in order |
+| nothing absorbed | — | 0.874 ± 0.005 | 1.49 on TIP4P-Ew frames |
+
+- **What survives:** at 4.5 Å, absorbing more many-body structure lowers the scale left for the charges, and the
+  shuffled control shows that it is the structure and not the number of columns.
+- **What does not:**
+  - The top of the ladder. Before anything is absorbed the scale is already 0.87, not the dipole ratio 1.49.
+  - The identification of the pair rung with 1.478/√ε∞ = 1.14. It was a coincidence of the TIP4P-Ew frames.
+  - The match between the pair rung and the measured minima. The rung is 1.01; the minima on the same data are 1.12 at
+    1000 steps and 1.14 at 3000.
+- So the ladder describes a linear local basis. It does not explain where the trained networks' minima sit.
+
+**§6's directions, against option 2** (`bias-continuation-registration.md` §7):
+
+| arm | read | |
+|---|---|---|
+| C | c*_C rose by 0.024 (limit 0.01); the curvature fell | fails |
+| F | 1.00 → 0.984 and 1.10 → 0.995, 0.011 apart | holds |
+| W | 1.010 against 1.142 | holds |
+| L | GN moved by 0.002 and 0.000 | holds |
+
+One of four fails. §6's bar for dropping the picture was two. With A11, I would not put the ladder in a paper as an
+explanation of the jobs' minima.
 
 ## Sources
 
