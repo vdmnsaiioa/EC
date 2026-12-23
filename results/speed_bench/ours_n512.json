@@ -1,0 +1,34 @@
+{
+ "tag": "ours_n512",
+ "arm": "ours",
+ "rung": "M_16C2pm_us_d20_rs",
+ "n_mol": 512,
+ "atoms": 1536,
+ "rep": [
+  2,
+  2,
+  2
+ ],
+ "slab_gap_A": 0.0,
+ "cell_A": [
+  24.859266104693575,
+  24.859266104693575,
+  24.859266104693575
+ ],
+ "x32": false,
+ "node": "s004",
+ "written": "2026-12-16 23:49",
+ "params": "results/e4_job20/M_16C2pm_us_d20_rs_seed0.params.pkl",
+ "ewald_n_max": 43,
+ "k_cube_evaluated": 329251,
+ "k_inside_kmax": 157423,
+ "sources": 2048,
+ "solver": "gmres",
+ "error": "JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 16.84GiB. [executable_name='jit__lambda'] [tf-allocator-allocation-error='']",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/energy/s234633/EC/scripts/speed_bench.py\", line 161, in run\n    F.block_until_ready()\njax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 16.84GiB. [executable_name='jit__lambda'] [tf-allocator-allocation-error='']\n",
+ "device": "cuda:0",
+ "platform": "gpu",
+ "jax": "0.10.2",
+ "peak_gib": 5.275712966918945,
+ "limit_gib": 17.671875
+}

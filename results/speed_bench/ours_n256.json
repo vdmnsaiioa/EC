@@ -1,0 +1,45 @@
+{
+ "tag": "ours_n256",
+ "arm": "ours",
+ "rung": "M_16C2pm_us_d20_rs",
+ "n_mol": 256,
+ "atoms": 768,
+ "rep": [
+  2,
+  2,
+  1
+ ],
+ "slab_gap_A": 0.0,
+ "cell_A": [
+  24.859266104693575,
+  24.859266104693575,
+  12.429633052346787
+ ],
+ "x32": false,
+ "node": "s004",
+ "written": "2026-12-16 23:46",
+ "params": "results/e4_job20/M_16C2pm_us_d20_rs_seed0.params.pkl",
+ "ewald_n_max": 43,
+ "k_cube_evaluated": 329251,
+ "k_inside_kmax": 78711,
+ "sources": 1024,
+ "solver": "gmres",
+ "compile_and_first_s": 103.30958819389343,
+ "energy_hartree": -4.144145204182593,
+ "finite": true,
+ "step_s": 6.787622690200806,
+ "step_s_all": [
+  6.754712104797363,
+  6.758599281311035,
+  6.7879743576049805,
+  6.787622690200806,
+  6.788211107254028
+ ],
+ "device": "cuda:0",
+ "platform": "gpu",
+ "jax": "0.10.2",
+ "peak_gib": 4.643744707107544,
+ "limit_gib": 17.671875,
+ "ns_per_day": 0.025458103357670264,
+ "dipole_products_per_step": 35
+}

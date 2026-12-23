@@ -1,0 +1,44 @@
+{
+ "tag": "dagger_n256_slab",
+ "arm": "dagger",
+ "rung": "M_16pm_us_d20",
+ "n_mol": 256,
+ "atoms": 768,
+ "rep": [
+  2,
+  2,
+  1
+ ],
+ "slab_gap_A": 15.0,
+ "cell_A": [
+  24.859266104693575,
+  24.859266104693575,
+  27.429633052346787
+ ],
+ "x32": false,
+ "node": "s004",
+ "written": "2026-12-16 23:59",
+ "params": "initialised",
+ "ewald_n_max": 47,
+ "k_cube_evaluated": 428687,
+ "k_inside_kmax": 173700,
+ "sources": 1024,
+ "solver": null,
+ "compile_and_first_s": 51.357402324676514,
+ "energy_hartree": -123.8666752154972,
+ "finite": true,
+ "step_s": 0.9393277168273926,
+ "step_s_all": [
+  0.9395942687988281,
+  0.9389302730560303,
+  0.9394869804382324,
+  0.9390995502471924,
+  0.9393277168273926
+ ],
+ "device": "cuda:0",
+ "platform": "gpu",
+ "jax": "0.10.2",
+ "peak_gib": 2.7172505855560303,
+ "limit_gib": 17.671875,
+ "ns_per_day": 0.18396135545072292
+}

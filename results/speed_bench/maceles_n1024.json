@@ -1,0 +1,18 @@
+{
+ "tag": "maceles_n1024",
+ "arm": "maceles",
+ "model": "results/e4_job19_mace/maceles_job19_s0/maceles_job19_s0_stagetwo.model",
+ "n_mol": 1024,
+ "atoms": 3072,
+ "rep": [
+  4,
+  2,
+  2
+ ],
+ "slab_gap_A": 0.0,
+ "node": "s004",
+ "written": "2026-12-16 23:59",
+ "dtype": "float64",
+ "compile_and_first_s": 1.9181973934173584,
+ "error": "RuntimeError: The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript, serialized code (most recent call last):\n  File \"code/__torch__/torch/fx/graph_module/___torch_mangle_11.py\", line 143, in forward\n    reshape_34 = torch.reshape(einsum_23, [getitem_4, 448])\n    _17 = [reshape_12, reshape_14, reshape_17, reshape_20, reshape_22, reshape_25, reshape_27, reshape_29, reshape_32, reshape_34]\n    cat = torch.cat(_17, 1)\n          ~~~~~~~~~ <--- HERE\n    return torch.reshape(cat, add_3)\n\nTraceback of TorchScript, original code (most recent call last):\n  File \"<eval_with_key>.127\", line 115, in forward\n    einsum_23 = torch.functional.einsum('dbca,dbc->dba', tensordot_3, reshape_33);  tensordot_3 = reshape_33 = None\n    reshape_34 = einsum_23.reshape(getitem_4, 448);  einsum_23 = getitem_4 = None\n    cat = torch.cat([reshape_12, reshape_14, reshape_17, reshape_20, reshape_22, reshape_25, reshape_27, reshape_29, reshape_32, reshape_34], dim = 1);  reshape_12 = reshape_14 = reshape_17 = reshape_20 = reshape_22 = reshape_25 = reshape_27 = reshape_29 = reshape_32 = reshape_34 = None\n          ~~~~~~~~~ <--- HERE\n    reshape_35 = cat.reshape(add_3);  cat = add_3 = None\n    return reshape_35\nRuntimeError: CUDA out of memory. Tried to allocate 5.21 GiB. GPU 0 has a total capacity of 23.56 GiB of which 3.32 GiB is free. Including non-PyTorch memory, this process has 20.23 GiB memory in use. Of the allocated memory 13.38 GiB is allocated by PyTorch, and 6.51 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n"
+}

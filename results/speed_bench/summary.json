@@ -1,0 +1,64 @@
+{
+ "summary": {
+  "dagger": {
+   "slope": 2.214276619290839,
+   "step_s_at_1e4_atoms": 217.97606554108373,
+   "ns_per_day_at_1e4": 0.0007927475870851103,
+   "largest_atoms_run": 768,
+   "step_fs": 2.0
+  },
+  "e0": {
+   "slope": 1.732529687514123,
+   "step_s_at_1e4_atoms": 5.398476678639988,
+   "ns_per_day_at_1e4": 0.03200902963677017,
+   "largest_atoms_run": 768,
+   "step_fs": 2.0
+  },
+  "flex_ours_v3": {
+   "slope": 2.118948463144089,
+   "step_s_at_1e4_atoms": 7839.686019541155,
+   "ns_per_day_at_1e4": 5.510424766032713e-06,
+   "largest_atoms_run": 1536,
+   "step_fs": 0.5
+  },
+  "mace": {
+   "slope": 0.9664489241960423,
+   "step_s_at_1e4_atoms": 3.793517374637688,
+   "ns_per_day_at_1e4": 0.04555139279321313,
+   "largest_atoms_run": 3072,
+   "step_fs": 2.0
+  },
+  "maceles": {
+   "slope": 0.9468130270710937,
+   "step_s_at_1e4_atoms": 3.8585539347050477,
+   "ns_per_day_at_1e4": 0.0447836165890497,
+   "largest_atoms_run": 1536,
+   "step_fs": 2.0
+  },
+  "ours": {
+   "slope": 2.269289214407452,
+   "step_s_at_1e4_atoms": 2296.970693306137,
+   "ns_per_day_at_1e4": 7.522951881953744e-05,
+   "largest_atoms_run": 768,
+   "step_fs": 2.0
+  },
+  "ours_x32": {
+   "slope": 1.0211336366313164,
+   "step_s_at_1e4_atoms": 616.6824496125549,
+   "ns_per_day_at_1e4": 0.0002802090445553714,
+   "largest_atoms_run": 1536,
+   "step_fs": 2.0
+  }
+ },
+ "precision": [
+  [
+   "flex_ours_v3_n256_slab",
+   256,
+   30.0,
+   0.11529155009207862,
+   0.19780237511748716,
+   false
+  ]
+ ],
+ "written": "2026-12-21 18:48"
+}

@@ -1,5 +1,22 @@
 [
  {
+  "tag": "dprime_r12",
+  "mode": "site",
+  "c_ref": 1.0,
+  "P0": {
+   "loss_check": 0.9999999999999973,
+   "dagger_check": 0.0
+  },
+  "primary_lam_rel": 1e-12,
+  "eta": 0.008556299697410504,
+  "P4": {
+   "c_pred": 0.959244228340681,
+   "c_pred_envelope": 0.810216182233611,
+   "off": -0.040755771659318984,
+   "verdict": "near"
+  }
+ },
+ {
   "tag": "r12_q100",
   "c_ref": 1.0,
   "c_star": 1.07,

@@ -1,0 +1,17 @@
+{
+ "tag": "mace_n2048",
+ "arm": "mace",
+ "model": "results/e4_job19_mace/mace_job19_s0/mace_job19_s0_stagetwo.model",
+ "n_mol": 2048,
+ "atoms": 6144,
+ "rep": [
+  4,
+  4,
+  2
+ ],
+ "slab_gap_A": 0.0,
+ "node": "s004",
+ "written": "2026-12-16 23:58",
+ "dtype": "float64",
+ "error": "RuntimeError: The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript, serialized code (most recent call last):\n  File \"code/__torch__/torch/fx/graph_module/___torch_mangle_11.py\", line 113, in forward\n    reshape_26 = torch.reshape(getitem_17, [-1, 64, 1])\n    _w3j_1_1_2 = self._w3j_1_1_2\n    einsum_16 = torch.einsum(\"dba,dbc->dbac\", [reshape_4, reshape_26])\n                ~~~~~~~~~~~~ <--- HERE\n    mul_16 = torch.mul(reshape_6, 2.2360679774997898)\n    tensordot_1 = _0(mul_16, _w3j_1_1_2, ([2], [1]), None, )\n\nTraceback of TorchScript, original code (most recent call last):\n  File \"<eval_with_key>.127\", line 88, in forward\n    reshape_26 = getitem_17.reshape((-1, 64, 1));  getitem_17 = None\n    _w3j_1_1_2 = self._w3j_1_1_2\n    einsum_16 = torch.functional.einsum('dba,dbc->dbac', reshape_4, reshape_26);  reshape_26 = None\n                ~~~~~~~~~~~~~~~~~~~~~~~ <--- HERE\n    mul_16 = reshape_6 * 2.23606797749979;  reshape_6 = None\n    tensordot_1 = torch.functional.tensordot(mul_16, _w3j_1_1_2, ([2], [1]), out = None);  mul_16 = _w3j_1_1_2 = None\nRuntimeError: CUDA out of memory. Tried to allocate 802.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 795.06 MiB is free. Including non-PyTorch memory, this process has 22.78 GiB memory in use. Of the allocated memory 20.93 GiB is allocated by PyTorch, and 1.54 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)\n"
+}

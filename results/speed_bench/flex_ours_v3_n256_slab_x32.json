@@ -1,0 +1,44 @@
+{
+ "tag": "flex_ours_v3_n256_slab_x32",
+ "arm": "flex_ours_v3",
+ "model": "ours_v3",
+ "seed": 0,
+ "n_mol": 256,
+ "atoms": 768,
+ "rep": [
+  2,
+  2,
+  1
+ ],
+ "slab_gap_A": 30.0,
+ "cell_A": [
+  24.859266238164896,
+  24.859266238164896,
+  42.429633119082446
+ ],
+ "x32": true,
+ "step_fs": 0.5,
+ "node": "s004",
+ "written": "2026-12-21 17:37",
+ "ewald_n_max": 73,
+ "k_cube_evaluated": 1588261,
+ "k_inside_kmax": 268689,
+ "solver": "gmres",
+ "compile_and_first_s": 316.7767496109009,
+ "energy_hartree": -3.16357421875,
+ "finite": true,
+ "step_s": 244.1397500038147,
+ "step_s_all": [
+  244.1426932811737,
+  244.14302372932434,
+  244.1397500038147,
+  244.08458995819092,
+  244.07050800323486
+ ],
+ "device": "cuda:0",
+ "platform": "gpu",
+ "jax": "0.10.2",
+ "peak_gib": 2.26035213470459,
+ "limit_gib": 17.671875,
+ "ns_per_day": 0.0001769478341782729
+}

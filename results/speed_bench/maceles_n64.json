@@ -1,0 +1,28 @@
+{
+ "tag": "maceles_n64",
+ "arm": "maceles",
+ "model": "results/e4_job19_mace/maceles_job19_s0/maceles_job19_s0_stagetwo.model",
+ "n_mol": 64,
+ "atoms": 192,
+ "rep": [
+  1,
+  1,
+  1
+ ],
+ "slab_gap_A": 0.0,
+ "node": "s004",
+ "written": "2026-12-16 23:59",
+ "dtype": "float64",
+ "compile_and_first_s": 1.347703218460083,
+ "step_s": 0.10998868942260742,
+ "step_s_all": [
+  0.4050006866455078,
+  2.4090735912323,
+  0.10998868942260742,
+  0.10935187339782715,
+  0.1069023609161377
+ ],
+ "peak_gib": 1.225745677947998,
+ "device": "NVIDIA GeForce RTX 3090",
+ "ns_per_day": 1.5710706337817508
+}

@@ -1,0 +1,28 @@
+{
+ "tag": "mace_n512",
+ "arm": "mace",
+ "model": "results/e4_job19_mace/mace_job19_s0/mace_job19_s0_stagetwo.model",
+ "n_mol": 512,
+ "atoms": 1536,
+ "rep": [
+  2,
+  2,
+  2
+ ],
+ "slab_gap_A": 0.0,
+ "node": "s004",
+ "written": "2026-12-16 23:58",
+ "dtype": "float64",
+ "compile_and_first_s": 1.1113684177398682,
+ "step_s": 0.6107227802276611,
+ "step_s_all": [
+  0.8772203922271729,
+  2.767435073852539,
+  0.6082959175109863,
+  0.6107227802276611,
+  0.6103456020355225
+ ],
+ "peak_gib": 9.5290846824646,
+ "device": "NVIDIA GeForce RTX 3090",
+ "ns_per_day": 0.2829434329198999
+}
