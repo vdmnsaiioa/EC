@@ -243,10 +243,74 @@ evidence against the picture of §2.5.
 
 A1–A3 are the picture's core. A4–A6 tie it to the networks.
 
-### 4.3 Read
+### 4.3 Read (48 frames, seed 903; `results/bias_anchors/anchors_s903.json`)
 
-*(to be filled after the computation)*
+**The gauge, measured:** 99.53 % of |e|² is the constant. The gauge apart, the band's derivative is 14.8 % energies'
+fluctuation, 20.8 % net forces and 64.4 % torques. So §2.1's η′, which left the energies' fluctuation out of the
+denominator, is about 8 % too high if E4's frames split as these do: 13–27 % at the jobs' budget, not 14–29 %.
+
+| | expected | read | verdict |
+|---|---|---|---|
+| **A1** the lowest band's scale | [0.78, 0.89] | 1.21 ± 0.15 (after pairs inside 4.5 and 6 Å are absorbed: 0.97 ± 0.17 and 1.11 ± 0.17) | **fails** |
+| **A2** the scales by band | increasing; the highest at or above 1.05 | 1.21 ± 0.15, 0.94 ± 0.05, 1.19 ± 0.02, 1.92 ± 0.01 | **fails**: the lowest is not below the second; the upper three are in order |
+| **A3** one scale for the whole band | at or above 1.05 | 1.488 ± 0.006 (forces alone 1.459) | **holds** |
+| **A4** the far scale of a two-way split at 2.4 and 1.8 Å | [0.86, 0.99] and [0.88, 1.00] | 0.17 ± 0.22 and 0.78 ± 0.02 | **fails** |
+| **A5** pair models of range 3, 4.5, 6 Å: the scale left | falling; at 6 Å within [0.78, 0.95] | 1.055 ± 0.010, 1.117 ± 0.017, 1.079 ± 0.031 | **fails** |
+| **A6** pair models: η′ | at least 0.15 and 0.076; smaller at 6 Å | 0.343 ± 0.006, 0.157 ± 0.003, 0.086 ± 0.003 | **holds** |
+
+Two of six hold. The pair basis is converged: Gaussians every 0.15 Å give the same η′ and scales to 0.002.
+
+**What failed.** §2.5's picture, in its numbers:
+
+- The far field does not show 0.835 without a network in this cell (A1). At the cell's longest wavelengths
+  MB-pol's electrostatics ask about 1.0–1.2 of the band, weakly determined.
+- Absorbing locally does not carry the scale toward the far-field value (A5). It stops near 1.1.
+- The two-way splits are unusable without absorption (A4): the near part's one scale is dragged to 1.5–1.6 by the
+  contact region, and the far coefficient compensates.
+- §2.5's "the far-field theory is right about the far field" stands only for what the 12 Å networks leave
+  unabsorbed (0.81–0.88). It is not confirmed by the truth's electrostatics alone.
+
+**What the read shows instead** (noticed after the read; none of it was expected in §4.2):
+
+- **Nothing absorbed, the scale is the liquid's mean dipole.** 1.488 ± 0.006, against MB-pol's mean molecular dipole
+  in the liquid over the monomer's, 1.478 (check (a) §4). Fixed charges that must carry all of MB-pol's
+  electrostatics take the dressed dipole.
+- **A pair model's η′ is nearly the trained networks'.** Like for like (the networks' η′ of §3.1 times 0.923):
+
+  | range | pair model, no network | linear computation at the trained network, λ → 0 | measured at the jobs' budget |
+  |---|---|---|---|
+  | 4.5 Å | 0.157 ± 0.003 | 0.139 | 0.22 (0.27 on job 15's profile) |
+  | 6 Å | 0.086 ± 0.003 | 0.071 | 0.15 |
+
+  The network at its linearised optimum absorbs 11–17 % more than a two-body model of the same range can. At the
+  jobs' budget it had absorbed less than the two-body model.
+- **The scale a pair model leaves is where the measured minima are.**
+
+  | range | pair model, no network | measured pinned minimum | linear computation, λ → 0 |
+  |---|---|---|---|
+  | 4.5 Å | 1.117 ± 0.017 | 1.123 (job 15, nine pins); 1.006 (job 14, four pins); 1.03–1.11 by other curves | 0.940, 0.955 |
+  | 6 Å | 1.079 ± 0.031 | 1.054 (1.12 as a parabola in c²) | 0.939, 0.950 |
+
+  I expected 0.78–0.95 here (A5), so this agreement was not sought. It is still after the fact, on TIP4P-Ew frames,
+  and on two reaches.
+- **The number has a name.** The electronic-continuum correction (Leontyev and Stuchebrukhov) scales the liquid's
+  dipole by 1/√ε∞: 1.478/√1.681 = 1.14 for MB-pol. Check (a) scaled the Born charge instead (1.086/√1.681 = 0.835).
+  The Born charge is the right dipole for the response to moving a molecule at k → 0. The dressed dipole is the
+  right one for the forces between polarised molecules beyond a cutoff, which is what a short-range model leaves to
+  the band.
+
+### 4.4 Follow-ups (expectations written before they ran)
+
+| | computation | expected | if not |
+|---|---|---|---|
+| **A7** | the same on a second set of 48 frames (seed 904) | after pair absorption, each scale within 0.05 of seed 903's and each η′ within 0.015; the whole band's scale within 0.03 | the bootstrap understates the error and §4.3's agreement is weaker than it looks |
+| **A8** | ranges from 3 to 6 Å every 0.5 Å (seed 903) | η′ falls at every step; the scale stays within [1.02, 1.15], with no drift toward 0.84 | the three ranges of §4.3 misled |
+| **A9** | the whole of MB-pol as the truth (its polynomials and dispersion included), so that the pair model is all the short-range model there is | the scale left differs from the electrostatics-only one by more than 0.10 at two of the three ranges at least | the scale is robust to short-range misfit, and the stacked computation's common offset (0.94–0.96 from every network) needs another explanation than the unfitted short-range part of its residual |
+
+### 4.5 Read of the follow-ups
+
+*(to be filled)*
 
 ## 5. What this changes, and what it does not
 
-*(to be filled after §4.3)*
+*(to be filled after §4.5)*

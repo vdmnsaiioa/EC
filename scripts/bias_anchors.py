@@ -8,6 +8,8 @@ r_c would leave of it. CPU only.
         --out results/bias_anchors/elec_tip4pew_s903.npz
     python scripts/bias_anchors.py run    --data results/bias_anchors/elec_tip4pew_s903.npz \
         --out results/bias_anchors/anchors_s903.json
+    (label --full_out FILE and run --also FILE: the whole of MB-pol as a second truth, where the pair model is all the
+    short-range model there is.)
 
 The students of jobs 7-15 are E_0 (short-range) plus a band of O/H charges at c times MB-pol's dipole, kernel
 erf(r/l1)/r, l1 = 0.75 A. In s = c^2 their residual is exactly linear: r = rho(theta) + s e, with e the band at c = 1 in
@@ -64,8 +66,9 @@ def frames(a):
 
 
 def elec_only(mbx_root):
-    """MB-pol's electrostatics alone through MBX: the 2- and 3-body polynomials and the dispersion ignored, the cell as
-    it is (Ewald needs no replica)."""
+    """MB-pol's electrostatics alone through MBX: the 2- and 3-body polynomials and the pair dispersion ignored, the
+    dispersion's Ewald sum off (alpha 0: its reciprocal part is not on the ignore list's side), the cell as it is
+    (the electrostatics' Ewald sum needs no replica)."""
     from sseft import mbpol as MB
 
     class ElecOnly(MB.MBPol):
@@ -74,7 +77,7 @@ def elec_only(mbx_root):
             cfg["MBX"].update(ignore_2b_poly=[["h2o", "h2o"]], ignore_3b_poly=[["h2o", "h2o", "h2o"]],
                               ignore_dispersion=[["h2o", "h2o"]])
             return cfg
-    return ElecOnly(mbx_root, settings={"replicate": False, "elec_only": True})
+    return ElecOnly(mbx_root, settings={"replicate": False, "elec_only": True, "alpha_ewald_disp": 0.0})
 
 
 def label(a):
@@ -110,13 +113,21 @@ def label(a):
         c = truth.components(pos[f], cell)
         E.append(e); F.append(fo); perm.append(c["permanent"]); ind.append(c["induced"])
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    np.savez_compressed(a.out, positions=pos, cell=cell, energy=np.array(E), forces=np.array(F),
-                        time_ps=np.arange(len(pos), dtype=float), source=np.full(len(pos), int(d["seed"])),
-                        site_q=sq, site_alpha=sa, site_gamma=np.array(gamma), permanent=np.array(perm),
-                        induced=np.array(ind))
+    common = dict(positions=pos, cell=cell, time_ps=np.arange(len(pos), dtype=float),
+                  source=np.full(len(pos), int(d["seed"])), site_q=sq, site_alpha=sa, site_gamma=np.array(gamma))
+    np.savez_compressed(a.out, energy=np.array(E), forces=np.array(F), permanent=np.array(perm),
+                        induced=np.array(ind), **common)
     n = pos.shape[1] // 3
     print(f"written {a.out}: {len(pos)} frames [{time.time() - t0:.0f} s]; per molecule, permanent "
           f"{np.mean(perm) / n * 627.5095:.3f}, induced {np.mean(ind) / n * 627.5095:.3f} kcal/mol", flush=True)
+    if a.full_out:                                  # the whole of MB-pol on the same frames, E4's settings (a replica)
+        t0 = time.time()
+        whole = MB.MBPol(a.mbx)
+        lab = [whole.energy_forces(pos[f], cell) for f in range(len(pos))]
+        np.savez_compressed(a.full_out, energy=np.array([x[0] for x in lab]), forces=np.array([x[1] for x in lab]),
+                            **common)
+        print(f"written {a.full_out}: MB-pol's whole interaction energy and forces [{time.time() - t0:.0f} s]",
+              flush=True)
 
 
 # ---- the loss's metric ----
@@ -178,34 +189,42 @@ def band_vectors(cfg, train, edges, chunk=4, say=print):
 def pair_columns(batch, r_cut, step=PAIR_STEP, start=PAIR_START, switch=PAIR_SWITCH):
     """energies (F, K) and forces (F, K, n, 3) of every intermolecular pair basis function inside r_cut: Gaussians in r
     (centres from start to r_cut every step, width step) for O-O, O-H and H-H, times a cosine switch over the last
-    `switch` A. Atomic units out; distances in A inside."""
-    import jax
-    import jax.numpy as jnp
+    `switch` A. Analytic forces, frame by frame. Atomic units out; distances in A inside."""
     from sseft.units import bohr_to_ang
-    centres = jnp.asarray(np.arange(start, r_cut + 1e-9, step))
-    z = np.asarray(batch["numbers"][0])
-    if not np.all(np.asarray(batch["numbers"]) == z[None]) or set(np.unique(z)) != {1, 8}:
+    centres = np.arange(start, r_cut + 1e-9, step)
+    numbers = np.asarray(batch["numbers"])
+    z = numbers[0]
+    if not np.all(numbers == z[None]) or set(np.unique(z)) != {1, 8}:
         raise ValueError("pair_columns expects frames of the same water molecules in the same order")
-    isO = jnp.asarray(z == 8)
+    isO = z == 8
     n = int(z.shape[0])
-    mol = jnp.asarray(np.argmax(np.asarray(batch["frag_mask"][0]), axis=0))
-    upper = jnp.asarray(np.triu(np.ones((n, n), bool), 1)) & (mol[:, None] != mol[None, :])
-    types = jnp.stack([isO[:, None] & isO[None, :], isO[:, None] ^ isO[None, :], (~isO[:, None]) & (~isO[None, :])])
-
-    def energies(pos, cell):
+    mol = np.argmax(np.asarray(batch["frag_mask"][0]), axis=0)
+    inter = mol[:, None] != mol[None, :]
+    types = [isO[:, None] & isO[None, :], isO[:, None] ^ isO[None, :], (~isO[:, None]) & (~isO[None, :])]
+    w = np.stack([(t & inter).astype(float) for t in types])                                 # (3, n, n), symmetric
+    P, C = np.asarray(batch["positions"]), np.asarray(batch["cell"])
+    ang = float(bohr_to_ang(1.0))
+    Es, Fs = [], []
+    for pos, cell in zip(P, C):
         d = pos[:, None, :] - pos[None, :, :]
-        d = d - jnp.round(d @ jnp.linalg.inv(cell)) @ cell
-        r = bohr_to_ang(jnp.sqrt(jnp.sum(d * d, axis=-1) + jnp.eye(n)))
-        x = jnp.clip((r - (r_cut - switch)) / switch, 0.0, 1.0)
-        cut = jnp.where(r < r_cut, 0.5 * (1.0 + jnp.cos(jnp.pi * x)), 0.0)
-        phi = jnp.exp(-0.5 * ((r[None] - centres[:, None, None]) / step) ** 2) * cut[None]       # (K, n, n)
-        w = (types & upper[None]).astype(pos.dtype)                                              # (3, n, n)
-        return jnp.einsum("kij,tij->tk", phi, w).reshape(-1)
-
-    def one(pos, cell):
-        return energies(pos, cell), -jax.jacrev(energies)(pos, cell)
-    Ek, Fk = jax.jit(jax.vmap(one))(batch["positions"], batch["cell"])
-    return np.asarray(Ek), np.asarray(Fk)
+        d = d - np.round(d @ np.linalg.inv(cell)) @ cell                                     # bohr, minimum image
+        rb = np.sqrt(np.sum(d * d, axis=-1) + np.eye(n))
+        r = rb * ang
+        x = np.clip((r - (r_cut - switch)) / switch, 0.0, 1.0)
+        inside = r < r_cut
+        cut = np.where(inside, 0.5 * (1.0 + np.cos(np.pi * x)), 0.0)
+        dcut = np.where(inside & (x > 0), -0.5 * np.pi / switch * np.sin(np.pi * x), 0.0)    # per A
+        unit = d / rb[:, :, None]
+        E, Fo = [], []
+        for t in range(3):
+            for mu in centres:
+                g = np.exp(-0.5 * ((r - mu) / step) ** 2)
+                phi = g * cut
+                dphi = (-(r - mu) / step ** 2 * g * cut + g * dcut) * ang                    # d phi / d r, per bohr
+                E.append(0.5 * np.sum(w[t] * phi))
+                Fo.append(-np.einsum("ij,ijx->ix", w[t] * dphi, unit))
+        Es.append(E); Fs.append(Fo)
+    return np.array(Es), np.array(Fs)
 
 
 # ---- the regressions ----
@@ -354,6 +373,26 @@ def run(a):  # noqa: C901
               f"{row['c_forces']:.3f}); by band " + ", ".join(f"{c:.3f}" for c in row["c_bands"])
               + f"; with Gaussians every {a.fine_step} A: eta' {row['finer']['eta_prime']:.3f}, c "
               f"{row['finer']['c_total']:.3f}  [{time.time() - t0:.0f} s]", flush=True)
+    if a.also:
+        # a second truth on the same frames (the whole of MB-pol): E_0 is then no better than the pair model itself
+        from sseft import structure as S
+        other = W.e4_structures(a.also, pins=True, K=K, omega0=om)[:len(train)]
+        ob = S.pad_batch(other, n_freq=rung.K)
+        if not np.allclose(np.asarray(ob["positions"]), np.asarray(batch["positions"])):
+            raise ValueError(f"{a.also} is not on {a.data}'s frames")
+        vec2 = {**vec, "t": to_vec(np.asarray(ob["energy"]), np.asarray(ob["forces"]))}
+        res["also"] = {"data": a.also, "none": analyse(vec2, kind, frame), "pairs": {}}
+        print(f"the truth of {a.also}: one scale for the whole band, nothing absorbed: c "
+              f"{res['also']['none']['c_total']:.3f} (forces alone {res['also']['none']['c_forces']:.3f})")
+        for rc in a.rcuts:
+            Ek, Fk = pair_columns(batch, rc)
+            A = np.stack([to_vec(Ek[:, j], Fk[:, j]) for j in range(Ek.shape[1])], axis=1)
+            r = analyse(vec2, kind, frame, absorb=A)
+            bt = bootstrap(vec2, kind, frame, max(a.boot // 4, 20), 2, absorb=A)
+            res["also"]["pairs"][str(rc)] = {**r, "sd": {"c_total": spread(bt, lambda d: d["c_total"])}}
+            print(f"  pair potentials inside {rc} A absorbed: c {r['c_total']:.3f} +- "
+                  f"{res['also']['pairs'][str(rc)]['sd']['c_total']:.3f} (forces alone {r['c_forces']:.3f}; net forces "
+                  f"{r['c_translation']:.3f}, torques {r['c_rotation']:.3f})", flush=True)
     res["seconds"] = time.time() - t_all
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as fh:
@@ -375,6 +414,7 @@ def main():
     lb.add_argument("--mbx", required=True)
     lb.add_argument("--frames", required=True)
     lb.add_argument("--out", required=True)
+    lb.add_argument("--full_out", default=None, help="also the whole of MB-pol on the same frames (E4's settings)")
     r = sub.add_parser("run")
     r.add_argument("--data", required=True)
     r.add_argument("--config", default=os.path.join(REPO, "configs", "e4_job14_r45.yaml"))
@@ -383,6 +423,7 @@ def main():
     r.add_argument("--chunk", type=int, default=4)
     r.add_argument("--boot", type=int, default=200)
     r.add_argument("--max_frames", type=int, default=None)
+    r.add_argument("--also", default=None, help="a second truth on the same frames (label --full_out)")
     r.add_argument("--out", required=True)
     a = ap.parse_args()
     {"frames": frames, "label": label, "run": run}[a.cmd](a)
