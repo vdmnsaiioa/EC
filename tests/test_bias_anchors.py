@@ -90,3 +90,20 @@ def test_pair_columns_forces(setup):
     Ep, _ = BA.pair_columns({**batch, "positions": jnp.asarray(p)}, 3.0, step=0.5)
     Em, _ = BA.pair_columns({**batch, "positions": jnp.asarray(m)}, 3.0, step=0.5)
     assert np.allclose(-(Ep - Em)[0] / (2 * h), Fk[0, :, i, x], rtol=1e-5, atol=1e-8)
+
+
+def test_three_body_columns_forces(setup):
+    import jax.numpy as jnp
+    batch = {k: v[:1] for k, v in setup["batch"].items()}
+    Ek, Fk = BA.three_body_columns(batch, 3.0, step=0.75)
+    A = 2 * 3                                                   # neighbour species x Gaussians at 1.5, 2.25, 3.0 A
+    assert Ek.shape == (1, 2 * 2 * A * (A + 1) // 2) and Fk.shape == (1, Ek.shape[1], 192, 3)
+    assert np.abs(Ek).max() > 0 and np.allclose(Fk.sum(axis=2), 0.0, atol=1e-8)        # translation invariance
+    h = 1e-4
+    for i, x in ((7, 1), (30, 2)):
+        p, m = np.array(batch["positions"]), np.array(batch["positions"])
+        p[0, i, x] += h; m[0, i, x] -= h
+        Ep, _ = BA.three_body_columns({**batch, "positions": jnp.asarray(p)}, 3.0, step=0.75)
+        Em, _ = BA.three_body_columns({**batch, "positions": jnp.asarray(m)}, 3.0, step=0.75)
+        fd = -(Ep - Em)[0] / (2 * h)
+        assert np.allclose(fd, Fk[0, :, i, x], rtol=2e-5, atol=1e-7 * np.abs(Fk[0, :, i, x]).max())

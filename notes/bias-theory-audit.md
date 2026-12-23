@@ -309,8 +309,39 @@ Two of six hold. The pair basis is converged: Gaussians every 0.15 Å give the s
 
 ### 4.5 Read of the follow-ups
 
+| | expected | read | verdict |
+|---|---|---|---|
+| **A7** a second seed | scales within 0.05, η′ within 0.015, the whole band within 0.03 | scales 1.054, 1.121, 1.093 against 1.055, 1.117, 1.079; η′ 0.332, 0.155, 0.083 against 0.343, 0.157, 0.086; the whole band 1.492 against 1.488 | **holds** |
+| **A8** ranges every 0.5 Å | η′ falling; the scale within [1.02, 1.15] | η′ 0.343, 0.264, 0.200, 0.157, 0.129, 0.104, 0.086; scales 1.055, 1.071, 1.122, 1.117, 1.115, 1.105, 1.079 | **holds** |
+| **A9** the whole of MB-pol as the truth | the scale moves by more than 0.10 at two ranges of three | 1.078, 1.044, 1.109, 1.103, 1.098, 1.087, 1.058: within 0.027 of the electrostatics-only scales at all seven ranges | **fails** |
+
+- **The second seed reproduces every number,** the bands included (1.25, 0.93, 1.22, 1.89 against 1.21, 0.94, 1.19,
+  1.92). The lowest band is about 1.2 ± 0.1 over both seeds: not 0.835.
+- **A9's failure is informative.** With nothing absorbed, the whole of MB-pol asks 0.80 of the band, because its
+  short-range repulsion is correlated with the band. Once pair potentials are absorbed, the scale is 1.04–1.11
+  whatever the truth's many-body short-range terms do: they are not correlated with the band's far field.
+  - So the scale needs no decomposition of the truth: labels, the band and a pair basis are enough. That holds for
+    DFT labels as it does for MB-pol's.
+  - And the stacked computation's common offset (0.94–0.96 from every network) is not explained by unfitted
+    short-range terms at the level of a pair model. I had offered that explanation; it is withdrawn.
+
+### 4.6 One more (expectation written before it ran)
+
+Does a many-body short-range model lower the scale toward the networks' 0.94–0.95? The pair model is extended with a
+local three-body basis (`three_body_columns`): around each atom, every product of two neighbour sums, radial and
+angular (l = 1), Gaussians every 0.5 Å inside r_c. Still linear, still without a network.
+
+| | expected | if not |
+|---|---|---|
+| **A10** | at 4.5 and 6 Å, η′ falls by at least 5 % of the pair model's value, and the scale stays within [1.03, 1.15] (both truths) | a scale below 1.0 would mean more absorption does lower it, and the networks' 0.94–0.95 may be where a fully trained network ends; then the pair model describes only under-trained students |
+
+Chance absorption by K columns in N rows removes about K/2N of any vector's amplitude (1–2 % here); A10's 5 % is
+beyond that.
+
+### 4.7 Read of A10
+
 *(to be filled)*
 
 ## 5. What this changes, and what it does not
 
-*(to be filled after §4.5)*
+*(to be filled after §4.7)*

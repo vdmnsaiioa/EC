@@ -31,6 +31,8 @@ of everything first.
   pairs        F = 1 less the gauge and every intermolecular pair potential inside r_c (Gaussians in r for O-O, O-H,
                H-H, switched off over the last 1 A): what a local two-body model of range r_c cannot absorb.
                eta'_2b = |F e| / |e| bounds the network's from above, as far as the network contains the pair class.
+  three_body   the same with a local three-body basis added (--three_body): products of two neighbour sums around
+               each atom, radial and angular (l = 1); a many-body short-range model that is still linear.
 
 Errors: a bootstrap over frames.
 """
@@ -227,6 +229,72 @@ def pair_columns(batch, r_cut, step=PAIR_STEP, start=PAIR_START, switch=PAIR_SWI
     return np.array(Es), np.array(Fs)
 
 
+def _geometry(batch):
+    from sseft.units import bohr_to_ang
+    numbers = np.asarray(batch["numbers"])
+    z = numbers[0]
+    if not np.all(numbers == z[None]) or set(np.unique(z)) != {1, 8}:
+        raise ValueError("the surrogates expect frames of the same water molecules in the same order")
+    mol = np.argmax(np.asarray(batch["frag_mask"][0]), axis=0)
+    return z == 8, mol[:, None] != mol[None, :], float(bohr_to_ang(1.0))
+
+
+def three_body_columns(batch, r_cut, step=0.5, start=1.5, switch=PAIR_SWITCH):
+    """energies (F, K) and forces (F, K, n, 3) of a local three-body basis inside r_cut, intermolecular neighbours only.
+    Around every atom i, for a neighbour channel a = (species, Gaussian in r: centres from start to r_cut every step,
+    width step, the pair columns' switch): the scalar rho_i^a = sum_j g_a(r_ij) and the vector V_i^a = sum_j g_a(r_ij)
+    u_ij. The basis is, per species of the centre, every product rho_i^a rho_i^b (radial) and every V_i^a . V_i^b (the
+    angular part, cos of the angle at i), a <= b, summed over the centres: the two-neighbour terms of a cluster
+    expansion with l = 0 and 1. Analytic forces. Atomic units out; distances in A inside."""
+    isO, inter, ang = _geometry(batch)
+    n = int(isO.shape[0])
+    centres = np.arange(start, r_cut + 1e-9, step)
+    chan = [(sp, mu) for sp in (True, False) for mu in centres]              # (neighbour is O, the Gaussian's centre)
+    A = len(chan)
+    iu = [(a, b) for a in range(A) for b in range(a, A)]
+    P, C = np.asarray(batch["positions"]), np.asarray(batch["cell"])
+    eye3 = np.eye(3)
+    Es, Fs = [], []
+    for pos, cell in zip(P, C):
+        d = pos[:, None, :] - pos[None, :, :]
+        d = d - np.round(d @ np.linalg.inv(cell)) @ cell
+        rb = np.sqrt(np.sum(d * d, axis=-1) + np.eye(n))
+        r = rb * ang
+        u = d / rb[:, :, None]                                               # u_ij = (r_i - r_j) / r_ij
+        x = np.clip((r - (r_cut - switch)) / switch, 0.0, 1.0)
+        inside = r < r_cut
+        cut = np.where(inside, 0.5 * (1.0 + np.cos(np.pi * x)), 0.0)
+        dcut = np.where(inside & (x > 0), -0.5 * np.pi / switch * np.sin(np.pi * x), 0.0)
+        uu = u[:, :, :, None] * u[:, :, None, :]
+        rho, V, T, S0, D, S1 = [], [], [], [], [], []
+        for sp, mu in chan:
+            w = (inter & (isO[None, :] == sp)).astype(float)
+            g = np.exp(-0.5 * ((r - mu) / step) ** 2)
+            G = w * g * cut
+            H = w * (-(r - mu) / step ** 2 * g * cut + g * dcut) * ang       # d G / d r_ij, per bohr
+            rho.append(G.sum(axis=1))
+            V.append(np.einsum("ij,ijx->ix", G, u))
+            Ta = H[:, :, None] * u                                           # d rho_i / d r_i = sum_j T_ij; / d r_j = -T_ij
+            T.append(Ta); S0.append(Ta.sum(axis=1))
+            Da = H[:, :, None, None] * uu + (G / rb)[:, :, None, None] * (eye3 - uu)   # d V_i / d r_i = sum_j D_ij
+            D.append(Da); S1.append(Da.sum(axis=1))
+        E, Fo = [], []
+        for centre in (isO, ~isO):
+            m = centre.astype(float)
+            for a, b in iu:
+                E.append(float(np.sum(m * rho[a] * rho[b])))
+                grad = (m * rho[b])[:, None] * S0[a] + (m * rho[a])[:, None] * S0[b] \
+                    - np.einsum("i,ikx->kx", m * rho[b], T[a]) - np.einsum("i,ikx->kx", m * rho[a], T[b])
+                Fo.append(-grad)
+            for a, b in iu:
+                E.append(float(np.sum(m[:, None] * V[a] * V[b])))
+                grad = np.einsum("kxy,ky->kx", S1[a], m[:, None] * V[b]) + np.einsum("kxy,ky->kx", S1[b], m[:, None] * V[a]) \
+                    - np.einsum("ikxy,iy->kx", D[a], m[:, None] * V[b]) - np.einsum("ikxy,iy->kx", D[b], m[:, None] * V[a])
+                Fo.append(-grad)
+        Es.append(E); Fs.append(Fo)
+    return np.array(Es), np.array(Fs)
+
+
 # ---- the regressions ----
 
 def lstsq_proj(A, v):
@@ -373,14 +441,44 @@ def run(a):  # noqa: C901
               f"{row['c_forces']:.3f}); by band " + ", ".join(f"{c:.3f}" for c in row["c_bands"])
               + f"; with Gaussians every {a.fine_step} A: eta' {row['finer']['eta_prime']:.3f}, c "
               f"{row['finer']['c_total']:.3f}  [{time.time() - t0:.0f} s]", flush=True)
+    vec2 = None
     if a.also:
-        # a second truth on the same frames (the whole of MB-pol): E_0 is then no better than the pair model itself
         from sseft import structure as S
         other = W.e4_structures(a.also, pins=True, K=K, omega0=om)[:len(train)]
         ob = S.pad_batch(other, n_freq=rung.K)
         if not np.allclose(np.asarray(ob["positions"]), np.asarray(batch["positions"])):
             raise ValueError(f"{a.also} is not on {a.data}'s frames")
         vec2 = {**vec, "t": to_vec(np.asarray(ob["energy"]), np.asarray(ob["forces"]))}
+    res["three_body"] = {}
+    for rc in a.three_body:
+        # the pair model with the local three-body basis added: a many-body short-range model, still linear
+        t0 = time.time()
+        Ek, Fk = pair_columns(batch, rc)
+        E3, F3 = three_body_columns(batch, rc, step=a.three_step)
+        A2 = np.stack([to_vec(Ek[:, j], Fk[:, j]) for j in range(Ek.shape[1])], axis=1)
+        A3 = np.stack([to_vec(E3[:, j], F3[:, j]) for j in range(E3.shape[1])], axis=1)
+        half = A3.shape[1] // 4                                  # per centre: radial products, then angular
+        radial = np.concatenate([A3[:, :half], A3[:, 2 * half:3 * half]], axis=1)
+        row = {}
+        for name, cols in (("pairs", A2), ("pairs_radial", np.concatenate([A2, radial], axis=1)),
+                           ("pairs_radial_angular", np.concatenate([A2, A3], axis=1))):
+            r = analyse(vec, kind, frame, absorb=cols)
+            bt = bootstrap(vec, kind, frame, a.boot3, 3, absorb=cols)
+            row[name] = {"columns": int(cols.shape[1]), "chance": float(math.sqrt(1.0 - cols.shape[1] / len(kind))),
+                         "eta_prime": r["eta_prime"], "c_total": r["c_total"], "c_forces": r["c_forces"],
+                         "c_translation": r["c_translation"], "c_rotation": r["c_rotation"],
+                         "sd": {"c_total": spread(bt, lambda d: d["c_total"]),
+                                "eta_prime": spread(bt, lambda d: d["eta_prime"])}}
+            line = (f"inside {rc} A, {name} ({cols.shape[1]} columns): eta' {r['eta_prime']:.3f} +- "
+                    f"{row[name]['sd']['eta_prime']:.3f}; c {r['c_total']:.3f} +- {row[name]['sd']['c_total']:.3f}")
+            if vec2 is not None:
+                r2 = analyse(vec2, kind, frame, absorb=cols)
+                row[name]["also_c_total"] = r2["c_total"]
+                line += f"; the second truth: c {r2['c_total']:.3f}"
+            print(line + f"  [{time.time() - t0:.0f} s]", flush=True)
+        res["three_body"][str(rc)] = row
+    if a.also:
+        # a second truth on the same frames (the whole of MB-pol): E_0 is then no better than the pair model itself
         res["also"] = {"data": a.also, "none": analyse(vec2, kind, frame), "pairs": {}}
         print(f"the truth of {a.also}: one scale for the whole band, nothing absorbed: c "
               f"{res['also']['none']['c_total']:.3f} (forces alone {res['also']['none']['c_forces']:.3f})")
@@ -424,6 +522,9 @@ def main():
     r.add_argument("--boot", type=int, default=200)
     r.add_argument("--max_frames", type=int, default=None)
     r.add_argument("--also", default=None, help="a second truth on the same frames (label --full_out)")
+    r.add_argument("--three_body", type=float, nargs="*", default=[], help="ranges for the pair + three-body model")
+    r.add_argument("--three_step", type=float, default=0.5)
+    r.add_argument("--boot3", type=int, default=20)
     r.add_argument("--out", required=True)
     a = ap.parse_args()
     {"frames": frames, "label": label, "run": run}[a.cmd](a)
