@@ -1,0 +1,20 @@
+C1000: 0.90 39.605, 0.95 37.102, 1.00 34.987, 1.05 33.522, 1.10 33.907, 1.20 34.065; c* 1.1180, L'' 262.6 (s-units 328.3), rms 0.293; the objective's fall over the last 250 steps 3.9% to 5.7%
+C2000: 0.90 33.929, 0.95 33.170, 1.00 31.495, 1.05 30.739, 1.10 31.361, 1.20 30.781; c* 1.1405, L'' 114.5 (s-units 149.0), rms 0.364; the objective's fall over the last 250 steps 1.5% to 3.4%
+C3000: 0.90 31.208, 0.95 30.256, 1.00 29.344, 1.05 28.784, 1.10 29.360, 1.20 28.742; c* 1.1417, L'' 81.0 (s-units 105.5), rms 0.278; the objective's fall over the last 250 steps 2.0% to 2.3%
+W2000: 0.90 33.910, 0.95 32.660, 1.00 31.495, 1.05 32.167, 1.10 33.815; c* 1.0031, L'' 436.1 (s-units 438.9), rms 0.188; the objective's fall over the last 250 steps 2.5% to 3.3%
+W3000: 0.90 30.242, 0.95 29.641, 1.00 29.344, 1.05 30.060, 1.10 29.794; c* 1.0099, L'' 96.2 (s-units 98.1), rms 0.232; the objective's fall over the last 250 steps 1.6% to 3.8%
+lin_q100_k1000: c 1.00, lam/smax^2 1e-11; Gauss-Newton c_pred 0.9399 (envelope 0.5493), kappa 147.0, eta 0.0116; full: not positive definite (change None, usable False; smallest Ritz / smax^2 -3.08e-05; |S x|/|G x| 7.46e-05; p check 9.2e-15)
+lin_q110_k1000: c 1.10, lam/smax^2 1e-11; Gauss-Newton c_pred 0.9548 (envelope 1.2584), kappa 172.2, eta 0.0115; full: not positive definite (change None, usable False; smallest Ritz / smax^2 -5.27e-07; |S x|/|G x| 4.74e-05; p check 2.8e-14)
+lin_q100_k3000: c 1.00, lam/smax^2 1e-11; Gauss-Newton c_pred 0.9374 (envelope 0.6238), kappa 134.1, eta 0.0111; full: not positive definite (change None, usable False; smallest Ritz / smax^2 -5.82e-07; |S x|/|G x| 3.18e-05; p check 9.7e-15)
+lin_q110_k3000: c 1.10, lam/smax^2 1e-11; Gauss-Newton c_pred 0.9546 (envelope 0.8940), kappa 155.0, eta 0.0109; full: not positive definite (change None, usable False; smallest Ritz / smax^2 -5.37e-07; |S x|/|G x| 4.52e-05; p check 3.6e-14)
+M_1zr100: released at 1.00; c at 2000 steps 0.9914154707179327, at 3000 0.9844613215712295; the stacked computation's c_pred 0.939867477464062, the full Hessian's None
+M_1zr110: released at 1.10; c at 2000 steps 0.9792435061672673, at 3000 0.9950473244287568; the stacked computation's c_pred 0.9547576624378771, the full Hessian's None
+B1: c_star_1000 1.1180167812652237, c_star_3000 1.14173475976288, move 0.023717978497656222, holds False
+B2: c_star 1.14173475976288, c_pred [0.9373781035008789, 0.9546090465658085], holds False
+B3: c_star 1.14173475976288, c_pred [None, None], usable [False, False], holds False
+BF: c_end [0.9844613215712295, 0.9950473244287568], c_pred [0.939867477464062, 0.9547576624378771], holds True
+B4: c_star_warm 1.0099427921921493, c_pred 0.9398674774639012, holds False
+B5: c_star_warm 1.0099427921921493, c_pred None, usable False, holds False
+BF_full: c_pred [None, None], holds False
+curvature at 3000 (predicted / measured): measured 80.95428024465092, gn_ratio [1.6566291322241589, 1.9142411251627844], full_ratio [nan, nan]
+decision (registered): the predictive headline continues: the Gauss-Newton computation predicts where a released scale goes

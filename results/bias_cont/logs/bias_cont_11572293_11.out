@@ -1,0 +1,77 @@
+Node: s004.nifl.fysik.dtu.dk  Date: Wed Dec 23 05:24:04 PM CET 2026  Git commit: 52c85a709f51c7fe80c51f1224f15fb678144d85  Task: 11
+GPU 0: NVIDIA GeForce RTX 3090 (UUID: GPU-0acb3f78-0c79-ece8-7342-f1faf5183b15)
+sseft 0.0.57, JAX 0.10.2, devices [CudaDevice(id=0)]
+training cells: 180 frames of 64 molecules (data/e4/train_n64.npz), energy scale 0.0597 kcal/mol per atom; probes data/e4/probes_mbpol.npz (hash 72b73e3aa6c7b53f): 384 training, 80 test
+liquid response data/e4/response_mbpol.npz (hash 44997141, MB-pol through MBX): 30 calibration, 10 heldout frames
+M_1zr110 seed 0: starting from results/e4_job14_r45/M_1q110_seed0.params.pkl, training loss 3.3907e+01, learned dipole 2.050 D
+M_1zr110 seed 0: training on 180 cells (n_max 22, solver -, forces rigid), the charge head held (charges by species), the charges traced every 100 steps on 4 frames
+    lbfgs    0  loss 3.391e+01
+    lbfgs  200  loss 3.251e+01
+    lbfgs  400  loss 3.161e+01
+    lbfgs  600  loss 3.118e+01
+    lbfgs  800  loss 3.058e+01
+    lbfgs  999  loss 3.014e+01
+  M_1zr110 seed 0: final training loss 3.0143e+01 (energy 2.306e-02, forces 2.784e+01) on all 180 cells
+  M_1zr110 seed 0: the learned dipole through the L-BFGS polish (D; the objective): 2.050 (3.391e+01) at 0, 2.010 (3.283e+01) at 125, 1.978 (3.219e+01) at 250, 1.953 (3.172e+01) at 375, 1.916 (3.140e+01) at 500, 1.883 (3.105e+01) at 625, 1.877 (3.074e+01) at 750, 1.844 (3.037e+01) at 875, 1.825 at 1000
+  M_1zr110 seed 0: the objective along the charges' scale, the rest held (start): slope +4.9454e+01 at s = 1 (dipole 2.050 D), its minimum at s = 1.000; 0.5: 1.1180e+05, 0.75: 3.8068e+04, 0.9: 7.2088e+03, 0.99: 1.1288e+02, 1: 3.3907e+01, 1.01: 1.1387e+02, 1.1: 8.7922e+03, 1.25: 6.2887e+04, 1.5: 3.1044e+05
+  M_1zr110 seed 0: the objective along the charges' scale, the rest held (final): slope +3.9672e+01 at s = 1 (dipole 1.825 D), its minimum at s = 1.000; 0.5: 7.0242e+04, 0.75: 2.3923e+04, 0.9: 4.5369e+03, 0.99: 7.9673e+01, 1: 3.0143e+01, 1.01: 8.0466e+01, 1.1: 5.5334e+03, 1.25: 3.9519e+04, 1.5: 1.9505e+05
+  M_1zr110 seed 0: the charges' diagnostics  [27 s]
+  M_1zr110 seed 0: test_n64 (30 frames) energy per molecule rmse 0.0308 kcal/mol (mean -0.0042), rigid forces 0.599 kcal/mol/A (net 0.764, torque 0.572 kcal/mol; atomic 5.015)  [34 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: train_n64 (180 frames) energy per molecule rmse 0.0272 kcal/mol (mean +0.0001), rigid forces 0.595 kcal/mol/A (net 0.770, torque 0.566 kcal/mol; atomic 5.078)  [12 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: valid_n64 (30 frames) energy per molecule rmse 0.0203 kcal/mol (mean -0.0014), rigid forces 0.608 kcal/mol/A (net 0.788, torque 0.573 kcal/mol; atomic 5.058)  [6 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: test_n128 (15 frames) energy per molecule rmse 0.0167 kcal/mol (mean -0.0021), rigid forces 0.616 kcal/mol/A (net 0.815, torque 0.582 kcal/mol; atomic 5.032)  [64 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: train_n128 (90 frames) energy per molecule rmse 0.0233 kcal/mol (mean -0.0053), rigid forces 0.614 kcal/mol/A (net 0.806, torque 0.585 kcal/mol; atomic 5.077)  [11 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: valid_n128 (15 frames) energy per molecule rmse 0.0280 kcal/mol (mean -0.0145), rigid forces 0.610 kcal/mol/A (net 0.791, torque 0.576 kcal/mol; atomic 5.059)  [6 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: test_n256 (8 frames) energy per molecule rmse 0.0137 kcal/mol (mean -0.0070), rigid forces 0.615 kcal/mol/A (net 0.812, torque 0.578 kcal/mol; atomic 5.071)  [64 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: train_n256 (45 frames) energy per molecule rmse 0.0143 kcal/mol (mean -0.0052), rigid forces 0.618 kcal/mol/A (net 0.804, torque 0.587 kcal/mol; atomic 5.036)  [13 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: valid_n256 (7 frames) energy per molecule rmse 0.0149 kcal/mol (mean -0.0063), rigid forces 0.618 kcal/mol/A (net 0.804, torque 0.580 kcal/mol; atomic 5.019)  [6 s]
+      learned sources: q_O -0.649 +- 0.000, q_H +0.324 +- 0.000 e; molecular dipole 1.825 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: far-field probes interaction 0.0268 kcal/mol (30 %), non-additive 0.0177 (100 %); by d: 8 A 31 / 100 %, 10 A 29 / 100 %, 12 A 30 / 100 %, 15 A 30 / 100 %  [36 s]
+  M_1zr110 seed 0: far trimers (T5), three-body rmse 0.00029 of rms 0.00029 kcal/mol, slope 0.0000
+  M_1zr110 seed 0: valid_n64 E 0.0203 F 0.608; test_n64 E 0.0308 F 0.599; valid_n128 E 0.0280 F 0.610; test_n128 E 0.0167 F 0.616; valid_n256 E 0.0149 F 0.618; test_n256 E 0.0137 F 0.615; far trimers 3-body 100 % (slope 0.000); probes non-add 100/100/100 %  [6024 s in all; results/bias_cont_f1/M_1zr110_seed0.json]
+sseft 0.0.57, JAX 0.10.2, devices [CudaDevice(id=0)]
+training cells: 180 frames of 64 molecules (data/e4/train_n64.npz), energy scale 0.0597 kcal/mol per atom; probes data/e4/probes_mbpol.npz (hash 72b73e3aa6c7b53f): 384 training, 80 test
+liquid response data/e4/response_mbpol.npz (hash 44997141, MB-pol through MBX): 30 calibration, 10 heldout frames
+M_1zr110 seed 0: starting from results/bias_cont_f1/M_1zr110_seed0.params.pkl, training loss 3.0143e+01, learned dipole 1.825 D
+M_1zr110 seed 0: training on 180 cells (n_max 22, solver -, forces rigid), the charge head held (charges by species), the charges traced every 100 steps on 4 frames
+    lbfgs    0  loss 3.014e+01
+    lbfgs  200  loss 2.971e+01
+    lbfgs  400  loss 2.943e+01
+    lbfgs  600  loss 2.912e+01
+    lbfgs  800  loss 2.889e+01
+    lbfgs  999  loss 2.850e+01
+  M_1zr110 seed 0: final training loss 2.8496e+01 (energy 2.194e-02, forces 2.630e+01) on all 180 cells
+  M_1zr110 seed 0: the learned dipole through the L-BFGS polish (D; the objective): 1.825 (3.014e+01) at 0, 1.828 (2.984e+01) at 125, 1.831 (2.963e+01) at 250, 1.835 (2.946e+01) at 375, 1.838 (2.929e+01) at 500, 1.843 (2.908e+01) at 625, 1.846 (2.895e+01) at 750, 1.850 (2.878e+01) at 875, 1.855 at 1000
+  M_1zr110 seed 0: the objective along the charges' scale, the rest held (start): slope +3.9672e+01 at s = 1 (dipole 1.825 D), its minimum at s = 1.000; 0.5: 7.0242e+04, 0.75: 2.3923e+04, 0.9: 4.5369e+03, 0.99: 7.9673e+01, 1: 3.0143e+01, 1.01: 8.0466e+01, 1.1: 5.5334e+03, 1.25: 3.9519e+04, 1.5: 1.9505e+05
+  M_1zr110 seed 0: the objective along the charges' scale, the rest held (final): slope +3.3483e+01 at s = 1 (dipole 1.855 D), its minimum at s = 1.000; 0.5: 7.4887e+04, 0.75: 2.5503e+04, 0.9: 4.8341e+03, 0.99: 8.1389e+01, 1: 2.8496e+01, 1.01: 8.2058e+01, 1.1: 5.8947e+03, 1.25: 4.2127e+04, 1.5: 2.0794e+05
+  M_1zr110 seed 0: the charges' diagnostics  [26 s]
+  M_1zr110 seed 0: test_n64 (30 frames) energy per molecule rmse 0.0293 kcal/mol (mean -0.0037), rigid forces 0.584 kcal/mol/A (net 0.726, torque 0.559 kcal/mol; atomic 5.899)  [32 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: train_n64 (180 frames) energy per molecule rmse 0.0265 kcal/mol (mean +0.0004), rigid forces 0.578 kcal/mol/A (net 0.740, torque 0.551 kcal/mol; atomic 5.955)  [11 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: valid_n64 (30 frames) energy per molecule rmse 0.0195 kcal/mol (mean -0.0025), rigid forces 0.592 kcal/mol/A (net 0.762, torque 0.557 kcal/mol; atomic 5.938)  [6 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: test_n128 (15 frames) energy per molecule rmse 0.0158 kcal/mol (mean -0.0005), rigid forces 0.600 kcal/mol/A (net 0.778, torque 0.573 kcal/mol; atomic 5.894)  [59 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: train_n128 (90 frames) energy per molecule rmse 0.0229 kcal/mol (mean -0.0050), rigid forces 0.599 kcal/mol/A (net 0.774, torque 0.570 kcal/mol; atomic 5.955)  [11 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: valid_n128 (15 frames) energy per molecule rmse 0.0273 kcal/mol (mean -0.0147), rigid forces 0.592 kcal/mol/A (net 0.754, torque 0.561 kcal/mol; atomic 5.907)  [5 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: test_n256 (8 frames) energy per molecule rmse 0.0141 kcal/mol (mean -0.0073), rigid forces 0.600 kcal/mol/A (net 0.777, torque 0.568 kcal/mol; atomic 5.927)  [59 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: train_n256 (45 frames) energy per molecule rmse 0.0138 kcal/mol (mean -0.0044), rigid forces 0.603 kcal/mol/A (net 0.775, torque 0.574 kcal/mol; atomic 5.903)  [12 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: valid_n256 (7 frames) energy per molecule rmse 0.0150 kcal/mol (mean -0.0052), rigid forces 0.604 kcal/mol/A (net 0.774, torque 0.568 kcal/mol; atomic 5.859)  [6 s]
+      learned sources: q_O -0.659 +- 0.000, q_H +0.330 +- 0.000 e; molecular dipole 1.855 +- 0.000 D, 100 % to the H side (MB-pol's permanent 1.864 D)
+  M_1zr110 seed 0: far-field probes interaction 0.0252 kcal/mol (29 %), non-additive 0.0177 (100 %); by d: 8 A 29 / 100 %, 10 A 28 / 100 %, 12 A 29 / 100 %, 15 A 28 / 100 %  [33 s]
+  M_1zr110 seed 0: far trimers (T5), three-body rmse 0.00029 of rms 0.00029 kcal/mol, slope -0.0000
+  M_1zr110 seed 0: valid_n64 E 0.0195 F 0.592; test_n64 E 0.0293 F 0.584; valid_n128 E 0.0273 F 0.592; test_n128 E 0.0158 F 0.600; valid_n256 E 0.0150 F 0.604; test_n256 E 0.0141 F 0.600; far trimers 3-body 100 % (slope -0.000); probes non-add 100/100/100 %  [6007 s in all; results/bias_cont_f2/M_1zr110_seed0.json]
+== done: Wed Dec 23 08:44:47 PM CET 2026, exit 0

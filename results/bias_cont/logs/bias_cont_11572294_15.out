@@ -1,0 +1,49 @@
+Node: s004.nifl.fysik.dtu.dk  Date: Wed Dec 23 05:28:04 PM CET 2026  Git commit: 52c85a709f51c7fe80c51f1224f15fb678144d85  Task: 15
+GPU 0: NVIDIA GeForce RTX 3090 (UUID: GPU-9b557de6-0c06-be21-696e-fe05df17cf89)
+M_1q110 (atom charges) at c = 1.1: 180 frames, |r|^2 = 2.9360318640e+01; the training objective 2.9360318640e+01; e4_water.final_loss 2.9360318640e+01
+  |b|^2 6.567697e+05; walls d2L/dc2 1.313569e+06 (2|b|^2 1.313539e+06); in s-units 1.589418e+06 (job 13's O/H students: 1.087e6 c^4 = 1.591477e+06); quadratic-in-c check 1.0e-14 (exact for mode atom; for site, the response and E_0's field term are not quadratic in c)
+  28276 trained parameters, 69300 residuals; dot-product test 1.4e-13; |J^T r| 4.278e+01 against |J^T b| 6.143e+06 (optimality)
+  sigma_max(J)^2 6.4447e+07; lambda / sigma_max^2 from 1e-14 to 1e-2, and 0
+    k 25: R/|b|^2 at lam 0 2.2183e-04, at lam_mid 2.2383e-04  [33 s]
+    k 50: R/|b|^2 at lam 0 1.8288e-04, at lam_mid 1.9236e-04  [67 s]
+    k 75: R/|b|^2 at lam 0 1.6185e-04, at lam_mid 1.8679e-04  [101 s]
+    k 100: R/|b|^2 at lam 0 1.4805e-04, at lam_mid 1.8658e-04  [134 s]
+    k 125: R/|b|^2 at lam 0 1.3818e-04, at lam_mid 1.8658e-04  [168 s]
+    k 150: R/|b|^2 at lam 0 1.3155e-04, at lam_mid 1.8658e-04  [202 s]
+    k 175: R/|b|^2 at lam 0 1.2639e-04, at lam_mid 1.8658e-04  [237 s]
+    k 200: R/|b|^2 at lam 0 1.2202e-04, at lam_mid 1.8658e-04  [271 s]
+    k 225: R/|b|^2 at lam 0 1.1812e-04, at lam_mid 1.8658e-04  [306 s]
+    k 250: R/|b|^2 at lam 0 1.1487e-04, at lam_mid 1.8658e-04  [340 s]
+    k 275: R/|b|^2 at lam 0 1.1226e-04, at lam_mid 1.8658e-04  [375 s]
+    k 300: R/|b|^2 at lam 0 1.0990e-04, at lam_mid 1.8658e-04  [410 s]
+    k 325: R/|b|^2 at lam 0 1.0781e-04, at lam_mid 1.8658e-04  [445 s]
+    k 350: R/|b|^2 at lam 0 1.0595e-04, at lam_mid 1.8658e-04  [480 s]
+    k 375: R/|b|^2 at lam 0 1.0431e-04, at lam_mid 1.8658e-04  [516 s]
+    k 400: R/|b|^2 at lam 0 1.0276e-04, at lam_mid 1.8658e-04  [551 s]
+  primary lambda (the smallest converged over the last 4 log points): lam/smax^2 1e-11; eta 0.0109, profile curvature (s-units) 1.8751e+02, c_pred 0.9546
+  full Hessian: p against J^T b 3.6e-14; symmetry 3.8e-15; |S x| / |G x| along a random x 4.518e-05; h = walls / 2 6.567843e+05 against |b|^2 6.567697e+05
+    k 25: k(lam/smax^2 0e+00) 1.247810e+02, k(lam/smax^2 1e-11) 1.247837e+02, k(lam/smax^2 1e-08) 1.274177e+02  [74 s]
+    k 50: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [149 s]
+    k 75: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [224 s]
+    k 100: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [299 s]
+    k 125: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [374 s]
+    k 150: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [449 s]
+    k 175: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [524 s]
+    k 200: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [599 s]
+    k 225: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [674 s]
+    k 250: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [749 s]
+    k 275: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [824 s]
+    k 300: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [899 s]
+    k 325: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [975 s]
+    k 350: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [1050 s]
+    k 375: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [1125 s]
+    k 400: k(lam/smax^2 0e+00) nan, k(lam/smax^2 1e-11) nan, k(lam/smax^2 1e-08) nan  [1201 s]
+  full Hessian at the primary lambda: G + lam is not positive definite (smallest Ritz value -3.459e+01, lam 6.445e-04)
+  lam/smax^2 0e+00: eta 0.0101, profile curvature (s-units) 1.6332e+02, c_pred 0.9543 (envelope 0.8635)
+  lam/smax^2 1e-12: eta 0.0103, profile curvature (s-units) 1.6890e+02, c_pred 0.9543 (envelope 0.8714)
+  lam/smax^2 3e-10: eta 0.0121, profile curvature (s-units) 2.3166e+02, c_pred 0.9588 (envelope 0.9333)
+  lam/smax^2 1e-07: eta 0.0152, profile curvature (s-units) 3.6509e+02, c_pred 0.9964 (envelope 0.9942)
+  lam/smax^2 3e-05: eta 0.0389, profile curvature (s-units) 2.4097e+03, c_pred 1.0835 (envelope 1.0840)
+  lam/smax^2 1e-02: eta 0.2804, profile curvature (s-units) 1.2496e+05, c_pred 1.0996 (envelope 1.0997)
+written results/bias_cont/lin_q110_k3000.json [2074 s]
+== done: Wed Dec 23 06:02:40 PM CET 2026, exit 0

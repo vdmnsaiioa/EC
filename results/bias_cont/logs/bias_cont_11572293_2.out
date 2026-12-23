@@ -1,0 +1,51 @@
+Node: s004.nifl.fysik.dtu.dk  Date: Wed Dec 23 02:58:25 PM CET 2026  Git commit: 80d07347ec98fcd523b06e7ee038124330481ddf  Task: 2
+GPU 0: NVIDIA GeForce RTX 3090 (UUID: GPU-468e8912-461c-0a93-1bfd-1c6109d53d91)
+sseft 0.0.57, JAX 0.10.2, devices [CudaDevice(id=0)]
+training cells: 180 frames of 64 molecules (data/e4/train_n64.npz), energy scale 0.0597 kcal/mol per atom; probes data/e4/probes_mbpol.npz (hash 72b73e3aa6c7b53f): 384 training, 80 test
+liquid response data/e4/response_mbpol.npz (hash 44997141, MB-pol through MBX): 30 calibration, 10 heldout frames
+M_1q100 seed 0: starting from results/e4_job14_r45/M_1q100_seed0.params.pkl, training loss 3.4987e+01
+M_1q100 seed 0: training on 180 cells (n_max 22, solver -, forces rigid)
+    lbfgs    0  loss 3.499e+01
+    lbfgs  200  loss 3.424e+01
+    lbfgs  400  loss 3.364e+01
+    lbfgs  600  loss 3.301e+01
+    lbfgs  800  loss 3.210e+01
+    lbfgs  999  loss 3.150e+01
+  M_1q100 seed 0: final training loss 3.1495e+01 (energy 2.267e-02, forces 2.923e+01) on all 180 cells
+  M_1q100 seed 0: test_n64 (30 frames) energy per molecule rmse 0.0307 kcal/mol (mean -0.0067), rigid forces 0.623 kcal/mol/A (net 0.791, torque 0.596 kcal/mol; atomic 7.584)  [50 s]
+  M_1q100 seed 0: train_n64 (180 frames) energy per molecule rmse 0.0270 kcal/mol (mean +0.0005), rigid forces 0.610 kcal/mol/A (net 0.792, torque 0.579 kcal/mol; atomic 7.636)  [10 s]
+  M_1q100 seed 0: valid_n64 (30 frames) energy per molecule rmse 0.0214 kcal/mol (mean -0.0022), rigid forces 0.624 kcal/mol/A (net 0.810, torque 0.587 kcal/mol; atomic 7.616)  [6 s]
+  M_1q100 seed 0: test_n128 (15 frames) energy per molecule rmse 0.0181 kcal/mol (mean -0.0021), rigid forces 0.640 kcal/mol/A (net 0.831, torque 0.605 kcal/mol; atomic 7.537)  [54 s]
+  M_1q100 seed 0: train_n128 (90 frames) energy per molecule rmse 0.0226 kcal/mol (mean -0.0052), rigid forces 0.631 kcal/mol/A (net 0.831, torque 0.597 kcal/mol; atomic 7.637)  [9 s]
+  M_1q100 seed 0: valid_n128 (15 frames) energy per molecule rmse 0.0287 kcal/mol (mean -0.0160), rigid forces 0.620 kcal/mol/A (net 0.811, torque 0.584 kcal/mol; atomic 7.569)  [5 s]
+  M_1q100 seed 0: test_n256 (8 frames) energy per molecule rmse 0.0134 kcal/mol (mean -0.0064), rigid forces 0.633 kcal/mol/A (net 0.828, torque 0.594 kcal/mol; atomic 7.607)  [54 s]
+  M_1q100 seed 0: train_n256 (45 frames) energy per molecule rmse 0.0141 kcal/mol (mean -0.0056), rigid forces 0.635 kcal/mol/A (net 0.837, torque 0.600 kcal/mol; atomic 7.580)  [10 s]
+  M_1q100 seed 0: valid_n256 (7 frames) energy per molecule rmse 0.0144 kcal/mol (mean -0.0048), rigid forces 0.635 kcal/mol/A (net 0.836, torque 0.594 kcal/mol; atomic 7.523)  [6 s]
+  M_1q100 seed 0: far-field probes interaction 0.0247 kcal/mol (28 %), non-additive 0.0177 (100 %); by d: 8 A 28 / 100 %, 10 A 27 / 100 %, 12 A 28 / 100 %, 15 A 27 / 100 %  [37 s]
+  M_1q100 seed 0: far trimers (T5), three-body rmse 0.00029 of rms 0.00029 kcal/mol, slope 0.0000
+  M_1q100 seed 0: valid_n64 E 0.0214 F 0.624; test_n64 E 0.0307 F 0.623; valid_n128 E 0.0287 F 0.620; test_n128 E 0.0181 F 0.640; valid_n256 E 0.0144 F 0.635; test_n256 E 0.0134 F 0.633; far trimers 3-body 100 % (slope 0.000); probes non-add 100/100/100 %  [4455 s in all; results/bias_cont_c1/M_1q100_seed0.json]
+sseft 0.0.57, JAX 0.10.2, devices [CudaDevice(id=0)]
+training cells: 180 frames of 64 molecules (data/e4/train_n64.npz), energy scale 0.0597 kcal/mol per atom; probes data/e4/probes_mbpol.npz (hash 72b73e3aa6c7b53f): 384 training, 80 test
+liquid response data/e4/response_mbpol.npz (hash 44997141, MB-pol through MBX): 30 calibration, 10 heldout frames
+M_1q100 seed 0: starting from results/bias_cont_c1/M_1q100_seed0.params.pkl, training loss 3.1495e+01
+M_1q100 seed 0: training on 180 cells (n_max 22, solver -, forces rigid)
+    lbfgs    0  loss 3.150e+01
+    lbfgs  200  loss 3.113e+01
+    lbfgs  400  loss 3.080e+01
+    lbfgs  600  loss 3.038e+01
+    lbfgs  800  loss 2.999e+01
+    lbfgs  999  loss 2.935e+01
+  M_1q100 seed 0: final training loss 2.9344e+01 (energy 2.093e-02, forces 2.725e+01) on all 180 cells
+  M_1q100 seed 0: test_n64 (30 frames) energy per molecule rmse 0.0303 kcal/mol (mean -0.0083), rigid forces 0.599 kcal/mol/A (net 0.752, torque 0.572 kcal/mol; atomic 5.074)  [48 s]
+  M_1q100 seed 0: train_n64 (180 frames) energy per molecule rmse 0.0259 kcal/mol (mean -0.0004), rigid forces 0.589 kcal/mol/A (net 0.763, torque 0.559 kcal/mol; atomic 5.134)  [10 s]
+  M_1q100 seed 0: valid_n64 (30 frames) energy per molecule rmse 0.0201 kcal/mol (mean -0.0054), rigid forces 0.601 kcal/mol/A (net 0.779, torque 0.564 kcal/mol; atomic 5.117)  [6 s]
+  M_1q100 seed 0: test_n128 (15 frames) energy per molecule rmse 0.0159 kcal/mol (mean -0.0034), rigid forces 0.617 kcal/mol/A (net 0.803, torque 0.583 kcal/mol; atomic 5.019)  [52 s]
+  M_1q100 seed 0: train_n128 (90 frames) energy per molecule rmse 0.0224 kcal/mol (mean -0.0060), rigid forces 0.609 kcal/mol/A (net 0.798, torque 0.577 kcal/mol; atomic 5.137)  [10 s]
+  M_1q100 seed 0: valid_n128 (15 frames) energy per molecule rmse 0.0274 kcal/mol (mean -0.0168), rigid forces 0.605 kcal/mol/A (net 0.789, torque 0.569 kcal/mol; atomic 5.065)  [6 s]
+  M_1q100 seed 0: test_n256 (8 frames) energy per molecule rmse 0.0145 kcal/mol (mean -0.0086), rigid forces 0.613 kcal/mol/A (net 0.801, torque 0.577 kcal/mol; atomic 5.114)  [52 s]
+  M_1q100 seed 0: train_n256 (45 frames) energy per molecule rmse 0.0142 kcal/mol (mean -0.0058), rigid forces 0.613 kcal/mol/A (net 0.802, torque 0.580 kcal/mol; atomic 5.069)  [10 s]
+  M_1q100 seed 0: valid_n256 (7 frames) energy per molecule rmse 0.0138 kcal/mol (mean -0.0067), rigid forces 0.614 kcal/mol/A (net 0.799, torque 0.574 kcal/mol; atomic 5.016)  [6 s]
+  M_1q100 seed 0: far-field probes interaction 0.0247 kcal/mol (28 %), non-additive 0.0177 (100 %); by d: 8 A 28 / 100 %, 10 A 27 / 100 %, 12 A 28 / 100 %, 15 A 27 / 100 %  [36 s]
+  M_1q100 seed 0: far trimers (T5), three-body rmse 0.00029 of rms 0.00029 kcal/mol, slope -0.0000
+  M_1q100 seed 0: valid_n64 E 0.0201 F 0.601; test_n64 E 0.0303 F 0.599; valid_n128 E 0.0274 F 0.605; test_n128 E 0.0159 F 0.617; valid_n256 E 0.0138 F 0.614; test_n256 E 0.0145 F 0.613; far trimers 3-body 100 % (slope -0.000); probes non-add 100/100/100 %  [4437 s in all; results/bias_cont_c2/M_1q100_seed0.json]
+== done: Wed Dec 23 05:26:55 PM CET 2026, exit 0
