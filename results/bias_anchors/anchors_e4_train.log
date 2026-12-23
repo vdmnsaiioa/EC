@@ -1,0 +1,26 @@
+Node: x122.nifl.fysik.dtu.dk  Date: Wed Dec 23 05:13:56 PM CET 2026  Git commit: 52c85a709f51c7fe80c51f1224f15fb678144d85
+180 frames of 64 molecules from data/e4/train_n64.npz; the band's edges [4.8, 2.4, 1.8, 1.2] A and l1
+  the band at edge l1 A: 180 frames [213 s]
+  the band at edge 4.8 A: 180 frames [43 s]
+  the band at edge 2.4 A: 180 frames [43 s]
+  the band at edge 1.8 A: 180 frames [42 s]
+  the band at edge 1.2 A: 180 frames [82 s]
+the band's derivative: 99.5024% of |e|^2 is in the energies and 99.4153% is the constant (the gauge); the gauge apart: energies 14.907%, net forces 18.4%, torques 66.7%
+one scale for the whole band: c 0.874 +- 0.005 (forces alone 0.881 +- 0.004; net forces 0.199, torques 0.990, energies 0.831)
+by wavevector band (jointly): beyond 4.8 A: c 1.887 +- 0.045 (weight 0.002); 2.4-4.8 A: c -0.813 +- 0.032 (weight 0.037); 1.2-2.4 A: c 1.643 +- 0.006 (weight 0.354); l1-1.2 A: c -1.576 +- 0.009 (weight 0.134)
+split at 4.8 A: far 1.402 +- 0.051, near 0.865 +- 0.005 (jointly); far alone 0.846 +- 0.086; the far part's weight 0.0019
+split at 2.4 A: far 1.352 +- 0.014, near 0.787 +- 0.007 (jointly); far alone 1.136 +- 0.015; the far part's weight 0.0492
+split at 1.8 A: far 1.368 +- 0.008, near 0.601 +- 0.011 (jointly); far alone 1.139 +- 0.010; the far part's weight 0.1399
+pair potentials inside 3.0 A absorbed (27 columns): eta' 0.410 +- 0.004; c 1.007 +- 0.006 (forces alone 1.013); by band 0.797, 1.052, 0.812, 4.257; with Gaussians every 0.15 A: eta' 0.409, c 1.007  [26 s]
+pair potentials inside 4.5 A absorbed (45 columns): eta' 0.182 +- 0.002; c 1.006 +- 0.010 (forces alone 1.012); by band 0.750, 1.066, 1.012, -4.343; with Gaussians every 0.15 A: eta' 0.181, c 1.006  [39 s]
+pair potentials inside 6.0 A absorbed (63 columns): eta' 0.101 +- 0.002; c 0.909 +- 0.018 (forces alone 0.919); by band 1.140, 0.609, 2.830, -4.941; with Gaussians every 0.15 A: eta' 0.100, c 0.909  [54 s]
+inside 4.5 A, pairs (45 columns): eta' 0.182 +- 0.002; c 1.006 +- 0.010  [118 s]
+inside 4.5 A, pairs_radial (255 columns): eta' 0.110 +- 0.002; c 0.914 +- 0.011  [137 s]
+inside 4.5 A, pairs_radial_angular (465 columns): eta' 0.103 +- 0.001; c 0.821 +- 0.010  [167 s]
+inside 4.5 A, pairs_shuffled_three_body (465 columns): eta' 0.181 +- 0.002; c 1.008 +- 0.010  [197 s]
+inside 6.0 A, pairs (63 columns): eta' 0.101 +- 0.001; c 0.909 +- 0.017  [218 s]
+inside 6.0 A, pairs_radial (483 columns): eta' 0.032 +- 0.000; c 0.799 +- 0.050  [249 s]
+inside 6.0 A, pairs_radial_angular (903 columns): eta' 0.029 +- 0.000; c 0.880 +- 0.037  [316 s]
+inside 6.0 A, pairs_shuffled_three_body (903 columns): eta' 0.099 +- 0.001; c 0.913 +- 0.016  [382 s]
+written results/bias_anchors/anchors_e4_train.json [1137 s]
+== done: Wed Dec 23 05:33:23 PM CET 2026, exit 0
