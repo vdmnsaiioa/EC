@@ -117,3 +117,18 @@ python baselines/mace/preprint_sweep.py       # the curves for the figures, 2.5 
 - **Form I** (fixed clusters in growing cells) and the open far-field probes. Run them through `MACECalculator` once
   those structures exist.
 - **The E3-QP8 clusters** (§7's first step, no new data). This needs an extxyz export of E3's clusters.
+
+## MACELES-uiu (Phase B)
+
+MACE-LES with latent dipoles and one step of induced dipoles (Kim et al., arXiv:2605.05746), the arms and the decision
+rule of `notes/phaseb-uiu-registration.md`.
+
+- `les_uiu.yaml`: the published water model's LES options.
+- `train_uiu.py` (`train.sh`'s `MODEL=MACELES_UIU`): mace_run_train with the dipole and polarisability read-outs in the
+  optimiser. The pinned mace-torch leaves them out and refuses the model; upstream added them in ba5ea86 (6 Dec 2026).
+- `train.sh` takes `RMAX`, `LAYERS`, `CHANNELS` and `MAXL` for an arm whose backbone differs. Its defaults are unchanged.
+- `run_flex_uiu.sh` trains the two arms and reads B2a's MACE-LES models again through their Born charges.
+- `phaseb_read.py` writes every MACE-LES model's latent Born charges and polarisabilities; `scripts/phaseb_read.py` makes
+  them physical with VASP's ε∞ (`eps-train`).
+- `uiu_control.py <clone of ChengUCB/extended_les_fit>`: the same reader on the published models and data. It reproduces
+  their Born-charge error and polarisability offset.

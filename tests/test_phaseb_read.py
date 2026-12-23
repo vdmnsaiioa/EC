@@ -190,3 +190,84 @@ def test_rigid_arm_clusters(run, tmp_path):
     z = np.load(tmp_path / "clusters.npz")
     q = PR.ours_quantities(os.path.join(run["out"], "ours", "ours_seed0"))
     assert np.all(np.isfinite(z["E"])) and np.abs(z["E"] - q["item_E"][:3]).max() > 1e-8    # fixed charges differ
+
+
+def test_uiu_reading(run, tmp_path):
+    """the Born-charge route of the MACE-LES arms (24 Dec): latent Born charges and polarisabilities made from the truth
+    read back as zero error whatever their sign, scale and net drift; one arm 20 % off in alpha is contested, not
+    finished; monopoles only have no alpha; an arm's file must match its kind."""
+    out, items, cells = str(tmp_path), run["items"], run["cells"]
+    q = PR.ours_quantities(os.path.join(run["out"], "ours", "ours_seed0"))
+    self_truth(out, items, cells, q)
+    json.dump({"eps_inf": 1.75}, open(os.path.join(out, "eps_train.json"), "w"))
+    T = PR.load_truth(out)
+    os.makedirs(os.path.join(out, "mace"))
+    V, born = 7.0 ** 3, T["born"] - T["born"].mean(1, keepdims=True)
+    chi = 0.32
+    al_cell = np.eye(3)[None] * chi * PR.EPS0_E_V_A * V
+
+    def write(tag, sign=1.0, alpha=1.0, z=1.0, induced=True):
+        c = chi if induced else 0.0
+        les_Z = sign * z * born / np.sqrt(1.75 / (1 + c)) + 0.05                   # a net drift, taken off
+        np.savez(os.path.join(out, "mace", f"{tag}_stagetwo.npz"),
+                 item_E=(q["item_E"] + T["item_E1"]) * PR.EV_PER_HARTREE,
+                 item_F=np.concatenate([(f - g) * PR.EV_A_PER_HARTREE_BOHR for f, g in
+                                        zip(q["item_F"], PR.unrag(T["item_gE1"], T["item_offsets"]))]),
+                 item_offsets=T["item_offsets"], alpha_index=q["alpha_index"], alpha=alpha * q["alpha"] * induced,
+                 t0_E_AB=np.zeros(2), t0_E_A=np.zeros(2), t0_E_B=np.zeros(2), rot_E=np.zeros(4 * PR.N_ROT),
+                 cell_E=(q["cell_E"] + T["cell_E1"]) * PR.EV_PER_HARTREE,
+                 cell_F=(q["cell_F"] - T["cell_gE1"]) * PR.EV_A_PER_HARTREE_BOHR, external_field_sign=np.array(-1),
+                 les_Z=les_Z, les_alpha_cell=al_cell * induced, cell_volume=np.array(V), les_induced=np.array(induced))
+
+    T["born"] = born
+    np.savez(os.path.join(out, "truth.npz"), **{k: v for k, v in T.items() if k not in ("meta", "eps_train")},
+             meta=np.array(json.dumps(T["meta"])))
+    write("maceles_uiu_r45_s0", sign=-1.0)
+    write("maceles_uiu_r6_s0", alpha=0.8)
+    write("maceles_z_s0", induced=False)
+    PR.run_read(argparse.Namespace(out=out, tag="uiu"))
+    res = json.load(open(os.path.join(out, "readings_uiu.json")))
+    a, b, c = (res["arms"][x] for x in ("maceles_uiu_r45", "maceles_uiu_r6", "maceles_z"))
+    assert all(a["verdicts"][t] == "pass" for t in ("T1", "T2", "T5a", "T5b")), a["verdicts"]
+    assert a["mean"]["T5"]["T5b"]["rel"] < 1e-9 and abs(a["mean"]["eps_e"]["eps_e"] - 1.75 / 1.32) < 1e-9
+    assert all(x["verdicts"]["T3a"] == "not read" for x in (a, b, c))
+    assert b["verdicts"]["T2"] == "fail" and abs(b["mean"]["one_scale"]["T2"]["scale"] - 1.25) < 2e-3
+    assert b["mean"]["one_scale"]["T2"]["rel"] < 1e-3 and "T2" not in c["mean"]["one_scale"]
+    assert c["verdicts"]["T2"] == "qual." and c["verdicts"]["T5b"] == "pass"
+    assert res["uiu"] == {"maceles_uiu_r45": "finished", "maceles_uiu_r6": "contested", "outcome": "finished"}
+    txt = open(os.path.join(out, "report_uiu.txt")).read()
+    assert "sqrt(eps_e)" in txt and "one scale" in txt and "outcome: finished" in txt
+    write("maceles_uiu_r45_s0", induced=False)                                     # not a uiu model's file
+    with pytest.raises(SystemExit):
+        PR.run_read(argparse.Namespace(out=out, tag="wrong"))
+    write("maceles_uiu_r45_s0")
+    os.remove(os.path.join(out, "eps_train.json"))                                 # eps_inf is an input: never assumed
+    with pytest.raises(SystemExit):
+        PR.run_read(argparse.Namespace(out=out, tag="no_eps"))
+
+
+def test_one_scale(run):
+    """the scale fitted to the field's forces is the least-squares one, read off the slope and the rms ratio."""
+    rng = np.random.default_rng(3)
+    cells = run["cells"]
+    P = cells["positions"][:1]
+    t = rng.normal(size=(1, 3, P.shape[1], 3))
+    m = 0.6 * t + 0.1 * rng.normal(size=t.shape)
+    r = PR.read_t5(m, t, P, cells["cell"])
+    s = PR.one_scale({}, None, None, r)["T5b"]
+    k = np.sum(m * t) / np.sum(m * m)
+    assert abs(s["scale"] - k) < 1e-9 and abs(s["rel"] - PR._rms(k * m - t) / PR._rms(t)) < 1e-9
+
+
+def test_uiu_outcome():
+    arm = lambda t1, t2, t5, s=(1, 1, 1): {"verdicts": {"T1": t1, "T2": t2, "T5b": t5}, "mean": {"one_scale": {   # noqa
+        k: {"rel": x, "scale": 1.0} for k, x in zip(("T1", "T2", "T5b"), s)}}}
+    R45, R6 = PR.UIU_ARMS
+    one = lambda x: PR.uiu_outcome({R45: x})[R45]                                   # noqa: E731
+    assert one(arm("pass", "pass", "pass")) == "finished"
+    assert one(arm("pass", "qual.", "pass")) == "contested"
+    assert one(arm("fail", "qual.", "fail", (0.09, 0.04, 0.09))) == "contested"
+    assert one(arm("fail", "pass", "pass", (0.2, 0.0, 0.0))) == "stands"
+    assert one(arm("pass", "pass", "fail", (0.0, 0.0, 0.11))) == "stands"
+    r = PR.uiu_outcome({R45: arm("fail", "fail", "fail"), R6: arm("pass", "fail", "pass")})
+    assert r["outcome"] == "contested" and PR.uiu_outcome({"mace": {}}) == {}

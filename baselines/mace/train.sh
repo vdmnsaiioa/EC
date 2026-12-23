@@ -26,10 +26,15 @@
 #            structure.  MACELES and MACELES_DIPOLE refuse a LES yaml with zero_net_charge (mace-torch ignores the key:
 #            they would train an unpatched model).
 #
+# Phase B (24 Dec): MODEL=MACELES_UIU   MACE-LES with latent dipoles and induced dipoles (LES=baselines/mace/les_uiu.yaml),
+#            their read-outs in the optimiser (baselines/mace/train_uiu.py; mace-torch at the pinned commit refuses)
+#   RMAX, LAYERS, CHANNELS, MAXL   the backbone, where an arm's differs from the one below (MACELES-uiu at its published
+#            settings: 4.5, 1, 128, 2; run_flex_uiu.sh)
+#
 # --restart_latest: a run continues from its latest checkpoint in <OUT>/checkpoints, if any (a resubmission; job 15's
 # releases put a trained run's checkpoints there first).
 #
-# Hyper-parameters, the same for both models:
+# Hyper-parameters, the same for every model unless RMAX, LAYERS, CHANNELS or MAXL is given:
 #   r_max 6 A and 2 interaction layers (the plan's MACE: r_c 6 A, 2 layers);
 #   64 channels, max_L 1, correlation 3 (MACE's water defaults);
 #   energy weight 10, forces 1000 (eV, eV/A), then stage two (SWA) from epoch SWA with energy weighted up.
@@ -48,8 +53,11 @@ case "$MODEL" in
         : "${DIPOLE:?MACELES_DIPOLE needs DIPOLE, the weight of the dipole loss}"
         RUN=(python -u baselines/mace/train_dipole.py); ARCH=MACELES
         EXTRA=(--les_arguments="${LES:-baselines/mace/les.yaml}") ;;
+    MACELES_UIU)
+        RUN=(python -u baselines/mace/train_uiu.py); ARCH=MACELES
+        EXTRA=(--les_arguments="${LES:-baselines/mace/les_uiu.yaml}") ;;
     PolarMACE) read -r -a EXTRA <<< "${POLAR:-}" ;;
-    *) echo "MODEL must be MACE, MACELES, MACELES_PATCHED, MACELES_DIPOLE or PolarMACE, got $MODEL" >&2; exit 1 ;;
+    *) echo "MODEL must be MACE, MACELES, MACELES_PATCHED, MACELES_DIPOLE, MACELES_UIU or PolarMACE, got $MODEL" >&2; exit 1 ;;
 esac
 # a LES yaml asking for zero_net_charge (les_patch.py) is ignored by mace-torch itself: only MACELES_PATCHED applies it
 if [ "$MODEL" = MACELES ] || [ "$MODEL" = MACELES_DIPOLE ]; then
@@ -72,10 +80,10 @@ mkdir -p "$OUT"
     --energy_key=REF_energy \
     --forces_key=REF_forces \
     --E0s='{1: 0.0, 8: 0.0}' \
-    --r_max=6.0 \
-    --num_interactions=2 \
-    --num_channels=64 \
-    --max_L=1 \
+    --r_max="${RMAX:-6.0}" \
+    --num_interactions="${LAYERS:-2}" \
+    --num_channels="${CHANNELS:-64}" \
+    --max_L="${MAXL:-1}" \
     --correlation=3 \
     --energy_weight=10 \
     --forces_weight=1000 \

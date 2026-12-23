@@ -11,6 +11,8 @@ and before any test label was assembled (the registration's order: this code fir
     python scripts/phaseb_read.py truth                      env ec, login node: the assembled test labels (after
         flex_data.py assemble --test, d3 --test, cell-parse --test, and the LCALCEPS runs) into
         results/phaseb_read/truth.npz
+    python scripts/phaseb_read.py eps-train                  login node: VASP's mean eps_inf over the LCALCEPS training
+        cells into results/phaseb_read/eps_train.json, the input MACE-LES's Born-charge route takes (24 Dec)
     python scripts/phaseb_read.py read                       login node: results/phaseb_read/readings.json and
         report.txt, every arm and seed found, against section 5's bands and section 6's predictions
 
@@ -47,6 +49,7 @@ LABELS_TEST = "results/flex_data/labels_test_a1.npz"
 D3_TEST = "results/flex_data/d3_test.npz"
 CELLS_TEST = "results/flex_data/test_cells"
 EPS_TEST = "results/flex_data/eps_test"
+EPS_TRAIN = "results/flex_data/eps_train"               # FLEX_TRAIN=1 run_flex_eps.sh, flex_data.eps_train_cells()
 D3_VARIANT = "zero"
 PARTS = ("t0", "clusters", "response", "cells", "field")
 FIELD_V_A = 0.03
@@ -60,6 +63,7 @@ EV_A_PER_HARTREE_BOHR = EV_PER_HARTREE / BOHR
 KCAL_PER_EV = HARTREE_KCAL / EV_PER_HARTREE
 V_A_PER_AU = 51.42206747632595
 MASS = np.array([15.999, 1.008, 1.008])
+EPS0_E_V_A = 1 / (4 * np.pi * 14.3996454784255)         # vacuum permittivity, e/(V A)
 
 # the registered bands and qualitative lines (section 5)
 BANDS = {"T0a": 1e-3, "T0b": 1e-6, "T1": 0.10, "T2": 0.05, "T3a": 0.05, "T5a": 0.10, "T5b": 0.10}
@@ -79,9 +83,17 @@ ARM_CONFIGS = {"ours": "configs/flex_train.yaml",        # our trained arms' con
                "ours_v3_pre": "configs/flex_train_v3_pre.yaml", "ours_v3_ew10": "configs/flex_train_v3_ew10.yaml"}
 VALIDATION_ARMS = ("ours_v2", "ours_v3", "ours_v2_noflux", "ours_v3_pre", "ours_v3_ew10")   # no registered
 #                                                                 prediction: read after the first reading (addendum 3)
-MACE_ARMS = {"mace": (0, 1, 2), "maceles": (0, 1, 2), "polarmace": (0, 1, 2)}
+MACE_ARMS = {"mace": (0, 1, 2), "maceles": (0, 1, 2), "polarmace": (0, 1, 2),
+             # after the first reading (24 Dec, notes/phaseb-uiu-registration.md): MACELES-uiu at the published backbone
+             # and at the family's; and the trained MACE-LES models again, read through their Born charges
+             "maceles_uiu_r45": (0,), "maceles_uiu_r6": (0,), "maceles_z": (0, 1, 2)}
 NO_FIELD = ("mace", "maceles")                          # no field input, no response: qualitative by construction
-NOT_READ = {("polarmace", "T3a"): "no route for a periodic cell's polarisation (as in A3)"}
+UIU_ARMS = ("maceles_uiu_r45", "maceles_uiu_r6")
+BORN_ROUTE = UIU_ARMS + ("maceles_z",)                  # the field's forces from the model's Born charges (les_born)
+POST_ARMS = BORN_ROUTE                                  # predictions written after the labels were read for other arms
+EPS_INPUT = "eps_inf is an input of the arm's Born-charge route"
+NOT_READ = {("polarmace", "T3a"): "no route for a periodic cell's polarisation (as in A3)",
+            **{(x, "T3a"): EPS_INPUT for x in BORN_ROUTE}}
 
 # section 6's predictions (verdicts only; the probabilities and ranges are in the note)
 PREDICTED = {
@@ -91,6 +103,9 @@ PREDICTED = {
     "mace": {"T0": "pass", "T1": "qual.", "T2": "qual.", "T3a": "qual.", "T5a": "qual.", "T5b": "qual."},
     "maceles": {"T0": "pass", "T1": "qual.", "T2": "qual.", "T3a": "qual.", "T5a": "qual.", "T5b": "qual."},
     "polarmace": {"T0": "fail", "T1": "qual.", "T2": "fail", "T3a": "not read", "T5a": "fail", "T5b": "fail"},
+    # notes/phaseb-uiu-registration.md section 5
+    **{x: {"T0": "pass", "T1": "fail", "T2": "qual.", "T3a": "not read", "T5a": "fail", "T5b": "fail"}
+       for x in ("maceles_uiu_r45", "maceles_uiu_r6", "maceles_z")},
 }
 
 
@@ -444,7 +459,28 @@ def load_truth(out=OUT):
     z = np.load(os.path.join(out, "truth.npz"), allow_pickle=False)
     t = {k: z[k] for k in z.files}
     t["meta"] = json.loads(str(z["meta"]))
+    p = os.path.join(out, "eps_train.json")
+    t["eps_train"] = json.load(open(p))["eps_inf"] if os.path.exists(p) else None
     return t
+
+
+def run_eps_train(a):
+    """eps_train.json: VASP's isotropic eps_inf averaged over the finished LCALCEPS training cells."""
+    e, why = {}, {}
+    for k in FD.eps_train_cells():
+        r, w = parse_eps_cell(k, a.eps_dir)
+        if r is None:
+            why[str(k)] = w
+        else:
+            e[str(k)] = float(np.trace(r[0]) / 3)
+    if not e:
+        raise SystemExit(f"no finished LCALCEPS training cell under {a.eps_dir}: {why}")
+    v = np.array(list(e.values()))
+    os.makedirs(a.out, exist_ok=True)
+    dest = os.path.join(a.out, "eps_train.json")
+    json.dump({"eps_inf": float(v.mean()), "sd": float(v.std(ddof=1)) if len(v) > 1 else 0.0, "cells": e,
+               "failed": why, "eps_dir": a.eps_dir}, open(dest, "w"), indent=1)
+    print(f"{dest}: eps_inf {v.mean():.4f} over {len(v)} training cells" + (f" (failed: {why})" if why else ""))
 
 
 def unrag(flat, off):
@@ -479,6 +515,22 @@ def _part(d, p):
     return np.load(f, allow_pickle=False) if os.path.exists(f) else None
 
 
+def les_born(z, eps_inf):
+    """(Z (C, n, 3, 3) e, eps_e (C,)) of a MACE-LES model's file: its latent Born charges made physical as its authors
+    do (Kim et al. 2026, arXiv:2605.05746): sqrt(eps_e) times the latent ones, eps_e = eps_inf / (1 + chi_les), chi_les
+    the latent polarisabilities' susceptibility in the cell (zero without induced dipoles) and eps_inf given, not
+    predicted. Each cell's mean is taken off, as MACECalculator does for the field's forces (keep_neutral). The latent
+    charges' overall sign is arbitrary (their energy is even in it): oxygen's is taken negative."""
+    Z = np.asarray(z["les_Z"], float)
+    chi = (np.trace(np.asarray(z["les_alpha_cell"], float), axis1=-2, axis2=-1) / 3
+           / float(z["cell_volume"]) / EPS0_E_V_A)
+    if not np.all(chi > -1):
+        raise SystemExit(f"a latent susceptibility at or below -1: {chi}")
+    eps_e = eps_inf / (1 + chi)
+    Z = (Z - Z.mean(1, keepdims=True)) * np.sqrt(eps_e)[:, None, None, None]
+    return (-Z if np.trace(Z[:, 0::3], axis1=-2, axis2=-1).mean() > 0 else Z), eps_e
+
+
 def mace_quantities(z, arm, T):
     """a MACE arm's file (baselines/mace/phaseb_read.py) in the readings' units, its totals made interactions with
     truth.npz's sum of E1 (eV -> hartree), its forces likewise (eV/A -> hartree/bohr, plus grad sum E1)."""
@@ -491,13 +543,23 @@ def mace_quantities(z, arm, T):
     gE1 = unrag(T["item_gE1"], T["item_offsets"])
     q["item_F"] = [f / EV_A_PER_HARTREE_BOHR + g for f, g in zip(Fm, gE1)]
     q["alpha_index"] = np.asarray(z["alpha_index"])
-    q["alpha"] = np.asarray(z["alpha"]) if arm == "polarmace" else np.zeros((len(q["alpha_index"]), 3, 3))
+    q["alpha"] = (np.asarray(z["alpha"]) if arm == "polarmace" or arm in UIU_ARMS
+                  else np.zeros((len(q["alpha_index"]), 3, 3)))
     q["cell_E"] = np.asarray(z["cell_E"]) / EV_PER_HARTREE - T["cell_E1"]
     q["cell_F"] = np.asarray(z["cell_F"]) / EV_A_PER_HARTREE_BOHR + T["cell_gE1"]
     n_eps = len(T["eps_index"])
     if arm in NO_FIELD:
         q["eps"] = np.broadcast_to(np.eye(3), (n_eps, 3, 3)).copy()                 # no response: chi = 0
         q["dF"] = np.zeros(T["born"].shape[:1] + (3,) + T["born"].shape[1:2] + (3,))
+    elif arm in BORN_ROUTE:
+        if "les_Z" not in z.files:
+            raise SystemExit(f"{arm}: no latent Born charges in its file (baselines/mace/phaseb_read.py, 24 Dec on)")
+        if bool(z["les_induced"]) != (arm in UIU_ARMS):
+            raise SystemExit(f"{arm}: its model has{'' if bool(z['les_induced']) else ' no'} induced dipoles")
+        if T.get("eps_train") is None:
+            raise SystemExit(f"{arm} takes VASP's eps_inf of the training cells: phaseb_read.py eps-train first")
+        Z, q["eps_e"] = les_born(z, float(T["eps_train"]))
+        q["dF"], q["dF_field"] = FIELD_V_A * np.transpose(Z, (0, 2, 1, 3)), FIELD_V_A
     elif "field_dF" in z.files:
         if int(z["external_field_sign"]) != -1:
             raise SystemExit(f"{arm}: a field output without external_field_sign = -1 is not read (A3's fix)")
@@ -657,6 +719,37 @@ def read_bulk(E_m, F_m, E_t, F_t, P, n_mol, cell):
     return r
 
 
+SCALES = np.geomspace(0.2, 5.0, 3220)                    # 0.1 % steps
+
+
+def one_scale(q, T, items, r5):
+    """the same readings with one number fitted to the test labels themselves for each: the pairs' interactions, the
+    polarisabilities and the field's forces each times the scale (0.2-5) that serves it best. An upper bound on what
+    recalibrating a single constant could buy an arm; no verdict rests on it alone (24 Dec)."""
+    out = {}
+    if "item_E" in q:
+        t, gaps = truth_pairs(T, items)
+        m = model_pairs(q, items)
+        if np.isfinite(t).all() and np.any(m != 0):
+            tt = np.sum(t ** 2, 0)
+            c = np.sqrt(np.maximum(1 + (SCALES[:, None] ** 2 * np.sum(m ** 2, 0) - 2 * SCALES[:, None]
+                                        * np.sum(m * t, 0)) / tt, 0)).max(1)
+            out["T1"] = {"rel": float(c.min()), "scale": float(SCALES[c.argmin()])}
+    if "alpha" in q and np.any(q["alpha"] != 0):
+        iso = lambda a: np.trace(np.asarray(a), axis1=-2, axis2=-1) / 3        # noqa: E731
+        am, at = iso(q["alpha"]), iso(T["item_alpha"][q["alpha_index"]])
+        size = np.array([items[i]["n"] for i in q["alpha_index"]])
+        ok = np.isfinite(at)
+        c = np.stack([np.abs(SCALES[:, None] * (am / at)[ok & (size == n)] - 1).mean(1)
+                      for n in sorted(set(size[ok]))]).max(0)
+        out["T2"] = {"rel": float(c.min()), "scale": float(SCALES[c.argmin()])}
+    if r5 is not None and not r5["no_field_dependence"]:
+        x, s = r5["T5b"], r5["slope"]                                          # rms ratio b, slope s: sum(mt)/sum(tt)
+        k = float(np.clip(s / x["ratio"] ** 2, SCALES[0], SCALES[-1]))
+        out["T5b"] = {"rel": float(np.sqrt(max(1 - 2 * k * s + (k * x["ratio"]) ** 2, 0))), "scale": k}
+    return out
+
+
 def read_arm(q, T, items, cells):
     """every reading of one arm and seed that its quantities allow."""
     r = {}
@@ -688,7 +781,27 @@ def read_arm(q, T, items, cells):
             raise SystemExit(f"an arm's field forces at {q['dF_field']} V/A, not {FIELD_V_A}")
         P = cells["positions"][T["eps_index"]][ok]
         r["T5"] = read_t5(np.asarray(q["dF"])[ok], truth_field(T)[ok], P, cells["cell"])
+    if "eps_e" in q:
+        r["eps_e"] = {"eps_inf_input": float(T["eps_train"]), "eps_e": float(np.mean(q["eps_e"]))}
+    r["one_scale"] = one_scale(q, T, items, r.get("T5"))
     return r
+
+
+def uiu_outcome(arms):
+    """the decision rule of notes/phaseb-uiu-registration.md section 6, on the uiu arms read so far: "finished" (an arm
+    passes T1, T2 and T5b as trained), "contested" (an arm passes T1 and T5b as trained, or passes all three with one
+    scale each), "stands" (neither)."""
+    out = {}
+    for x in UIU_ARMS:
+        if x not in arms:
+            continue
+        v, s = arms[x]["verdicts"], arms[x]["mean"].get("one_scale", {})
+        scaled = {t: bool(t in s and s[t]["rel"] <= BANDS[t]) for t in ("T1", "T2", "T5b")}
+        out[x] = ("finished" if all(v.get(t) == "pass" for t in ("T1", "T2", "T5b")) else
+                  "contested" if all(v.get(t) == "pass" for t in ("T1", "T5b")) or all(scaled.values()) else "stands")
+    if out:
+        out["outcome"] = next(o for o in ("finished", "contested", "stands") if o in out.values())
+    return out
 
 
 def judge(r, arm):
@@ -791,6 +904,8 @@ def run_read(a):
             res["arms"][arm]["seed_check"] = {"max_spread": dev, "agree_1e-6": all(x <= 1e-6 for x in dev.values())}
     os.makedirs(a.out, exist_ok=True)
     res["validation_arms"] = [x for x in res["arms"] if x in VALIDATION_ARMS]
+    res["post_arms"] = [x for x in res["arms"] if x in POST_ARMS]
+    res["uiu"] = uiu_outcome(res["arms"])
     res["tag"] = a.tag
     suffix = f"_{a.tag}" if a.tag else ""
     json.dump(res, open(os.path.join(a.out, f"readings{suffix}.json"), "w"), indent=1, default=float)
@@ -804,7 +919,11 @@ def report(res):
          "verdict (predicted) -- * where they differ"
          + (f"; reading '{res['tag']}', after the first" if res.get("tag") else ""),
          (f"validation arms (after the first reading, no registered prediction): {', '.join(res['validation_arms'])}"
-          if res.get("validation_arms") else ""), ""]
+          if res.get("validation_arms") else "")]
+    if res.get("post_arms"):
+        L.append("arms added after the first reading, predicted before their own (notes/phaseb-uiu-registration.md): "
+                 + ", ".join(res["post_arms"]))
+    L.append("")
     arms = list(res["arms"])
     L.append(f"{'':6s}" + "".join(f"{a:>22s}" for a in arms))
     for t in TESTS:
@@ -842,6 +961,12 @@ def report(res):
                      f"{r['net']['rel']:.3f}, intramolecular {r['intra']['rel']:.3f} (ratio {r['intra']['ratio']:.3f}),"
                      f" slope {r['slope']:.3f}; Z* iso O {r['Z_O']['iso_model']:+.3f} ({r['Z_O']['iso_truth']:+.3f}),"
                      f" H {r['Z_H']['iso_model']:+.3f} ({r['Z_H']['iso_truth']:+.3f})")
+        if "eps_e" in m:
+            L.append(f"  Born charges: latent times sqrt(eps_e), eps_e {m['eps_e']['eps_e']:.3f} at the given eps_inf "
+                     f"{m['eps_e']['eps_inf_input']:.3f}")
+        if m.get("one_scale"):
+            L.append("  with the one scale that serves each best: " + "; ".join(
+                f"{k} {x['rel']:.3f} (x{x['scale']:.3f})" for k, x in m["one_scale"].items()))
         for key, name in (("T3b", "T3b cells"), ("T8", None)):
             if key not in m:
                 continue
@@ -857,6 +982,8 @@ def report(res):
         up = [k for k, x in res["arms"][a]["T7"].items() if x["top_up"]]
         if up:
             L.append(f"  within 2 SE of a band (top-up seeds 3 and 4): {', '.join(up)}")
+    if res.get("uiu"):
+        L.append("the rule on MACELES-uiu (section 6): " + ", ".join(f"{k}: {v}" for k, v in res["uiu"].items()))
     return "\n".join(L) + "\n"
 
 
@@ -875,10 +1002,12 @@ def main():
     t.add_argument("--d3", default=D3_TEST)
     t.add_argument("--cells_dir", default=CELLS_TEST)
     t.add_argument("--eps_dir", default=EPS_TEST)
+    e = sub.add_parser("eps-train")
+    e.add_argument("--eps_dir", default=EPS_TRAIN)
     r = sub.add_parser("read")
     r.add_argument("--tag", default=None, help="a reading after the first: readings_<tag>.json, report_<tag>.txt")
     a = ap.parse_args()
-    {"predict": run_predict, "truth": run_truth, "read": run_read}[a.cmd](a)
+    {"predict": run_predict, "truth": run_truth, "eps-train": run_eps_train, "read": run_read}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,167 @@
+{
+ "eps_inf": 1.78,
+ "models": {
+  "uiu_aniso": {
+   "cells": 10,
+   "eps_e": 1.3492185706825646,
+   "born_rmse_e": 0.022160763198516193,
+   "T5a": {
+    "rel": 0.07781846152953775,
+    "ratio": 0.9492290137559237
+   },
+   "T5b": {
+    "rel": 0.05620429684363647,
+    "ratio": 0.9996092871355095
+   },
+   "net": {
+    "rel": 0.11694828206587897,
+    "ratio": 0.9757985258190527
+   },
+   "intra": {
+    "rel": 0.0533432689518168,
+    "ratio": 1.0205186212545294
+   },
+   "Z_O": {
+    "iso_model": -0.8890434435951002,
+    "iso_truth": -0.8963988958333333,
+    "rel_rms": 0.05117687778703594
+   },
+   "Z_H": {
+    "iso_model": 0.4445217217975501,
+    "iso_truth": 0.44819944791666666,
+    "rel_rms": 0.06316136007844697
+   },
+   "alpha": {
+    "snapshots": 100,
+    "pbe_A3": 44.40865065256754,
+    "offset_A3": -10.997147522180478,
+    "offset_rel": -0.2476352548564692,
+    "r": 0.8409048988897374,
+    "mean_abs_rel": 0.2475831333919894,
+    "one_scale": 1.3291425554625464,
+    "mean_abs_rel_one_scale": 0.006663632338486877
+   }
+  },
+  "uiu": {
+   "cells": 4,
+   "eps_e": 1.3717132813517492,
+   "born_rmse_e": 0.023806281632288928,
+   "T5a": {
+    "rel": 0.07761958467509758,
+    "ratio": 0.9535254791178277
+   },
+   "T5b": {
+    "rel": 0.05964922602407637,
+    "ratio": 0.9789530604029478
+   },
+   "net": {
+    "rel": 0.12586735287651357,
+    "ratio": 0.9564193180901986
+   },
+   "intra": {
+    "rel": 0.05573812490858205,
+    "ratio": 0.9895114103218134
+   },
+   "Z_O": {
+    "iso_model": -0.8817816473589071,
+    "iso_truth": -0.90524578125,
+    "rel_rms": 0.055910716093369485
+   },
+   "Z_H": {
+    "iso_model": 0.4408908236794536,
+    "iso_truth": 0.4526229036458333,
+    "rel_rms": 0.064926636833476
+   }
+  },
+  "u": {
+   "cells": 4,
+   "eps_e": 1.78,
+   "born_rmse_e": 0.03221251441507452,
+   "T5a": {
+    "rel": 0.1062872042536967,
+    "ratio": 0.9200476463165537
+   },
+   "T5b": {
+    "rel": 0.08071195589581263,
+    "ratio": 0.953806953668261
+   },
+   "net": {
+    "rel": 0.13798170626122316,
+    "ratio": 0.9468491659476577
+   },
+   "intra": {
+    "rel": 0.07287807133900145,
+    "ratio": 0.9697442333426166
+   },
+   "Z_O": {
+    "iso_model": -0.8533836841270205,
+    "iso_truth": -0.90524578125,
+    "rel_rms": 0.07880533347981013
+   },
+   "Z_H": {
+    "iso_model": 0.42669184206351024,
+    "iso_truth": 0.4526229036458333,
+    "rel_rms": 0.08352993310575954
+   }
+  }
+ },
+ "identical_dipole_readouts": [
+  [
+   "Au-MgO-Al/maceles-u-r-5.5-nl-1/Au2-MgO.model",
+   "Au-MgO-Al/maceles-u-r-5.5-nl-1/Au2-MgO_stagetwo.model",
+   "Au-MgO-Al/maceles-uQ-r-5.5-nl-1/Au2-MgO.model",
+   "Au-MgO-Al/maceles-uQiqiu-r-5.5-nl-1/Au2-MgO.model",
+   "Au-MgO-Al/maceles-uiq-r-5.5-nl-1/Au2-MgO.model",
+   "Au-MgO-Al/maceles-uiq-r-5.5-nl-1/Au2-MgO_stagetwo.model",
+   "Au-MgO-Al/maceles-uiqiu-r-5.5-nl-1/Au2-MgO.model",
+   "Au-MgO-Al/maceles-uiqiu-r-5.5-nl-1/Au2-MgO_stagetwo.model",
+   "Au-MgO-Al/maceles-uiu-r-5.5-nl-1/Au2-MgO.model",
+   "Au-MgO-Al/maceles-uiu-r-5.5-nl-1/Au2-MgO_stagetwo.model"
+  ],
+  [
+   "Au-MgO-Al/maceles-uQ-r-5.5-nl-1/Au2-MgO_stagetwo.model",
+   "Au-MgO-Al/maceles-uQiqiu-r-5.5-nl-1/Au2-MgO_stagetwo.model"
+  ],
+  [
+   "HfO2/maceles-u-r-5.0-nl-2/Hf02_stagetwo.model",
+   "HfO2/maceles-uiu-r-5.0-nl-2/Hf02_stagetwo.model"
+  ],
+  [
+   "MAPbI_3/maceles-u-r-5.5-nl-1/mapi_stagetwo.model",
+   "MAPbI_3/maceles-uQ-r-5.5-nl-1/mapi.model",
+   "MAPbI_3/maceles-uQ-r-5.5-nl-1/mapi_stagetwo.model",
+   "MAPbI_3/maceles-uQiqiu-r-5.5-nl-1/mapi.model",
+   "MAPbI_3/maceles-uQiqiu-r-5.5-nl-1/mapi_stagetwo.model",
+   "MAPbI_3/maceles-uiq-r-5.5-nl-1/mapi.model",
+   "MAPbI_3/maceles-uiq-r-5.5-nl-1/mapi_stagetwo.model",
+   "MAPbI_3/maceles-uiqiu-r-5.5-nl-1/mapi.model",
+   "MAPbI_3/maceles-uiqiu-r-5.5-nl-1/mapi_stagetwo.model",
+   "MAPbI_3/maceles-uiu-r-5.5-nl-1/mapi.model",
+   "MAPbI_3/maceles-uiu-r-5.5-nl-1/mapi_stagetwo.model"
+  ],
+  [
+   "interfacial_water/maceles-uiu-r-5.5-nl-1/H20_slab.model",
+   "water/maceles-u-r-4.5-nl-1/H20_stagetwo.model",
+   "water/maceles-uiq-r-4.5-nl-1/H20.model",
+   "water/maceles-uiq-r-4.5-nl-1/H20_stagetwo.model",
+   "water/maceles-uiqiu-r-4.5-nl-1/H20.model",
+   "water/maceles-uiu-r-4.5-nl-1/H20.model"
+  ],
+  [
+   "nacl/maceles-uQ-r-5.5-nl-1/nacl.model",
+   "nacl/maceles-uQ-r-5.5-nl-1/nacl_stagetwo.model",
+   "nacl/maceles-uQiqiu-r-5.5-nl-1/nacl.model",
+   "nacl/maceles-uQiqiu-r-5.5-nl-1/nacl_stagetwo.model",
+   "nacl/maceles-uiq-r-5.5-nl-1/nacl.model",
+   "nacl/maceles-uiq-r-5.5-nl-1/nacl_stagetwo.model",
+   "nacl/maceles-uiqiu-r-5.5-nl-1/nacl.model",
+   "nacl/maceles-uiqiu-r-5.5-nl-1/nacl_stagetwo.model",
+   "nacl/maceles-uiu-r-5.5-nl-1/nacl.model",
+   "nacl/maceles-uiu-r-5.5-nl-1/nacl_stagetwo.model"
+  ],
+  [
+   "water/maceles-uQ-r-4.5-nl-1/H20.model",
+   "water/maceles-uQiqiu-r-4.5-nl-1/H20.model"
+  ]
+ ]
+}

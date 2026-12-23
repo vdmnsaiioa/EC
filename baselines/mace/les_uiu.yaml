@@ -1,0 +1,25 @@
+# LES options for MACELES-uiu (Phase B, 24 Dec 2026; notes/phaseb-uiu-registration.md): latent charges, latent dipoles
+# and one non-self-consistent step of induced dipoles with an anisotropic latent polarisability -- Kim, King, Park et
+# al., "Polarizable atomic multipoles for learning long-range electrostatics" (Nat. Commun. 2026; arXiv:2605.05746).
+# The first eight keys are the published water model's, to the letter: ChengUCB/extended_les_fit (d407ec5),
+# MLIPs/MACE-LES/water/maceles-uiu-aniso_alpha-r-4.5-nl-1/les.yaml.  The rest are LES's and MACELES's defaults, which
+# that file leaves unset, written out so that a change of default upstream cannot change the arm.
+# les.yaml's class note does not cover this file: with induced dipoles the model has an electronic response.
+
+use_dipole: True                        # latent dipoles (1o)
+use_induced_charge: False
+use_induced_dipole: True                # u_i = alpha_i . E(r_i), E the field of the latent charges and dipoles alone
+use_anisotropic_polarizability: True
+alpha_irreps: '0e+1o+2e'                # of these, the ones the model's features have (max_L 1: no 2e)
+alpha_1o_nonlinear_readout: False
+make_alpha_positive: False
+alpha_1o_linear_w_pos: False
+
+use_quad: False
+use_atomwise: False                     # the latent quantities come from MACE's readouts
+sigma: 1.0                              # A
+dl: 2.0                                 # A, k_max = 2 pi / dl
+remove_self_interaction: True
+output_scale: 0.1                       # the latent charges' and dipoles' unit
+alpha_scale: 0.01                       # the latent polarisabilities' unit
+# epsilon_factor stays at LES's 1: the readings scale the latent quantities themselves (scripts/phaseb_read.py).

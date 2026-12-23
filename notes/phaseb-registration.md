@@ -400,3 +400,10 @@ here on, these sets are Phase B's validation sets; a test set comes later, for t
 - **What it costs:** these sets can no longer give an unbiased estimate for a model tuned against them. The final
   model's claims need the later test set, sampled and labelled once, after its last change, with its own
   registration.
+
+## Addendum 4, 24 Dec 2026: three MACE-LES arms added after the reading (`phaseb-uiu-registration.md`)
+
+MACELES-uiu at two backbones, and the MACE-LES models read again through their Born charges. They are read on these
+sets as validation (addendum 3), with predictions and a decision rule written before the trainings ran. Nothing above
+changes. One sentence of §5 was too strong: MACE-LES is "qualitative by construction" on T5a and T5b only because this
+note gave it no field route. Its authors read its Born charges, and the arm `maceles_z` now does so too.
