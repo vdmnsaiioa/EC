@@ -1,6 +1,7 @@
 # MACELES-uiu on the flexible water data: the test most likely to hurt our architecture — registration
 
-*Read 24 Dec 2026: §8. The registered outcome is "stands".*
+*Read 24 Dec 2026: §8. The registered outcome is "stands". §9 registers the follow-up: the leak check and one more arm,
+uiu with neutral molecules.*
 
 *Registered 24 Dec 2026, before either training ran. Vadic approved it on 23 Dec ("yes", to "Shall I set up the
 MACELES-uiu test?"). It is read on B2a's test structures, which addendum 3 of `phaseb-registration.md` made validation
@@ -184,8 +185,77 @@ them failing. The sizes were too kind to the rival on T1 (I gave 0.10–0.30) an
 - **"Stands" is therefore weaker than §6 assumed.** §6 did not foresee a T1 failure with one simple cause. If neutral
   charges cure it, the arm passes T1 and T5b, which §6 calls "contested". The registered outcome is not changed by this.
 
-### 8.3 Proposed before B3 is registered (Vadic decides)
+### 8.3 Proposed before B3 is registered (Vadic approved both, 24 Dec; registered in §9)
 
 1. **r6 with neutral molecules, seed 0,** everything else as registered: about 9 GPU-hours. Its rule would be §6's.
 2. **The leak read exactly on the trained r6:** the test pairs' interaction with each cluster's latent charges made
    neutral, on Niflheim's CPU in minutes. It settles 8.2's split without a training.
+
+## 9. The follow-up: the leak check, and uiu with neutral molecules — registered 24 Dec 2026, before either ran
+
+*Vadic, 24 Dec: "yes", to setting both up with predictions first. §§1–8 are unchanged. The new arm was chosen after §8's
+reading on these same test pairs, so it is a post hoc arm with a prospective prediction. Code:
+`baselines/mace/uiu_leak.py`, `baselines/mace/les_uiu_neutral.yaml`, `train_uiu.py`'s hook, `run_flex_uiu.sh` tasks 3
+and 4.*
+
+### 9.1 The leak check (task 4; CPU, minutes; no training)
+
+The five trained models read T1 again with the latent charges changed and nothing else. "Clusters" takes each cluster's
+net charge off. "Molecules" takes each water's off, which also removes the charge moved between molecules inside a
+cluster.
+
+| | as trained (known) | clusters neutral | molecules neutral |
+|---|---|---|---|
+| maceles_uiu_r6 | fail, worst 0.54 | **pass** (80 %), worst 0.04–0.10 | fail (60 %) |
+| maceles_uiu_r45 | fail, worst 0.47 | **pass** (80 %), worst 0.04–0.10 | fail (60 %) |
+| MACE-LES, three seeds | fail, worst 0.22–0.43 | fail (90 %), 0.17–0.28 | fail (90 %) |
+
+- **If r6 fails with neutral clusters** (worst gap above 0.10), §8.2's explanation is wrong or incomplete. Then the
+  training below is not submitted, and the question goes back to Vadic.
+- "Clusters" cannot be built into a model: which atoms form a cluster is not something a local network knows. It is a
+  diagnosis, not a cure. "Molecules" can be built in, and is the arm below.
+
+### 9.2 The arm: maceles_uiun_r6, seed 0 (task 3; one RTX 3090, about 9 h)
+
+maceles_uiu_r6 with every water's latent charges summing to zero, in training and after (`les_patch.py`'s constraint).
+Nothing else changes: backbone, data, schedule, batch, dl. The latent dipoles stay free, so a molecule's dipole and the
+polarisation between molecules can still be learned.
+
+| | predicted |
+|---|---|
+| T0 | pass (95 %) |
+| T1, worst gap | pass (55 %): 0.05–0.15, no longer growing with the gap |
+| T2 | qual. (75 %; pass 5 %): signed −65 to −30 % |
+| T5a | pass (75 %): 0.06–0.11 |
+| T5b | pass (75 %): 0.07–0.11 |
+| cell forces | 0.26–0.33 kcal/mol/Å |
+
+**Why T1 is close to even.** With the leak out, r6's dipole–dipole part was right to about 5 %, though it trained on
+the bulk and clusters together. But it was free to move charge between molecules while it learned that. Phase A's
+MACE-LES with neutral molecules read worse on T1 than without. That model had no dipoles to take over, and this one has.
+
+### 9.3 The rule
+
+§6's rule and bands, read on this arm. Its outcome is reported beside §8's, which stands as read.
+
+| outcome | what follows | my odds |
+|---|---|---|
+| finished | as §6 | 2 % |
+| contested | B3 goes back to Vadic before any core-hour, as §6. I say now what I will recommend: not to run B3 for the architecture as a headline, because the published rival with one line of physics added does the same but for α. | 52 % |
+| stands | B3 is worth paying for, with the better of maceles_uiu_r6 and this arm in it. Better is the lower worst-gap T1. | 46 % |
+
+- **Close readings:** if the worst T1 gap or T5b falls within 0.08–0.12 on seed 0, seeds 1 and 2 are run
+  (`UIU_SEED=1`, `2`) and the rule is read on the mean of the three.
+- **This is the last variant of the rival before that decision.** A uiu trained on response labels stays untested, and
+  any paper has to say so.
+
+### 9.4 Commands
+
+```bash
+# 1. the leak check, a CPU node (about 10-20 min)
+sbatch --partition=xeon24el9 --gres=none --cpus-per-task=12 --time=02:00:00 --array=4 run_flex_uiu.sh
+# 2. only if maceles_uiu_r6_s0's "clusters" line passes T1 (results/phaseb_read/uiu_leak.json)
+sbatch --array=3 run_flex_uiu.sh
+# 3. after it, the login node, env ec
+python scripts/phaseb_read.py read --tag uiun
+```

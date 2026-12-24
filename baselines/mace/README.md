@@ -132,3 +132,6 @@ rule of `notes/phaseb-uiu-registration.md`.
   them physical with VASP's ε∞ (`eps-train`).
 - `uiu_control.py <clone of ChengUCB/extended_les_fit>`: the same reader on the published models and data. It reproduces
   their Born-charge error and polarisability offset.
+- `les_uiu_neutral.yaml` (section 9 of the note): the same with every water's latent charges neutral; `train_uiu.py`
+  applies it through `les_patch.py`.
+- `uiu_leak.py <models>`: T1 read again with each cluster's, or each molecule's, net latent charge taken off.

@@ -7,7 +7,10 @@ latent_response). On CPU, tiny models with untrained weights, toy waters:
     differences on an open cluster; in a cell, scaled, MACECalculator's own Born-charge forces under a field);
   - a model without induced dipoles gives alpha 0 and still gives Born charges;
   - train.sh's command: unchanged without the overrides, the published backbone with run_flex_uiu.sh's;
-  - train_uiu.py trains every multipole read-out.
+  - train_uiu.py trains every multipole read-out, and applies zero_net_charge where the yaml has it: only those models'
+    molecules are neutral;
+  - the leak check (uiu_leak.py): it moves the latent charges and nothing else, and clusters made neutral do not
+    interact at 1000 A.
 Runs where torch, les and mace-torch are installed (the mace-les / mace-polar envs); skipped elsewhere.
 """
 import importlib.util
@@ -68,6 +71,7 @@ BACKBONES = {"r45": (1, "8x0e+8x1o+8x2e"), "r6": (2, "8x0e+8x1o")}
 def test_config():
     a = les_args("les_uiu.yaml")
     assert a == {**PUBLISHED, **DEFAULTS}
+    assert les_args("les_uiu_neutral.yaml") == {**a, "zero_net_charge": "molecule"}     # one key apart
 
 
 @pytest.mark.parametrize("arm", sorted(BACKBONES))
@@ -140,10 +144,14 @@ def test_train_sh_backbone(tmp_path):
     for x in ("--r_max=4.5 ", "--num_interactions=1 ", "--num_channels=128 ", "--max_L=2 ",
               "--les_arguments=baselines/mace/les_uiu.yaml"):
         assert x in b
+    c = _train_sh(tmp_path, MODEL="MACELES_UIU", LES="baselines/mace/les_uiu_neutral.yaml").stdout
+    assert c.startswith("python -u baselines/mace/train_uiu.py ") and "les_uiu_neutral.yaml" in c
+    r = _train_sh(tmp_path, MODEL="MACELES", LES="baselines/mace/les_uiu_neutral.yaml")
+    assert r.returncode == 1 and r.stdout == ""                                   # it would train the unpatched model
 
 
-@pytest.mark.parametrize("arm", sorted(BACKBONES))
-def test_training_moves_every_readout(arm, tmp_path):
+@pytest.mark.parametrize("arm, les", [("r45", "les_uiu.yaml"), ("r6", "les_uiu.yaml"), ("r6", "les_uiu_neutral.yaml")])
+def test_training_moves_every_readout(arm, les, tmp_path):
     """train_uiu.py, 3 epochs (stage two from 2) of a tiny model on toy clusters and a cell: every read-out's weights
     move from where a run at learning rate 0 leaves them, and the saved model loads without the wrapper."""
     from ase.io import write
@@ -154,7 +162,7 @@ def test_training_moves_every_readout(arm, tmp_path):
 
     def run(epochs, lr, out):
         cmd = [sys.executable, os.path.join(BASE, "train_uiu.py"), "--name=toy", f"--work_dir={tmp_path / out}",
-               "--model=MACELES", f"--les_arguments={os.path.join(BASE, 'les_uiu.yaml')}",
+               "--model=MACELES", f"--les_arguments={os.path.join(BASE, les)}",
                f"--train_file={tmp_path / 'train.extxyz'}", f"--valid_file={tmp_path / 'valid.extxyz'}",
                "--energy_key=REF_energy", "--forces_key=REF_forces", "--E0s={1: 0.0, 8: 0.0}", f"--r_max={R_MAX}",
                f"--num_interactions={layers}", "--num_channels=8", f"--max_L={2 if arm == 'r45' else 1}",
@@ -163,6 +171,8 @@ def test_training_moves_every_readout(arm, tmp_path):
                "--device=cpu", "--seed=0", "--save_cpu"]
         r = subprocess.run(cmd, capture_output=True, text=True, env=_env(), timeout=900, cwd=str(tmp_path))
         assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]
+        if "neutral" in les and BASE not in sys.path:
+            sys.path.insert(0, BASE)                                              # its les is les_patch's class
         return torch.load(tmp_path / out / "toy_stagetwo.model", map_location="cpu", weights_only=False)
 
     still, moved = run(3, 0.0, "still"), run(3, 0.01, "moved")
@@ -173,3 +183,37 @@ def test_training_moves_every_readout(arm, tmp_path):
     assert ("les_alpha_2e_readouts.0.linear.weight" in names) == (arm == "r45")
     for n in names:
         assert float((a[n] - b[n]).abs().max()) > 1e-6, f"{n} did not move"
+    calc = calculator(moved, tmp_path)
+    m = calc.models[0]
+    b = calc._atoms_to_batch(atoms(waters(3, seed=6)))
+    q = m(b.to_dict(), compute_force=False)["latent_charges"].detach().numpy().reshape(3, 3).sum(1)
+    assert (np.abs(q).max() < 1e-14) == ("neutral" in les) and str(getattr(m.les, "neutral_per", "none")) == (
+        "molecule" if "neutral" in les else "none")
+
+
+def test_leak_check(tmp_path):
+    spec = importlib.util.spec_from_file_location("uiu_leak", os.path.join(BASE, "uiu_leak.py"))
+    UL = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(UL)
+    items = []
+    for p in range(2):
+        A, B = waters(3, seed=30 + p), waters(3, seed=40 + p)
+        u = np.array([1.0, 0.3 * p, 0.2])
+        u /= np.linalg.norm(u)
+        places = [UL.PR.FD.place_at_gap(A, B, u, g) for g in (12.0, 20.0, 30.0)]
+        items += [{"set": "test_singles", "role": "A", "pair": p, "gap": np.nan, "positions": A, "n": 3},
+                  {"set": "test_singles", "role": "B", "pair": p, "gap": np.nan, "positions": places[0], "n": 3}]
+        items += [{"set": "test_pairs", "role": "pair", "pair": p, "gap": g, "positions": np.concatenate([A, x]),
+                   "n": 6} for g, x in zip((12.0, 20.0, 30.0), places)]
+    calc = calculator(build(les_args("les_uiu.yaml"), *BACKBONES["r6"], seed=2), tmp_path)
+    m = calc.models[0]
+    r, net, short = UL.interactions(m, calc, items)
+    assert short < 1e-9 and np.abs(net).min() > 1e-4 and "forward" not in vars(m.les)      # the hook is taken off
+    e = lambda x: float(m(calc._atoms_to_batch(atoms(x)).to_dict(), compute_force=False)["energy"].sum())   # noqa: E731
+    want = (e(items[3]["positions"]) - e(items[0]["positions"]) - e(items[1]["positions"])) * UL.PR.KCAL_PER_EV
+    assert abs(r["trained"][0, 1] - want) < 1e-9
+    far, _, _ = UL.interactions(m, calc, items, t0_gap=True)
+    k = 332.0637 * net[:, 0] * net[:, 1] / 1000
+    assert np.allclose(far["trained"][:, 0], k, rtol=0.05)                        # the net charges' own interaction
+    assert max(np.abs(far["clusters"]).max(), np.abs(far["molecules"]).max()) < 1e-2 * np.abs(k).min()
+    assert np.abs(r["clusters"] - r["molecules"]).max() > 1e-9                    # charge moved inside a cluster

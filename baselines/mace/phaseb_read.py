@@ -152,7 +152,8 @@ def main():
              for k in np.flatnonzero(cells["eps"])]
         out.update(les_Z=np.stack([r[0] for r in R]), les_alpha_cell=np.stack([r[1] for r in R]),
                    cell_volume=np.array(abs(np.linalg.det(cells["cell"]))), field_index=np.flatnonzero(cells["eps"]),
-                   les_induced=np.array(bool(getattr(model, "use_induced_dipoles", False))))
+                   les_induced=np.array(bool(getattr(model, "use_induced_dipoles", False))),
+                   les_neutral=np.array(str(getattr(model.les, "neutral_per", "none"))))   # les_patch.py's mode
         print(f"  MACE-LES: {len(R)} cells' latent Born charges  [{time.time() - t0:.0f} s]", flush=True)
     os.makedirs(a.out_dir, exist_ok=True)
     np.savez(dest + ".tmp.npz", seconds=np.array(time.time() - t0), **out)

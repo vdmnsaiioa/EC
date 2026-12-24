@@ -12,6 +12,10 @@ mace-torch's own MACELES: a fresh process loads it without this file.
 The published models were trained before that change, with these read-outs left at their random initial values: the
 dipole read-outs of five of them (ChengUCB/extended_les_fit d407ec5, MLIPs/MACE-LES: water u, uiq, uiqiu and uiu, and
 interfacial_water uiu, two training sets) are bit-identical. So our arm trains what theirs held fixed.
+
+A LES yaml with zero_net_charge (les_uiu_neutral.yaml) also gets les_patch.py's constraint, applied where the model is
+built, fresh or restarted. Such a model pickles its les as les_patch.ZeroNetChargeLes: loading it needs baselines/mace
+on sys.path, as every script here has.
 """
 import logging
 import sys
@@ -21,6 +25,18 @@ from mace.cli import run_train
 READOUTS = ("les_u_readouts", "les_quad_1o_readouts", "les_quad_2e_readouts", "les_alpha_readouts",
             "les_alpha_1o_readouts", "les_alpha_2e_readouts", "les_kappa_readouts")    # ba5ea86's list
 _get_params_options = run_train.get_params_options
+_configure_model = run_train.configure_model
+
+
+def configure_model(args, *a, **kw):
+    """mace-torch's, and les_patch.py's neutral charges where the LES yaml asks for them."""
+    model, output_args = _configure_model(args, *a, **kw)
+    mode = (args.les_arguments or {}).get("zero_net_charge")
+    if mode is not None:
+        import les_patch                                             # by this name: the saved model pickles its class
+        les_patch.patch_model(model, mode)
+        logging.info(f"train_uiu.py: latent charges neutral per {mode} ({les_patch.les_settings(model)})")
+    return model, output_args
 
 
 def get_params_options(args, model):
@@ -54,6 +70,7 @@ def get_params_options(args, model):
 
 def main():
     run_train.get_params_options = get_params_options
+    run_train.configure_model = configure_model
     run_train.main()
 
 

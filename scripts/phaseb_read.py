@@ -86,9 +86,10 @@ VALIDATION_ARMS = ("ours_v2", "ours_v3", "ours_v2_noflux", "ours_v3_pre", "ours_
 MACE_ARMS = {"mace": (0, 1, 2), "maceles": (0, 1, 2), "polarmace": (0, 1, 2),
              # after the first reading (24 Dec, notes/phaseb-uiu-registration.md): MACELES-uiu at the published backbone
              # and at the family's; and the trained MACE-LES models again, read through their Born charges
-             "maceles_uiu_r45": (0,), "maceles_uiu_r6": (0,), "maceles_z": (0, 1, 2)}
+             "maceles_uiu_r45": (0,), "maceles_uiu_r6": (0,), "maceles_z": (0, 1, 2),
+             "maceles_uiun_r6": (0, 1, 2)}                 # section 9: r6 with neutral molecules (seeds 1, 2 if close)
 NO_FIELD = ("mace", "maceles")                          # no field input, no response: qualitative by construction
-UIU_ARMS = ("maceles_uiu_r45", "maceles_uiu_r6")
+UIU_ARMS = ("maceles_uiu_r45", "maceles_uiu_r6", "maceles_uiun_r6")
 BORN_ROUTE = UIU_ARMS + ("maceles_z",)                  # the field's forces from the model's Born charges (les_born)
 POST_ARMS = BORN_ROUTE                                  # predictions written after the labels were read for other arms
 EPS_INPUT = "eps_inf is an input of the arm's Born-charge route"
@@ -106,6 +107,7 @@ PREDICTED = {
     # notes/phaseb-uiu-registration.md section 5
     **{x: {"T0": "pass", "T1": "fail", "T2": "qual.", "T3a": "not read", "T5a": "fail", "T5b": "fail"}
        for x in ("maceles_uiu_r45", "maceles_uiu_r6", "maceles_z")},
+    "maceles_uiun_r6": {"T0": "pass", "T1": "pass", "T2": "qual.", "T3a": "not read", "T5a": "pass", "T5b": "pass"},
 }
 
 
@@ -556,6 +558,9 @@ def mace_quantities(z, arm, T):
             raise SystemExit(f"{arm}: no latent Born charges in its file (baselines/mace/phaseb_read.py, 24 Dec on)")
         if bool(z["les_induced"]) != (arm in UIU_ARMS):
             raise SystemExit(f"{arm}: its model has{'' if bool(z['les_induced']) else ' no'} induced dipoles")
+        neutral = str(z["les_neutral"]) if "les_neutral" in z.files else "none"            # not in the first files
+        if neutral != ("molecule" if arm == "maceles_uiun_r6" else "none"):
+            raise SystemExit(f"{arm}: its model's latent charges are neutral per {neutral}")
         if T.get("eps_train") is None:
             raise SystemExit(f"{arm} takes VASP's eps_inf of the training cells: phaseb_read.py eps-train first")
         Z, q["eps_e"] = les_born(z, float(T["eps_train"]))
@@ -790,7 +795,7 @@ def read_arm(q, T, items, cells):
 def uiu_outcome(arms):
     """the decision rule of notes/phaseb-uiu-registration.md section 6, on the uiu arms read so far: "finished" (an arm
     passes T1, T2 and T5b as trained), "contested" (an arm passes T1 and T5b as trained, or passes all three with one
-    scale each), "stands" (neither)."""
+    scale each), "stands" (neither). "outcome" is section 6's, over its two arms; section 9's arm has its own."""
     out = {}
     for x in UIU_ARMS:
         if x not in arms:
@@ -799,8 +804,9 @@ def uiu_outcome(arms):
         scaled = {t: bool(t in s and s[t]["rel"] <= BANDS[t]) for t in ("T1", "T2", "T5b")}
         out[x] = ("finished" if all(v.get(t) == "pass" for t in ("T1", "T2", "T5b")) else
                   "contested" if all(v.get(t) == "pass" for t in ("T1", "T5b")) or all(scaled.values()) else "stands")
-    if out:
-        out["outcome"] = next(o for o in ("finished", "contested", "stands") if o in out.values())
+    first = [out[x] for x in UIU_ARMS[:2] if x in out]
+    if first:
+        out["outcome"] = next(o for o in ("finished", "contested", "stands") if o in first)
     return out
 
 
@@ -983,7 +989,7 @@ def report(res):
         if up:
             L.append(f"  within 2 SE of a band (top-up seeds 3 and 4): {', '.join(up)}")
     if res.get("uiu"):
-        L.append("the rule on MACELES-uiu (section 6): " + ", ".join(f"{k}: {v}" for k, v in res["uiu"].items()))
+        L.append("the rule on MACELES-uiu (sections 6 and 9): " + ", ".join(f"{k}: {v}" for k, v in res["uiu"].items()))
     return "\n".join(L) + "\n"
 
 
