@@ -1,5 +1,7 @@
 # MACELES-uiu on the flexible water data: the test most likely to hurt our architecture — registration
 
+*Read 24 Dec 2026: §8. The registered outcome is "stands".*
+
 *Registered 24 Dec 2026, before either training ran. Vadic approved it on 23 Dec ("yes", to "Shall I set up the
 MACELES-uiu test?"). It is read on B2a's test structures, which addendum 3 of `phaseb-registration.md` made validation
 sets and whose labels were already read for other arms. So this is prospective for these arms and not a fresh test.
@@ -135,3 +137,55 @@ sbatch --partition=xeon24el9 --gres=none --cpus-per-task=12 --time=04:00:00 --ar
 sbatch --array=0,1 run_flex_uiu.sh                           # the two trainings, then their predictions
 python scripts/phaseb_read.py read --tag uiu                 # login node, env ec, after all three
 ```
+
+## 8. Read, 24 Dec 2026 (GitHub 9b42809; `results/phaseb_read/report_uiu.txt`, `readings_uiu.json`)
+
+*§§1–7 are unchanged. Both trainings ran as registered (9.1 and 9.2 h on one 3090 each).*
+
+### 8.1 The registered reading
+
+| | maceles_uiu_r45 | maceles_uiu_r6 | maceles_z (3 seeds) | ours_v3 (validation) | band |
+|---|---|---|---|---|---|
+| T0 | pass | pass | pass | pass | |
+| T1 at 12 / 20 / 30 Å | **fail** 0.19 / 0.31 / 0.47 | **fail** 0.22 / 0.36 / 0.54 | fail 0.19 / 0.23 / 0.31 | 0.014 / 0.007 / 0.007 | 0.10 |
+| T2, worst size | **qual.** 0.47 | **qual.** 0.58 | qual. (none) | 0.006 | 0.05 |
+| T5a | **pass** 0.083 | **pass** 0.077 | fail 0.149 | 0.058 | 0.10 |
+| T5b | **pass** 0.096 | **pass** 0.078 | fail 0.151 | 0.081 | 0.10 |
+| one scale: T1; T2; T5b | 0.31; 0.028; 0.062 | 0.32; 0.022; 0.061 | 0.27; —; 0.112 | | |
+| cell forces, kcal/mol/Å | 0.418 | 0.276 | 0.257 | 0.805 | |
+
+**The rule's outcome (§6): stands,** for both arms. B3 is worth paying for under it, with r6 as the arm.
+
+**My predictions.** The verdicts of T0, T1 and T2 were right for both uiu arms. T5a and T5b were wrong for both: I had
+them failing. The sizes were too kind to the rival on T1 (I gave 0.10–0.30) and on T2 (−40 to −10 %; read −47 and −58 %).
+
+### 8.2 What it means (exploratory; written after the reading)
+
+`scripts/phaseb_uiu_diag.py`, `results/phaseb_read/uiu_diag.json`, from the committed files.
+
+- **Forces under a field no longer separate us from the rival.** r6 matches ours_v3 on T5b (0.078 against 0.081), with a
+  third of its force error. It saw energies, forces and one number, ε∞. Ours was fitted to the Born charges of 15 cells.
+- **B2a's "MACE-LES is qualitative by construction" on T5 was our reading route, not the model.** Through its Born
+  charges it reads 0.15.
+- **The far field fails because of leaked charge.**
+  - An 8-molecule cluster carries about 0.018 e. That is measured from the pairs at 1000 Å, not fitted.
+  - With the terms such charges make (1/R and 1/R²) taken out, the dipole–dipole part is within 4–5 % of DFT's, slope
+    0.98–1.00. MACE-LES's is 19–24 % off, slope 0.76–0.82, so charges alone get the dipoles wrong and uiu does not.
+  - The split is approximate: the positions are on Niflheim, so the clusters' separation is the gap plus an assumed
+    offset. Two offsets agree.
+  - **So this failure looks curable.** Latent charges held neutral in every molecule remove those terms, and
+    `les_patch.py` already does that for MACE-LES. Whether the retrained dipoles stay right is open: Phase A's MACE-LES
+    with neutral molecules read worse on T1 than without (0.46–0.49), but it had no latent dipoles.
+- **The polarisability is not learned.** Latent α is 54 % (r45) and 43 % (r6) of DFT's in the clusters, and as far below
+  in the cells (0.85 and 0.65 Å³ a molecule).
+  - With the bulk's ε_e applied to the clusters it would be 70 % and 60 %.
+  - The Born charges come out right in both arms although their α differ by a quarter. T5 does not see it.
+  - The given ε∞ covers the gap in r6 (T5b 0.122 without it) and not in r45 (0.084 without it).
+- **"Stands" is therefore weaker than §6 assumed.** §6 did not foresee a T1 failure with one simple cause. If neutral
+  charges cure it, the arm passes T1 and T5b, which §6 calls "contested". The registered outcome is not changed by this.
+
+### 8.3 Proposed before B3 is registered (Vadic decides)
+
+1. **r6 with neutral molecules, seed 0,** everything else as registered: about 9 GPU-hours. Its rule would be §6's.
+2. **The leak read exactly on the trained r6:** the test pairs' interaction with each cluster's latent charges made
+   neutral, on Niflheim's CPU in minutes. It settles 8.2's split without a training.
