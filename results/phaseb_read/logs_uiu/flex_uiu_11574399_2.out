@@ -1,0 +1,23 @@
+Node: x172.nifl.fysik.dtu.dk  Date: Thu Dec 24 12:51:20 AM CET 2026  Git commit: 3d2562a1a7617e356e486fe0d83990bbdd1208c2  task 2
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_z_s0_stagetwo: results/flex_mace/maceles_s0/maceles_s0_stagetwo.model (MACELES) on cpu
+  88 test structures  [36 s]
+  40 polarisabilities  [44 s]
+  T0 and 30 cells  [167 s]
+  MACE-LES: 10 cells' latent Born charges  [318 s]
+written results/phaseb_read/mace/maceles_z_s0_stagetwo.npz  [318 s]
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_z_s1_stagetwo: results/flex_mace/maceles_s1/maceles_s1_stagetwo.model (MACELES) on cpu
+  88 test structures  [35 s]
+  40 polarisabilities  [43 s]
+  T0 and 30 cells  [165 s]
+  MACE-LES: 10 cells' latent Born charges  [318 s]
+written results/phaseb_read/mace/maceles_z_s1_stagetwo.npz  [318 s]
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_z_s2_stagetwo: results/flex_mace/maceles_s2/maceles_s2_stagetwo.model (MACELES) on cpu
+  88 test structures  [34 s]
+  40 polarisabilities  [42 s]
+  T0 and 30 cells  [160 s]
+  MACE-LES: 10 cells' latent Born charges  [310 s]
+written results/phaseb_read/mace/maceles_z_s2_stagetwo.npz  [310 s]
+== done: Thu Dec 24 01:08:47 AM CET 2026, exit 0
