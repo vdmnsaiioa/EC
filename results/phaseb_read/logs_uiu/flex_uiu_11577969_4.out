@@ -1,0 +1,24 @@
+Node: x125.nifl.fysik.dtu.dk  Date: Thu Dec 24 03:43:40 PM CET 2026  Git commit: cb5f7f376ebcf493d38d55dea19c51dba8a16989  task 4
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+maceles_uiu_r6_s0_stagetwo: a cluster carries 0.0184 e (rms); short range 5.7e-13 kcal/mol; against the reading's file 1.3e-12; clusters neutral at 1000 A 6.0e-07  [37 s]
+    trained    T1 0.222 / 0.355 / 0.541; slope 1.114 / 1.199 / 1.308; exponent -2.11 (DFT -2.32): fail
+    clusters   T1 0.011 / 0.007 / 0.007; slope 1.005 / 1.005 / 1.005; exponent -2.32 (DFT -2.32): pass
+    molecules  T1 0.082 / 0.084 / 0.085; slope 0.924 / 0.920 / 0.919; exponent -2.33 (DFT -2.32): pass
+maceles_uiu_r45_s0_stagetwo: a cluster carries 0.0184 e (rms); short range 5.7e-13 kcal/mol; against the reading's file 1.3e-12; clusters neutral at 1000 A 6.1e-07  [80 s]
+    trained    T1 0.192 / 0.306 / 0.469; slope 1.093 / 1.158 / 1.243; exponent -2.14 (DFT -2.32): fail
+    clusters   T1 0.013 / 0.015 / 0.017; slope 1.010 / 1.008 / 1.008; exponent -2.33 (DFT -2.32): pass
+    molecules  T1 0.081 / 0.086 / 0.086; slope 0.923 / 0.917 / 0.916; exponent -2.33 (DFT -2.32): pass
+maceles_s0_stagetwo: a cluster carries 0.0082 e (rms); short range 4.5e-13 kcal/mol; against the reading's file 1.2e-12; clusters neutral at 1000 A 4.8e-07  [35 s]
+    trained    T1 0.199 / 0.194 / 0.221; slope 0.822 / 0.854 / 0.877; exponent -2.24 (DFT -2.32): fail
+    clusters   T1 0.218 / 0.203 / 0.199; slope 0.783 / 0.797 / 0.801; exponent -2.30 (DFT -2.32): fail
+    molecules  T1 0.574 / 0.574 / 0.574; slope 0.433 / 0.432 / 0.432; exponent -2.33 (DFT -2.32): qual.
+maceles_s1_stagetwo: a cluster carries 0.0120 e (rms); short range 4.5e-13 kcal/mol; against the reading's file 9.4e-13; clusters neutral at 1000 A 5.1e-07  [36 s]
+    trained    T1 0.189 / 0.213 / 0.274; slope 0.855 / 0.883 / 0.899; exponent -2.24 (DFT -2.32): fail
+    clusters   T1 0.171 / 0.155 / 0.150; slope 0.832 / 0.846 / 0.851; exponent -2.30 (DFT -2.32): fail
+    molecules  T1 0.558 / 0.559 / 0.559; slope 0.449 / 0.448 / 0.447; exponent -2.33 (DFT -2.32): qual.
+maceles_s2_stagetwo: a cluster carries 0.0192 e (rms); short range 2.8e-13 kcal/mol; against the reading's file 1.0e-12; clusters neutral at 1000 A 5.1e-07  [34 s]
+    trained    T1 0.186 / 0.268 / 0.426; slope 0.950 / 1.048 / 1.160; exponent -2.07 (DFT -2.32): fail
+    clusters   T1 0.168 / 0.153 / 0.148; slope 0.834 / 0.849 / 0.853; exponent -2.30 (DFT -2.32): fail
+    molecules  T1 0.540 / 0.540 / 0.540; slope 0.468 / 0.467 / 0.467; exponent -2.33 (DFT -2.32): qual.
+written results/phaseb_read/uiu_leak.json
+== done: Thu Dec 24 03:49:27 PM CET 2026, exit 0
