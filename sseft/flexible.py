@@ -43,6 +43,11 @@ the surface's change with the geometry; at the rigid geometry delta is zero and 
 terms turn with the molecule, so delta does; it depends on the parameters (the read-out), so the batch needs them
 (flexible_batch's params, rung).  The forces carry d delta / dx, the response's share of the flux: in a field, the
 term -E_ext . delta(x) . E_loc moves the atoms, the liquid's Born-charge enhancement along O-H.
+
+The monomer's polarisability alone (v0.0.58, 24 Dec; notes/transfer-registration.md).  with_alpha_geometry(surfaces,
+whole=True) gives delta(p) = alpha_surf(p) - alpha_lone(p): every molecule's own polarisability is the surface's, and
+what is left of the read-out is its environment terms.  With a read-out that is zero (bandfields.init_readout_species's
+start) nothing is: the response is one molecule's DFT polarisability, coupled, with no fitted number in it.
 """
 import numpy as np
 import jax
@@ -141,12 +146,14 @@ def flexible_batch(b, surfaces, x=None, params=None, rung=None):
 
 
 # ---------------------------------------------------------------- alpha(geometry) (v0.0.55) -----------------------
-def with_alpha_geometry(surfaces):
+def with_alpha_geometry(surfaces, whole=False):
     """a copy of the surfaces with alpha(geometry) on: every energy and force function here then adds each water's
-    polarisability correction (alpha_correction)."""
+    polarisability correction (alpha_correction).  whole (v0.0.58): the molecule's own polarisability is the surface's
+    at every geometry, the rigid one included, whatever the read-out gives a lone molecule."""
     import copy
     s = copy.copy(surfaces)
     s.alpha_geometry = True
+    s.alpha_whole = bool(whole)
     if "alpha" not in surfaces.fit:
         raise ValueError("alpha(geometry) needs the surfaces' alpha")
     return s
@@ -199,8 +206,10 @@ def alpha_correction(params, rung, surfaces, b, x):
     N = x.shape[0]
     if idx is None:
         return jnp.zeros((N, 3, 3), x.dtype)
-    p0 = rigid_in_frame(p)
-    d = (surfaces.alpha(p) - readout_lone_alpha(params, rung, p)) - (surfaces.alpha(p0) - readout_lone_alpha(params, rung, p0))
+    d = surfaces.alpha(p) - readout_lone_alpha(params, rung, p)
+    if not getattr(surfaces, "alpha_whole", False):                          # the read-out's at the rigid geometry kept
+        p0 = rigid_in_frame(p)
+        d = d - (surfaces.alpha(p0) - readout_lone_alpha(params, rung, p0))
     d = jnp.where(on[:, None, None], d, 0.0) / 3.0
     return jnp.zeros((N, 3, 3), x.dtype).at[idx.reshape(-1)].add(jnp.repeat(d, 3, axis=0))
 
