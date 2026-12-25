@@ -1,5 +1,8 @@
 # Transfer: one short-range network on four electrostatics — registration
 
+*The gate closed on 25 Dec 2026 (§9). §10 (26 Dec): a bug behind the clusters side's result, and the cells' energies
+corrected before any transfer model was read.*
+
 *Registered 24 Dec 2026, before any of its runs. Vadic asked for it the same day ("yes let's do that, maybe we should add
 a fourth one too"), after the MACELES-uiu reading and the leak check (`phaseb-uiu-registration.md` §§8–9). It is read on
 B2a's test structures, which are validation sets and were read before for other arms: prospective for these arms, not a
@@ -139,3 +142,40 @@ python scripts/transfer.py read                      # login node, env ec, after
 - One liquid, one functional, one backbone, one seed.
 - The test structures were in view when this was designed.
 - A win over published recipes without response labels is not a win over the architecture (§2).
+
+## 9. The gate, read 25 Dec 2026 (GitHub f43ba7e; `results/transfer/gate.json`)
+
+*§§1–8 are unchanged.*
+
+| our electrostatics alone | T1 | T2, at 6 / 16 / 32 | T3a, χ | T5a | T5b |
+|---|---|---|---|---|---|
+| bulk side | pass 0.07 | **fail** −3.6 / −4.9 / −5.35 % | −9.9 % | 0.149 | 0.138 |
+| clusters side | 0.09 / 0.10 / 0.11 | pass, within 0.5 % | −0.5 % | **fail** 0.378 | **fail** 0.953 |
+
+**Closed on both sides, so "headline" is out of reach and nothing is trained.** The bulk side misses T2's band by
+0.35 points at one size. The band is not moved for that.
+
+**What went wrong on the clusters side was a bug in the code** (corrected 26 Dec; this paragraph first blamed the
+design). The charge flux's number came out at 17.2 against 4.9 from Born charges, which wrecked the field forces (0.95).
+The fit left out the flux charges' own dipole (`transfer.interaction_dipoles`), so it saw 18 % of the term it was
+fitting.
+
+**What it says.** ours_v3's accuracy (T2 0.6 %, T5b 0.08) comes from response labels of both vacuum and bulk. With one
+side's labels the physics carries over to about 5–15 %. That is useful, but it is not the exactness the headline needed.
+*(26 Dec: this was read with the bug; see §10.)*
+
+## 10. After the gate (26 Dec 2026): exploratory, on structures already seen
+
+- **A bug and a wrong constant.** Besides §9's bug, the damping width of the induced dipoles' coupling was 2.0 Å, copied
+  from MB-pol on 4 Nov and never checked for DFT. Clusters and liquid both want about 1.2 Å. With both fixed, the flux's
+  number is 4.0–4.6 from the clusters and 4.0 from the liquid.
+- **Clusters alone come close to the liquid's field forces.** With the environment-dependent part of the response (C)
+  also fitted on clusters, T5a is 0.088 and T5b 0.098 on 10 cells. Without C they are 0.110 and 0.105.
+- **C belongs to the architecture.** §3 left it out on the bulk side. The comparison is made with C in
+  (`notes/interface-comparison.md` §2); leaving it out is an ablation.
+- **The gate as read stays on record.** These numbers came after it and do not reopen it.
+- **The cells' energies** were 0.249 kcal/mol per molecule too low (`scripts/fix_cell_energies.py`; confirmed by VASP
+  with the exchange cut off, `results/flex_data/vasp_exx_check`). The bulk side is trained on the corrected files, and
+  the cells' truth gets the same constant.
+- **Status.** The trainings are exploratory. They were queued on 25 and 26 Dec, after the gate had closed, because ten
+  GPUs were free.

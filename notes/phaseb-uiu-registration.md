@@ -1,7 +1,7 @@
 # MACELES-uiu on the flexible water data: the test most likely to hurt our architecture — registration
 
 *Read 24 Dec 2026: §8. The registered outcome is "stands". §9 registers the follow-up: the leak check and one more arm,
-uiu with neutral molecules.*
+uiu with neutral molecules. Read 25 Dec: §9.5, "contested".*
 
 *Registered 24 Dec 2026, before either training ran. Vadic approved it on 23 Dec ("yes", to "Shall I set up the
 MACELES-uiu test?"). It is read on B2a's test structures, which addendum 3 of `phaseb-registration.md` made validation
@@ -259,3 +259,42 @@ sbatch --array=3 run_flex_uiu.sh
 # 3. after it, the login node, env ec
 python scripts/phaseb_read.py read --tag uiun
 ```
+
+### 9.5 Read, 24–25 Dec 2026 (GitHub 6309723 and ef8c308)
+
+*Recorded 25 Dec. §§9.1–9.4 are unchanged.*
+
+**The leak check.** T1 at 12 / 20 / 30 Å:
+
+| | as trained | clusters neutral | molecules neutral |
+|---|---|---|---|
+| maceles_uiu_r6 | 0.22 / 0.36 / 0.54 | **0.011 / 0.007 / 0.007** | 0.082 / 0.084 / 0.085 |
+| maceles_uiu_r45 | 0.19 / 0.31 / 0.47 | **0.013 / 0.015 / 0.017** | 0.081 / 0.086 / 0.086 |
+| MACE-LES, worst of each seed | 0.22–0.43 | 0.17–0.22 | 0.54–0.57 |
+
+- The leaked charge is the whole of uiu's far-field error. §8.2's approximate split had left 4–5 %; exactly, 1–2 % is left.
+- I had both uiu arms passing with neutral clusters (right, and better than my range) and failing with neutral molecules
+  (wrong).
+
+**maceles_uiun_r6, seed 0** (9.6 h):
+
+| | read | band | predicted |
+|---|---|---|---|
+| T1 | **pass** 0.021 / 0.016 / 0.015 | 0.10 | pass, 0.05–0.15 |
+| T2 | qual. −54 / −53 / −52 % | 0.05 | qual. |
+| T5a; T5b | fail 0.125; 0.120 | 0.10 | pass; pass |
+| one scale: T1; T2; T5b | 0.020; 0.022; 0.069 | | |
+| cell forces | 0.281 kcal/mol/Å | | 0.26–0.33 |
+
+**The rule: contested,** because it passes all three with one scale each. B3 goes back to Vadic, and as §9.3 said in
+advance, I recommend not running it for the architecture as a headline. T5b lies 0.0002 outside the close-reading window,
+so no more seeds are run by the rule.
+
+**Exploratory:**
+
+- **One line of physics cures the far field,** from 0.54 to 0.02, at no cost in forces (0.281 against 0.276).
+- **It does nothing for the polarisability** (47 % of DFT's in the clusters, against 43 %).
+- **The field forces are over-scaled, and the given ε∞ does it.** Without that input nuiu reads T5b 0.086. The formula
+  ε_e = ε∞/(1 + χ) takes a χ that is half of what it should be (0.31; 0.62 if every molecule kept its vacuum
+  polarisability), so it scales up too much. With the right χ, ε_e would be about 1.08, and the input would hardly matter.
+  So a model taught its polarisability should pass T5b, and would need no ε∞. That is a prediction, not a result.
