@@ -1,0 +1,22 @@
+Node: x017.nifl.fysik.dtu.dk  Date: Thu Dec 24 09:54:58 PM CET 2026  Git commit: 25524d1e2fa58e72ca67f7cdb2bce5263bb92c54
+bulk: gamma 4.937; held-out cells T5a 0.168 -> 0.144, T5b 0.355 -> 0.137
+clusters: gamma 17.222; held-out clusters' dipoles less their molecules' 0.226 -> 0.184
+results/transfer/lr/bulk/t0.npz  [107 s]
+results/transfer/lr/bulk/clusters.npz  [120 s]
+results/transfer/lr/bulk/response.npz  [53 s]
+results/transfer/lr/bulk/cells.npz  [636 s]
+results/transfer/lr/bulk/field.npz  [701 s]
+results/transfer/lr/clusters/t0.npz  [119 s]
+results/transfer/lr/clusters/clusters.npz  [134 s]
+results/transfer/lr/clusters/response.npz  [32 s]
+results/transfer/lr/clusters/cells.npz  [631 s]
+results/transfer/lr/clusters/field.npz  [706 s]
+bulk: T1 0.071 / 0.070 / 0.069 pass; T2 -0.036 / -0.049 / -0.053 fail; T3a -0.099 fail; T5a 0.149 fail; T5b 0.138 fail
+clusters: T1 0.089 / 0.100 / 0.112 fail; T2 -0.002 / -0.005 / -0.003 pass; T3a -0.005 pass; T5a 0.378 fail; T5b 0.953 fail
+the headline outcome is out of reach: stop and ask Vadic
+results/transfer/truth_cells.npz: the cells' interaction moves by 0.0199 kcal/mol per molecule and 0.634 kcal/mol/A (rms)
+bulk train: 189 structures and 200 molecules; the interaction's rms 10.22 kcal/mol per molecule, 0.77 less our electrostatics  [2864 s]
+bulk valid: 21 structures and 20 molecules; the interaction's rms 10.25 kcal/mol per molecule, 0.78 less our electrostatics  [336 s]
+clusters train: 2592 structures and 200 molecules; the interaction's rms 2.61 kcal/mol per molecule, 1.81 less our electrostatics  [4943 s]
+clusters valid: 288 structures and 20 molecules; the interaction's rms 2.72 kcal/mol per molecule, 2.05 less our electrostatics  [743 s]
+== done: Fri Dec 25 03:35:07 AM CET 2026, exit 0

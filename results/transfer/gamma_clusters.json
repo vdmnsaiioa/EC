@@ -1,0 +1,16 @@
+{
+ "gamma": [
+  17.222403369440823
+ ],
+ "on_A": 5.0,
+ "off_A": 6.0,
+ "units": "e / (bohr au)",
+ "clusters": 2592,
+ "dipole_over_molecules": 1.1741292277316422,
+ "held_without": {
+  "induced_dipole_rel": 0.2260285486643871
+ },
+ "held_with": {
+  "induced_dipole_rel": 0.18430147776428307
+ }
+}

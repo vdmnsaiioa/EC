@@ -1,0 +1,34 @@
+{
+ "written": "2026-12-25 01:06",
+ "config": "configs/flex_train_v3.yaml",
+ "sides": {
+  "bulk": {
+   "train": {
+    "structures": 189,
+    "monomers": 200,
+    "interaction_rms_kcal_per_mol": 10.21650238401753,
+    "less_electrostatics": 0.7746577137880707
+   },
+   "valid": {
+    "structures": 21,
+    "monomers": 20,
+    "interaction_rms_kcal_per_mol": 10.252153300667928,
+    "less_electrostatics": 0.7847357961814372
+   }
+  },
+  "clusters": {
+   "train": {
+    "structures": 2592,
+    "monomers": 200,
+    "interaction_rms_kcal_per_mol": 2.6086423996357717,
+    "less_electrostatics": 1.808600851923603
+   },
+   "valid": {
+    "structures": 288,
+    "monomers": 20,
+    "interaction_rms_kcal_per_mol": 2.715022002121182,
+    "less_electrostatics": 2.049956768684896
+   }
+  }
+ }
+}
