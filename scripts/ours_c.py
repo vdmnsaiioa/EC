@@ -7,6 +7,10 @@ CPUs (env ec), run_ours.sh trains:
     python scripts/ours_c.py predict --side both    # results/fs/lr/both/*.npz: B2a's structures and A3's slabs
     python scripts/ours_c.py labels --side both     # data/e4/fs/both_oursc_{train,valid}.extxyz: the arm's labels less
                                                     # the electrostatics, for MACE
+    python scripts/ours_c.py response --side both   # data/e4/fs/response_both.npz: the calibration's labels, for the
+                                                    # control trained on them (baselines/mace/train_resp.py)
+    python scripts/ours_c.py drops --side both      # results/fs/lr/both/drops.npz: drops of the liquid (drops()), their
+                                                    # polarisabilities
 
 THE ELECTROSTATICS.  Every molecule's charges and polarisability are its DFT surfaces' at its geometry (PySCF, one
 molecule).  The induced dipoles are solved self-consistently, coupled through a dipole tensor smeared at WIDTH_A.
@@ -49,6 +53,22 @@ WIDTH_A, REACH_A = 1.225, (2.5, 3.5)
 START, RIDGE, STEPS = (3.4, 0.7), 0.03, 4                 # gamma and c0 at the start; on C's numbers alone; the fit's
 W_ALPHA = W_CHI = 3.0
 N_CELLS, B_FIT = 6, 3.2                                   # B_FIT: the k-sums' reach in the cells' Jacobians
+DROPS, DROP_CELLS = (32, 64, 128, 256, 512), (0, 1)       # molecules in a drop; the test cells they are cut from
+
+
+def drops(cells=None):
+    """[(n, positions A (3n, 3))]: the n molecules nearest the middle of a test cell repeated in space, centred, by cell
+    and size.  Drops have no label; the liquid's molecules, in vacuum."""
+    cells, out = cells or PR.test_cells(), []
+    a = np.asarray(cells["cell"], float)
+    g = np.stack(np.meshgrid(*[np.arange(-2, 3)] * 3, indexing="ij"), -1).reshape(-1, 3) @ a
+    for k in DROP_CELLS:
+        X = (PR.whole(cells["positions"][k], a)[None] + g[:, None, None]).reshape(-1, 3, 3)
+        near = np.argsort(np.linalg.norm(X[:, 0] - a.sum(0) / 2, axis=1), kind="stable")
+        for n in DROPS:
+            x = X[near[:n]].reshape(-1, 3)
+            out.append((n, x - x.mean(0)))
+    return out
 
 
 # ------------------------------------------------------------------------------------------ the light response
@@ -262,6 +282,33 @@ def run_fit(a):
     print(f"{path}: held out {json.dumps(rec['held_out'])}  [{time.time() - t0:.0f} s]", flush=True)
 
 
+def run_response(a):
+    """the labels a side's calibration sees, and those it is held out from, in A and e: cluster_pos (concatenated,
+    cluster_offsets), cluster_dipole (e A), cluster_alpha (A^3), cluster_held; cell_pos (C, 3n, 3; whole molecules),
+    cell_Z (C, 3, 3n, 3; e, the dipole's index first), cell_chi, cell_number, cell_held, cell; and the two scales of
+    the calibration's residuals, mu_rms (e A) and alpha_mean (A^3)."""
+    import transfer as TR
+    b = TR.base()
+    cl, held = training_clusters(b[0], b[1])
+    cell, fit, out, why = training_cells(a.eps_dir)
+    rows = [(x, d, al, h) for h, g in ((False, cl if a.side != "bulk" else []), (True, held)) for x, d, _, al in g]
+    cells = [(*r, h) for h, g in ((False, fit[:N_CELLS] if a.side != "clusters" else []), (True, out)) for r in g]
+    dest = os.path.join(DATA, f"response_{a.side}.npz")
+    os.makedirs(DATA, exist_ok=True)
+    np.savez(dest + ".tmp.npz", cluster_pos=np.concatenate([x for x, *_ in rows]) * BOHR,
+             cluster_offsets=np.cumsum([0] + [len(x) for x, *_ in rows]),
+             cluster_dipole=np.stack([d for _, d, _, _ in rows]) * BOHR,
+             cluster_alpha=np.stack([al for _, _, al, _ in rows]) * BOHR ** 3,
+             cluster_held=np.array([h for *_, h in rows]), cell_pos=np.stack([c[1] for c in cells]) * BOHR,
+             cell_Z=np.stack([c[2] for c in cells]), cell_chi=np.array([c[3] for c in cells]),
+             cell_number=np.array([c[0] for c in cells]), cell_held=np.array([c[4] for c in cells]), cell=cell,
+             mu_rms=np.sqrt(np.mean([(d - o) ** 2 for _, d, o, _ in cl])) * BOHR,
+             alpha_mean=np.mean([np.trace(al) / len(x) for x, _, _, al in cl]) * BOHR ** 3)
+    os.replace(dest + ".tmp.npz", dest)
+    print(f"{dest}: {len(rows)} clusters ({sum(h for *_, h in rows)} held out), cells {[c[0] for c in cells]} "
+          f"({sum(c[4] for c in cells)} held out; failed: {why})")
+
+
 # ------------------------------------------------------------------------- the same electrostatics in the full model
 def electrostatics(f, b):
     """the calibration f in sseft's own model, as phaseb_read's parts take it (transfer.model's dict)."""
@@ -327,6 +374,23 @@ def run_predict(a):
     PR.predict_parts(m, PR.test_items(), PR.test_cells(), list(PR.PARTS), d)
 
 
+def run_drops(a):
+    import jax
+    import transfer as TR
+    f, S0, t0 = load_fit(a.side), TR.base()[1], time.time()
+    fn, D, al, own = jax.jit(open_fn(S0, f["settings"])), drops(), [], []
+    for n, x in D:
+        al.append(np.asarray(fn(np.asarray(f["phi"], float), x / BOHR)[1]) * BOHR ** 3)
+        own.append(np.asarray(S0.alpha(x.reshape(-1, 3, 3) / BOHR)).sum(0) * BOHR ** 3)
+        print(f"  {n} molecules: {np.trace(al[-1]) / 3 / n:.4f} A^3 a molecule, alone {np.trace(own[-1]) / 3 / n:.4f}  "
+              f"[{time.time() - t0:.0f} s]", flush=True)
+    dest = os.path.join(OUT, "lr", a.side, "drops.npz")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    np.savez(dest + ".tmp.npz", n=np.array([n for n, _ in D]), alpha=np.stack(al), own=np.stack(own))
+    os.replace(dest + ".tmp.npz", dest)
+    print(dest)
+
+
 # --------------------------------------------------------------------------------------------- the labels for MACE
 def read_xyz(path):
     """[{n, head, names, pos (n, 3) A, F (n, 3) eV/A, E eV, cell (3, 3) A or None}] of e4_a3_train.write_xyz's file."""
@@ -388,15 +452,16 @@ def run_labels(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("fit", "predict", "labels"):
+    for name in ("fit", "predict", "labels", "response", "drops"):
         p = sub.add_parser(name)
         p.add_argument("--side", choices=SIDES, required=True)
-        if name == "fit":
+        if name in ("fit", "response"):
             p.add_argument("--eps_dir", default=PR.EPS_TRAIN)
     a = ap.parse_args()
     import e4_job17 as J17
     J17.no_gpu_autotune()
-    {"fit": run_fit, "predict": run_predict, "labels": run_labels}[a.cmd](a)
+    {"fit": run_fit, "predict": run_predict, "labels": run_labels, "response": run_response,
+     "drops": run_drops}[a.cmd](a)
 
 
 if __name__ == "__main__":

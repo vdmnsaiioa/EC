@@ -135,3 +135,7 @@ rule of `notes/phaseb-uiu-registration.md`.
 - `les_uiu_neutral.yaml` (section 9 of the note): the same with every water's latent charges neutral; `train_uiu.py`
   applies it through `les_patch.py`.
 - `uiu_leak.py <models>`: T1 read again with each cluster's, or each molecule's, net latent charge taken off.
+- `slab_read.py` and `resp_read.py` (26 Dec, `notes/interface-comparison.md`): a model on A3's slabs, and its exact Born
+  charges, the held-out response labels and drops of the liquid. `scripts/interface_read.py` scores both.
+- `train_resp.py` (`train.sh`'s `MODEL=MACELES_RESP`, `run_resp.sh`): neutral uiu trained on the response labels of our
+  calibration too, the control of that note's section 7.

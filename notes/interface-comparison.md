@@ -77,3 +77,55 @@ Our arm on B2a's structures:
 - **Four slabs of rigid water,** one field direction, no dynamics.
 - **Ours was given response labels,** about 70 clusters and six cells. The learned-charge arms were given ε∞ alone. A
   win over them as published is not yet a win over the same models trained on those labels. That control comes next.
+
+## 7. The control: neutral uiu given our response labels
+
+*Added 26 Dec 2026 on Vadic's yes, before it was trained and before any latent-charge model was read on a slab. §§1–6
+are unchanged. Code: `scripts/ours_c.py response` and `drops`, `baselines/mace/train_resp.py`,
+`baselines/mace/resp_read.py`, `run_resp.sh`, `scripts/interface_read.py control`.*
+
+**Why.** Ours was calibrated on the polarisabilities and dipoles of about 70 clusters and the Born charges of six cells.
+The learned-charge arms had none of it. If ours wins, the labels may have done it.
+
+**What.** Neutral uiu with the same backbone, files and schedule, and one more term in its loss: the same labels,
+weighted among themselves as in our calibration. Its latent charges are asked to be physical ones in vacuum and in the
+bulk (ε_e = 1), so it needs no ε∞ when it is read.
+
+**The term's weight** is 10 or 100 (forces 1000), seed 0 each. The one with the lower loss on the held-out labels (five
+cells, the validation clusters) goes on to seeds 1 and 2, unless its validation forces are more than 10 % worse than the
+other's.
+
+**What it cannot get from labels.** Its induced dipoles answer a field in one step, each molecule by itself. DFT needs
+1.80 Å³ a molecule in the bulk's own field but 1.46 in a cluster of 32 in vacuum, and 1.44 in a large drop. The
+molecules inside a drop and in the bulk have the same neighbours. A model that solves the dipoles together gets both
+from one polarisability. A one-step model has to be told which case it is in.
+
+**Read:**
+
+- B2a's tests as before, with T3a for this arm (its own ε∞, from its latent polarisabilities). Its Born charges are the
+  exact derivative of its dipole, which is what it is trained on.
+- The slabs, twice:
+  - with the field inside handed to it: E₀ over its own ε∞;
+  - with the field in the vacuum alone, as ours: the slab by itself in vacuum, screened by its own one step.
+- Drops of 32 to 512 molecules cut from the liquid (no DFT beyond 32): the polarisability a molecule.
+- For every neutral arm, Born charges in the bulk by the exact derivative as well. The published formula takes the
+  polarisation from phases, exp(2πi z/L), and in a 12 Å cell it loses part of what a moved atom does to its neighbours'
+  charges. If that formula is what fails neutral uiu on T5, the earlier reading was unfair to it, and I will say so.
+
+**The rule,** on the control's seed mean:
+
+| outcome | condition | what follows | my odds |
+|---|---|---|---|
+| **physics** | it fails T2 or T5b, or its slab error with the field inside handed to it is above 1.25 of ours | our electrostatics is better with the same labels | 30 % |
+| **shape only** | it passes both, and that slab error is 0.8–1.25 of ours | what ours adds is the field inside, for any shape, untold. The claim narrows to that, and needs DFT on drops | 50 % |
+| **labels** | it passes both, and that slab error is below 0.8 of ours | at flat interfaces the labels are what matters, and we say so. Only drops are left | 20 % |
+
+**Predicted for the control:**
+
+- T1 passes (85 %). T2 passes at 6 and 16 molecules (80 %) and is 1–8 % too large at 32 (65 %). T3a passes (85 %). T5b
+  is 0.06–0.09 (70 %).
+- Slabs: 0.06–0.10 with the field inside handed to it (70 %). With the field in the vacuum alone, 0.3–0.6 (75 %): one
+  step of screening leaves 0.27–0.42 of a moved charge's dipole, where DFT leaves 1/(1 + χ) = 0.58.
+- The cells' forces are within 10 % of neutral uiu's (80 %).
+- Drops of 512: its polarisability a molecule is 5–25 % above a lone molecule's (70 %). Ours is 0–4 % below (90 %; it is
+  2 % below at 256 with a calibration on structures already seen).

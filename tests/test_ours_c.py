@@ -1,6 +1,8 @@
 """scripts/ours_c.py and scripts/lean_response.py (our electrostatics with C fitted; notes/interface-comparison.md) on
 small flexible models: the light response is the full model's, open, in a cell and in a slab; a fit finds a response
-made with known numbers; the labels less the electrostatics add up again; the slabs' part."""
+made with known numbers; the labels less the electrostatics add up again; the slabs' part; the response labels written
+for the control, and the drops."""
+import argparse
 import json
 import os
 import sys
@@ -156,3 +158,65 @@ def test_slabs_part(tmp_path, monkeypatch):
     assert r["slab_F"][0][i] == pytest.approx(num, abs=1e-6) and abs(num) > 1e-5
     assert r["slab_Mz"].shape == (3, 12, 3) and r["bulk_F"].shape == (1, 24, 3) and np.all(r["slab_alpha_zz"] > 0)
     assert json.dumps(f)                                                   # a calibration is a plain file
+
+
+def test_response_labels(tmp_path, monkeypatch):
+    """the file's positions, dipoles, polarisabilities, Born charges and chi are the calibration's, in A and e: the
+    light response at the file's own positions gives them back."""
+    f, b = made()
+    st, phi, cb = f["settings"], np.asarray(f["phi"]), np.eye(3) * BOX / BOHR
+    go, ce = jax.jit(OC.open_fn(SURF, st)), jax.jit(OC.cell_fn(SURF, st, cb))
+    items = []
+    for n, s in ((3, 1), (3, 2), (3, 3)):
+        x = np.asarray(flexed(n, 40 + s)) / BOHR
+        d, a = go(phi, jnp.asarray(x))
+        own = np.asarray(SURF.dipole(jnp.asarray(x.reshape(-1, 3, 3)))).sum(0)
+        items.append((x, np.asarray(d), own, np.asarray(a)))
+    recs = []
+    for k in range(3):
+        x = PR.whole(flexed(8, 71 + k, box=BOX, cell=True), np.eye(3) * BOX).reshape(-1, 3) / BOHR
+        Z, chi = ce(phi, jnp.asarray(x))
+        recs.append((10 + k, x, np.asarray(Z), float(chi)))
+    monkeypatch.setattr(TR, "base", lambda: (None, SURF))
+    monkeypatch.setattr(OC, "training_clusters", lambda cfg, S0: (items[:2], items[2:]))
+    monkeypatch.setattr(OC, "training_cells", lambda d: (np.eye(3) * BOX, recs[:2], recs[2:], {}))
+    monkeypatch.setattr(OC, "DATA", str(tmp_path))
+    monkeypatch.setattr(OC, "N_CELLS", 1)
+    for side, held, cells in (("both", [0, 0, 1], [10, 12]), ("bulk", [1], [10, 12]), ("clusters", [0, 0, 1], [12])):
+        OC.run_response(argparse.Namespace(side=side, eps_dir=None))
+        z = np.load(tmp_path / f"response_{side}.npz")
+        assert z["cluster_held"].astype(int).tolist() == held and z["cell_number"].tolist() == cells
+        assert z["cell_held"].astype(int).tolist() == [0] * (len(cells) - 1) + [1]
+        for i in range(len(held)):
+            x = z["cluster_pos"][z["cluster_offsets"][i]:z["cluster_offsets"][i + 1]]
+            d, a = go(phi, jnp.asarray(x / BOHR))
+            assert np.allclose(z["cluster_dipole"][i], np.asarray(d) * BOHR, atol=1e-9)
+            assert np.allclose(z["cluster_alpha"][i], np.asarray(a) * BOHR ** 3, atol=1e-7)
+        for i in range(len(cells)):
+            Z, chi = ce(phi, jnp.asarray(z["cell_pos"][i] / BOHR))
+            assert np.allclose(z["cell_Z"][i], np.asarray(Z), atol=1e-9)
+            assert z["cell_chi"][i] == pytest.approx(float(chi), abs=1e-10)
+        C = OC.Clusters(SURF, st, items[:2])
+        assert z["mu_rms"] == pytest.approx(C.mu * BOHR) and z["alpha_mean"] == pytest.approx(C.al * BOHR ** 3)
+
+
+def test_drops(tmp_path, monkeypatch):
+    f, _ = made()
+    P = np.stack([flexed(8, 97 + k, box=BOX, cell=True) for k in range(2)])
+    cells = {"positions": P, "cell": np.eye(3) * BOX, "eps": np.ones(2, bool)}
+    monkeypatch.setattr(OC, "DROPS", (3, 12))
+    D = OC.drops(cells)
+    assert [(n, len(x)) for n, x in D] == [(3, 9), (12, 36)] * 2
+    X = D[1][1].reshape(-1, 3, 3)
+    assert np.linalg.norm(X[:, 1:] - X[:, :1], axis=-1).max() < 1.2 and np.abs(X.mean((0, 1))).max() < 1e-12
+    near = np.linalg.norm(X[:, None, 0] - X[None, :, 0], axis=-1) + 9 * np.eye(12)
+    assert near.min() > 2.0                                                            # no molecule twice
+    monkeypatch.setattr(OC, "OUT", str(tmp_path))
+    monkeypatch.setattr(OC, "load_fit", lambda side: f)
+    monkeypatch.setattr(TR, "base", lambda: (None, SURF))
+    monkeypatch.setattr(PR, "test_cells", lambda path=None: cells)
+    OC.run_drops(argparse.Namespace(side="both"))
+    z = np.load(tmp_path / "lr" / "both" / "drops.npz")
+    assert z["n"].tolist() == [3, 12, 3, 12] and z["alpha"].shape == z["own"].shape == (4, 3, 3)
+    al = OC.open_fn(SURF, f["settings"])(np.asarray(f["phi"]), jnp.asarray(D[0][1] / BOHR))[1]
+    assert np.allclose(z["alpha"][0], np.asarray(al) * BOHR ** 3, atol=1e-6)

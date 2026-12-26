@@ -5,6 +5,8 @@ field (26 Dec 2026; notes/interface-comparison.md).  Login node, env ec:
     python scripts/interface_read.py rerun      # results/e4_a3/t4_all/*.npz, once run_t4_all.sh has finished
     python scripts/interface_read.py b2a        # results/fs/read/b2a.txt
     python scripts/interface_read.py slabs      # results/fs/read/slabs.txt, slabs.json: the comparison and its rule
+    python scripts/interface_read.py control    # results/fs/read/control.txt, control.json: section 7, neutral uiu
+                                                # trained on our response labels, and its rule; after slabs
 
 THE SLABS' TRUTH.  dM_z/dx of every atom (e): minus VASP's force difference per unit EFIELD (0 and 0.1 V/A; its EFIELD
 > 0 pushes O along +z).  A slab is read only if DFT passes its own check: the mean dipole from the energies at the two
@@ -15,7 +17,11 @@ given. A LATENT-CHARGE MODEL is read twice from the derivative dP of a slab's la
     eps_inf, dP the slab's own with no other field left inside, and eps_e = eps_inf / (1 + chi of its latent
     polarisabilities in the bulk cells); eps_inf VASP's (EPS_INF, the rigid training cells');
   - best scale: dP as it comes in the slab's box times the one number that serves it best against the truth itself: more
-    than any recipe with one scalar can give."""
+    than any recipe with one scalar can give.
+THE CONTROL's latent quantities are physical ones (eps_e = 1): no scale, no sign to choose, no eps_inf given.  A slab is
+read with the field inside handed to it, dP / (1 + its own chi); and with the field in the vacuum alone, as ours: dP of
+the slab by itself in vacuum, its induced dipoles' one step the only screening.  Its Born charges are the exact
+derivative's (resp_read.py), the quantity it was trained on."""
 import argparse
 import glob
 import json
@@ -38,6 +44,9 @@ UNITS, FIELD, CHECK_EA = "results/e4_a3/t4/unit_{}.npz", 0.1, 0.002
 RERUN = "results/e4_a3/t4_all/unit_{}.npz"               # slabs run again where DFT failed its check
 EPS_INF = 1.7168                                         # VASP on the 20 rigid training cells (A1's WP5)
 WIN, LOSS, WIN_SCALED = 0.8, 1.25, 0.9                   # notes/interface-comparison.md section 4
+RULE_ARMS = tuple(f"fs_{s}_{x}" for s in ("both", "bulk") for x in ("uiu", "uiun", "uiu45"))      # and its arms
+CONTROL = "uiunr"                                        # its arms: uiunr<the response labels' weight>
+TRANSFER = "results/transfer"
 K_MONOMER, K_EXX = 8000.0, 27.3                          # fix_cell_energies.py's
 
 
@@ -87,24 +96,34 @@ def errors(F, T, sets):
     return out
 
 
-def no_field_inside(dP, wide_dP, area, t, gap, wide):
+def no_field_inside(dP, wide_dP, area, t, gap, wide, at=None):
     """a slab's latent dipole's derivative at the box V = area t, where a moved charge leaves no field inside: linear in
-    1/V through the two boxes."""
+    1/V through the two boxes.  at: another 1/V; 0, the slab alone in vacuum."""
     x = [1 / (area * (t + g)) for g in (gap, wide)]
-    return dP + (wide_dP - dP) * (1 / (area * t) - x[0]) / (x[1] - x[0])
+    return dP + (wide_dP - dP) * ((1 / (area * t) if at is None else at) - x[0]) / (x[1] - x[0])
+
+
+def two_boxes(z, units):
+    """[(slab_dP, wide_dP, area, t, gap, wide gap)] of the slabs in a slab_read.py file, and the chi of its latent
+    polarisabilities in the bulk cells."""
+    al = np.trace(np.asarray(z["bulk_alpha"], float), axis1=1, axis2=2).mean() / 3
+    t = float(z["bulk_volume"]) ** (1 / 3)                                                # the bulk box, cut along z
+    ix = [int(np.flatnonzero(z["unit"] == u)[0]) for u in units]
+    return ([(np.asarray(z["slab_dP"][i], float), np.asarray(z["wide_dP"][u], float), t * t, t, float(z["gap"][i]),
+              float(z["wide_gap"])) for u, i in zip(units, ix)], al / float(z["bulk_volume"]) / PR.EPS0_E_V_A)
+
+
+def control_readings(z, units):
+    """{inside, vacuum}: [(n, 3)] dM_z/dx by slab of the control's slab_read.py file."""
+    x, chi = two_boxes(z, units)
+    return {"inside": [no_field_inside(*b) / (1 + chi) for b in x], "vacuum": [no_field_inside(*b, 0.0) for b in x]}
 
 
 def latent_readings(z, units, T):
     """({recipe, best scale}: [(n, 3)] dM_z/dx by slab, the scale) of a latent-charge model's slab_read.py file."""
-    al = np.trace(np.asarray(z["bulk_alpha"], float), axis1=1, axis2=2).mean() / 3
-    eps_e = EPS_INF / (1 + al / float(z["bulk_volume"]) / PR.EPS0_E_V_A)
-    t = float(z["bulk_volume"]) ** (1 / 3)                                                # the bulk box, cut along z
-    raw, own = [], []
-    for u in units:
-        i = int(np.flatnonzero(z["unit"] == u)[0])
-        a, w = np.asarray(z["slab_dP"][i], float), np.asarray(z["wide_dP"][u], float)
-        raw.append(a)
-        own.append(no_field_inside(a, w, t * t, t, float(z["gap"][i]), float(z["wide_gap"])))
+    x, chi = two_boxes(z, units)
+    eps_e = EPS_INF / (1 + chi)
+    raw, own = [b[0] for b in x], [no_field_inside(*b) for b in x]
     s = float(np.sum(np.concatenate(raw) * np.concatenate(T)) / np.sum(np.concatenate(raw) ** 2))   # its sign too
     sign = np.sign(s)
     return {"recipe": [sign * np.sqrt(eps_e) * x / EPS_INF for x in own], "best scale": [s * x for x in raw]}, s, eps_e
@@ -133,7 +152,7 @@ def run_slabs(a):
 
     def line(name, e, more=""):
         L.append(f"{name:44s}{e['all']:8.3f}{e['free OH']:9.3f}{e['bonded OH']:8.3f}{more}")
-    res = {"check": chk, "units": units, "ours": {}, "arms": {}}
+    res = {"check": chk, "units": units, "ours": {}, "arms": {}, "control": {}}
     for side in OC.SIDES:
         p = os.path.join(OC.OUT, "lr", side, "slabs.npz")
         if os.path.exists(p):
@@ -150,17 +169,24 @@ def run_slabs(a):
         if "slab_dP" not in z.files or not bool(z["les_induced"]):
             continue
         name = os.path.basename(f)[:-len("_stagetwo.npz")]
-        F, sc, eps_e = latent_readings(z, units, T)
+        if CONTROL in name:
+            F, more = control_readings(z, units), {"chi": two_boxes(z, units)[1]}
+        else:
+            F, sc, eps_e = latent_readings(z, units, T)
+            more = {"scale": sc, "eps_e": eps_e}
         by.setdefault(re.sub(r"_s\d+$", "", name), []).append(
-            {**{k: errors(v, T, sets) for k, v in F.items()}, "scale": sc, "eps_e": eps_e, "run": name})
+            {**{k: errors(v, T, sets) for k, v in F.items()}, **more, "run": name})
     for arm, r in by.items():
-        m = {k: {q: float(np.mean([x[k][q] for x in r])) for q in r[0][k]} for k in ("recipe", "best scale")}
-        res["arms"][arm] = {**m, "seeds": r}
-        line(f"{arm} ({len(r)}), recipe", m["recipe"])
-        line(f"{arm} ({len(r)}), best scale", m["best scale"])
-    if "both" in res["ours"] and res["arms"]:
-        res["rule"] = judge(res["ours"]["both"], res["arms"])
-        L += ["", f"ours over the best arm: {res['rule']['over_recipe']:.2f} by its recipe, "
+        kinds = [k for k in r[0] if isinstance(r[0][k], dict)]
+        m = {k: {q: float(np.mean([x[k][q] for x in r])) for q in r[0][k]} for k in kinds}
+        res["control" if CONTROL in arm else "arms"][arm] = {**m, "seeds": r}
+        for k in kinds:
+            line(f"{arm} ({len(r)}), {k}", m[k])
+    of = {k: v for k, v in res["arms"].items() if k in RULE_ARMS}
+    if "both" in res["ours"] and of:
+        res["rule"] = judge(res["ours"]["both"], of)
+        L += ["", f"the rule's arms so far: {', '.join(of)}",
+              f"ours over the best arm: {res['rule']['over_recipe']:.2f} by its recipe, "
                   f"{res['rule']['over_best_scale']:.2f} at its best scale: {res['rule']['outcome']}"]
     write("slabs", L, res)
 
@@ -202,6 +228,34 @@ def truths():
     return {"both": {**T, "cell_E": T["cell_E"] + up}, "one": {**T, "cell_E": c["cell_E"] + up, "cell_F": c["cell_F"]}}
 
 
+def resp_file(name):
+    """a neutral model's resp_read.py file, None if it is not there."""
+    p = os.path.join(OC.OUT, "resp", f"{name}_stagetwo.npz")
+    return np.load(p, allow_pickle=False) if os.path.exists(p) else None
+
+
+def field_forces(Z):
+    """phaseb_read's dF (cells, 3, 3n, 3) eV/A of Born charges (cells, 3n, 3, 3), the polarisation's index first."""
+    return PR.FIELD_V_A * np.transpose(np.asarray(Z, float), (0, 2, 1, 3))
+
+
+def quantities(name, z, T, exact=False):
+    """a MACE arm's phaseb_read.py file in the tests' units.  The control's (CONTROL) latent quantities are physical
+    ones and its Born charges resp_read.py's; exact: a neutral arm's too, scaled by its recipe."""
+    side, arm, _ = name.removeprefix("fs_").split("_")
+    control, t = arm.startswith(CONTROL), T["both" if side == "both" else "one"]
+    q, x = PR.mace_quantities(z, ARM["uiun" if control else arm], t), resp_file(name) if control or exact else None
+    if control:
+        q = {k: v for k, v in q.items() if k not in ("dF", "eps_e")}
+        chi = np.trace(z["les_alpha_cell"], axis1=1, axis2=2) / 3 / float(z["cell_volume"]) / PR.EPS0_E_V_A
+        q["eps"] = (1 + chi)[:, None, None] * np.eye(3)
+        if x is not None:
+            q["dF"], q["dF_field"] = field_forces(x["exact_Z"]), PR.FIELD_V_A
+    elif exact:
+        q["dF"] = field_forces(PR.les_born({**{k: z[k] for k in z.files}, "les_Z": x["exact_Z"]}, t["eps_train"])[0])
+    return q
+
+
 def run_b2a(a):
     import transfer as TR
     T, items, cells = truths(), PR.test_items(), PR.test_cells()
@@ -217,8 +271,9 @@ def run_b2a(a):
         if arm == "oursc":
             q = TR.quantities(z, "ours", t, PR.ours_quantities(os.path.join(OC.OUT, "lr", side)))
         else:
-            q = PR.mace_quantities(z, ARM[arm], t)
+            q = quantities(f"fs_{side}_{arm}_{seed}", z, T)
         r = PR.read_arm(q, t, items, cells)
+        r.setdefault("T5", {k: {"rel": float("nan")} for k in ("T5a", "T5b")})
         c, b = [r["T8"][s] for s in ("test_6", "test_16", "test_32")], r["T3b"]
         t2 = [100 * x["mean_signed"] for x in r["T2"]["by_size"].values()]
         L.append(f"{side + ' ' + arm + ' ' + seed:24s}{row(r['T1']['rel'], '.3f'):>19s}{row(t2, '+.0f', '%'):>20s}"
@@ -226,6 +281,76 @@ def run_b2a(a):
                  f"{b['atomic_force_rmse']:7.3f} |{row([x['energy_mean_per_mol'] for x in c], '+.3f'):>26s}"
                  f"{row([x['atomic_force_rmse'] for x in c], '.3f'):>19s}")
     write("b2a", L)
+
+
+# ------------------------------------------------------------------------------------------------ the control
+def judge_control(verdicts, slab, ours):
+    """section 7's rule on the control's seed mean: its verdicts on B2a's tests, and its slab error with the field
+    inside handed to it against ours."""
+    r = slab / ours
+    if verdicts.get("T2") != "pass" or verdicts.get("T5b") != "pass" or r > LOSS:
+        return "physics"
+    return "labels" if r < WIN else "shape only"
+
+
+def run_control(a):
+    T, items, cells = truths(), PR.test_items(), PR.test_cells()
+    L, res = ["The control: neutral uiu given our response labels (notes/interface-comparison.md section 7)", ""], {}
+
+    def arm_files(pattern):                                    # the clusters-only trainings are transfer.py's
+        return sorted(os.path.basename(f)[:-len("_stagetwo.npz")] for d in (OC.OUT, TRANSFER)
+                      for f in glob.glob(os.path.join(d, "mace", f"{pattern}_stagetwo.npz")))
+
+    def reading(name, exact=False):
+        d = OC.OUT if name.startswith("fs_") else TRANSFER
+        z = np.load(os.path.join(d, "mace", f"{name}_stagetwo.npz"), allow_pickle=False)
+        return PR.read_arm(quantities(name, z, T, exact), T["both" if "_both_" in name else "one"], items, cells)
+    L.append(f"{'the response labels held out':30s}{'loss':>8s}{'dipole':>8s}{'alpha':>8s}{'Z':>8s}{'chi':>8s}"
+             f"{'validation forces, kcal/mol/A':>31s}")
+    for name in arm_files("fs_both_uiun*"):
+        x = resp_file(name)
+        if x is not None and "held_loss" in x.files:
+            res.setdefault("held", {})[name] = h = {k: float(x[f"held_{k}"]) for k in ("loss", "dipole", "alpha", "Z",
+                                                                                      "chi")}
+            h["valid_F"] = float(x["valid_F"]) * PR.KCAL_PER_EV
+            L.append(f"{name:30s}{h['loss']:8.4f}{h['dipole']:8.3f}{h['alpha']:8.4f}{h['Z']:8.3f}{h['chi']:+8.3f}"
+                     f"{h['valid_F']:31.3f}")
+    L += ["", f"{'neutral uiu in the bulk':30s}{'T5a, T5b: published formula':>28s}{'exact derivative':>20s}"]
+    for name in arm_files("fs_*_uiun_s?") + arm_files("clusters_uiun_s?"):
+        if resp_file(name) is not None:
+            p, e = ([reading(name, x)["T5"][k]["rel"] for k in ("T5a", "T5b")] for x in (False, True))
+            res.setdefault("neutral", {})[name] = {"published": p, "exact": e}
+            L.append(f"{name:30s}{p[0]:21.3f}{p[1]:7.3f}{e[0]:13.3f}{e[1]:7.3f}")
+    d = {n: resp_file(n) for n in arm_files("fs_both_uiu*")}
+    p = os.path.join(OC.OUT, "lr", "both", "drops.npz")
+    if os.path.exists(p):
+        o = np.load(p)
+        iso = lambda x, ref: np.trace(x, axis1=1, axis2=2) / np.trace(ref, axis1=1, axis2=2)             # noqa: E731
+        sizes = np.unique(o["n"])
+        res["drops"] = {"n": sizes.tolist()}
+        for name, al in [("ours", o["alpha"])] + [(k, x["drop_alpha"]) for k, x in d.items() if x is not None]:
+            res["drops"][name] = [float(iso(al, o["own"])[o["n"] == n].mean()) for n in sizes]
+        L += ["", f"{'drops: alpha over the lone':30s}" + "".join(f"{n:>8d}" for n in sizes) + "   molecules"]
+        L += [f"{k:30s}" + "".join(f"{x:8.3f}" for x in v) for k, v in res["drops"].items() if k != "n"]
+    kept = os.path.join(OC.OUT, "resp", "kept.json")
+    if os.path.exists(kept):
+        w = json.load(open(kept))["weight"]
+        names = [n for n in arm_files(f"fs_both_{CONTROL}{w}_s?") if resp_file(n) is not None]
+        r = PR.mean_tree([reading(n) for n in names])
+        v = {k: x for k, x in PR.judge(r, "control").items() if k != "T0"}
+        res.update(weight=w, runs=names, verdicts=v, tests={k: PR.scalar(r, k) for k in v})
+        L += ["", f"weight {w}, seeds {len(names)}: "
+                  + ", ".join(f"{k} {res['tests'][k]:.3f} {x}" for k, x in v.items())]
+        p = os.path.join(OUT, "slabs.json")
+        s = json.load(open(p)) if os.path.exists(p) else {}
+        c, o = s.get("control", {}).get(f"fs_both_{CONTROL}{w}"), s.get("ours", {}).get("both")
+        if c and o:
+            res["slabs"] = {"inside": c["inside"]["all"], "vacuum": c["vacuum"]["all"], "ours": o["all"]}
+            res["outcome"] = judge_control(v, c["inside"]["all"], o["all"])
+            L.append(f"slabs: {c['inside']['all']:.3f} with the field inside handed to it, {c['vacuum']['all']:.3f} "
+                     f"with the field in the vacuum alone; ours {o['all']:.3f}")
+            L += ["", f"outcome: {res['outcome']}"]
+    write("control", L, res)
 
 
 def write(name, L, res=None):
@@ -242,8 +367,9 @@ def main():
     sub.add_parser("rerun")
     sub.add_parser("b2a")
     sub.add_parser("slabs").add_argument("--slab_dir", default=os.path.join(OC.OUT, "slabs"))
+    sub.add_parser("control")
     a = ap.parse_args()
-    {"rerun": run_rerun, "b2a": run_b2a, "slabs": run_slabs}[a.cmd](a)
+    {"rerun": run_rerun, "b2a": run_b2a, "slabs": run_slabs, "control": run_control}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,8 @@
 #
 # Phase B (24 Dec): MODEL=MACELES_UIU   MACE-LES with latent dipoles and induced dipoles (LES=baselines/mace/les_uiu.yaml),
 #            their read-outs in the optimiser (baselines/mace/train_uiu.py; mace-torch at the pinned commit refuses)
+# 26 Dec: MODEL=MACELES_RESP   MACELES_UIU with neutral molecules, trained on RESP's response labels too, at RESP_WEIGHT
+#            (baselines/mace/train_resp.py; run_resp.sh)
 #   RMAX, LAYERS, CHANNELS, MAXL   the backbone, where an arm's differs from the one below (MACELES-uiu at its published
 #            settings: 4.5, 1, 128, 2; run_flex_uiu.sh)
 #
@@ -56,8 +58,13 @@ case "$MODEL" in
     MACELES_UIU)
         RUN=(python -u baselines/mace/train_uiu.py); ARCH=MACELES
         EXTRA=(--les_arguments="${LES:-baselines/mace/les_uiu.yaml}") ;;
+    MACELES_RESP)
+        : "${RESP:?MACELES_RESP needs RESP, the response labels (scripts/ours_c.py response)}"
+        RUN=(python -u baselines/mace/train_resp.py); ARCH=MACELES
+        EXTRA=(--les_arguments="${LES:-baselines/mace/les_uiu_neutral.yaml}") ;;
     PolarMACE) read -r -a EXTRA <<< "${POLAR:-}" ;;
-    *) echo "MODEL must be MACE, MACELES, MACELES_PATCHED, MACELES_DIPOLE, MACELES_UIU or PolarMACE, got $MODEL" >&2; exit 1 ;;
+    *) echo "MODEL must be MACE, MACELES, MACELES_PATCHED, MACELES_DIPOLE, MACELES_UIU, MACELES_RESP or PolarMACE," \
+            "got $MODEL" >&2; exit 1 ;;
 esac
 # a LES yaml asking for zero_net_charge (les_patch.py) is ignored by mace-torch itself: only MACELES_PATCHED applies it
 if [ "$MODEL" = MACELES ] || [ "$MODEL" = MACELES_DIPOLE ]; then

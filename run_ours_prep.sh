@@ -13,7 +13,7 @@
 #SBATCH --error=logs_error/ours_prep_%A_%a.err
 
 # Our electrostatics with C (26 Dec 2026; scripts/ours_c.py, notes/interface-comparison.md section 2), no GPU: a side's
-# calibration on training labels, what it says on B2a's structures and A3's slabs, and MACE's training labels less it.
+# calibration on training labels, what it says on B2a's structures, A3's slabs and drops, and MACE's labels less it.
 # Task 0 clusters and bulk ("both"), 1 bulk alone, 2 clusters alone.  Then the side's trainings go into the GPU queue
 # (run_gpu_queue.sh), seed 0 first.  By run_transfer_prep.sh's times: about 4 h, 2 h and 3 h.  A step already done is
 # skipped, so a task sent again continues.
@@ -39,4 +39,5 @@ for s in 0 1 2; do
 done
 ls queue/todo
 python -u scripts/ours_c.py predict --side "$SIDE" || exit $?
+python -u scripts/ours_c.py drops --side "$SIDE" || exit $?
 echo "== done: $(date), exit 0"
