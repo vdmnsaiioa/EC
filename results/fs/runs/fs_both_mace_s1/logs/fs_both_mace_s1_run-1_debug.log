@@ -1,0 +1,778 @@
+2026-12-26 17:10:11.964 INFO: ===========VERIFYING SETTINGS===========
+2026-12-26 17:10:11.964 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-26 17:10:11.964 INFO: MACE version: 0.3.18
+2026-12-26 17:10:11.964 DEBUG: Configuration: Namespace(config=None, name='fs_both_mace_s1', seed=1, work_dir='results/fs/runs/fs_both_mace_s1', log_dir='results/fs/runs/fs_both_mace_s1/logs', model_dir='results/fs/runs/fs_both_mace_s1', checkpoints_dir='results/fs/runs/fs_both_mace_s1/checkpoints', results_dir='results/fs/runs/fs_both_mace_s1/results', downloads_dir='results/fs/runs/fs_both_mace_s1/downloads', device='cuda', default_dtype='float64', distributed=False, launcher='slurm', log_level='INFO', plot=True, plot_frequency=0, plot_interaction_e=False, error_table='PerAtomRMSE', model='MACE', r_max=6.0, radial_type='bessel', num_radial_basis=8, num_cutoff_basis=5, pair_repulsion=False, distance_transform='None', apply_cutoff=True, use_last_readout_only=False, use_embedding_readout=False, interaction='RealAgnosticResidualInteractionBlock', interaction_first='RealAgnosticResidualInteractionBlock', max_ell=3, correlation=3, use_reduced_cg=False, use_so3=False, use_agnostic_product=False, num_interactions=2, MLP_irreps='16x0e', radial_MLP='[64, 64, 64]', hidden_irreps=64x0e+64x1o, edge_irreps=None, use_edge_irreps_first=False, num_channels=64, max_L=1, gate='silu', kspace_cutoff_factor=1.5, atomic_multipoles_max_l=0, atomic_multipoles_smearing_width=1.0, field_feature_max_l=0, field_feature_widths='[1.0]', field_feature_norms=None, num_recursion_steps=1, field_si=False, include_electrostatic_self_interaction=False, add_local_electron_energy=False, quadrupole_feature_corrections=False, return_electrostatic_potentials=False, field_norm_factor=0.02, fixedpoint_update_config=None, field_readout_config=None, scaling='rms_forces_scaling', avg_num_neighbors=1, compute_avg_num_neighbors=True, compute_stress=False, compute_forces=True, compute_polarizability=False, compute_atomic_dipole=False, compute_magforces=False, train_file='data/e4/fs/flex_train.extxyz', valid_file='data/e4/fs/flex_valid.extxyz', valid_fraction=0.1, test_file=None, test_dir=None, multi_processed_test=False, num_workers=0, pin_memory=True, atomic_numbers=None, mean=None, std=None, statistics_file=None, les_arguments=None, E0s='{1: 0.0, 8: 0.0}', pseudolabel_replay=False, pseudolabel_replay_compute_stress=False, heads=None, multiheads_finetuning=True, foundation_head=None, weight_pt_head=1.0, real_pt_data_ratio_threshold=0.1, num_samples_pt=10000, force_mh_ft_lr=False, subselect_pt='random', filter_type_pt='none', allow_random_padding_pt=True, pt_train_file=None, pt_valid_file=None, foundation_model_elements=False, keep_isolated_atoms=False, lora=False, lora_rank=4, lora_alpha=1.0, energy_key='REF_energy', forces_key='REF_forces', virials_key='REF_virials', stress_key='REF_stress', dipole_key='dipole', polarizability_key='polarizability', magmom_key='REF_magmom', magforces_key='REF_magforces', head_key='head', charges_key='REF_charges', elec_temp_key='elec_temp', total_spin_key='total_spin', total_charge_key='total_charge', embedding_specs=None, skip_evaluate_heads='pt_head', loss='weighted', forces_weight=1000.0, swa_forces_weight=100.0, magforces_weight=100.0, swa_magforces_weight=100.0, energy_weight=10.0, swa_energy_weight=1000.0, virials_weight=1.0, swa_virials_weight=10.0, stress_weight=0.0, swa_stress_weight=10.0, dipole_weight=1.0, swa_dipole_weight=1.0, swa_polarizability_weight=1.0, polarizability_weight=1.0, config_type_weights='{"Default":1.0}', huber_delta=0.01, optimizer='adam', beta=0.9, beta1_schedulefree=0.9, beta2_schedulefree=0.98, warmup_steps_schedulefree=0, batch_size=16, valid_batch_size=16, lr=0.01, swa_lr=0.001, weight_decay=5e-07, lr_params_factors='{"embedding_lr_factor": 1.0, "interactions_lr_factor": 1.0, "products_lr_factor": 1.0, "readouts_lr_factor": 1.0}', freeze=None, amsgrad=True, scheduler='ReduceLROnPlateau', lr_factor=0.8, scheduler_patience=15, lr_scheduler_gamma=0.9993, swa=True, start_swa=200, lbfgs=False, ema=True, ema_decay=0.99, max_num_epochs=300, patience=100, foundation_model=None, foundation_model_kwargs='{}', foundation_model_readout=True, finetune_dipoles_polarizabilities=False, eval_interval=1, keep_checkpoints=False, save_all_checkpoints=False, restart_latest=True, save_cpu=True, clip_grad=10.0, dry_run=False, enable_cueq=False, only_cueq=False, cueq_conv_fusion=False, enable_oeq=False, wandb=False, wandb_dir=None, wandb_project='', wandb_entity='', wandb_name='', wandb_log_hypers=['num_channels', 'max_L', 'correlation', 'lr', 'swa_lr', 'weight_decay', 'batch_size', 'max_num_epochs', 'start_swa', 'energy_weight', 'forces_weight'], num_mag_radial_basis_one_body=10, m_max=None, max_m_ell=3, num_mag_radial_basis=8, use_magmom_one_body=False, train_one_body_contribution=True, data_aug_magmom=False, data_aug_magmom_mode='non-soc', key_specification=KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'}))
+2026-12-26 17:10:12.088 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-26 17:10:12.146 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-26 17:10:12.152 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-26 17:10:12.156 DEBUG: sys.platform='linux', git_executable='git'
+2026-12-26 17:10:12.158 DEBUG: Popen(['git', 'cat-file', '--batch-check'], cwd=/home/energy/s234633/EC, stdin=<valid stream>, shell=False, universal_newlines=False)
+2026-12-26 17:10:12.167 DEBUG: Current Git commit: 8039ebfa242039c91caaf8ca2205a0e906cabecf
+2026-12-26 17:10:12.167 INFO: ===========LOADING INPUT DATA===========
+2026-12-26 17:10:12.168 INFO: Using heads: ['Default']
+2026-12-26 17:10:12.168 INFO: Using the key specifications to parse data:
+2026-12-26 17:10:12.168 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-26 17:10:12.168 INFO: =============    Processing head Default     ===========
+2026-12-26 17:10:12.168 DEBUG: Loading training file: data/e4/fs/flex_train.extxyz
+2026-12-26 17:10:12.863 INFO: Training set 1/1 [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 17:10:12.865 INFO: Total Training set [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 17:10:12.952 INFO: Validation set 1/1 [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 17:10:12.952 INFO: Total Validation set [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 17:10:12.952 INFO: Total number of configurations: train=2781, valid=309, tests=[],
+2026-12-26 17:10:12.964 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-26 17:10:12.964 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-26 17:10:12.964 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-26 17:10:12.964 INFO: Processing datasets for head 'Default'
+2026-12-26 17:10:15.952 DEBUG: Successfully loaded dataset from ASE files: ['data/e4/fs/flex_train.extxyz']
+2026-12-26 17:10:15.953 INFO: Combining 1 list datasets for head 'Default'
+2026-12-26 17:10:16.262 DEBUG: Successfully loaded validation dataset from ASE files: ['data/e4/fs/flex_valid.extxyz']
+2026-12-26 17:10:16.262 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-26 17:10:16.262 INFO: Combined validation datasets for Default
+2026-12-26 17:10:16.262 INFO: Head 'Default' training dataset size: 2781
+2026-12-26 17:10:16.263 INFO: Computing average number of neighbors
+2026-12-26 17:10:17.434 INFO: Average number of neighbors: 48.241683775930355
+2026-12-26 17:10:17.434 INFO: During training the following quantities will be reported: energy, forces
+2026-12-26 17:10:17.434 INFO: ===========MODEL DETAILS===========
+2026-12-26 17:10:18.350 INFO: Building model
+2026-12-26 17:10:18.351 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-26 17:10:18.351 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-26 17:10:18.351 INFO: 8 radial and 5 basis functions
+2026-12-26 17:10:18.351 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-26 17:10:18.351 INFO: Distance transform for radial basis functions: None
+2026-12-26 17:10:18.351 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-26 17:10:18.352 WARNING: MACE v1.0 removes the silent rewrite of an unsupported --interaction_first to RealAgnosticInteractionBlock (--interaction_first RealAgnosticResidualInteractionBlock is being replaced by RealAgnosticInteractionBlock for --model MACE): a config value the tool overwrites without a word is worse than a rejected one: the run trains a different architecture than the user asked for and nothing says so. v1 fails the combination in config validation. See the MACE v1.0 migration guide.
+2026-12-26 17:10:19.872 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-26 17:10:19.872 INFO: Using ADAM as parameter optimizer
+2026-12-26 17:10:19.872 INFO: Batch size: 16
+2026-12-26 17:10:19.872 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-26 17:10:19.872 INFO: Number of gradient updates: 52143
+2026-12-26 17:10:19.872 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-26 17:10:19.872 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-26 17:10:19.873 INFO: === Layer's learning rates ===
+2026-12-26 17:10:19.873 INFO: Param group 0: lr = 0.01
+2026-12-26 17:10:19.873 INFO: Param group 1: lr = 0.01
+2026-12-26 17:10:19.873 INFO: Param group 2: lr = 0.01
+2026-12-26 17:10:19.873 INFO: Param group 3: lr = 0.01
+2026-12-26 17:10:19.873 INFO: Param group 4: lr = 0.01
+2026-12-26 17:10:19.873 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-26 17:10:19.960 WARNING: Cannot find checkpoint with tag 'fs_both_mace_s1_run-1' in 'results/fs/runs/fs_both_mace_s1/checkpoints'
+2026-12-26 17:10:19.961 INFO: Using gradient clipping with tolerance=10.000
+2026-12-26 17:10:19.962 INFO: 
+2026-12-26 17:10:19.962 INFO: ===========TRAINING===========
+2026-12-26 17:10:19.962 INFO: Started training, reporting errors on validation set
+2026-12-26 17:10:19.962 INFO: Loss metrics on validation set
+2026-12-26 17:10:30.704 INFO: Initial: head: Default, loss=399.08835003, RMSE_E_per_atom=   80.62 meV, RMSE_F= 2460.86 meV / A
+2026-12-26 17:11:52.699 INFO: Epoch 0: head: Default, loss=1.92569560, RMSE_E_per_atom=  811.94 meV, RMSE_F=  168.84 meV / A
+2026-12-26 17:11:52.702 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-0.pt
+2026-12-26 17:13:02.713 INFO: Epoch 1: head: Default, loss=1.15343552, RMSE_E_per_atom=  525.08 meV, RMSE_F=  136.13 meV / A
+2026-12-26 17:13:02.715 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-0.pt
+2026-12-26 17:13:02.720 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-1.pt
+2026-12-26 17:14:12.538 INFO: Epoch 2: head: Default, loss=0.59933146, RMSE_E_per_atom=  383.15 meV, RMSE_F=  101.99 meV / A
+2026-12-26 17:14:12.541 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-1.pt
+2026-12-26 17:14:12.545 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-2.pt
+2026-12-26 17:15:21.995 INFO: Epoch 3: head: Default, loss=0.38041746, RMSE_E_per_atom=  299.65 meV, RMSE_F=   81.27 meV / A
+2026-12-26 17:15:21.998 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-2.pt
+2026-12-26 17:15:22.002 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-3.pt
+2026-12-26 17:16:31.555 INFO: Epoch 4: head: Default, loss=0.31382768, RMSE_E_per_atom=  257.01 meV, RMSE_F=   74.60 meV / A
+2026-12-26 17:16:31.557 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-3.pt
+2026-12-26 17:16:31.561 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-4.pt
+2026-12-26 17:17:41.265 INFO: Epoch 5: head: Default, loss=0.25598861, RMSE_E_per_atom=  217.44 meV, RMSE_F=   68.51 meV / A
+2026-12-26 17:17:41.267 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-4.pt
+2026-12-26 17:17:41.271 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-5.pt
+2026-12-26 17:18:50.680 INFO: Epoch 6: head: Default, loss=0.20479760, RMSE_E_per_atom=  173.05 meV, RMSE_F=   63.08 meV / A
+2026-12-26 17:18:50.683 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-5.pt
+2026-12-26 17:18:50.688 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-6.pt
+2026-12-26 17:20:00.435 INFO: Epoch 7: head: Default, loss=0.18723441, RMSE_E_per_atom=  178.70 meV, RMSE_F=   60.22 meV / A
+2026-12-26 17:20:00.438 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-6.pt
+2026-12-26 17:20:00.443 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-7.pt
+2026-12-26 17:21:10.151 INFO: Epoch 8: head: Default, loss=0.15087958, RMSE_E_per_atom=  138.17 meV, RMSE_F=   55.31 meV / A
+2026-12-26 17:21:10.154 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-7.pt
+2026-12-26 17:21:10.158 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-8.pt
+2026-12-26 17:22:19.873 INFO: Epoch 9: head: Default, loss=0.12938238, RMSE_E_per_atom=  130.66 meV, RMSE_F=   51.45 meV / A
+2026-12-26 17:22:19.876 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-8.pt
+2026-12-26 17:22:19.880 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-9.pt
+2026-12-26 17:23:29.432 INFO: Epoch 10: head: Default, loss=0.14378781, RMSE_E_per_atom=  123.78 meV, RMSE_F=   51.76 meV / A
+2026-12-26 17:24:38.702 INFO: Epoch 11: head: Default, loss=0.10723619, RMSE_E_per_atom=  124.20 meV, RMSE_F=   47.25 meV / A
+2026-12-26 17:24:38.704 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-9.pt
+2026-12-26 17:24:38.709 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-11.pt
+2026-12-26 17:25:48.682 INFO: Epoch 12: head: Default, loss=0.08557374, RMSE_E_per_atom=   91.13 meV, RMSE_F=   43.48 meV / A
+2026-12-26 17:25:48.684 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-11.pt
+2026-12-26 17:25:48.689 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-12.pt
+2026-12-26 17:26:58.119 INFO: Epoch 13: head: Default, loss=0.09603864, RMSE_E_per_atom=   81.54 meV, RMSE_F=   44.54 meV / A
+2026-12-26 17:28:07.368 INFO: Epoch 14: head: Default, loss=0.07720861, RMSE_E_per_atom=   83.46 meV, RMSE_F=   40.81 meV / A
+2026-12-26 17:28:07.371 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-12.pt
+2026-12-26 17:28:07.376 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-14.pt
+2026-12-26 17:29:17.078 INFO: Epoch 15: head: Default, loss=0.06581859, RMSE_E_per_atom=   61.50 meV, RMSE_F=   38.22 meV / A
+2026-12-26 17:29:17.080 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-14.pt
+2026-12-26 17:29:17.085 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-15.pt
+2026-12-26 17:30:26.530 INFO: Epoch 16: head: Default, loss=0.06212576, RMSE_E_per_atom=   64.73 meV, RMSE_F=   37.37 meV / A
+2026-12-26 17:30:26.533 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-15.pt
+2026-12-26 17:30:26.538 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-16.pt
+2026-12-26 17:31:36.134 INFO: Epoch 17: head: Default, loss=0.05953348, RMSE_E_per_atom=   69.25 meV, RMSE_F=   36.24 meV / A
+2026-12-26 17:31:36.137 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-16.pt
+2026-12-26 17:31:36.142 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-17.pt
+2026-12-26 17:32:45.690 INFO: Epoch 18: head: Default, loss=0.05537420, RMSE_E_per_atom=   60.94 meV, RMSE_F=   35.49 meV / A
+2026-12-26 17:32:45.692 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-17.pt
+2026-12-26 17:32:45.697 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-18.pt
+2026-12-26 17:33:55.106 INFO: Epoch 19: head: Default, loss=0.04890336, RMSE_E_per_atom=   49.84 meV, RMSE_F=   34.02 meV / A
+2026-12-26 17:33:55.108 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-18.pt
+2026-12-26 17:33:55.113 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-19.pt
+2026-12-26 17:35:04.190 INFO: Epoch 20: head: Default, loss=0.04760483, RMSE_E_per_atom=   49.09 meV, RMSE_F=   32.97 meV / A
+2026-12-26 17:35:04.193 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-19.pt
+2026-12-26 17:35:04.197 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-20.pt
+2026-12-26 17:36:13.435 INFO: Epoch 21: head: Default, loss=0.04753311, RMSE_E_per_atom=   45.76 meV, RMSE_F=   32.62 meV / A
+2026-12-26 17:36:13.437 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-20.pt
+2026-12-26 17:36:13.442 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-21.pt
+2026-12-26 17:37:22.712 INFO: Epoch 22: head: Default, loss=0.04672859, RMSE_E_per_atom=   53.22 meV, RMSE_F=   32.41 meV / A
+2026-12-26 17:37:22.714 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-21.pt
+2026-12-26 17:37:22.719 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-22.pt
+2026-12-26 17:38:32.032 INFO: Epoch 23: head: Default, loss=0.04298289, RMSE_E_per_atom=   50.97 meV, RMSE_F=   31.20 meV / A
+2026-12-26 17:38:32.034 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-22.pt
+2026-12-26 17:38:32.039 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-23.pt
+2026-12-26 17:39:41.460 INFO: Epoch 24: head: Default, loss=0.04228713, RMSE_E_per_atom=   44.59 meV, RMSE_F=   30.75 meV / A
+2026-12-26 17:39:41.463 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-23.pt
+2026-12-26 17:39:41.468 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-24.pt
+2026-12-26 17:40:50.913 INFO: Epoch 25: head: Default, loss=0.04196963, RMSE_E_per_atom=   43.72 meV, RMSE_F=   30.66 meV / A
+2026-12-26 17:40:50.916 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-24.pt
+2026-12-26 17:40:50.920 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-25.pt
+2026-12-26 17:42:00.332 INFO: Epoch 26: head: Default, loss=0.03958716, RMSE_E_per_atom=   41.80 meV, RMSE_F=   29.81 meV / A
+2026-12-26 17:42:00.335 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-25.pt
+2026-12-26 17:42:00.340 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-26.pt
+2026-12-26 17:43:09.988 INFO: Epoch 27: head: Default, loss=0.04034498, RMSE_E_per_atom=   47.55 meV, RMSE_F=   29.30 meV / A
+2026-12-26 17:44:19.511 INFO: Epoch 28: head: Default, loss=0.03910502, RMSE_E_per_atom=   52.73 meV, RMSE_F=   29.21 meV / A
+2026-12-26 17:44:19.514 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-26.pt
+2026-12-26 17:44:19.518 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-28.pt
+2026-12-26 17:45:29.258 INFO: Epoch 29: head: Default, loss=0.04038677, RMSE_E_per_atom=   47.00 meV, RMSE_F=   29.50 meV / A
+2026-12-26 17:46:38.807 INFO: Epoch 30: head: Default, loss=0.04539787, RMSE_E_per_atom=   52.38 meV, RMSE_F=   29.94 meV / A
+2026-12-26 17:47:48.397 INFO: Epoch 31: head: Default, loss=0.03452930, RMSE_E_per_atom=   40.89 meV, RMSE_F=   27.92 meV / A
+2026-12-26 17:47:48.399 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-28.pt
+2026-12-26 17:47:48.403 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-31.pt
+2026-12-26 17:48:58.104 INFO: Epoch 32: head: Default, loss=0.03049820, RMSE_E_per_atom=   28.69 meV, RMSE_F=   26.83 meV / A
+2026-12-26 17:48:58.106 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-31.pt
+2026-12-26 17:48:58.111 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-32.pt
+2026-12-26 17:50:07.578 INFO: Epoch 33: head: Default, loss=0.03085792, RMSE_E_per_atom=   38.31 meV, RMSE_F=   26.92 meV / A
+2026-12-26 17:51:16.956 INFO: Epoch 34: head: Default, loss=0.03168460, RMSE_E_per_atom=   36.96 meV, RMSE_F=   26.77 meV / A
+2026-12-26 17:52:26.305 INFO: Epoch 35: head: Default, loss=0.02759886, RMSE_E_per_atom=   24.66 meV, RMSE_F=   25.55 meV / A
+2026-12-26 17:52:26.307 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-32.pt
+2026-12-26 17:52:26.312 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-35.pt
+2026-12-26 17:53:35.461 INFO: Epoch 36: head: Default, loss=0.02646532, RMSE_E_per_atom=   27.54 meV, RMSE_F=   24.99 meV / A
+2026-12-26 17:53:35.464 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-35.pt
+2026-12-26 17:53:35.468 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-36.pt
+2026-12-26 17:54:44.921 INFO: Epoch 37: head: Default, loss=0.02658533, RMSE_E_per_atom=   28.31 meV, RMSE_F=   24.79 meV / A
+2026-12-26 17:55:54.249 INFO: Epoch 38: head: Default, loss=0.02835476, RMSE_E_per_atom=   34.02 meV, RMSE_F=   25.13 meV / A
+2026-12-26 17:57:03.338 INFO: Epoch 39: head: Default, loss=0.02481807, RMSE_E_per_atom=   22.12 meV, RMSE_F=   24.12 meV / A
+2026-12-26 17:57:03.341 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-36.pt
+2026-12-26 17:57:03.345 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-39.pt
+2026-12-26 17:58:12.684 INFO: Epoch 40: head: Default, loss=0.02534893, RMSE_E_per_atom=   29.70 meV, RMSE_F=   24.21 meV / A
+2026-12-26 17:59:21.796 INFO: Epoch 41: head: Default, loss=0.02438342, RMSE_E_per_atom=   24.25 meV, RMSE_F=   23.98 meV / A
+2026-12-26 17:59:21.798 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-39.pt
+2026-12-26 17:59:21.803 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-41.pt
+2026-12-26 18:00:30.644 INFO: Epoch 42: head: Default, loss=0.02334255, RMSE_E_per_atom=   17.92 meV, RMSE_F=   23.53 meV / A
+2026-12-26 18:00:30.646 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-41.pt
+2026-12-26 18:00:30.650 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-42.pt
+2026-12-26 18:01:40.169 INFO: Epoch 43: head: Default, loss=0.02290636, RMSE_E_per_atom=   19.30 meV, RMSE_F=   23.15 meV / A
+2026-12-26 18:01:40.171 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-42.pt
+2026-12-26 18:01:40.176 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-43.pt
+2026-12-26 18:02:49.429 INFO: Epoch 44: head: Default, loss=0.02265916, RMSE_E_per_atom=   22.46 meV, RMSE_F=   23.03 meV / A
+2026-12-26 18:02:49.432 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-43.pt
+2026-12-26 18:02:49.436 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-44.pt
+2026-12-26 18:03:58.804 INFO: Epoch 45: head: Default, loss=0.02322994, RMSE_E_per_atom=   21.62 meV, RMSE_F=   23.05 meV / A
+2026-12-26 18:05:08.056 INFO: Epoch 46: head: Default, loss=0.02169665, RMSE_E_per_atom=   22.32 meV, RMSE_F=   22.49 meV / A
+2026-12-26 18:05:08.058 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-44.pt
+2026-12-26 18:05:08.063 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-46.pt
+2026-12-26 18:06:16.902 INFO: Epoch 47: head: Default, loss=0.02236803, RMSE_E_per_atom=   26.53 meV, RMSE_F=   23.02 meV / A
+2026-12-26 18:07:26.088 INFO: Epoch 48: head: Default, loss=0.02221911, RMSE_E_per_atom=   21.61 meV, RMSE_F=   22.82 meV / A
+2026-12-26 18:08:35.472 INFO: Epoch 49: head: Default, loss=0.02129201, RMSE_E_per_atom=   19.04 meV, RMSE_F=   22.27 meV / A
+2026-12-26 18:08:35.474 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-46.pt
+2026-12-26 18:08:35.479 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-49.pt
+2026-12-26 18:09:44.839 INFO: Epoch 50: head: Default, loss=0.02111956, RMSE_E_per_atom=   22.02 meV, RMSE_F=   22.03 meV / A
+2026-12-26 18:09:44.841 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-49.pt
+2026-12-26 18:09:44.845 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-50.pt
+2026-12-26 18:10:54.484 INFO: Epoch 51: head: Default, loss=0.02114175, RMSE_E_per_atom=   21.48 meV, RMSE_F=   22.35 meV / A
+2026-12-26 18:12:03.898 INFO: Epoch 52: head: Default, loss=0.02007710, RMSE_E_per_atom=   16.25 meV, RMSE_F=   21.77 meV / A
+2026-12-26 18:12:03.901 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-50.pt
+2026-12-26 18:12:03.906 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-52.pt
+2026-12-26 18:13:13.004 INFO: Epoch 53: head: Default, loss=0.01976366, RMSE_E_per_atom=   18.68 meV, RMSE_F=   21.74 meV / A
+2026-12-26 18:13:13.006 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-52.pt
+2026-12-26 18:13:13.011 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-53.pt
+2026-12-26 18:14:22.057 INFO: Epoch 54: head: Default, loss=0.01804382, RMSE_E_per_atom=   14.48 meV, RMSE_F=   20.87 meV / A
+2026-12-26 18:14:22.060 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-53.pt
+2026-12-26 18:14:22.065 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-54.pt
+2026-12-26 18:15:31.245 INFO: Epoch 55: head: Default, loss=0.01788634, RMSE_E_per_atom=    9.87 meV, RMSE_F=   20.64 meV / A
+2026-12-26 18:15:31.248 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-54.pt
+2026-12-26 18:15:31.252 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-55.pt
+2026-12-26 18:16:40.355 INFO: Epoch 56: head: Default, loss=0.01732886, RMSE_E_per_atom=   11.51 meV, RMSE_F=   20.35 meV / A
+2026-12-26 18:16:40.358 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-55.pt
+2026-12-26 18:16:40.362 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-56.pt
+2026-12-26 18:17:49.323 INFO: Epoch 57: head: Default, loss=0.01777902, RMSE_E_per_atom=   13.21 meV, RMSE_F=   20.48 meV / A
+2026-12-26 18:18:58.132 INFO: Epoch 58: head: Default, loss=0.01890130, RMSE_E_per_atom=   17.93 meV, RMSE_F=   20.55 meV / A
+2026-12-26 18:20:07.620 INFO: Epoch 59: head: Default, loss=0.01681922, RMSE_E_per_atom=   12.73 meV, RMSE_F=   20.04 meV / A
+2026-12-26 18:20:07.623 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-56.pt
+2026-12-26 18:20:07.627 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-59.pt
+2026-12-26 18:21:17.385 INFO: Epoch 60: head: Default, loss=0.01625816, RMSE_E_per_atom=   11.27 meV, RMSE_F=   19.69 meV / A
+2026-12-26 18:21:17.387 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-59.pt
+2026-12-26 18:21:17.392 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-60.pt
+2026-12-26 18:22:27.031 INFO: Epoch 61: head: Default, loss=0.01642861, RMSE_E_per_atom=   14.04 meV, RMSE_F=   19.66 meV / A
+2026-12-26 18:23:36.562 INFO: Epoch 62: head: Default, loss=0.01562612, RMSE_E_per_atom=   12.52 meV, RMSE_F=   19.40 meV / A
+2026-12-26 18:23:36.564 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-60.pt
+2026-12-26 18:23:36.569 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-62.pt
+2026-12-26 18:24:46.165 INFO: Epoch 63: head: Default, loss=0.01560594, RMSE_E_per_atom=   12.33 meV, RMSE_F=   19.52 meV / A
+2026-12-26 18:24:46.167 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-62.pt
+2026-12-26 18:24:46.171 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-63.pt
+2026-12-26 18:25:55.656 INFO: Epoch 64: head: Default, loss=0.01505041, RMSE_E_per_atom=    9.82 meV, RMSE_F=   19.01 meV / A
+2026-12-26 18:25:55.658 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-63.pt
+2026-12-26 18:25:55.663 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-64.pt
+2026-12-26 18:27:04.939 INFO: Epoch 65: head: Default, loss=0.01551322, RMSE_E_per_atom=    9.62 meV, RMSE_F=   19.15 meV / A
+2026-12-26 18:28:14.272 INFO: Epoch 66: head: Default, loss=0.01493581, RMSE_E_per_atom=    9.05 meV, RMSE_F=   18.83 meV / A
+2026-12-26 18:28:14.274 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-64.pt
+2026-12-26 18:28:14.279 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-66.pt
+2026-12-26 18:29:24.103 INFO: Epoch 67: head: Default, loss=0.01464540, RMSE_E_per_atom=    9.42 meV, RMSE_F=   18.67 meV / A
+2026-12-26 18:29:24.104 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-66.pt
+2026-12-26 18:29:24.109 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-67.pt
+2026-12-26 18:30:33.943 INFO: Epoch 68: head: Default, loss=0.01443243, RMSE_E_per_atom=    9.72 meV, RMSE_F=   18.51 meV / A
+2026-12-26 18:30:33.945 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-67.pt
+2026-12-26 18:30:33.949 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-68.pt
+2026-12-26 18:31:43.176 INFO: Epoch 69: head: Default, loss=0.01567698, RMSE_E_per_atom=   13.65 meV, RMSE_F=   19.23 meV / A
+2026-12-26 18:32:52.482 INFO: Epoch 70: head: Default, loss=0.01619365, RMSE_E_per_atom=   12.49 meV, RMSE_F=   19.17 meV / A
+2026-12-26 18:34:01.916 INFO: Epoch 71: head: Default, loss=0.01566864, RMSE_E_per_atom=    8.24 meV, RMSE_F=   18.89 meV / A
+2026-12-26 18:35:11.385 INFO: Epoch 72: head: Default, loss=0.01427812, RMSE_E_per_atom=    6.00 meV, RMSE_F=   18.24 meV / A
+2026-12-26 18:35:11.387 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-68.pt
+2026-12-26 18:35:11.392 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-72.pt
+2026-12-26 18:36:20.975 INFO: Epoch 73: head: Default, loss=0.01520574, RMSE_E_per_atom=   10.06 meV, RMSE_F=   18.68 meV / A
+2026-12-26 18:37:30.866 INFO: Epoch 74: head: Default, loss=0.01394118, RMSE_E_per_atom=    6.81 meV, RMSE_F=   18.10 meV / A
+2026-12-26 18:37:30.868 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-72.pt
+2026-12-26 18:37:30.879 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-74.pt
+2026-12-26 18:38:40.517 INFO: Epoch 75: head: Default, loss=0.01442941, RMSE_E_per_atom=    7.10 meV, RMSE_F=   17.98 meV / A
+2026-12-26 18:39:49.841 INFO: Epoch 76: head: Default, loss=0.01326559, RMSE_E_per_atom=    5.95 meV, RMSE_F=   17.60 meV / A
+2026-12-26 18:39:49.843 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-74.pt
+2026-12-26 18:39:49.848 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-76.pt
+2026-12-26 18:40:59.550 INFO: Epoch 77: head: Default, loss=0.01369918, RMSE_E_per_atom=    6.78 meV, RMSE_F=   17.81 meV / A
+2026-12-26 18:42:09.018 INFO: Epoch 78: head: Default, loss=0.01290350, RMSE_E_per_atom=    5.10 meV, RMSE_F=   17.43 meV / A
+2026-12-26 18:42:09.021 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-76.pt
+2026-12-26 18:42:09.025 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-78.pt
+2026-12-26 18:43:18.269 INFO: Epoch 79: head: Default, loss=0.01270504, RMSE_E_per_atom=    4.37 meV, RMSE_F=   17.28 meV / A
+2026-12-26 18:43:18.271 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-78.pt
+2026-12-26 18:43:18.274 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-79.pt
+2026-12-26 18:44:27.965 INFO: Epoch 80: head: Default, loss=0.01208480, RMSE_E_per_atom=    4.69 meV, RMSE_F=   17.03 meV / A
+2026-12-26 18:44:27.968 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-79.pt
+2026-12-26 18:44:27.972 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-80.pt
+2026-12-26 18:45:37.607 INFO: Epoch 81: head: Default, loss=0.01165452, RMSE_E_per_atom=    3.30 meV, RMSE_F=   16.73 meV / A
+2026-12-26 18:45:37.609 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-80.pt
+2026-12-26 18:45:37.614 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-81.pt
+2026-12-26 18:46:46.877 INFO: Epoch 82: head: Default, loss=0.01198475, RMSE_E_per_atom=    4.59 meV, RMSE_F=   16.75 meV / A
+2026-12-26 18:47:56.354 INFO: Epoch 83: head: Default, loss=0.01122779, RMSE_E_per_atom=    4.50 meV, RMSE_F=   16.39 meV / A
+2026-12-26 18:47:56.356 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-81.pt
+2026-12-26 18:47:56.361 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-83.pt
+2026-12-26 18:49:05.764 INFO: Epoch 84: head: Default, loss=0.01238475, RMSE_E_per_atom=    6.53 meV, RMSE_F=   16.92 meV / A
+2026-12-26 18:50:14.974 INFO: Epoch 85: head: Default, loss=0.01177047, RMSE_E_per_atom=    5.21 meV, RMSE_F=   16.69 meV / A
+2026-12-26 18:51:24.086 INFO: Epoch 86: head: Default, loss=0.01154681, RMSE_E_per_atom=    4.20 meV, RMSE_F=   16.58 meV / A
+2026-12-26 18:52:33.208 INFO: Epoch 87: head: Default, loss=0.01170597, RMSE_E_per_atom=    4.24 meV, RMSE_F=   16.51 meV / A
+2026-12-26 18:53:42.534 INFO: Epoch 88: head: Default, loss=0.01164313, RMSE_E_per_atom=    4.42 meV, RMSE_F=   16.72 meV / A
+2026-12-26 18:54:51.735 INFO: Epoch 89: head: Default, loss=0.01251509, RMSE_E_per_atom=    5.51 meV, RMSE_F=   17.01 meV / A
+2026-12-26 18:56:01.159 INFO: Epoch 90: head: Default, loss=0.01259243, RMSE_E_per_atom=    2.78 meV, RMSE_F=   17.27 meV / A
+2026-12-26 18:57:10.772 INFO: Epoch 91: head: Default, loss=0.01131763, RMSE_E_per_atom=    3.52 meV, RMSE_F=   16.10 meV / A
+2026-12-26 18:58:20.323 INFO: Epoch 92: head: Default, loss=0.01146687, RMSE_E_per_atom=    3.21 meV, RMSE_F=   16.48 meV / A
+2026-12-26 18:59:29.916 INFO: Epoch 93: head: Default, loss=0.01095358, RMSE_E_per_atom=    3.91 meV, RMSE_F=   16.08 meV / A
+2026-12-26 18:59:29.919 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-83.pt
+2026-12-26 18:59:29.923 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-93.pt
+2026-12-26 19:00:39.461 INFO: Epoch 94: head: Default, loss=0.01069395, RMSE_E_per_atom=    2.73 meV, RMSE_F=   15.85 meV / A
+2026-12-26 19:00:39.464 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-93.pt
+2026-12-26 19:00:39.467 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-94.pt
+2026-12-26 19:01:48.995 INFO: Epoch 95: head: Default, loss=0.01095705, RMSE_E_per_atom=    3.51 meV, RMSE_F=   15.78 meV / A
+2026-12-26 19:02:58.479 INFO: Epoch 96: head: Default, loss=0.01072474, RMSE_E_per_atom=    2.26 meV, RMSE_F=   15.89 meV / A
+2026-12-26 19:04:08.000 INFO: Epoch 97: head: Default, loss=0.01049972, RMSE_E_per_atom=    3.36 meV, RMSE_F=   15.75 meV / A
+2026-12-26 19:04:08.002 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-94.pt
+2026-12-26 19:04:08.006 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-97.pt
+2026-12-26 19:05:17.460 INFO: Epoch 98: head: Default, loss=0.01058974, RMSE_E_per_atom=    2.21 meV, RMSE_F=   15.60 meV / A
+2026-12-26 19:06:26.867 INFO: Epoch 99: head: Default, loss=0.00976042, RMSE_E_per_atom=    2.24 meV, RMSE_F=   15.23 meV / A
+2026-12-26 19:06:26.870 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-97.pt
+2026-12-26 19:06:26.874 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-99.pt
+2026-12-26 19:07:35.912 INFO: Epoch 100: head: Default, loss=0.00976125, RMSE_E_per_atom=    3.42 meV, RMSE_F=   15.17 meV / A
+2026-12-26 19:08:45.102 INFO: Epoch 101: head: Default, loss=0.00961524, RMSE_E_per_atom=    3.12 meV, RMSE_F=   15.06 meV / A
+2026-12-26 19:08:45.104 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-99.pt
+2026-12-26 19:08:45.109 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-101.pt
+2026-12-26 19:09:54.369 INFO: Epoch 102: head: Default, loss=0.00960712, RMSE_E_per_atom=    2.86 meV, RMSE_F=   15.05 meV / A
+2026-12-26 19:09:54.372 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-101.pt
+2026-12-26 19:09:54.377 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-102.pt
+2026-12-26 19:11:03.785 INFO: Epoch 103: head: Default, loss=0.00979759, RMSE_E_per_atom=    2.40 meV, RMSE_F=   15.04 meV / A
+2026-12-26 19:12:13.234 INFO: Epoch 104: head: Default, loss=0.00971368, RMSE_E_per_atom=    2.70 meV, RMSE_F=   15.01 meV / A
+2026-12-26 19:13:22.300 INFO: Epoch 105: head: Default, loss=0.00959906, RMSE_E_per_atom=    2.84 meV, RMSE_F=   14.93 meV / A
+2026-12-26 19:13:22.302 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-102.pt
+2026-12-26 19:13:22.307 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-105.pt
+2026-12-26 19:14:31.882 INFO: Epoch 106: head: Default, loss=0.00955168, RMSE_E_per_atom=    2.51 meV, RMSE_F=   14.68 meV / A
+2026-12-26 19:14:31.884 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-105.pt
+2026-12-26 19:14:31.889 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-106.pt
+2026-12-26 19:15:41.218 INFO: Epoch 107: head: Default, loss=0.00905957, RMSE_E_per_atom=    2.05 meV, RMSE_F=   14.66 meV / A
+2026-12-26 19:15:41.220 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-106.pt
+2026-12-26 19:15:41.225 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-107.pt
+2026-12-26 19:16:50.818 INFO: Epoch 108: head: Default, loss=0.00910409, RMSE_E_per_atom=    2.26 meV, RMSE_F=   14.63 meV / A
+2026-12-26 19:18:00.051 INFO: Epoch 109: head: Default, loss=0.00873807, RMSE_E_per_atom=    2.55 meV, RMSE_F=   14.46 meV / A
+2026-12-26 19:18:00.053 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-107.pt
+2026-12-26 19:18:00.058 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-109.pt
+2026-12-26 19:19:09.428 INFO: Epoch 110: head: Default, loss=0.00925666, RMSE_E_per_atom=    2.81 meV, RMSE_F=   14.60 meV / A
+2026-12-26 19:20:19.024 INFO: Epoch 111: head: Default, loss=0.00924241, RMSE_E_per_atom=    3.50 meV, RMSE_F=   14.57 meV / A
+2026-12-26 19:21:28.438 INFO: Epoch 112: head: Default, loss=0.00925168, RMSE_E_per_atom=    2.36 meV, RMSE_F=   14.68 meV / A
+2026-12-26 19:22:38.352 INFO: Epoch 113: head: Default, loss=0.00896840, RMSE_E_per_atom=    2.61 meV, RMSE_F=   14.62 meV / A
+2026-12-26 19:23:47.779 INFO: Epoch 114: head: Default, loss=0.00862364, RMSE_E_per_atom=    2.39 meV, RMSE_F=   14.34 meV / A
+2026-12-26 19:23:47.781 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-109.pt
+2026-12-26 19:23:47.786 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-114.pt
+2026-12-26 19:24:57.532 INFO: Epoch 115: head: Default, loss=0.00848218, RMSE_E_per_atom=    2.38 meV, RMSE_F=   14.19 meV / A
+2026-12-26 19:24:57.534 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-114.pt
+2026-12-26 19:24:57.539 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-115.pt
+2026-12-26 19:26:06.918 INFO: Epoch 116: head: Default, loss=0.00832175, RMSE_E_per_atom=    1.78 meV, RMSE_F=   14.07 meV / A
+2026-12-26 19:26:06.920 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-115.pt
+2026-12-26 19:26:06.925 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-116.pt
+2026-12-26 19:27:16.145 INFO: Epoch 117: head: Default, loss=0.00833853, RMSE_E_per_atom=    2.33 meV, RMSE_F=   13.94 meV / A
+2026-12-26 19:28:25.138 INFO: Epoch 118: head: Default, loss=0.00925523, RMSE_E_per_atom=    2.37 meV, RMSE_F=   14.24 meV / A
+2026-12-26 19:29:34.424 INFO: Epoch 119: head: Default, loss=0.00804177, RMSE_E_per_atom=    2.01 meV, RMSE_F=   13.68 meV / A
+2026-12-26 19:29:34.427 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-116.pt
+2026-12-26 19:29:34.431 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-119.pt
+2026-12-26 19:30:44.003 INFO: Epoch 120: head: Default, loss=0.00917265, RMSE_E_per_atom=    2.14 meV, RMSE_F=   14.16 meV / A
+2026-12-26 19:31:53.268 INFO: Epoch 121: head: Default, loss=0.00792772, RMSE_E_per_atom=    1.63 meV, RMSE_F=   13.60 meV / A
+2026-12-26 19:31:53.270 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-119.pt
+2026-12-26 19:31:53.275 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-121.pt
+2026-12-26 19:33:03.207 INFO: Epoch 122: head: Default, loss=0.00797524, RMSE_E_per_atom=    2.23 meV, RMSE_F=   13.69 meV / A
+2026-12-26 19:34:12.785 INFO: Epoch 123: head: Default, loss=0.00836491, RMSE_E_per_atom=    2.90 meV, RMSE_F=   13.88 meV / A
+2026-12-26 19:35:22.427 INFO: Epoch 124: head: Default, loss=0.00870086, RMSE_E_per_atom=    2.08 meV, RMSE_F=   13.90 meV / A
+2026-12-26 19:36:32.149 INFO: Epoch 125: head: Default, loss=0.00784599, RMSE_E_per_atom=    1.79 meV, RMSE_F=   13.52 meV / A
+2026-12-26 19:36:32.152 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-121.pt
+2026-12-26 19:36:32.158 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-125.pt
+2026-12-26 19:37:42.152 INFO: Epoch 126: head: Default, loss=0.00789813, RMSE_E_per_atom=    2.17 meV, RMSE_F=   13.65 meV / A
+2026-12-26 19:38:51.565 INFO: Epoch 127: head: Default, loss=0.00820703, RMSE_E_per_atom=    2.22 meV, RMSE_F=   13.60 meV / A
+2026-12-26 19:40:01.309 INFO: Epoch 128: head: Default, loss=0.00821436, RMSE_E_per_atom=    2.42 meV, RMSE_F=   13.74 meV / A
+2026-12-26 19:41:11.427 INFO: Epoch 129: head: Default, loss=0.00767599, RMSE_E_per_atom=    1.63 meV, RMSE_F=   13.45 meV / A
+2026-12-26 19:41:11.430 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-125.pt
+2026-12-26 19:41:11.434 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-129.pt
+2026-12-26 19:42:21.590 INFO: Epoch 130: head: Default, loss=0.00740967, RMSE_E_per_atom=    1.57 meV, RMSE_F=   13.20 meV / A
+2026-12-26 19:42:21.593 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-129.pt
+2026-12-26 19:42:21.597 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-130.pt
+2026-12-26 19:43:31.590 INFO: Epoch 131: head: Default, loss=0.00817278, RMSE_E_per_atom=    2.56 meV, RMSE_F=   13.54 meV / A
+2026-12-26 19:44:41.673 INFO: Epoch 132: head: Default, loss=0.00792990, RMSE_E_per_atom=    2.68 meV, RMSE_F=   13.61 meV / A
+2026-12-26 19:45:51.797 INFO: Epoch 133: head: Default, loss=0.00771262, RMSE_E_per_atom=    2.22 meV, RMSE_F=   13.37 meV / A
+2026-12-26 19:47:01.534 INFO: Epoch 134: head: Default, loss=0.00756685, RMSE_E_per_atom=    1.85 meV, RMSE_F=   13.29 meV / A
+2026-12-26 19:48:11.760 INFO: Epoch 135: head: Default, loss=0.00722078, RMSE_E_per_atom=    1.91 meV, RMSE_F=   13.08 meV / A
+2026-12-26 19:48:11.763 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-130.pt
+2026-12-26 19:48:11.767 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-135.pt
+2026-12-26 19:49:22.048 INFO: Epoch 136: head: Default, loss=0.00717648, RMSE_E_per_atom=    2.09 meV, RMSE_F=   13.05 meV / A
+2026-12-26 19:49:22.050 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-135.pt
+2026-12-26 19:49:22.055 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-136.pt
+2026-12-26 19:50:32.219 INFO: Epoch 137: head: Default, loss=0.00745065, RMSE_E_per_atom=    2.03 meV, RMSE_F=   13.09 meV / A
+2026-12-26 19:51:42.401 INFO: Epoch 138: head: Default, loss=0.00737452, RMSE_E_per_atom=    1.58 meV, RMSE_F=   13.15 meV / A
+2026-12-26 19:52:52.031 INFO: Epoch 139: head: Default, loss=0.00716755, RMSE_E_per_atom=    1.97 meV, RMSE_F=   12.98 meV / A
+2026-12-26 19:52:52.034 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-136.pt
+2026-12-26 19:52:52.038 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-139.pt
+2026-12-26 19:54:01.963 INFO: Epoch 140: head: Default, loss=0.00683376, RMSE_E_per_atom=    1.79 meV, RMSE_F=   12.74 meV / A
+2026-12-26 19:54:01.966 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-139.pt
+2026-12-26 19:54:01.971 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-140.pt
+2026-12-26 19:55:11.617 INFO: Epoch 141: head: Default, loss=0.00685528, RMSE_E_per_atom=    1.77 meV, RMSE_F=   12.82 meV / A
+2026-12-26 19:56:21.686 INFO: Epoch 142: head: Default, loss=0.00696653, RMSE_E_per_atom=    2.02 meV, RMSE_F=   12.64 meV / A
+2026-12-26 19:57:31.496 INFO: Epoch 143: head: Default, loss=0.00702416, RMSE_E_per_atom=    3.69 meV, RMSE_F=   12.99 meV / A
+2026-12-26 19:58:41.358 INFO: Epoch 144: head: Default, loss=0.00692771, RMSE_E_per_atom=    1.66 meV, RMSE_F=   12.79 meV / A
+2026-12-26 19:59:51.101 INFO: Epoch 145: head: Default, loss=0.00681409, RMSE_E_per_atom=    1.67 meV, RMSE_F=   12.74 meV / A
+2026-12-26 19:59:51.104 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-140.pt
+2026-12-26 19:59:51.108 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-145.pt
+2026-12-26 20:01:00.703 INFO: Epoch 146: head: Default, loss=0.00699046, RMSE_E_per_atom=    1.60 meV, RMSE_F=   12.90 meV / A
+2026-12-26 20:02:10.526 INFO: Epoch 147: head: Default, loss=0.00732031, RMSE_E_per_atom=    1.99 meV, RMSE_F=   13.18 meV / A
+2026-12-26 20:03:20.568 INFO: Epoch 148: head: Default, loss=0.00713184, RMSE_E_per_atom=    1.74 meV, RMSE_F=   12.89 meV / A
+2026-12-26 20:04:30.676 INFO: Epoch 149: head: Default, loss=0.00713055, RMSE_E_per_atom=    2.14 meV, RMSE_F=   12.88 meV / A
+2026-12-26 20:05:40.972 INFO: Epoch 150: head: Default, loss=0.00701227, RMSE_E_per_atom=    2.09 meV, RMSE_F=   12.87 meV / A
+2026-12-26 20:06:50.679 INFO: Epoch 151: head: Default, loss=0.00870539, RMSE_E_per_atom=    4.22 meV, RMSE_F=   13.21 meV / A
+2026-12-26 20:08:00.794 INFO: Epoch 152: head: Default, loss=0.00751999, RMSE_E_per_atom=    2.28 meV, RMSE_F=   13.07 meV / A
+2026-12-26 20:09:10.978 INFO: Epoch 153: head: Default, loss=0.00680871, RMSE_E_per_atom=    1.63 meV, RMSE_F=   12.58 meV / A
+2026-12-26 20:09:10.981 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-145.pt
+2026-12-26 20:09:10.984 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-153.pt
+2026-12-26 20:10:21.184 INFO: Epoch 154: head: Default, loss=0.00710215, RMSE_E_per_atom=    1.11 meV, RMSE_F=   12.58 meV / A
+2026-12-26 20:11:31.184 INFO: Epoch 155: head: Default, loss=0.00687418, RMSE_E_per_atom=    2.01 meV, RMSE_F=   12.53 meV / A
+2026-12-26 20:12:41.144 INFO: Epoch 156: head: Default, loss=0.00681835, RMSE_E_per_atom=    1.77 meV, RMSE_F=   12.49 meV / A
+2026-12-26 20:13:51.047 INFO: Epoch 157: head: Default, loss=0.00676789, RMSE_E_per_atom=    1.98 meV, RMSE_F=   12.51 meV / A
+2026-12-26 20:13:51.050 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-153.pt
+2026-12-26 20:13:51.054 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-157.pt
+2026-12-26 20:15:01.351 INFO: Epoch 158: head: Default, loss=0.00672452, RMSE_E_per_atom=    1.18 meV, RMSE_F=   12.39 meV / A
+2026-12-26 20:15:01.353 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-157.pt
+2026-12-26 20:15:01.357 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-158.pt
+2026-12-26 20:16:11.120 INFO: Epoch 159: head: Default, loss=0.00687775, RMSE_E_per_atom=    2.37 meV, RMSE_F=   12.47 meV / A
+2026-12-26 20:17:20.841 INFO: Epoch 160: head: Default, loss=0.00705829, RMSE_E_per_atom=    2.44 meV, RMSE_F=   12.68 meV / A
+2026-12-26 20:18:30.983 INFO: Epoch 161: head: Default, loss=0.00675925, RMSE_E_per_atom=    2.07 meV, RMSE_F=   12.46 meV / A
+2026-12-26 20:19:40.919 INFO: Epoch 162: head: Default, loss=0.00637884, RMSE_E_per_atom=    1.57 meV, RMSE_F=   12.25 meV / A
+2026-12-26 20:19:40.922 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-158.pt
+2026-12-26 20:19:40.926 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-162.pt
+2026-12-26 20:20:50.560 INFO: Epoch 163: head: Default, loss=0.00620633, RMSE_E_per_atom=    1.89 meV, RMSE_F=   12.05 meV / A
+2026-12-26 20:20:50.562 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-162.pt
+2026-12-26 20:20:50.567 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-163.pt
+2026-12-26 20:22:00.822 INFO: Epoch 164: head: Default, loss=0.00654184, RMSE_E_per_atom=    1.77 meV, RMSE_F=   12.44 meV / A
+2026-12-26 20:23:10.867 INFO: Epoch 165: head: Default, loss=0.00654068, RMSE_E_per_atom=    1.91 meV, RMSE_F=   12.29 meV / A
+2026-12-26 20:24:20.998 INFO: Epoch 166: head: Default, loss=0.00637964, RMSE_E_per_atom=    1.91 meV, RMSE_F=   12.17 meV / A
+2026-12-26 20:25:31.028 INFO: Epoch 167: head: Default, loss=0.00654762, RMSE_E_per_atom=    1.56 meV, RMSE_F=   12.63 meV / A
+2026-12-26 20:26:41.496 INFO: Epoch 168: head: Default, loss=0.00631114, RMSE_E_per_atom=    1.57 meV, RMSE_F=   12.00 meV / A
+2026-12-26 20:27:51.949 INFO: Epoch 169: head: Default, loss=0.00698324, RMSE_E_per_atom=    1.82 meV, RMSE_F=   12.37 meV / A
+2026-12-26 20:29:02.605 INFO: Epoch 170: head: Default, loss=0.00641221, RMSE_E_per_atom=    2.49 meV, RMSE_F=   12.14 meV / A
+2026-12-26 20:30:13.143 INFO: Epoch 171: head: Default, loss=0.00617684, RMSE_E_per_atom=    2.22 meV, RMSE_F=   11.98 meV / A
+2026-12-26 20:30:13.146 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-163.pt
+2026-12-26 20:30:13.151 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-171.pt
+2026-12-26 20:31:23.898 INFO: Epoch 172: head: Default, loss=0.00621233, RMSE_E_per_atom=    1.79 meV, RMSE_F=   12.08 meV / A
+2026-12-26 20:32:34.453 INFO: Epoch 173: head: Default, loss=0.00640950, RMSE_E_per_atom=    2.02 meV, RMSE_F=   12.04 meV / A
+2026-12-26 20:33:45.636 INFO: Epoch 174: head: Default, loss=0.00596243, RMSE_E_per_atom=    1.66 meV, RMSE_F=   11.73 meV / A
+2026-12-26 20:33:45.639 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-171.pt
+2026-12-26 20:33:45.643 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-174.pt
+2026-12-26 20:34:56.191 INFO: Epoch 175: head: Default, loss=0.00639848, RMSE_E_per_atom=    1.57 meV, RMSE_F=   11.96 meV / A
+2026-12-26 20:36:06.941 INFO: Epoch 176: head: Default, loss=0.00600814, RMSE_E_per_atom=    1.43 meV, RMSE_F=   11.67 meV / A
+2026-12-26 20:37:17.606 INFO: Epoch 177: head: Default, loss=0.00581596, RMSE_E_per_atom=    1.90 meV, RMSE_F=   11.61 meV / A
+2026-12-26 20:37:17.608 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-174.pt
+2026-12-26 20:37:17.613 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-177.pt
+2026-12-26 20:38:28.206 INFO: Epoch 178: head: Default, loss=0.00579673, RMSE_E_per_atom=    1.65 meV, RMSE_F=   11.60 meV / A
+2026-12-26 20:38:28.208 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-177.pt
+2026-12-26 20:38:28.213 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-178.pt
+2026-12-26 20:39:39.067 INFO: Epoch 179: head: Default, loss=0.00583076, RMSE_E_per_atom=    2.09 meV, RMSE_F=   11.65 meV / A
+2026-12-26 20:40:49.122 INFO: Epoch 180: head: Default, loss=0.00634102, RMSE_E_per_atom=    2.20 meV, RMSE_F=   11.74 meV / A
+2026-12-26 20:41:59.833 INFO: Epoch 181: head: Default, loss=0.00571812, RMSE_E_per_atom=    1.67 meV, RMSE_F=   11.57 meV / A
+2026-12-26 20:41:59.836 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-178.pt
+2026-12-26 20:41:59.841 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-181.pt
+2026-12-26 20:43:10.564 INFO: Epoch 182: head: Default, loss=0.00594731, RMSE_E_per_atom=    1.60 meV, RMSE_F=   11.76 meV / A
+2026-12-26 20:44:21.290 INFO: Epoch 183: head: Default, loss=0.00599110, RMSE_E_per_atom=    2.16 meV, RMSE_F=   11.66 meV / A
+2026-12-26 20:45:31.366 INFO: Epoch 184: head: Default, loss=0.00650682, RMSE_E_per_atom=    2.00 meV, RMSE_F=   11.83 meV / A
+2026-12-26 20:46:41.815 INFO: Epoch 185: head: Default, loss=0.00608034, RMSE_E_per_atom=    1.82 meV, RMSE_F=   11.69 meV / A
+2026-12-26 20:47:51.980 INFO: Epoch 186: head: Default, loss=0.00631287, RMSE_E_per_atom=    1.60 meV, RMSE_F=   11.87 meV / A
+2026-12-26 20:49:02.598 INFO: Epoch 187: head: Default, loss=0.00595716, RMSE_E_per_atom=    1.59 meV, RMSE_F=   11.71 meV / A
+2026-12-26 20:50:13.255 INFO: Epoch 188: head: Default, loss=0.00551158, RMSE_E_per_atom=    1.68 meV, RMSE_F=   11.38 meV / A
+2026-12-26 20:50:13.258 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-181.pt
+2026-12-26 20:50:13.262 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-188.pt
+2026-12-26 20:51:24.042 INFO: Epoch 189: head: Default, loss=0.00548354, RMSE_E_per_atom=    2.03 meV, RMSE_F=   11.38 meV / A
+2026-12-26 20:51:24.044 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-188.pt
+2026-12-26 20:51:24.049 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-189.pt
+2026-12-26 20:52:34.671 INFO: Epoch 190: head: Default, loss=0.00588302, RMSE_E_per_atom=    1.32 meV, RMSE_F=   11.49 meV / A
+2026-12-26 20:53:45.569 INFO: Epoch 191: head: Default, loss=0.00569683, RMSE_E_per_atom=    2.12 meV, RMSE_F=   11.50 meV / A
+2026-12-26 20:54:56.682 INFO: Epoch 192: head: Default, loss=0.00611482, RMSE_E_per_atom=    1.76 meV, RMSE_F=   11.65 meV / A
+2026-12-26 20:56:07.064 INFO: Epoch 193: head: Default, loss=0.00569701, RMSE_E_per_atom=    2.35 meV, RMSE_F=   11.44 meV / A
+2026-12-26 20:57:17.908 INFO: Epoch 194: head: Default, loss=0.00558188, RMSE_E_per_atom=    1.64 meV, RMSE_F=   11.29 meV / A
+2026-12-26 20:58:28.576 INFO: Epoch 195: head: Default, loss=0.00544470, RMSE_E_per_atom=    2.09 meV, RMSE_F=   11.21 meV / A
+2026-12-26 20:58:28.578 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-189.pt
+2026-12-26 20:58:28.584 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-195.pt
+2026-12-26 20:59:39.670 INFO: Epoch 196: head: Default, loss=0.00577582, RMSE_E_per_atom=    1.72 meV, RMSE_F=   11.27 meV / A
+2026-12-26 21:00:50.690 INFO: Epoch 197: head: Default, loss=0.00540261, RMSE_E_per_atom=    1.82 meV, RMSE_F=   11.14 meV / A
+2026-12-26 21:00:50.692 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-195.pt
+2026-12-26 21:00:50.697 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-197.pt
+2026-12-26 21:02:01.714 INFO: Epoch 198: head: Default, loss=0.00586810, RMSE_E_per_atom=    1.68 meV, RMSE_F=   11.38 meV / A
+2026-12-26 21:03:12.716 INFO: Epoch 199: head: Default, loss=0.00542948, RMSE_E_per_atom=    1.80 meV, RMSE_F=   11.38 meV / A
+2026-12-26 21:03:12.717 INFO: Changing loss based on Stage Two Weights
+2026-12-26 21:04:23.620 INFO: Epoch 200: head: Default, loss=0.00064197, RMSE_E_per_atom=    0.79 meV, RMSE_F=   11.61 meV / A
+2026-12-26 21:04:23.622 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-200_swa.pt
+2026-12-26 21:05:34.152 INFO: Epoch 201: head: Default, loss=0.00059501, RMSE_E_per_atom=    0.66 meV, RMSE_F=   11.36 meV / A
+2026-12-26 21:05:34.154 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-200_swa.pt
+2026-12-26 21:05:34.159 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-201_swa.pt
+2026-12-26 21:06:45.092 INFO: Epoch 202: head: Default, loss=0.00057610, RMSE_E_per_atom=    0.62 meV, RMSE_F=   11.25 meV / A
+2026-12-26 21:06:45.095 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-201_swa.pt
+2026-12-26 21:06:45.099 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-202_swa.pt
+2026-12-26 21:07:56.222 INFO: Epoch 203: head: Default, loss=0.00056694, RMSE_E_per_atom=    0.60 meV, RMSE_F=   11.18 meV / A
+2026-12-26 21:07:56.226 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-202_swa.pt
+2026-12-26 21:07:56.230 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-203_swa.pt
+2026-12-26 21:09:07.216 INFO: Epoch 204: head: Default, loss=0.00056222, RMSE_E_per_atom=    0.59 meV, RMSE_F=   11.14 meV / A
+2026-12-26 21:09:07.219 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-203_swa.pt
+2026-12-26 21:09:07.223 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-204_swa.pt
+2026-12-26 21:10:18.237 INFO: Epoch 205: head: Default, loss=0.00055466, RMSE_E_per_atom=    0.59 meV, RMSE_F=   11.09 meV / A
+2026-12-26 21:10:18.239 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-204_swa.pt
+2026-12-26 21:10:18.243 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-205_swa.pt
+2026-12-26 21:11:29.147 INFO: Epoch 206: head: Default, loss=0.00055458, RMSE_E_per_atom=    0.58 meV, RMSE_F=   11.06 meV / A
+2026-12-26 21:11:29.150 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-205_swa.pt
+2026-12-26 21:11:29.154 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-206_swa.pt
+2026-12-26 21:12:40.127 INFO: Epoch 207: head: Default, loss=0.00055010, RMSE_E_per_atom=    0.58 meV, RMSE_F=   11.03 meV / A
+2026-12-26 21:12:40.130 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-206_swa.pt
+2026-12-26 21:12:40.134 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-207_swa.pt
+2026-12-26 21:13:50.967 INFO: Epoch 208: head: Default, loss=0.00054699, RMSE_E_per_atom=    0.57 meV, RMSE_F=   11.01 meV / A
+2026-12-26 21:13:50.970 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-207_swa.pt
+2026-12-26 21:13:50.974 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-208_swa.pt
+2026-12-26 21:15:02.262 INFO: Epoch 209: head: Default, loss=0.00054496, RMSE_E_per_atom=    0.57 meV, RMSE_F=   11.00 meV / A
+2026-12-26 21:15:02.265 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-208_swa.pt
+2026-12-26 21:15:02.270 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-209_swa.pt
+2026-12-26 21:16:13.584 INFO: Epoch 210: head: Default, loss=0.00054294, RMSE_E_per_atom=    0.57 meV, RMSE_F=   10.98 meV / A
+2026-12-26 21:16:13.587 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-209_swa.pt
+2026-12-26 21:16:13.591 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-210_swa.pt
+2026-12-26 21:17:24.940 INFO: Epoch 211: head: Default, loss=0.00054176, RMSE_E_per_atom=    0.57 meV, RMSE_F=   10.96 meV / A
+2026-12-26 21:17:24.942 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-210_swa.pt
+2026-12-26 21:17:24.947 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-211_swa.pt
+2026-12-26 21:18:35.633 INFO: Epoch 212: head: Default, loss=0.00054139, RMSE_E_per_atom=    0.57 meV, RMSE_F=   10.95 meV / A
+2026-12-26 21:18:35.635 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-211_swa.pt
+2026-12-26 21:18:35.639 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-212_swa.pt
+2026-12-26 21:19:46.792 INFO: Epoch 213: head: Default, loss=0.00053947, RMSE_E_per_atom=    0.57 meV, RMSE_F=   10.94 meV / A
+2026-12-26 21:19:46.794 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-212_swa.pt
+2026-12-26 21:19:46.799 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-213_swa.pt
+2026-12-26 21:20:57.966 INFO: Epoch 214: head: Default, loss=0.00053743, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.92 meV / A
+2026-12-26 21:20:57.969 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-213_swa.pt
+2026-12-26 21:20:57.973 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-214_swa.pt
+2026-12-26 21:22:09.012 INFO: Epoch 215: head: Default, loss=0.00053614, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.91 meV / A
+2026-12-26 21:22:09.014 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-214_swa.pt
+2026-12-26 21:22:09.019 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-215_swa.pt
+2026-12-26 21:23:19.502 INFO: Epoch 216: head: Default, loss=0.00053461, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.90 meV / A
+2026-12-26 21:23:19.504 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-215_swa.pt
+2026-12-26 21:23:19.509 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-216_swa.pt
+2026-12-26 21:24:30.646 INFO: Epoch 217: head: Default, loss=0.00053291, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.88 meV / A
+2026-12-26 21:24:30.649 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-216_swa.pt
+2026-12-26 21:24:30.653 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-217_swa.pt
+2026-12-26 21:25:41.210 INFO: Epoch 218: head: Default, loss=0.00053228, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.87 meV / A
+2026-12-26 21:25:41.214 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-217_swa.pt
+2026-12-26 21:25:41.219 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-218_swa.pt
+2026-12-26 21:26:51.834 INFO: Epoch 219: head: Default, loss=0.00053065, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.86 meV / A
+2026-12-26 21:26:51.837 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-218_swa.pt
+2026-12-26 21:26:51.841 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-219_swa.pt
+2026-12-26 21:28:02.470 INFO: Epoch 220: head: Default, loss=0.00053082, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.86 meV / A
+2026-12-26 21:29:13.389 INFO: Epoch 221: head: Default, loss=0.00052973, RMSE_E_per_atom=    0.56 meV, RMSE_F=   10.85 meV / A
+2026-12-26 21:29:13.391 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-219_swa.pt
+2026-12-26 21:29:13.396 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-221_swa.pt
+2026-12-26 21:30:24.328 INFO: Epoch 222: head: Default, loss=0.00052822, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.83 meV / A
+2026-12-26 21:30:24.331 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-221_swa.pt
+2026-12-26 21:30:24.334 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-222_swa.pt
+2026-12-26 21:31:35.154 INFO: Epoch 223: head: Default, loss=0.00052739, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.83 meV / A
+2026-12-26 21:31:35.156 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-222_swa.pt
+2026-12-26 21:31:35.161 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-223_swa.pt
+2026-12-26 21:32:46.115 INFO: Epoch 224: head: Default, loss=0.00052639, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.82 meV / A
+2026-12-26 21:32:46.117 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-223_swa.pt
+2026-12-26 21:32:46.122 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-224_swa.pt
+2026-12-26 21:33:56.828 INFO: Epoch 225: head: Default, loss=0.00052563, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.81 meV / A
+2026-12-26 21:33:56.831 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-224_swa.pt
+2026-12-26 21:33:56.836 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-225_swa.pt
+2026-12-26 21:35:07.790 INFO: Epoch 226: head: Default, loss=0.00052435, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.80 meV / A
+2026-12-26 21:35:07.792 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-225_swa.pt
+2026-12-26 21:35:07.796 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-226_swa.pt
+2026-12-26 21:36:19.367 INFO: Epoch 227: head: Default, loss=0.00052320, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.80 meV / A
+2026-12-26 21:36:19.370 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-226_swa.pt
+2026-12-26 21:36:19.374 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-227_swa.pt
+2026-12-26 21:37:30.587 INFO: Epoch 228: head: Default, loss=0.00052269, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.79 meV / A
+2026-12-26 21:37:30.590 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-227_swa.pt
+2026-12-26 21:37:30.595 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-228_swa.pt
+2026-12-26 21:38:41.325 INFO: Epoch 229: head: Default, loss=0.00052180, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.78 meV / A
+2026-12-26 21:38:41.328 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-228_swa.pt
+2026-12-26 21:38:41.333 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-229_swa.pt
+2026-12-26 21:39:52.440 INFO: Epoch 230: head: Default, loss=0.00052132, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.77 meV / A
+2026-12-26 21:39:52.443 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-229_swa.pt
+2026-12-26 21:39:52.446 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-230_swa.pt
+2026-12-26 21:41:03.094 INFO: Epoch 231: head: Default, loss=0.00052047, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.77 meV / A
+2026-12-26 21:41:03.097 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-230_swa.pt
+2026-12-26 21:41:03.102 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-231_swa.pt
+2026-12-26 21:42:13.913 INFO: Epoch 232: head: Default, loss=0.00051997, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.76 meV / A
+2026-12-26 21:42:13.915 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-231_swa.pt
+2026-12-26 21:42:13.919 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-232_swa.pt
+2026-12-26 21:43:24.537 INFO: Epoch 233: head: Default, loss=0.00051927, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.75 meV / A
+2026-12-26 21:43:24.540 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-232_swa.pt
+2026-12-26 21:43:24.545 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-233_swa.pt
+2026-12-26 21:44:35.561 INFO: Epoch 234: head: Default, loss=0.00051855, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.75 meV / A
+2026-12-26 21:44:35.563 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-233_swa.pt
+2026-12-26 21:44:35.568 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-234_swa.pt
+2026-12-26 21:45:46.422 INFO: Epoch 235: head: Default, loss=0.00051782, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.74 meV / A
+2026-12-26 21:45:46.425 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-234_swa.pt
+2026-12-26 21:45:46.430 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-235_swa.pt
+2026-12-26 21:46:57.103 INFO: Epoch 236: head: Default, loss=0.00051682, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.73 meV / A
+2026-12-26 21:46:57.105 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-235_swa.pt
+2026-12-26 21:46:57.110 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-236_swa.pt
+2026-12-26 21:48:07.153 INFO: Epoch 237: head: Default, loss=0.00051642, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.73 meV / A
+2026-12-26 21:48:07.156 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-236_swa.pt
+2026-12-26 21:48:07.159 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-237_swa.pt
+2026-12-26 21:49:17.983 INFO: Epoch 238: head: Default, loss=0.00051604, RMSE_E_per_atom=    0.55 meV, RMSE_F=   10.72 meV / A
+2026-12-26 21:49:17.985 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-237_swa.pt
+2026-12-26 21:49:17.990 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-238_swa.pt
+2026-12-26 21:50:28.865 INFO: Epoch 239: head: Default, loss=0.00051506, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.71 meV / A
+2026-12-26 21:50:28.868 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-238_swa.pt
+2026-12-26 21:50:28.872 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-239_swa.pt
+2026-12-26 21:51:39.992 INFO: Epoch 240: head: Default, loss=0.00051416, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.71 meV / A
+2026-12-26 21:51:39.995 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-239_swa.pt
+2026-12-26 21:51:40.000 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-240_swa.pt
+2026-12-26 21:52:51.179 INFO: Epoch 241: head: Default, loss=0.00051396, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.71 meV / A
+2026-12-26 21:52:51.181 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-240_swa.pt
+2026-12-26 21:52:51.186 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-241_swa.pt
+2026-12-26 21:54:02.326 INFO: Epoch 242: head: Default, loss=0.00051302, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.70 meV / A
+2026-12-26 21:54:02.328 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-241_swa.pt
+2026-12-26 21:54:02.333 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-242_swa.pt
+2026-12-26 21:55:13.741 INFO: Epoch 243: head: Default, loss=0.00051221, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.69 meV / A
+2026-12-26 21:55:13.743 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-242_swa.pt
+2026-12-26 21:55:13.747 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-243_swa.pt
+2026-12-26 21:56:25.027 INFO: Epoch 244: head: Default, loss=0.00051119, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.68 meV / A
+2026-12-26 21:56:25.029 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-243_swa.pt
+2026-12-26 21:56:25.034 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-244_swa.pt
+2026-12-26 21:57:36.241 INFO: Epoch 245: head: Default, loss=0.00051107, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.68 meV / A
+2026-12-26 21:57:36.244 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-244_swa.pt
+2026-12-26 21:57:36.248 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-245_swa.pt
+2026-12-26 21:58:47.330 INFO: Epoch 246: head: Default, loss=0.00051032, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.67 meV / A
+2026-12-26 21:58:47.332 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-245_swa.pt
+2026-12-26 21:58:47.336 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-246_swa.pt
+2026-12-26 21:59:58.244 INFO: Epoch 247: head: Default, loss=0.00050996, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.66 meV / A
+2026-12-26 21:59:58.246 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-246_swa.pt
+2026-12-26 21:59:58.250 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-247_swa.pt
+2026-12-26 22:01:09.269 INFO: Epoch 248: head: Default, loss=0.00050947, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.66 meV / A
+2026-12-26 22:01:09.272 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-247_swa.pt
+2026-12-26 22:01:09.277 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-248_swa.pt
+2026-12-26 22:02:20.676 INFO: Epoch 249: head: Default, loss=0.00050899, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.65 meV / A
+2026-12-26 22:02:20.679 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-248_swa.pt
+2026-12-26 22:02:20.683 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-249_swa.pt
+2026-12-26 22:03:31.949 INFO: Epoch 250: head: Default, loss=0.00050835, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.65 meV / A
+2026-12-26 22:03:31.951 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-249_swa.pt
+2026-12-26 22:03:31.955 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-250_swa.pt
+2026-12-26 22:04:43.146 INFO: Epoch 251: head: Default, loss=0.00050764, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.65 meV / A
+2026-12-26 22:04:43.149 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-250_swa.pt
+2026-12-26 22:04:43.153 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-251_swa.pt
+2026-12-26 22:05:54.144 INFO: Epoch 252: head: Default, loss=0.00050688, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.64 meV / A
+2026-12-26 22:05:54.147 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-251_swa.pt
+2026-12-26 22:05:54.151 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-252_swa.pt
+2026-12-26 22:07:04.772 INFO: Epoch 253: head: Default, loss=0.00050624, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.63 meV / A
+2026-12-26 22:07:04.774 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-252_swa.pt
+2026-12-26 22:07:04.779 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-253_swa.pt
+2026-12-26 22:08:15.768 INFO: Epoch 254: head: Default, loss=0.00050652, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.63 meV / A
+2026-12-26 22:09:26.842 INFO: Epoch 255: head: Default, loss=0.00050555, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.62 meV / A
+2026-12-26 22:09:26.845 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-253_swa.pt
+2026-12-26 22:09:26.849 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-255_swa.pt
+2026-12-26 22:10:37.932 INFO: Epoch 256: head: Default, loss=0.00050616, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.62 meV / A
+2026-12-26 22:11:49.010 INFO: Epoch 257: head: Default, loss=0.00050519, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.61 meV / A
+2026-12-26 22:11:49.013 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-255_swa.pt
+2026-12-26 22:11:49.016 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-257_swa.pt
+2026-12-26 22:12:59.696 INFO: Epoch 258: head: Default, loss=0.00050441, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.61 meV / A
+2026-12-26 22:12:59.699 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-257_swa.pt
+2026-12-26 22:12:59.704 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-258_swa.pt
+2026-12-26 22:14:10.753 INFO: Epoch 259: head: Default, loss=0.00050385, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.60 meV / A
+2026-12-26 22:14:10.755 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-258_swa.pt
+2026-12-26 22:14:10.760 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-259_swa.pt
+2026-12-26 22:15:21.386 INFO: Epoch 260: head: Default, loss=0.00050390, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.60 meV / A
+2026-12-26 22:16:32.476 INFO: Epoch 261: head: Default, loss=0.00050330, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.60 meV / A
+2026-12-26 22:16:32.478 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-259_swa.pt
+2026-12-26 22:16:32.483 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-261_swa.pt
+2026-12-26 22:17:43.443 INFO: Epoch 262: head: Default, loss=0.00050206, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.59 meV / A
+2026-12-26 22:17:43.446 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-261_swa.pt
+2026-12-26 22:17:43.450 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-262_swa.pt
+2026-12-26 22:18:53.839 INFO: Epoch 263: head: Default, loss=0.00050207, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.59 meV / A
+2026-12-26 22:20:04.744 INFO: Epoch 264: head: Default, loss=0.00050175, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.58 meV / A
+2026-12-26 22:20:04.746 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-262_swa.pt
+2026-12-26 22:20:04.750 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-264_swa.pt
+2026-12-26 22:21:16.066 INFO: Epoch 265: head: Default, loss=0.00050083, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.57 meV / A
+2026-12-26 22:21:16.068 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-264_swa.pt
+2026-12-26 22:21:16.073 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-265_swa.pt
+2026-12-26 22:22:27.287 INFO: Epoch 266: head: Default, loss=0.00050063, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.58 meV / A
+2026-12-26 22:22:27.290 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-265_swa.pt
+2026-12-26 22:22:27.295 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-266_swa.pt
+2026-12-26 22:23:38.445 INFO: Epoch 267: head: Default, loss=0.00050001, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.56 meV / A
+2026-12-26 22:23:38.447 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-266_swa.pt
+2026-12-26 22:23:38.451 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-267_swa.pt
+2026-12-26 22:24:49.749 INFO: Epoch 268: head: Default, loss=0.00049986, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.56 meV / A
+2026-12-26 22:24:49.752 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-267_swa.pt
+2026-12-26 22:24:49.757 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-268_swa.pt
+2026-12-26 22:26:00.989 INFO: Epoch 269: head: Default, loss=0.00049915, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.56 meV / A
+2026-12-26 22:26:00.991 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-268_swa.pt
+2026-12-26 22:26:00.996 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-269_swa.pt
+2026-12-26 22:27:11.943 INFO: Epoch 270: head: Default, loss=0.00049860, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.55 meV / A
+2026-12-26 22:27:11.945 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-269_swa.pt
+2026-12-26 22:27:11.950 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-270_swa.pt
+2026-12-26 22:28:22.942 INFO: Epoch 271: head: Default, loss=0.00049835, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.55 meV / A
+2026-12-26 22:28:22.943 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-270_swa.pt
+2026-12-26 22:28:22.948 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-271_swa.pt
+2026-12-26 22:29:33.877 INFO: Epoch 272: head: Default, loss=0.00049846, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.55 meV / A
+2026-12-26 22:30:45.041 INFO: Epoch 273: head: Default, loss=0.00049782, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.54 meV / A
+2026-12-26 22:30:45.043 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-271_swa.pt
+2026-12-26 22:30:45.047 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-273_swa.pt
+2026-12-26 22:31:56.211 INFO: Epoch 274: head: Default, loss=0.00049737, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.54 meV / A
+2026-12-26 22:31:56.214 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-273_swa.pt
+2026-12-26 22:31:56.220 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-274_swa.pt
+2026-12-26 22:33:07.200 INFO: Epoch 275: head: Default, loss=0.00049667, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.53 meV / A
+2026-12-26 22:33:07.202 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-274_swa.pt
+2026-12-26 22:33:07.207 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-275_swa.pt
+2026-12-26 22:34:18.262 INFO: Epoch 276: head: Default, loss=0.00049647, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.53 meV / A
+2026-12-26 22:34:18.265 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-275_swa.pt
+2026-12-26 22:34:18.268 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-276_swa.pt
+2026-12-26 22:35:28.899 INFO: Epoch 277: head: Default, loss=0.00049565, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.52 meV / A
+2026-12-26 22:35:28.902 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-276_swa.pt
+2026-12-26 22:35:28.907 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-277_swa.pt
+2026-12-26 22:36:39.773 INFO: Epoch 278: head: Default, loss=0.00049550, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.52 meV / A
+2026-12-26 22:36:39.776 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-277_swa.pt
+2026-12-26 22:36:39.779 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-278_swa.pt
+2026-12-26 22:37:51.029 INFO: Epoch 279: head: Default, loss=0.00049518, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.52 meV / A
+2026-12-26 22:37:51.031 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-278_swa.pt
+2026-12-26 22:37:51.035 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-279_swa.pt
+2026-12-26 22:39:02.189 INFO: Epoch 280: head: Default, loss=0.00049459, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.51 meV / A
+2026-12-26 22:39:02.191 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-279_swa.pt
+2026-12-26 22:39:02.196 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-280_swa.pt
+2026-12-26 22:40:13.316 INFO: Epoch 281: head: Default, loss=0.00049437, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.51 meV / A
+2026-12-26 22:40:13.319 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-280_swa.pt
+2026-12-26 22:40:13.324 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-281_swa.pt
+2026-12-26 22:41:24.229 INFO: Epoch 282: head: Default, loss=0.00049461, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.51 meV / A
+2026-12-26 22:42:35.452 INFO: Epoch 283: head: Default, loss=0.00049367, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.50 meV / A
+2026-12-26 22:42:35.455 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-281_swa.pt
+2026-12-26 22:42:35.458 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-283_swa.pt
+2026-12-26 22:43:45.709 INFO: Epoch 284: head: Default, loss=0.00049380, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.50 meV / A
+2026-12-26 22:44:56.300 INFO: Epoch 285: head: Default, loss=0.00049326, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.50 meV / A
+2026-12-26 22:44:56.303 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-283_swa.pt
+2026-12-26 22:44:56.307 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-285_swa.pt
+2026-12-26 22:46:06.838 INFO: Epoch 286: head: Default, loss=0.00049310, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.50 meV / A
+2026-12-26 22:46:06.841 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-285_swa.pt
+2026-12-26 22:46:06.845 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-286_swa.pt
+2026-12-26 22:47:17.591 INFO: Epoch 287: head: Default, loss=0.00049266, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.49 meV / A
+2026-12-26 22:47:17.594 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-286_swa.pt
+2026-12-26 22:47:17.599 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-287_swa.pt
+2026-12-26 22:48:28.453 INFO: Epoch 288: head: Default, loss=0.00049240, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.49 meV / A
+2026-12-26 22:48:28.455 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-287_swa.pt
+2026-12-26 22:48:28.460 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-288_swa.pt
+2026-12-26 22:49:39.285 INFO: Epoch 289: head: Default, loss=0.00049236, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.48 meV / A
+2026-12-26 22:49:39.287 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-288_swa.pt
+2026-12-26 22:49:39.292 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-289_swa.pt
+2026-12-26 22:50:49.552 INFO: Epoch 290: head: Default, loss=0.00049188, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.48 meV / A
+2026-12-26 22:50:49.553 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-289_swa.pt
+2026-12-26 22:50:49.559 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-290_swa.pt
+2026-12-26 22:52:00.313 INFO: Epoch 291: head: Default, loss=0.00049091, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.47 meV / A
+2026-12-26 22:52:00.316 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-290_swa.pt
+2026-12-26 22:52:00.320 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-291_swa.pt
+2026-12-26 22:53:10.644 INFO: Epoch 292: head: Default, loss=0.00049056, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.47 meV / A
+2026-12-26 22:53:10.646 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-291_swa.pt
+2026-12-26 22:53:10.651 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-292_swa.pt
+2026-12-26 22:54:21.006 INFO: Epoch 293: head: Default, loss=0.00049030, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.47 meV / A
+2026-12-26 22:54:21.008 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-292_swa.pt
+2026-12-26 22:54:21.013 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-293_swa.pt
+2026-12-26 22:55:31.269 INFO: Epoch 294: head: Default, loss=0.00049030, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.46 meV / A
+2026-12-26 22:55:31.271 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-293_swa.pt
+2026-12-26 22:55:31.275 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-294_swa.pt
+2026-12-26 22:56:41.864 INFO: Epoch 295: head: Default, loss=0.00048954, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.46 meV / A
+2026-12-26 22:56:41.867 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-294_swa.pt
+2026-12-26 22:56:41.872 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-295_swa.pt
+2026-12-26 22:57:52.448 INFO: Epoch 296: head: Default, loss=0.00048928, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.46 meV / A
+2026-12-26 22:57:52.450 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-295_swa.pt
+2026-12-26 22:57:52.455 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-296_swa.pt
+2026-12-26 22:59:02.696 INFO: Epoch 297: head: Default, loss=0.00048909, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.45 meV / A
+2026-12-26 22:59:02.698 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-296_swa.pt
+2026-12-26 22:59:02.703 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-297_swa.pt
+2026-12-26 23:00:13.234 INFO: Epoch 298: head: Default, loss=0.00048847, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.45 meV / A
+2026-12-26 23:00:13.237 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-297_swa.pt
+2026-12-26 23:00:13.241 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-298_swa.pt
+2026-12-26 23:01:24.008 INFO: Epoch 299: head: Default, loss=0.00048827, RMSE_E_per_atom=    0.53 meV, RMSE_F=   10.45 meV / A
+2026-12-26 23:01:24.010 DEBUG: Deleting old checkpoint file: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-298_swa.pt
+2026-12-26 23:01:24.015 DEBUG: Saving checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-299_swa.pt
+2026-12-26 23:01:24.167 INFO: Training complete
+2026-12-26 23:01:24.167 INFO: 
+2026-12-26 23:01:24.167 INFO: ===========RESULTS===========
+2026-12-26 23:01:24.169 INFO: Loading checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-197.pt
+2026-12-26 23:01:24.202 INFO: Loaded Stage one model from epoch 197 for evaluation
+2026-12-26 23:01:24.203 INFO: Saving model to results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1.model
+2026-12-26 23:01:24.548 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-26 23:01:24.548 INFO: Compiling model, saving metadata to results/fs/runs/fs_both_mace_s1/fs_both_mace_s1_compiled.model
+2026-12-26 23:01:25.355 INFO: Computing metrics for training, validation, and test sets
+2026-12-26 23:01:25.356 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-26 23:01:25.356 INFO: Evaluating train_Default ...
+2026-12-26 23:01:50.778 INFO: Evaluating valid_Default ...
+2026-12-26 23:01:54.272 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            1.8      |         10.5     |          0.42     |
+| valid_Default |            1.8      |         11.1     |          0.45     |
++---------------+---------------------+------------------+-------------------+
+2026-12-26 23:01:54.272 DEBUG: Running inference on train_Default dataset
+2026-12-26 23:02:20.404 DEBUG: Running inference on valid_Default dataset
+2026-12-26 23:02:27.031 INFO: Loading checkpoint: results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_epoch-299_swa.pt
+2026-12-26 23:02:27.063 INFO: Loaded Stage two model from epoch 299 for evaluation
+2026-12-26 23:02:27.063 INFO: Saving model to results/fs/runs/fs_both_mace_s1/checkpoints/fs_both_mace_s1_run-1_stagetwo.model
+2026-12-26 23:02:27.465 INFO: Compiling model, saving metadata results/fs/runs/fs_both_mace_s1/fs_both_mace_s1_stagetwo_compiled.model
+2026-12-26 23:02:28.491 INFO: Computing metrics for training, validation, and test sets
+2026-12-26 23:02:28.491 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-26 23:02:28.491 INFO: Evaluating train_Default ...
+2026-12-26 23:02:53.694 INFO: Evaluating valid_Default ...
+2026-12-26 23:02:57.109 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.5      |          9.4     |          0.38     |
+| valid_Default |            0.5      |         10.4     |          0.43     |
++---------------+---------------------+------------------+-------------------+
+2026-12-26 23:02:57.110 DEBUG: Running inference on train_Default dataset
+2026-12-26 23:03:23.685 DEBUG: Running inference on valid_Default dataset
+2026-12-26 23:03:30.276 INFO: Done

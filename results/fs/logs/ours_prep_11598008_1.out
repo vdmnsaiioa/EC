@@ -1,0 +1,44 @@
+Node: x062.nifl.fysik.dtu.dk  Date: Sat Dec 26 05:05:30 PM CET 2026  Git commit: 8039ebfa242039c91caaf8ca2205a0e906cabecf  bulk
+bulk: 0 clusters, cells [2, 10, 40, 56, 61, 62] (failed: {}), on [CpuDevice(id=0)]  [34 s]
+  Cell: Jacobian (1729, 68)  [30 s]
+  Cell: Jacobian (1729, 68)  [59 s]
+  Cell: Jacobian (1729, 68)  [88 s]
+  Cell: Jacobian (1729, 68)  [117 s]
+  Cell: Jacobian (1729, 68)  [146 s]
+  Cell: Jacobian (1729, 68)  [176 s]
+  step 0: cost 0.013485, gamma 3.400, c0 0.700, |C| 0.000  [281 s]
+  step 1: cost 0.008357, gamma 3.952, c0 0.052, |C| 0.132  [284 s]
+  step 2: cost 0.008357, gamma 3.955, c0 0.050, |C| 0.132  [288 s]
+  step 3: cost 0.008357, gamma 3.955, c0 0.050, |C| 0.132  [291 s]
+  step 4: cost 0.008357, gamma 3.955, c0 0.050, |C| 0.132  [295 s]
+results/fs/fit_bulk.json: held out {"cells": [21, 84, 156, 157, 193], "T5a": 0.09044027161419643, "T5b": 0.08830734180329114, "chi": -0.0038389852035942474, "clusters": {"induced_dipole": 0.06634843947567085, "alpha": 0.016093558839558528, "of": 8}}  [361 s]
+data/e4/fs/bulk_oursc_valid.extxyz: 41 frames of data/e4/fs/bulk_valid.extxyz; the forces' rms 2.457 -> 2.490 eV/A  [247 s]
+data/e4/fs/bulk_oursc_train.extxyz: 389 frames of data/e4/fs/bulk_train.extxyz; the forces' rms 2.463 -> 2.494 eV/A  [1885 s]
+03_ours_s0_bulk.sh
+03_ours_s1_bulk.sh
+03_ours_s2_bulk.sh
+62_fs_both_maceles_s2.sh
+62_fs_both_mace_s2.sh
+62_fs_bulk_mace_s2.sh
+70_transfer_4_s0.sh
+70_transfer_4_s1.sh
+70_transfer_4_s2.sh
+  slab 0  [132 s]
+  slab 1  [247 s]
+  slab 2  [361 s]
+  slab 3  [476 s]
+  slab 4  [591 s]
+  slab 5  [705 s]
+  slab 6  [820 s]
+  slab 7  [934 s]
+  slab 8  [1017 s]
+  slab 9  [1253 s]
+  slab 10  [1325 s]
+  slab 11  [1548 s]
+results/fs/lr/bulk/slabs.npz
+results/fs/lr/bulk/t0.npz  [109 s]
+results/fs/lr/bulk/clusters.npz  [114 s]
+results/fs/lr/bulk/response.npz  [51 s]
+results/fs/lr/bulk/cells.npz  [553 s]
+results/fs/lr/bulk/field.npz  [585 s]
+== done: Sat Dec 26 06:38:44 PM CET 2026, exit 0

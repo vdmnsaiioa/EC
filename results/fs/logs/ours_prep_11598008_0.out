@@ -1,0 +1,51 @@
+Node: x098.nifl.fysik.dtu.dk  Date: Sat Dec 26 05:03:41 PM CET 2026  Git commit: 8039ebfa242039c91caaf8ca2205a0e906cabecf  both
+both: 72 clusters, cells [2, 10, 40, 56, 61, 62] (failed: {}), on [CpuDevice(id=0)]  [39 s]
+  Clusters: Jacobian (864, 68)  [14 s]
+  Cell: Jacobian (1729, 68)  [43 s]
+  Cell: Jacobian (1729, 68)  [72 s]
+  Cell: Jacobian (1729, 68)  [101 s]
+  Cell: Jacobian (1729, 68)  [130 s]
+  Cell: Jacobian (1729, 68)  [159 s]
+  Cell: Jacobian (1729, 68)  [188 s]
+  step 0: cost 0.015232, gamma 3.400, c0 0.700, |C| 0.000  [304 s]
+  step 1: cost 0.009742, gamma 4.016, c0 0.135, |C| 0.124  [308 s]
+  step 2: cost 0.009741, gamma 4.019, c0 0.135, |C| 0.124  [311 s]
+  step 3: cost 0.009741, gamma 4.019, c0 0.135, |C| 0.124  [315 s]
+  step 4: cost 0.009741, gamma 4.019, c0 0.135, |C| 0.124  [319 s]
+results/fs/fit_both.json: held out {"cells": [21, 84, 156, 157, 193], "T5a": 0.08631072316840252, "T5b": 0.08907324168332885, "chi": 0.0006546546965395583, "clusters": {"induced_dipole": 0.04930191182832304, "alpha": 0.005167831062174763, "of": 8}}  [389 s]
+data/e4/fs/both_oursc_valid.extxyz: 309 frames of data/e4/fs/flex_valid.extxyz; the forces' rms 2.458 -> 2.485 eV/A  [483 s]
+data/e4/fs/both_oursc_train.extxyz: 2781 frames of data/e4/fs/flex_train.extxyz; the forces' rms 2.495 -> 2.516 eV/A  [2351 s]
+03_ours_s0_both.sh
+03_ours_s0_bulk.sh
+03_ours_s0_clusters.sh
+03_ours_s1_both.sh
+03_ours_s1_bulk.sh
+03_ours_s1_clusters.sh
+03_ours_s2_both.sh
+03_ours_s2_bulk.sh
+03_ours_s2_clusters.sh
+62_fs_both_maceles_s2.sh
+62_fs_both_mace_s2.sh
+62_fs_bulk_mace_s2.sh
+70_transfer_4_s0.sh
+70_transfer_4_s1.sh
+70_transfer_4_s2.sh
+  slab 0  [131 s]
+  slab 1  [246 s]
+  slab 2  [361 s]
+  slab 3  [475 s]
+  slab 4  [590 s]
+  slab 5  [705 s]
+  slab 6  [819 s]
+  slab 7  [933 s]
+  slab 8  [1015 s]
+  slab 9  [1251 s]
+  slab 10  [1323 s]
+  slab 11  [1547 s]
+results/fs/lr/both/slabs.npz
+results/fs/lr/both/t0.npz  [105 s]
+results/fs/lr/both/clusters.npz  [114 s]
+results/fs/lr/both/response.npz  [50 s]
+results/fs/lr/both/cells.npz  [552 s]
+results/fs/lr/both/field.npz  [584 s]
+== done: Sat Dec 26 06:49:19 PM CET 2026, exit 0

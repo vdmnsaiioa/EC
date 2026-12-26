@@ -1,0 +1,764 @@
+2026-12-26 11:16:25.349 INFO: ===========VERIFYING SETTINGS===========
+2026-12-26 11:16:25.349 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-26 11:16:25.349 INFO: MACE version: 0.3.18
+2026-12-26 11:16:25.349 DEBUG: Configuration: Namespace(config=None, name='clusters_uiun_s1', seed=1, work_dir='results/transfer/runs/clusters_uiun_s1', log_dir='results/transfer/runs/clusters_uiun_s1/logs', model_dir='results/transfer/runs/clusters_uiun_s1', checkpoints_dir='results/transfer/runs/clusters_uiun_s1/checkpoints', results_dir='results/transfer/runs/clusters_uiun_s1/results', downloads_dir='results/transfer/runs/clusters_uiun_s1/downloads', device='cuda', default_dtype='float64', distributed=False, launcher='slurm', log_level='INFO', plot=True, plot_frequency=0, plot_interaction_e=False, error_table='PerAtomRMSE', model='MACELES', r_max=6.0, radial_type='bessel', num_radial_basis=8, num_cutoff_basis=5, pair_repulsion=False, distance_transform='None', apply_cutoff=True, use_last_readout_only=False, use_embedding_readout=False, interaction='RealAgnosticResidualInteractionBlock', interaction_first='RealAgnosticResidualInteractionBlock', max_ell=3, correlation=3, use_reduced_cg=False, use_so3=False, use_agnostic_product=False, num_interactions=2, MLP_irreps='16x0e', radial_MLP='[64, 64, 64]', hidden_irreps=64x0e+64x1o, edge_irreps=None, use_edge_irreps_first=False, num_channels=64, max_L=1, gate='silu', kspace_cutoff_factor=1.5, atomic_multipoles_max_l=0, atomic_multipoles_smearing_width=1.0, field_feature_max_l=0, field_feature_widths='[1.0]', field_feature_norms=None, num_recursion_steps=1, field_si=False, include_electrostatic_self_interaction=False, add_local_electron_energy=False, quadrupole_feature_corrections=False, return_electrostatic_potentials=False, field_norm_factor=0.02, fixedpoint_update_config=None, field_readout_config=None, scaling='rms_forces_scaling', avg_num_neighbors=1, compute_avg_num_neighbors=True, compute_stress=False, compute_forces=True, compute_polarizability=False, compute_atomic_dipole=False, compute_magforces=False, train_file='data/e4/transfer/clusters_train.extxyz', valid_file='data/e4/transfer/clusters_valid.extxyz', valid_fraction=0.1, test_file=None, test_dir=None, multi_processed_test=False, num_workers=0, pin_memory=True, atomic_numbers=None, mean=None, std=None, statistics_file=None, les_arguments={'use_dipole': True, 'use_induced_charge': False, 'use_induced_dipole': True, 'use_anisotropic_polarizability': True, 'alpha_irreps': '0e+1o+2e', 'alpha_1o_nonlinear_readout': False, 'make_alpha_positive': False, 'alpha_1o_linear_w_pos': False, 'use_quad': False, 'use_atomwise': False, 'sigma': 1.0, 'dl': 2.0, 'remove_self_interaction': True, 'output_scale': 0.1, 'alpha_scale': 0.01, 'zero_net_charge': 'molecule'}, E0s='{1: 0.0, 8: 0.0}', pseudolabel_replay=False, pseudolabel_replay_compute_stress=False, heads=None, multiheads_finetuning=True, foundation_head=None, weight_pt_head=1.0, real_pt_data_ratio_threshold=0.1, num_samples_pt=10000, force_mh_ft_lr=False, subselect_pt='random', filter_type_pt='none', allow_random_padding_pt=True, pt_train_file=None, pt_valid_file=None, foundation_model_elements=False, keep_isolated_atoms=False, lora=False, lora_rank=4, lora_alpha=1.0, energy_key='REF_energy', forces_key='REF_forces', virials_key='REF_virials', stress_key='REF_stress', dipole_key='dipole', polarizability_key='polarizability', magmom_key='REF_magmom', magforces_key='REF_magforces', head_key='head', charges_key='REF_charges', elec_temp_key='elec_temp', total_spin_key='total_spin', total_charge_key='total_charge', embedding_specs=None, skip_evaluate_heads='pt_head', loss='weighted', forces_weight=1000.0, swa_forces_weight=100.0, magforces_weight=100.0, swa_magforces_weight=100.0, energy_weight=10.0, swa_energy_weight=1000.0, virials_weight=1.0, swa_virials_weight=10.0, stress_weight=0.0, swa_stress_weight=10.0, dipole_weight=1.0, swa_dipole_weight=1.0, swa_polarizability_weight=1.0, polarizability_weight=1.0, config_type_weights='{"Default":1.0}', huber_delta=0.01, optimizer='adam', beta=0.9, beta1_schedulefree=0.9, beta2_schedulefree=0.98, warmup_steps_schedulefree=0, batch_size=16, valid_batch_size=16, lr=0.01, swa_lr=0.001, weight_decay=5e-07, lr_params_factors='{"embedding_lr_factor": 1.0, "interactions_lr_factor": 1.0, "products_lr_factor": 1.0, "readouts_lr_factor": 1.0}', freeze=None, amsgrad=True, scheduler='ReduceLROnPlateau', lr_factor=0.8, scheduler_patience=15, lr_scheduler_gamma=0.9993, swa=True, start_swa=200, lbfgs=False, ema=True, ema_decay=0.99, max_num_epochs=300, patience=100, foundation_model=None, foundation_model_kwargs='{}', foundation_model_readout=True, finetune_dipoles_polarizabilities=False, eval_interval=1, keep_checkpoints=False, save_all_checkpoints=False, restart_latest=True, save_cpu=True, clip_grad=10.0, dry_run=False, enable_cueq=False, only_cueq=False, cueq_conv_fusion=False, enable_oeq=False, wandb=False, wandb_dir=None, wandb_project='', wandb_entity='', wandb_name='', wandb_log_hypers=['num_channels', 'max_L', 'correlation', 'lr', 'swa_lr', 'weight_decay', 'batch_size', 'max_num_epochs', 'start_swa', 'energy_weight', 'forces_weight'], num_mag_radial_basis_one_body=10, m_max=None, max_m_ell=3, num_mag_radial_basis=8, use_magmom_one_body=False, train_one_body_contribution=True, data_aug_magmom=False, data_aug_magmom_mode='non-soc', key_specification=KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'}))
+2026-12-26 11:16:25.470 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-26 11:16:25.533 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-26 11:16:25.644 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-26 11:16:25.708 DEBUG: sys.platform='linux', git_executable='git'
+2026-12-26 11:16:25.793 DEBUG: Popen(['git', 'cat-file', '--batch-check'], cwd=/home/energy/s234633/EC, stdin=<valid stream>, shell=False, universal_newlines=False)
+2026-12-26 11:16:25.800 DEBUG: Current Git commit: f43ba7ed78483cc246d4a50a43addd3b14e219b1
+2026-12-26 11:16:25.800 INFO: ===========LOADING INPUT DATA===========
+2026-12-26 11:16:25.801 INFO: Using heads: ['Default']
+2026-12-26 11:16:25.801 INFO: Using the key specifications to parse data:
+2026-12-26 11:16:25.801 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-26 11:16:25.801 INFO: =============    Processing head Default     ===========
+2026-12-26 11:16:25.801 DEBUG: Loading training file: data/e4/transfer/clusters_train.extxyz
+2026-12-26 11:16:26.398 INFO: Training set 1/1 [energy: 2792, stress: 0, virials: 0, dipole components: 0, head: 2792, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2792, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 11:16:26.400 INFO: Total Training set [energy: 2792, stress: 0, virials: 0, dipole components: 0, head: 2792, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2792, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 11:16:26.477 INFO: Validation set 1/1 [energy: 308, stress: 0, virials: 0, dipole components: 0, head: 308, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 308, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 11:16:26.477 INFO: Total Validation set [energy: 308, stress: 0, virials: 0, dipole components: 0, head: 308, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 308, charges: 0, magmom: 0, magforces: 0]
+2026-12-26 11:16:26.477 INFO: Total number of configurations: train=2792, valid=308, tests=[],
+2026-12-26 11:16:26.485 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-26 11:16:26.485 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-26 11:16:26.486 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-26 11:16:26.486 INFO: Processing datasets for head 'Default'
+2026-12-26 11:16:28.641 DEBUG: Successfully loaded dataset from ASE files: ['data/e4/transfer/clusters_train.extxyz']
+2026-12-26 11:16:28.641 INFO: Combining 1 list datasets for head 'Default'
+2026-12-26 11:16:28.859 DEBUG: Successfully loaded validation dataset from ASE files: ['data/e4/transfer/clusters_valid.extxyz']
+2026-12-26 11:16:28.859 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-26 11:16:28.859 INFO: Combined validation datasets for Default
+2026-12-26 11:16:28.859 INFO: Head 'Default' training dataset size: 2792
+2026-12-26 11:16:28.860 INFO: Computing average number of neighbors
+2026-12-26 11:16:29.846 INFO: Average number of neighbors: 20.361732932397818
+2026-12-26 11:16:29.846 INFO: During training the following quantities will be reported: energy, forces
+2026-12-26 11:16:29.847 INFO: ===========MODEL DETAILS===========
+2026-12-26 11:16:30.666 INFO: Building model
+2026-12-26 11:16:30.666 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-26 11:16:30.666 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-26 11:16:30.666 INFO: 8 radial and 5 basis functions
+2026-12-26 11:16:30.666 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-26 11:16:30.666 INFO: Distance transform for radial basis functions: None
+2026-12-26 11:16:30.666 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-26 11:16:32.387 INFO: use_dipoles True
+2026-12-26 11:16:32.387 INFO: use_induced_charges False
+2026-12-26 11:16:32.387 INFO: use_induced_dipoles True
+2026-12-26 11:16:32.438 INFO: Using l=1 readout to predict anisotropic polarizability.
+2026-12-26 11:16:32.438 DEBUG: use_nonlinear_readout for alpha? False
+2026-12-26 11:16:32.597 INFO: Using l=1 readout to predict anisotropic polarizability.
+2026-12-26 11:16:32.597 DEBUG: use_nonlinear_readout for alpha? False
+2026-12-26 11:16:32.708 INFO: train_uiu.py: latent charges neutral per molecule ({'les_class': 'ZeroNetChargeLes', 'zero_net_charge': 'molecule', 'dl': 2.0, 'les_dl': 2.0, 'k_max': 3.141592653589793, 'sigma': 1.0, 'remove_self_interaction': True, 'legacy_ewald': True, 'output_scale': 0.1})
+2026-12-26 11:16:32.723 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-26 11:16:32.723 INFO: Using ADAM as parameter optimizer
+2026-12-26 11:16:32.723 INFO: Batch size: 16
+2026-12-26 11:16:32.723 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-26 11:16:32.723 INFO: Number of gradient updates: 52350
+2026-12-26 11:16:32.723 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-26 11:16:32.723 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-26 11:16:32.724 INFO: train_uiu.py: les_u_readouts in the optimiser (128 parameters)
+2026-12-26 11:16:32.724 INFO: train_uiu.py: les_alpha_readouts in the optimiser (1104 parameters)
+2026-12-26 11:16:32.724 INFO: train_uiu.py: les_alpha_1o_readouts in the optimiser (24704 parameters)
+2026-12-26 11:16:32.725 INFO: === Layer's learning rates ===
+2026-12-26 11:16:32.725 INFO: Param group 0: lr = 0.01
+2026-12-26 11:16:32.725 INFO: Param group 1: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Param group 2: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Param group 3: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Param group 4: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Param group 5: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Param group 6: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Param group 7: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Param group 8: lr = 0.01
+2026-12-26 11:16:32.726 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-26 11:16:32.859 WARNING: Cannot find checkpoint with tag 'clusters_uiun_s1_run-1' in 'results/transfer/runs/clusters_uiun_s1/checkpoints'
+2026-12-26 11:16:32.861 INFO: Using gradient clipping with tolerance=10.000
+2026-12-26 11:16:32.861 INFO: 
+2026-12-26 11:16:32.861 INFO: ===========TRAINING===========
+2026-12-26 11:16:32.861 INFO: Started training, reporting errors on validation set
+2026-12-26 11:16:32.861 INFO: Loss metrics on validation set
+2026-12-26 11:16:44.069 INFO: Initial: head: Default, loss=390.37303862, RMSE_E_per_atom=  969.71 meV, RMSE_F= 2448.76 meV / A
+2026-12-26 11:18:05.732 INFO: Epoch 0: head: Default, loss=0.96012722, RMSE_E_per_atom=   18.61 meV, RMSE_F=  136.21 meV / A
+2026-12-26 11:18:05.735 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-0.pt
+2026-12-26 11:19:18.003 INFO: Epoch 1: head: Default, loss=0.49040609, RMSE_E_per_atom=   12.18 meV, RMSE_F=   98.09 meV / A
+2026-12-26 11:19:18.007 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-0.pt
+2026-12-26 11:19:18.013 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-1.pt
+2026-12-26 11:20:30.412 INFO: Epoch 2: head: Default, loss=0.28516817, RMSE_E_per_atom=    6.25 meV, RMSE_F=   75.78 meV / A
+2026-12-26 11:20:30.415 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-1.pt
+2026-12-26 11:20:30.421 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-2.pt
+2026-12-26 11:21:42.895 INFO: Epoch 3: head: Default, loss=0.17847769, RMSE_E_per_atom=    6.21 meV, RMSE_F=   60.65 meV / A
+2026-12-26 11:21:42.899 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-2.pt
+2026-12-26 11:21:42.904 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-3.pt
+2026-12-26 11:22:55.147 INFO: Epoch 4: head: Default, loss=0.12392007, RMSE_E_per_atom=    8.66 meV, RMSE_F=   51.52 meV / A
+2026-12-26 11:22:55.150 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-3.pt
+2026-12-26 11:22:55.156 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-4.pt
+2026-12-26 11:24:07.405 INFO: Epoch 5: head: Default, loss=0.08347177, RMSE_E_per_atom=    6.01 meV, RMSE_F=   43.19 meV / A
+2026-12-26 11:24:07.408 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-4.pt
+2026-12-26 11:24:07.414 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-5.pt
+2026-12-26 11:25:19.625 INFO: Epoch 6: head: Default, loss=0.07044929, RMSE_E_per_atom=    5.11 meV, RMSE_F=   39.86 meV / A
+2026-12-26 11:25:19.629 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-5.pt
+2026-12-26 11:25:19.635 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-6.pt
+2026-12-26 11:26:32.237 INFO: Epoch 7: head: Default, loss=0.05602772, RMSE_E_per_atom=    5.22 meV, RMSE_F=   36.02 meV / A
+2026-12-26 11:26:32.240 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-6.pt
+2026-12-26 11:26:32.246 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-7.pt
+2026-12-26 11:27:44.919 INFO: Epoch 8: head: Default, loss=0.04454348, RMSE_E_per_atom=    3.40 meV, RMSE_F=   32.33 meV / A
+2026-12-26 11:27:44.922 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-7.pt
+2026-12-26 11:27:44.929 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-8.pt
+2026-12-26 11:28:57.314 INFO: Epoch 9: head: Default, loss=0.03899595, RMSE_E_per_atom=    3.70 meV, RMSE_F=   30.27 meV / A
+2026-12-26 11:28:57.318 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-8.pt
+2026-12-26 11:28:57.324 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-9.pt
+2026-12-26 11:30:09.629 INFO: Epoch 10: head: Default, loss=0.03601155, RMSE_E_per_atom=    3.10 meV, RMSE_F=   28.79 meV / A
+2026-12-26 11:30:09.632 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-9.pt
+2026-12-26 11:30:09.638 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-10.pt
+2026-12-26 11:31:21.881 INFO: Epoch 11: head: Default, loss=0.03150980, RMSE_E_per_atom=    2.40 meV, RMSE_F=   26.96 meV / A
+2026-12-26 11:31:21.884 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-10.pt
+2026-12-26 11:31:21.891 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-11.pt
+2026-12-26 11:32:33.855 INFO: Epoch 12: head: Default, loss=0.03233545, RMSE_E_per_atom=    8.48 meV, RMSE_F=   26.59 meV / A
+2026-12-26 11:33:45.575 INFO: Epoch 13: head: Default, loss=0.02947091, RMSE_E_per_atom=    3.55 meV, RMSE_F=   25.91 meV / A
+2026-12-26 11:33:45.578 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-11.pt
+2026-12-26 11:33:45.585 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-13.pt
+2026-12-26 11:34:57.313 INFO: Epoch 14: head: Default, loss=0.02791097, RMSE_E_per_atom=    2.19 meV, RMSE_F=   25.61 meV / A
+2026-12-26 11:34:57.317 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-13.pt
+2026-12-26 11:34:57.323 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-14.pt
+2026-12-26 11:36:09.123 INFO: Epoch 15: head: Default, loss=0.02804788, RMSE_E_per_atom=    3.60 meV, RMSE_F=   25.65 meV / A
+2026-12-26 11:37:20.892 INFO: Epoch 16: head: Default, loss=0.02721698, RMSE_E_per_atom=    2.50 meV, RMSE_F=   25.08 meV / A
+2026-12-26 11:37:20.896 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-14.pt
+2026-12-26 11:37:20.902 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-16.pt
+2026-12-26 11:38:32.801 INFO: Epoch 17: head: Default, loss=0.02323859, RMSE_E_per_atom=    2.25 meV, RMSE_F=   23.41 meV / A
+2026-12-26 11:38:32.805 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-16.pt
+2026-12-26 11:38:32.811 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-17.pt
+2026-12-26 11:39:44.980 INFO: Epoch 18: head: Default, loss=0.02265464, RMSE_E_per_atom=    4.14 meV, RMSE_F=   23.01 meV / A
+2026-12-26 11:39:44.984 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-17.pt
+2026-12-26 11:39:44.990 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-18.pt
+2026-12-26 11:40:56.755 INFO: Epoch 19: head: Default, loss=0.02102691, RMSE_E_per_atom=    2.14 meV, RMSE_F=   22.16 meV / A
+2026-12-26 11:40:56.758 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-18.pt
+2026-12-26 11:40:56.764 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-19.pt
+2026-12-26 11:42:08.625 INFO: Epoch 20: head: Default, loss=0.01868090, RMSE_E_per_atom=    1.98 meV, RMSE_F=   20.96 meV / A
+2026-12-26 11:42:08.628 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-19.pt
+2026-12-26 11:42:08.634 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-20.pt
+2026-12-26 11:43:20.505 INFO: Epoch 21: head: Default, loss=0.01738928, RMSE_E_per_atom=    1.49 meV, RMSE_F=   20.39 meV / A
+2026-12-26 11:43:20.509 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-20.pt
+2026-12-26 11:43:20.515 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-21.pt
+2026-12-26 11:44:32.321 INFO: Epoch 22: head: Default, loss=0.02368884, RMSE_E_per_atom=    2.49 meV, RMSE_F=   22.82 meV / A
+2026-12-26 11:45:44.003 INFO: Epoch 23: head: Default, loss=0.01940185, RMSE_E_per_atom=    1.75 meV, RMSE_F=   21.29 meV / A
+2026-12-26 11:46:55.650 INFO: Epoch 24: head: Default, loss=0.01893359, RMSE_E_per_atom=    3.49 meV, RMSE_F=   21.08 meV / A
+2026-12-26 11:48:07.565 INFO: Epoch 25: head: Default, loss=0.02247100, RMSE_E_per_atom=    2.36 meV, RMSE_F=   22.59 meV / A
+2026-12-26 11:49:19.181 INFO: Epoch 26: head: Default, loss=0.01817896, RMSE_E_per_atom=    6.06 meV, RMSE_F=   20.77 meV / A
+2026-12-26 11:50:30.879 INFO: Epoch 27: head: Default, loss=0.01601021, RMSE_E_per_atom=    1.69 meV, RMSE_F=   19.59 meV / A
+2026-12-26 11:50:30.882 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-21.pt
+2026-12-26 11:50:30.889 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-27.pt
+2026-12-26 11:51:42.831 INFO: Epoch 28: head: Default, loss=0.01440718, RMSE_E_per_atom=    2.12 meV, RMSE_F=   18.60 meV / A
+2026-12-26 11:51:42.834 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-27.pt
+2026-12-26 11:51:42.839 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-28.pt
+2026-12-26 11:52:54.780 INFO: Epoch 29: head: Default, loss=0.01396292, RMSE_E_per_atom=    2.11 meV, RMSE_F=   18.27 meV / A
+2026-12-26 11:52:54.783 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-28.pt
+2026-12-26 11:52:54.789 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-29.pt
+2026-12-26 11:54:06.664 INFO: Epoch 30: head: Default, loss=0.01348792, RMSE_E_per_atom=    1.97 meV, RMSE_F=   17.97 meV / A
+2026-12-26 11:54:06.667 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-29.pt
+2026-12-26 11:54:06.673 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-30.pt
+2026-12-26 11:55:18.582 INFO: Epoch 31: head: Default, loss=0.01304108, RMSE_E_per_atom=    2.42 meV, RMSE_F=   17.74 meV / A
+2026-12-26 11:55:18.584 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-30.pt
+2026-12-26 11:55:18.590 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-31.pt
+2026-12-26 11:56:30.265 INFO: Epoch 32: head: Default, loss=0.01422409, RMSE_E_per_atom=    3.13 meV, RMSE_F=   18.51 meV / A
+2026-12-26 11:57:41.816 INFO: Epoch 33: head: Default, loss=0.01349940, RMSE_E_per_atom=    4.19 meV, RMSE_F=   17.84 meV / A
+2026-12-26 11:58:53.668 INFO: Epoch 34: head: Default, loss=0.01299819, RMSE_E_per_atom=    2.76 meV, RMSE_F=   17.41 meV / A
+2026-12-26 11:58:53.671 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-31.pt
+2026-12-26 11:58:53.678 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-34.pt
+2026-12-26 12:00:05.537 INFO: Epoch 35: head: Default, loss=0.01140158, RMSE_E_per_atom=    2.06 meV, RMSE_F=   16.53 meV / A
+2026-12-26 12:00:05.540 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-34.pt
+2026-12-26 12:00:05.546 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-35.pt
+2026-12-26 12:01:17.223 INFO: Epoch 36: head: Default, loss=0.01079677, RMSE_E_per_atom=    1.56 meV, RMSE_F=   16.14 meV / A
+2026-12-26 12:01:17.226 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-35.pt
+2026-12-26 12:01:17.232 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-36.pt
+2026-12-26 12:02:28.856 INFO: Epoch 37: head: Default, loss=0.01191351, RMSE_E_per_atom=    1.94 meV, RMSE_F=   17.09 meV / A
+2026-12-26 12:03:40.079 INFO: Epoch 38: head: Default, loss=0.01137306, RMSE_E_per_atom=    2.56 meV, RMSE_F=   16.44 meV / A
+2026-12-26 12:04:51.377 INFO: Epoch 39: head: Default, loss=0.01237783, RMSE_E_per_atom=    1.68 meV, RMSE_F=   17.06 meV / A
+2026-12-26 12:06:02.812 INFO: Epoch 40: head: Default, loss=0.01097913, RMSE_E_per_atom=    1.51 meV, RMSE_F=   16.37 meV / A
+2026-12-26 12:07:14.215 INFO: Epoch 41: head: Default, loss=0.01065381, RMSE_E_per_atom=    1.47 meV, RMSE_F=   15.96 meV / A
+2026-12-26 12:07:14.218 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-36.pt
+2026-12-26 12:07:14.224 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-41.pt
+2026-12-26 12:08:25.564 INFO: Epoch 42: head: Default, loss=0.00961308, RMSE_E_per_atom=    1.81 meV, RMSE_F=   15.27 meV / A
+2026-12-26 12:08:25.567 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-41.pt
+2026-12-26 12:08:25.572 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-42.pt
+2026-12-26 12:09:36.856 INFO: Epoch 43: head: Default, loss=0.01012742, RMSE_E_per_atom=    1.31 meV, RMSE_F=   15.45 meV / A
+2026-12-26 12:10:47.424 INFO: Epoch 44: head: Default, loss=0.00934246, RMSE_E_per_atom=    1.38 meV, RMSE_F=   14.96 meV / A
+2026-12-26 12:10:47.428 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-42.pt
+2026-12-26 12:10:47.434 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-44.pt
+2026-12-26 12:11:58.418 INFO: Epoch 45: head: Default, loss=0.00933927, RMSE_E_per_atom=    2.30 meV, RMSE_F=   15.03 meV / A
+2026-12-26 12:11:58.421 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-44.pt
+2026-12-26 12:11:58.427 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-45.pt
+2026-12-26 12:13:09.186 INFO: Epoch 46: head: Default, loss=0.00980112, RMSE_E_per_atom=    1.78 meV, RMSE_F=   15.57 meV / A
+2026-12-26 12:14:19.563 INFO: Epoch 47: head: Default, loss=0.00888819, RMSE_E_per_atom=    1.42 meV, RMSE_F=   14.78 meV / A
+2026-12-26 12:14:19.567 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-45.pt
+2026-12-26 12:14:19.573 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-47.pt
+2026-12-26 12:15:29.996 INFO: Epoch 48: head: Default, loss=0.00837340, RMSE_E_per_atom=    1.85 meV, RMSE_F=   14.34 meV / A
+2026-12-26 12:15:30.000 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-47.pt
+2026-12-26 12:15:30.006 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-48.pt
+2026-12-26 12:16:40.753 INFO: Epoch 49: head: Default, loss=0.00866033, RMSE_E_per_atom=    1.61 meV, RMSE_F=   14.70 meV / A
+2026-12-26 12:17:51.104 INFO: Epoch 50: head: Default, loss=0.00793285, RMSE_E_per_atom=    1.31 meV, RMSE_F=   13.87 meV / A
+2026-12-26 12:17:51.107 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-48.pt
+2026-12-26 12:17:51.113 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-50.pt
+2026-12-26 12:19:01.676 INFO: Epoch 51: head: Default, loss=0.00797101, RMSE_E_per_atom=    1.56 meV, RMSE_F=   13.86 meV / A
+2026-12-26 12:20:12.150 INFO: Epoch 52: head: Default, loss=0.00780632, RMSE_E_per_atom=    1.50 meV, RMSE_F=   13.78 meV / A
+2026-12-26 12:20:12.153 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-50.pt
+2026-12-26 12:20:12.159 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-52.pt
+2026-12-26 12:21:22.677 INFO: Epoch 53: head: Default, loss=0.00752526, RMSE_E_per_atom=    1.49 meV, RMSE_F=   13.58 meV / A
+2026-12-26 12:21:22.680 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-52.pt
+2026-12-26 12:21:22.686 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-53.pt
+2026-12-26 12:22:32.928 INFO: Epoch 54: head: Default, loss=0.00746328, RMSE_E_per_atom=    1.80 meV, RMSE_F=   13.53 meV / A
+2026-12-26 12:22:32.931 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-53.pt
+2026-12-26 12:22:32.937 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-54.pt
+2026-12-26 12:23:42.946 INFO: Epoch 55: head: Default, loss=0.00779300, RMSE_E_per_atom=    1.59 meV, RMSE_F=   13.80 meV / A
+2026-12-26 12:24:52.481 INFO: Epoch 56: head: Default, loss=0.00785955, RMSE_E_per_atom=    2.45 meV, RMSE_F=   13.74 meV / A
+2026-12-26 12:26:02.008 INFO: Epoch 57: head: Default, loss=0.00745269, RMSE_E_per_atom=    1.85 meV, RMSE_F=   13.48 meV / A
+2026-12-26 12:26:02.011 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-54.pt
+2026-12-26 12:26:02.017 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-57.pt
+2026-12-26 12:27:11.783 INFO: Epoch 58: head: Default, loss=0.00790110, RMSE_E_per_atom=    1.56 meV, RMSE_F=   13.95 meV / A
+2026-12-26 12:28:21.237 INFO: Epoch 59: head: Default, loss=0.00730268, RMSE_E_per_atom=    1.81 meV, RMSE_F=   13.39 meV / A
+2026-12-26 12:28:21.241 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-57.pt
+2026-12-26 12:28:21.247 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-59.pt
+2026-12-26 12:29:31.041 INFO: Epoch 60: head: Default, loss=0.00711332, RMSE_E_per_atom=    1.57 meV, RMSE_F=   13.29 meV / A
+2026-12-26 12:29:31.044 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-59.pt
+2026-12-26 12:29:31.050 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-60.pt
+2026-12-26 12:30:40.719 INFO: Epoch 61: head: Default, loss=0.00724511, RMSE_E_per_atom=    1.45 meV, RMSE_F=   13.20 meV / A
+2026-12-26 12:31:50.369 INFO: Epoch 62: head: Default, loss=0.00695039, RMSE_E_per_atom=    1.17 meV, RMSE_F=   12.98 meV / A
+2026-12-26 12:31:50.373 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-60.pt
+2026-12-26 12:31:50.379 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-62.pt
+2026-12-26 12:33:00.260 INFO: Epoch 63: head: Default, loss=0.00694400, RMSE_E_per_atom=    2.26 meV, RMSE_F=   12.89 meV / A
+2026-12-26 12:33:00.263 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-62.pt
+2026-12-26 12:33:00.270 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-63.pt
+2026-12-26 12:34:10.097 INFO: Epoch 64: head: Default, loss=0.00686219, RMSE_E_per_atom=    1.78 meV, RMSE_F=   13.08 meV / A
+2026-12-26 12:34:10.100 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-63.pt
+2026-12-26 12:34:10.104 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-64.pt
+2026-12-26 12:35:19.868 INFO: Epoch 65: head: Default, loss=0.00683585, RMSE_E_per_atom=    4.37 meV, RMSE_F=   12.97 meV / A
+2026-12-26 12:35:19.871 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-64.pt
+2026-12-26 12:35:19.877 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-65.pt
+2026-12-26 12:36:29.814 INFO: Epoch 66: head: Default, loss=0.00733055, RMSE_E_per_atom=    1.17 meV, RMSE_F=   13.18 meV / A
+2026-12-26 12:37:39.497 INFO: Epoch 67: head: Default, loss=0.00725912, RMSE_E_per_atom=    1.46 meV, RMSE_F=   13.44 meV / A
+2026-12-26 12:38:49.222 INFO: Epoch 68: head: Default, loss=0.00754053, RMSE_E_per_atom=    2.25 meV, RMSE_F=   13.66 meV / A
+2026-12-26 12:39:58.969 INFO: Epoch 69: head: Default, loss=0.00735839, RMSE_E_per_atom=    1.41 meV, RMSE_F=   13.02 meV / A
+2026-12-26 12:41:08.602 INFO: Epoch 70: head: Default, loss=0.00738339, RMSE_E_per_atom=    1.66 meV, RMSE_F=   13.18 meV / A
+2026-12-26 12:42:18.175 INFO: Epoch 71: head: Default, loss=0.00665107, RMSE_E_per_atom=    1.61 meV, RMSE_F=   12.66 meV / A
+2026-12-26 12:42:18.178 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-65.pt
+2026-12-26 12:42:18.184 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-71.pt
+2026-12-26 12:43:27.887 INFO: Epoch 72: head: Default, loss=0.00649836, RMSE_E_per_atom=    1.56 meV, RMSE_F=   12.44 meV / A
+2026-12-26 12:43:27.890 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-71.pt
+2026-12-26 12:43:27.896 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-72.pt
+2026-12-26 12:44:37.587 INFO: Epoch 73: head: Default, loss=0.00643898, RMSE_E_per_atom=    1.31 meV, RMSE_F=   12.35 meV / A
+2026-12-26 12:44:37.591 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-72.pt
+2026-12-26 12:44:37.596 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-73.pt
+2026-12-26 12:45:47.383 INFO: Epoch 74: head: Default, loss=0.00619046, RMSE_E_per_atom=    1.37 meV, RMSE_F=   12.28 meV / A
+2026-12-26 12:45:47.386 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-73.pt
+2026-12-26 12:45:47.392 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-74.pt
+2026-12-26 12:46:57.134 INFO: Epoch 75: head: Default, loss=0.00633548, RMSE_E_per_atom=    1.86 meV, RMSE_F=   12.31 meV / A
+2026-12-26 12:48:06.593 INFO: Epoch 76: head: Default, loss=0.00582968, RMSE_E_per_atom=    1.43 meV, RMSE_F=   11.89 meV / A
+2026-12-26 12:48:06.596 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-74.pt
+2026-12-26 12:48:06.602 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-76.pt
+2026-12-26 12:49:16.390 INFO: Epoch 77: head: Default, loss=0.00574323, RMSE_E_per_atom=    1.59 meV, RMSE_F=   11.92 meV / A
+2026-12-26 12:49:16.394 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-76.pt
+2026-12-26 12:49:16.400 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-77.pt
+2026-12-26 12:50:26.079 INFO: Epoch 78: head: Default, loss=0.00571879, RMSE_E_per_atom=    1.29 meV, RMSE_F=   11.77 meV / A
+2026-12-26 12:50:26.082 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-77.pt
+2026-12-26 12:50:26.089 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-78.pt
+2026-12-26 12:51:35.895 INFO: Epoch 79: head: Default, loss=0.00610017, RMSE_E_per_atom=    1.19 meV, RMSE_F=   12.01 meV / A
+2026-12-26 12:52:45.550 INFO: Epoch 80: head: Default, loss=0.00554624, RMSE_E_per_atom=    1.08 meV, RMSE_F=   11.58 meV / A
+2026-12-26 12:52:45.553 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-78.pt
+2026-12-26 12:52:45.559 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-80.pt
+2026-12-26 12:53:55.197 INFO: Epoch 81: head: Default, loss=0.00525378, RMSE_E_per_atom=    1.36 meV, RMSE_F=   11.43 meV / A
+2026-12-26 12:53:55.200 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-80.pt
+2026-12-26 12:53:55.206 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-81.pt
+2026-12-26 12:55:04.873 INFO: Epoch 82: head: Default, loss=0.00691998, RMSE_E_per_atom=    3.03 meV, RMSE_F=   12.70 meV / A
+2026-12-26 12:56:14.275 INFO: Epoch 83: head: Default, loss=0.00617109, RMSE_E_per_atom=    1.67 meV, RMSE_F=   12.24 meV / A
+2026-12-26 12:57:23.886 INFO: Epoch 84: head: Default, loss=0.00618353, RMSE_E_per_atom=    1.33 meV, RMSE_F=   12.03 meV / A
+2026-12-26 12:58:33.259 INFO: Epoch 85: head: Default, loss=0.00631260, RMSE_E_per_atom=    1.00 meV, RMSE_F=   12.21 meV / A
+2026-12-26 12:59:42.791 INFO: Epoch 86: head: Default, loss=0.00607176, RMSE_E_per_atom=    2.73 meV, RMSE_F=   12.11 meV / A
+2026-12-26 13:00:52.332 INFO: Epoch 87: head: Default, loss=0.00580376, RMSE_E_per_atom=    1.89 meV, RMSE_F=   11.84 meV / A
+2026-12-26 13:02:01.788 INFO: Epoch 88: head: Default, loss=0.00601422, RMSE_E_per_atom=    1.25 meV, RMSE_F=   12.00 meV / A
+2026-12-26 13:03:11.645 INFO: Epoch 89: head: Default, loss=0.00549494, RMSE_E_per_atom=    0.96 meV, RMSE_F=   11.59 meV / A
+2026-12-26 13:04:21.277 INFO: Epoch 90: head: Default, loss=0.00534766, RMSE_E_per_atom=    1.16 meV, RMSE_F=   11.26 meV / A
+2026-12-26 13:05:30.828 INFO: Epoch 91: head: Default, loss=0.00545500, RMSE_E_per_atom=    1.22 meV, RMSE_F=   11.32 meV / A
+2026-12-26 13:06:40.487 INFO: Epoch 92: head: Default, loss=0.00580442, RMSE_E_per_atom=    1.55 meV, RMSE_F=   11.82 meV / A
+2026-12-26 13:07:49.945 INFO: Epoch 93: head: Default, loss=0.00589373, RMSE_E_per_atom=    1.46 meV, RMSE_F=   11.77 meV / A
+2026-12-26 13:08:59.537 INFO: Epoch 94: head: Default, loss=0.00508259, RMSE_E_per_atom=    1.27 meV, RMSE_F=   11.24 meV / A
+2026-12-26 13:08:59.540 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-81.pt
+2026-12-26 13:08:59.546 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-94.pt
+2026-12-26 13:10:09.213 INFO: Epoch 95: head: Default, loss=0.00541853, RMSE_E_per_atom=    3.42 meV, RMSE_F=   11.41 meV / A
+2026-12-26 13:11:18.703 INFO: Epoch 96: head: Default, loss=0.00549663, RMSE_E_per_atom=    1.97 meV, RMSE_F=   11.43 meV / A
+2026-12-26 13:12:28.373 INFO: Epoch 97: head: Default, loss=0.00541729, RMSE_E_per_atom=    1.67 meV, RMSE_F=   11.42 meV / A
+2026-12-26 13:13:38.112 INFO: Epoch 98: head: Default, loss=0.00516305, RMSE_E_per_atom=    1.49 meV, RMSE_F=   11.20 meV / A
+2026-12-26 13:14:47.599 INFO: Epoch 99: head: Default, loss=0.00515362, RMSE_E_per_atom=    1.62 meV, RMSE_F=   11.09 meV / A
+2026-12-26 13:15:57.104 INFO: Epoch 100: head: Default, loss=0.00504392, RMSE_E_per_atom=    1.40 meV, RMSE_F=   11.05 meV / A
+2026-12-26 13:15:57.107 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-94.pt
+2026-12-26 13:15:57.113 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-100.pt
+2026-12-26 13:17:06.987 INFO: Epoch 101: head: Default, loss=0.00514918, RMSE_E_per_atom=    5.31 meV, RMSE_F=   11.23 meV / A
+2026-12-26 13:18:16.664 INFO: Epoch 102: head: Default, loss=0.00555342, RMSE_E_per_atom=    2.32 meV, RMSE_F=   11.33 meV / A
+2026-12-26 13:19:26.206 INFO: Epoch 103: head: Default, loss=0.00501302, RMSE_E_per_atom=    1.79 meV, RMSE_F=   11.01 meV / A
+2026-12-26 13:19:26.209 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-100.pt
+2026-12-26 13:19:26.216 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-103.pt
+2026-12-26 13:20:36.078 INFO: Epoch 104: head: Default, loss=0.00486036, RMSE_E_per_atom=    1.26 meV, RMSE_F=   10.92 meV / A
+2026-12-26 13:20:36.081 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-103.pt
+2026-12-26 13:20:36.087 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-104.pt
+2026-12-26 13:21:45.886 INFO: Epoch 105: head: Default, loss=0.00506179, RMSE_E_per_atom=    1.53 meV, RMSE_F=   10.89 meV / A
+2026-12-26 13:22:55.527 INFO: Epoch 106: head: Default, loss=0.00467862, RMSE_E_per_atom=    1.54 meV, RMSE_F=   10.76 meV / A
+2026-12-26 13:22:55.530 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-104.pt
+2026-12-26 13:22:55.536 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-106.pt
+2026-12-26 13:24:05.504 INFO: Epoch 107: head: Default, loss=0.00453855, RMSE_E_per_atom=    1.52 meV, RMSE_F=   10.50 meV / A
+2026-12-26 13:24:05.507 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-106.pt
+2026-12-26 13:24:05.512 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-107.pt
+2026-12-26 13:25:15.292 INFO: Epoch 108: head: Default, loss=0.00437630, RMSE_E_per_atom=    1.48 meV, RMSE_F=   10.38 meV / A
+2026-12-26 13:25:15.295 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-107.pt
+2026-12-26 13:25:15.301 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-108.pt
+2026-12-26 13:26:25.076 INFO: Epoch 109: head: Default, loss=0.00442018, RMSE_E_per_atom=    1.49 meV, RMSE_F=   10.32 meV / A
+2026-12-26 13:27:34.646 INFO: Epoch 110: head: Default, loss=0.00440937, RMSE_E_per_atom=    0.91 meV, RMSE_F=   10.27 meV / A
+2026-12-26 13:28:44.125 INFO: Epoch 111: head: Default, loss=0.00442939, RMSE_E_per_atom=    1.12 meV, RMSE_F=   10.33 meV / A
+2026-12-26 13:29:53.626 INFO: Epoch 112: head: Default, loss=0.00445431, RMSE_E_per_atom=    1.25 meV, RMSE_F=   10.40 meV / A
+2026-12-26 13:31:03.128 INFO: Epoch 113: head: Default, loss=0.00432681, RMSE_E_per_atom=    1.08 meV, RMSE_F=   10.25 meV / A
+2026-12-26 13:31:03.131 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-108.pt
+2026-12-26 13:31:03.138 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-113.pt
+2026-12-26 13:32:13.238 INFO: Epoch 114: head: Default, loss=0.00443985, RMSE_E_per_atom=    1.42 meV, RMSE_F=   10.35 meV / A
+2026-12-26 13:33:22.834 INFO: Epoch 115: head: Default, loss=0.00440259, RMSE_E_per_atom=    2.00 meV, RMSE_F=   10.39 meV / A
+2026-12-26 13:34:32.296 INFO: Epoch 116: head: Default, loss=0.00443038, RMSE_E_per_atom=    1.55 meV, RMSE_F=   10.41 meV / A
+2026-12-26 13:35:42.010 INFO: Epoch 117: head: Default, loss=0.00457268, RMSE_E_per_atom=    1.61 meV, RMSE_F=   10.43 meV / A
+2026-12-26 13:36:51.572 INFO: Epoch 118: head: Default, loss=0.00408725, RMSE_E_per_atom=    1.04 meV, RMSE_F=    9.95 meV / A
+2026-12-26 13:36:51.575 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-113.pt
+2026-12-26 13:36:51.581 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-118.pt
+2026-12-26 13:38:01.503 INFO: Epoch 119: head: Default, loss=0.00503061, RMSE_E_per_atom=    1.37 meV, RMSE_F=   11.04 meV / A
+2026-12-26 13:39:10.905 INFO: Epoch 120: head: Default, loss=0.00443690, RMSE_E_per_atom=    1.19 meV, RMSE_F=   10.30 meV / A
+2026-12-26 13:40:20.636 INFO: Epoch 121: head: Default, loss=0.00393816, RMSE_E_per_atom=    1.17 meV, RMSE_F=    9.81 meV / A
+2026-12-26 13:40:20.639 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-118.pt
+2026-12-26 13:40:20.645 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-121.pt
+2026-12-26 13:41:30.141 INFO: Epoch 122: head: Default, loss=0.00375997, RMSE_E_per_atom=    1.35 meV, RMSE_F=    9.60 meV / A
+2026-12-26 13:41:30.143 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-121.pt
+2026-12-26 13:41:30.149 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-122.pt
+2026-12-26 13:42:39.685 INFO: Epoch 123: head: Default, loss=0.00407179, RMSE_E_per_atom=    1.21 meV, RMSE_F=    9.91 meV / A
+2026-12-26 13:43:49.016 INFO: Epoch 124: head: Default, loss=0.00453933, RMSE_E_per_atom=    1.23 meV, RMSE_F=   10.42 meV / A
+2026-12-26 13:44:58.202 INFO: Epoch 125: head: Default, loss=0.00445487, RMSE_E_per_atom=    1.30 meV, RMSE_F=   10.53 meV / A
+2026-12-26 13:46:07.450 INFO: Epoch 126: head: Default, loss=0.00413312, RMSE_E_per_atom=    1.96 meV, RMSE_F=   10.12 meV / A
+2026-12-26 13:47:16.593 INFO: Epoch 127: head: Default, loss=0.00408659, RMSE_E_per_atom=    1.64 meV, RMSE_F=   10.10 meV / A
+2026-12-26 13:48:25.972 INFO: Epoch 128: head: Default, loss=0.00388123, RMSE_E_per_atom=    1.20 meV, RMSE_F=    9.73 meV / A
+2026-12-26 13:49:35.229 INFO: Epoch 129: head: Default, loss=0.00402741, RMSE_E_per_atom=    1.85 meV, RMSE_F=    9.91 meV / A
+2026-12-26 13:50:44.487 INFO: Epoch 130: head: Default, loss=0.00391200, RMSE_E_per_atom=    1.16 meV, RMSE_F=    9.78 meV / A
+2026-12-26 13:51:53.556 INFO: Epoch 131: head: Default, loss=0.00409204, RMSE_E_per_atom=    1.33 meV, RMSE_F=    9.98 meV / A
+2026-12-26 13:53:02.867 INFO: Epoch 132: head: Default, loss=0.00394682, RMSE_E_per_atom=    1.99 meV, RMSE_F=    9.90 meV / A
+2026-12-26 13:54:12.239 INFO: Epoch 133: head: Default, loss=0.00382327, RMSE_E_per_atom=    1.05 meV, RMSE_F=    9.73 meV / A
+2026-12-26 13:55:21.709 INFO: Epoch 134: head: Default, loss=0.00429445, RMSE_E_per_atom=    1.91 meV, RMSE_F=    9.97 meV / A
+2026-12-26 13:56:31.232 INFO: Epoch 135: head: Default, loss=0.00419453, RMSE_E_per_atom=    1.49 meV, RMSE_F=    9.96 meV / A
+2026-12-26 13:57:40.498 INFO: Epoch 136: head: Default, loss=0.00390848, RMSE_E_per_atom=    1.58 meV, RMSE_F=    9.72 meV / A
+2026-12-26 13:58:49.742 INFO: Epoch 137: head: Default, loss=0.00443473, RMSE_E_per_atom=    1.79 meV, RMSE_F=   10.31 meV / A
+2026-12-26 13:59:58.908 INFO: Epoch 138: head: Default, loss=0.00425130, RMSE_E_per_atom=    1.37 meV, RMSE_F=   10.09 meV / A
+2026-12-26 14:01:08.268 INFO: Epoch 139: head: Default, loss=0.00401339, RMSE_E_per_atom=    1.28 meV, RMSE_F=    9.86 meV / A
+2026-12-26 14:02:17.685 INFO: Epoch 140: head: Default, loss=0.00368777, RMSE_E_per_atom=    1.41 meV, RMSE_F=    9.45 meV / A
+2026-12-26 14:02:17.688 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-122.pt
+2026-12-26 14:02:17.694 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-140.pt
+2026-12-26 14:03:27.273 INFO: Epoch 141: head: Default, loss=0.00368549, RMSE_E_per_atom=    1.74 meV, RMSE_F=    9.52 meV / A
+2026-12-26 14:03:27.276 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-140.pt
+2026-12-26 14:03:27.282 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-141.pt
+2026-12-26 14:04:37.005 INFO: Epoch 142: head: Default, loss=0.00343154, RMSE_E_per_atom=    1.12 meV, RMSE_F=    9.23 meV / A
+2026-12-26 14:04:37.008 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-141.pt
+2026-12-26 14:04:37.014 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-142.pt
+2026-12-26 14:05:46.535 INFO: Epoch 143: head: Default, loss=0.00346326, RMSE_E_per_atom=    0.85 meV, RMSE_F=    9.19 meV / A
+2026-12-26 14:06:55.923 INFO: Epoch 144: head: Default, loss=0.00381347, RMSE_E_per_atom=    1.63 meV, RMSE_F=    9.48 meV / A
+2026-12-26 14:08:05.093 INFO: Epoch 145: head: Default, loss=0.00357719, RMSE_E_per_atom=    2.36 meV, RMSE_F=    9.34 meV / A
+2026-12-26 14:09:14.556 INFO: Epoch 146: head: Default, loss=0.00348584, RMSE_E_per_atom=    1.24 meV, RMSE_F=    9.15 meV / A
+2026-12-26 14:10:24.154 INFO: Epoch 147: head: Default, loss=0.00320405, RMSE_E_per_atom=    1.02 meV, RMSE_F=    8.86 meV / A
+2026-12-26 14:10:24.157 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-142.pt
+2026-12-26 14:10:24.163 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-147.pt
+2026-12-26 14:11:33.859 INFO: Epoch 148: head: Default, loss=0.00322138, RMSE_E_per_atom=    0.99 meV, RMSE_F=    8.85 meV / A
+2026-12-26 14:12:43.333 INFO: Epoch 149: head: Default, loss=0.00309260, RMSE_E_per_atom=    1.04 meV, RMSE_F=    8.68 meV / A
+2026-12-26 14:12:43.336 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-147.pt
+2026-12-26 14:12:43.342 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-149.pt
+2026-12-26 14:13:53.084 INFO: Epoch 150: head: Default, loss=0.00312134, RMSE_E_per_atom=    1.09 meV, RMSE_F=    8.74 meV / A
+2026-12-26 14:15:02.595 INFO: Epoch 151: head: Default, loss=0.00297663, RMSE_E_per_atom=    1.01 meV, RMSE_F=    8.51 meV / A
+2026-12-26 14:15:02.599 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-149.pt
+2026-12-26 14:15:02.605 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-151.pt
+2026-12-26 14:16:12.363 INFO: Epoch 152: head: Default, loss=0.00291264, RMSE_E_per_atom=    1.14 meV, RMSE_F=    8.49 meV / A
+2026-12-26 14:16:12.366 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-151.pt
+2026-12-26 14:16:12.371 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-152.pt
+2026-12-26 14:17:22.252 INFO: Epoch 153: head: Default, loss=0.00296468, RMSE_E_per_atom=    1.06 meV, RMSE_F=    8.53 meV / A
+2026-12-26 14:18:31.551 INFO: Epoch 154: head: Default, loss=0.00286198, RMSE_E_per_atom=    1.05 meV, RMSE_F=    8.38 meV / A
+2026-12-26 14:18:31.555 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-152.pt
+2026-12-26 14:18:31.561 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-154.pt
+2026-12-26 14:19:40.937 INFO: Epoch 155: head: Default, loss=0.00300296, RMSE_E_per_atom=    0.96 meV, RMSE_F=    8.48 meV / A
+2026-12-26 14:20:50.071 INFO: Epoch 156: head: Default, loss=0.00293997, RMSE_E_per_atom=    1.03 meV, RMSE_F=    8.45 meV / A
+2026-12-26 14:21:59.427 INFO: Epoch 157: head: Default, loss=0.00293279, RMSE_E_per_atom=    1.32 meV, RMSE_F=    8.48 meV / A
+2026-12-26 14:23:08.765 INFO: Epoch 158: head: Default, loss=0.00291645, RMSE_E_per_atom=    1.01 meV, RMSE_F=    8.39 meV / A
+2026-12-26 14:24:18.564 INFO: Epoch 159: head: Default, loss=0.00285018, RMSE_E_per_atom=    0.82 meV, RMSE_F=    8.29 meV / A
+2026-12-26 14:24:18.568 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-154.pt
+2026-12-26 14:24:18.573 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-159.pt
+2026-12-26 14:25:28.496 INFO: Epoch 160: head: Default, loss=0.00285933, RMSE_E_per_atom=    1.02 meV, RMSE_F=    8.41 meV / A
+2026-12-26 14:26:38.202 INFO: Epoch 161: head: Default, loss=0.00274654, RMSE_E_per_atom=    1.02 meV, RMSE_F=    8.22 meV / A
+2026-12-26 14:26:38.205 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-159.pt
+2026-12-26 14:26:38.210 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-161.pt
+2026-12-26 14:27:47.794 INFO: Epoch 162: head: Default, loss=0.00293271, RMSE_E_per_atom=    1.13 meV, RMSE_F=    8.52 meV / A
+2026-12-26 14:28:57.421 INFO: Epoch 163: head: Default, loss=0.00278997, RMSE_E_per_atom=    1.46 meV, RMSE_F=    8.26 meV / A
+2026-12-26 14:30:06.889 INFO: Epoch 164: head: Default, loss=0.00308798, RMSE_E_per_atom=    0.96 meV, RMSE_F=    8.50 meV / A
+2026-12-26 14:31:16.228 INFO: Epoch 165: head: Default, loss=0.00285458, RMSE_E_per_atom=    0.93 meV, RMSE_F=    8.29 meV / A
+2026-12-26 14:32:25.775 INFO: Epoch 166: head: Default, loss=0.00275254, RMSE_E_per_atom=    1.21 meV, RMSE_F=    8.20 meV / A
+2026-12-26 14:33:35.243 INFO: Epoch 167: head: Default, loss=0.00273614, RMSE_E_per_atom=    1.35 meV, RMSE_F=    8.29 meV / A
+2026-12-26 14:33:35.246 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-161.pt
+2026-12-26 14:33:35.252 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-167.pt
+2026-12-26 14:34:44.875 INFO: Epoch 168: head: Default, loss=0.00287038, RMSE_E_per_atom=    2.19 meV, RMSE_F=    8.38 meV / A
+2026-12-26 14:35:54.197 INFO: Epoch 169: head: Default, loss=0.00265493, RMSE_E_per_atom=    1.42 meV, RMSE_F=    8.04 meV / A
+2026-12-26 14:35:54.200 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-167.pt
+2026-12-26 14:35:54.207 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-169.pt
+2026-12-26 14:37:04.081 INFO: Epoch 170: head: Default, loss=0.00608972, RMSE_E_per_atom=    1.40 meV, RMSE_F=   12.44 meV / A
+2026-12-26 14:38:13.592 INFO: Epoch 171: head: Default, loss=0.00466624, RMSE_E_per_atom=    1.27 meV, RMSE_F=   11.03 meV / A
+2026-12-26 14:39:23.639 INFO: Epoch 172: head: Default, loss=0.00371443, RMSE_E_per_atom=    1.86 meV, RMSE_F=    9.79 meV / A
+2026-12-26 14:40:33.190 INFO: Epoch 173: head: Default, loss=0.00333188, RMSE_E_per_atom=    1.11 meV, RMSE_F=    8.99 meV / A
+2026-12-26 14:41:42.494 INFO: Epoch 174: head: Default, loss=0.00296885, RMSE_E_per_atom=    1.15 meV, RMSE_F=    8.63 meV / A
+2026-12-26 14:42:52.054 INFO: Epoch 175: head: Default, loss=0.00293979, RMSE_E_per_atom=    1.08 meV, RMSE_F=    8.59 meV / A
+2026-12-26 14:44:01.707 INFO: Epoch 176: head: Default, loss=0.00270314, RMSE_E_per_atom=    0.99 meV, RMSE_F=    8.25 meV / A
+2026-12-26 14:45:11.369 INFO: Epoch 177: head: Default, loss=0.00262672, RMSE_E_per_atom=    1.19 meV, RMSE_F=    8.08 meV / A
+2026-12-26 14:45:11.372 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-169.pt
+2026-12-26 14:45:11.378 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-177.pt
+2026-12-26 14:46:20.962 INFO: Epoch 178: head: Default, loss=0.00265044, RMSE_E_per_atom=    1.52 meV, RMSE_F=    8.15 meV / A
+2026-12-26 14:47:30.552 INFO: Epoch 179: head: Default, loss=0.00258213, RMSE_E_per_atom=    0.90 meV, RMSE_F=    7.93 meV / A
+2026-12-26 14:47:30.555 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-177.pt
+2026-12-26 14:47:30.561 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-179.pt
+2026-12-26 14:48:40.418 INFO: Epoch 180: head: Default, loss=0.00276901, RMSE_E_per_atom=    1.11 meV, RMSE_F=    8.22 meV / A
+2026-12-26 14:49:50.252 INFO: Epoch 181: head: Default, loss=0.00267622, RMSE_E_per_atom=    0.91 meV, RMSE_F=    8.17 meV / A
+2026-12-26 14:50:59.872 INFO: Epoch 182: head: Default, loss=0.00267814, RMSE_E_per_atom=    1.30 meV, RMSE_F=    8.10 meV / A
+2026-12-26 14:52:09.536 INFO: Epoch 183: head: Default, loss=0.00254088, RMSE_E_per_atom=    1.27 meV, RMSE_F=    7.94 meV / A
+2026-12-26 14:52:09.539 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-179.pt
+2026-12-26 14:52:09.546 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-183.pt
+2026-12-26 14:53:19.639 INFO: Epoch 184: head: Default, loss=0.00269435, RMSE_E_per_atom=    1.02 meV, RMSE_F=    8.02 meV / A
+2026-12-26 14:54:29.014 INFO: Epoch 185: head: Default, loss=0.00257998, RMSE_E_per_atom=    0.91 meV, RMSE_F=    7.99 meV / A
+2026-12-26 14:55:38.445 INFO: Epoch 186: head: Default, loss=0.00249114, RMSE_E_per_atom=    1.00 meV, RMSE_F=    7.83 meV / A
+2026-12-26 14:55:38.448 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-183.pt
+2026-12-26 14:55:38.454 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-186.pt
+2026-12-26 14:56:48.311 INFO: Epoch 187: head: Default, loss=0.00246467, RMSE_E_per_atom=    0.83 meV, RMSE_F=    7.79 meV / A
+2026-12-26 14:56:48.314 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-186.pt
+2026-12-26 14:56:48.320 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-187.pt
+2026-12-26 14:57:58.195 INFO: Epoch 188: head: Default, loss=0.00259265, RMSE_E_per_atom=    1.47 meV, RMSE_F=    7.96 meV / A
+2026-12-26 14:59:07.865 INFO: Epoch 189: head: Default, loss=0.00297206, RMSE_E_per_atom=    1.03 meV, RMSE_F=    8.27 meV / A
+2026-12-26 15:00:17.709 INFO: Epoch 190: head: Default, loss=0.00263727, RMSE_E_per_atom=    1.14 meV, RMSE_F=    8.02 meV / A
+2026-12-26 15:01:27.405 INFO: Epoch 191: head: Default, loss=0.00255171, RMSE_E_per_atom=    1.04 meV, RMSE_F=    7.90 meV / A
+2026-12-26 15:02:36.986 INFO: Epoch 192: head: Default, loss=0.00252931, RMSE_E_per_atom=    1.23 meV, RMSE_F=    7.79 meV / A
+2026-12-26 15:03:46.866 INFO: Epoch 193: head: Default, loss=0.00252874, RMSE_E_per_atom=    1.02 meV, RMSE_F=    7.87 meV / A
+2026-12-26 15:04:56.610 INFO: Epoch 194: head: Default, loss=0.00259885, RMSE_E_per_atom=    1.04 meV, RMSE_F=    7.92 meV / A
+2026-12-26 15:06:06.173 INFO: Epoch 195: head: Default, loss=0.00254114, RMSE_E_per_atom=    1.00 meV, RMSE_F=    7.83 meV / A
+2026-12-26 15:07:15.998 INFO: Epoch 196: head: Default, loss=0.00279736, RMSE_E_per_atom=    1.04 meV, RMSE_F=    8.25 meV / A
+2026-12-26 15:08:25.507 INFO: Epoch 197: head: Default, loss=0.00256254, RMSE_E_per_atom=    2.07 meV, RMSE_F=    7.95 meV / A
+2026-12-26 15:09:35.233 INFO: Epoch 198: head: Default, loss=0.00252362, RMSE_E_per_atom=    1.11 meV, RMSE_F=    8.04 meV / A
+2026-12-26 15:10:45.029 INFO: Epoch 199: head: Default, loss=0.00254866, RMSE_E_per_atom=    1.06 meV, RMSE_F=    7.81 meV / A
+2026-12-26 15:10:45.030 INFO: Changing loss based on Stage Two Weights
+2026-12-26 15:11:54.626 INFO: Epoch 200: head: Default, loss=0.00035896, RMSE_E_per_atom=    0.87 meV, RMSE_F=    8.45 meV / A
+2026-12-26 15:11:54.630 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-200_swa.pt
+2026-12-26 15:13:04.550 INFO: Epoch 201: head: Default, loss=0.00028609, RMSE_E_per_atom=    0.30 meV, RMSE_F=    8.21 meV / A
+2026-12-26 15:13:04.553 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-200_swa.pt
+2026-12-26 15:13:04.559 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-201_swa.pt
+2026-12-26 15:14:14.213 INFO: Epoch 202: head: Default, loss=0.00026994, RMSE_E_per_atom=    0.26 meV, RMSE_F=    8.06 meV / A
+2026-12-26 15:14:14.216 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-201_swa.pt
+2026-12-26 15:14:14.220 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-202_swa.pt
+2026-12-26 15:15:24.136 INFO: Epoch 203: head: Default, loss=0.00025888, RMSE_E_per_atom=    0.24 meV, RMSE_F=    7.94 meV / A
+2026-12-26 15:15:24.139 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-202_swa.pt
+2026-12-26 15:15:24.144 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-203_swa.pt
+2026-12-26 15:16:34.053 INFO: Epoch 204: head: Default, loss=0.00025300, RMSE_E_per_atom=    0.22 meV, RMSE_F=    7.87 meV / A
+2026-12-26 15:16:34.056 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-203_swa.pt
+2026-12-26 15:16:34.062 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-204_swa.pt
+2026-12-26 15:17:44.018 INFO: Epoch 205: head: Default, loss=0.00024985, RMSE_E_per_atom=    0.22 meV, RMSE_F=    7.83 meV / A
+2026-12-26 15:17:44.021 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-204_swa.pt
+2026-12-26 15:17:44.027 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-205_swa.pt
+2026-12-26 15:18:53.710 INFO: Epoch 206: head: Default, loss=0.00024740, RMSE_E_per_atom=    0.21 meV, RMSE_F=    7.80 meV / A
+2026-12-26 15:18:53.714 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-205_swa.pt
+2026-12-26 15:18:53.720 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-206_swa.pt
+2026-12-26 15:20:03.656 INFO: Epoch 207: head: Default, loss=0.00024547, RMSE_E_per_atom=    0.21 meV, RMSE_F=    7.77 meV / A
+2026-12-26 15:20:03.659 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-206_swa.pt
+2026-12-26 15:20:03.666 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-207_swa.pt
+2026-12-26 15:21:14.103 INFO: Epoch 208: head: Default, loss=0.00024407, RMSE_E_per_atom=    0.21 meV, RMSE_F=    7.75 meV / A
+2026-12-26 15:21:14.106 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-207_swa.pt
+2026-12-26 15:21:14.112 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-208_swa.pt
+2026-12-26 15:22:23.838 INFO: Epoch 209: head: Default, loss=0.00024280, RMSE_E_per_atom=    0.21 meV, RMSE_F=    7.73 meV / A
+2026-12-26 15:22:23.841 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-208_swa.pt
+2026-12-26 15:22:23.847 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-209_swa.pt
+2026-12-26 15:23:33.718 INFO: Epoch 210: head: Default, loss=0.00024160, RMSE_E_per_atom=    0.21 meV, RMSE_F=    7.71 meV / A
+2026-12-26 15:23:33.722 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-209_swa.pt
+2026-12-26 15:23:33.728 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-210_swa.pt
+2026-12-26 15:24:43.753 INFO: Epoch 211: head: Default, loss=0.00024077, RMSE_E_per_atom=    0.21 meV, RMSE_F=    7.70 meV / A
+2026-12-26 15:24:43.756 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-210_swa.pt
+2026-12-26 15:24:43.762 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-211_swa.pt
+2026-12-26 15:25:53.716 INFO: Epoch 212: head: Default, loss=0.00024007, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.69 meV / A
+2026-12-26 15:25:53.719 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-211_swa.pt
+2026-12-26 15:25:53.725 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-212_swa.pt
+2026-12-26 15:27:03.612 INFO: Epoch 213: head: Default, loss=0.00023888, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.67 meV / A
+2026-12-26 15:27:03.614 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-212_swa.pt
+2026-12-26 15:27:03.620 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-213_swa.pt
+2026-12-26 15:28:13.616 INFO: Epoch 214: head: Default, loss=0.00023830, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.66 meV / A
+2026-12-26 15:28:13.619 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-213_swa.pt
+2026-12-26 15:28:13.626 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-214_swa.pt
+2026-12-26 15:29:23.428 INFO: Epoch 215: head: Default, loss=0.00023755, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.64 meV / A
+2026-12-26 15:29:23.431 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-214_swa.pt
+2026-12-26 15:29:23.437 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-215_swa.pt
+2026-12-26 15:30:33.147 INFO: Epoch 216: head: Default, loss=0.00023713, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.64 meV / A
+2026-12-26 15:30:33.149 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-215_swa.pt
+2026-12-26 15:30:33.156 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-216_swa.pt
+2026-12-26 15:31:43.029 INFO: Epoch 217: head: Default, loss=0.00023665, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.63 meV / A
+2026-12-26 15:31:43.032 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-216_swa.pt
+2026-12-26 15:31:43.038 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-217_swa.pt
+2026-12-26 15:32:52.912 INFO: Epoch 218: head: Default, loss=0.00023611, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.62 meV / A
+2026-12-26 15:32:52.915 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-217_swa.pt
+2026-12-26 15:32:52.921 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-218_swa.pt
+2026-12-26 15:34:02.792 INFO: Epoch 219: head: Default, loss=0.00023568, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.61 meV / A
+2026-12-26 15:34:02.794 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-218_swa.pt
+2026-12-26 15:34:02.800 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-219_swa.pt
+2026-12-26 15:35:12.559 INFO: Epoch 220: head: Default, loss=0.00023526, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.60 meV / A
+2026-12-26 15:35:12.562 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-219_swa.pt
+2026-12-26 15:35:12.568 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-220_swa.pt
+2026-12-26 15:36:22.367 INFO: Epoch 221: head: Default, loss=0.00023478, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.60 meV / A
+2026-12-26 15:36:22.369 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-220_swa.pt
+2026-12-26 15:36:22.375 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-221_swa.pt
+2026-12-26 15:37:32.267 INFO: Epoch 222: head: Default, loss=0.00023445, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.59 meV / A
+2026-12-26 15:37:32.269 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-221_swa.pt
+2026-12-26 15:37:32.275 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-222_swa.pt
+2026-12-26 15:38:41.978 INFO: Epoch 223: head: Default, loss=0.00023412, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.58 meV / A
+2026-12-26 15:38:41.981 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-222_swa.pt
+2026-12-26 15:38:41.987 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-223_swa.pt
+2026-12-26 15:39:51.673 INFO: Epoch 224: head: Default, loss=0.00023398, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.58 meV / A
+2026-12-26 15:39:51.676 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-223_swa.pt
+2026-12-26 15:39:51.682 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-224_swa.pt
+2026-12-26 15:41:01.380 INFO: Epoch 225: head: Default, loss=0.00023335, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.57 meV / A
+2026-12-26 15:41:01.383 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-224_swa.pt
+2026-12-26 15:41:01.389 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-225_swa.pt
+2026-12-26 15:42:11.255 INFO: Epoch 226: head: Default, loss=0.00023302, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.56 meV / A
+2026-12-26 15:42:11.258 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-225_swa.pt
+2026-12-26 15:42:11.263 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-226_swa.pt
+2026-12-26 15:43:21.183 INFO: Epoch 227: head: Default, loss=0.00023260, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.56 meV / A
+2026-12-26 15:43:21.185 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-226_swa.pt
+2026-12-26 15:43:21.192 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-227_swa.pt
+2026-12-26 15:44:30.962 INFO: Epoch 228: head: Default, loss=0.00023240, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.55 meV / A
+2026-12-26 15:44:30.965 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-227_swa.pt
+2026-12-26 15:44:30.971 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-228_swa.pt
+2026-12-26 15:45:40.858 INFO: Epoch 229: head: Default, loss=0.00023209, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.55 meV / A
+2026-12-26 15:45:40.861 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-228_swa.pt
+2026-12-26 15:45:40.867 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-229_swa.pt
+2026-12-26 15:46:50.641 INFO: Epoch 230: head: Default, loss=0.00023180, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.54 meV / A
+2026-12-26 15:46:50.644 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-229_swa.pt
+2026-12-26 15:46:50.650 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-230_swa.pt
+2026-12-26 15:48:00.471 INFO: Epoch 231: head: Default, loss=0.00023166, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.54 meV / A
+2026-12-26 15:48:00.473 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-230_swa.pt
+2026-12-26 15:48:00.479 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-231_swa.pt
+2026-12-26 15:49:10.299 INFO: Epoch 232: head: Default, loss=0.00023142, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.53 meV / A
+2026-12-26 15:49:10.302 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-231_swa.pt
+2026-12-26 15:49:10.307 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-232_swa.pt
+2026-12-26 15:50:20.121 INFO: Epoch 233: head: Default, loss=0.00023113, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.53 meV / A
+2026-12-26 15:50:20.124 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-232_swa.pt
+2026-12-26 15:50:20.131 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-233_swa.pt
+2026-12-26 15:51:30.027 INFO: Epoch 234: head: Default, loss=0.00023112, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.53 meV / A
+2026-12-26 15:51:30.030 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-233_swa.pt
+2026-12-26 15:51:30.035 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-234_swa.pt
+2026-12-26 15:52:39.985 INFO: Epoch 235: head: Default, loss=0.00023087, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.52 meV / A
+2026-12-26 15:52:39.987 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-234_swa.pt
+2026-12-26 15:52:39.993 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-235_swa.pt
+2026-12-26 15:53:50.057 INFO: Epoch 236: head: Default, loss=0.00023052, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.52 meV / A
+2026-12-26 15:53:50.060 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-235_swa.pt
+2026-12-26 15:53:50.066 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-236_swa.pt
+2026-12-26 15:55:00.188 INFO: Epoch 237: head: Default, loss=0.00023015, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.51 meV / A
+2026-12-26 15:55:00.191 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-236_swa.pt
+2026-12-26 15:55:00.197 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-237_swa.pt
+2026-12-26 15:56:10.313 INFO: Epoch 238: head: Default, loss=0.00022988, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.51 meV / A
+2026-12-26 15:56:10.316 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-237_swa.pt
+2026-12-26 15:56:10.322 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-238_swa.pt
+2026-12-26 15:57:20.333 INFO: Epoch 239: head: Default, loss=0.00022986, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.51 meV / A
+2026-12-26 15:57:20.336 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-238_swa.pt
+2026-12-26 15:57:20.342 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-239_swa.pt
+2026-12-26 15:58:30.487 INFO: Epoch 240: head: Default, loss=0.00022954, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.50 meV / A
+2026-12-26 15:58:30.491 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-239_swa.pt
+2026-12-26 15:58:30.497 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-240_swa.pt
+2026-12-26 15:59:40.451 INFO: Epoch 241: head: Default, loss=0.00022981, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.50 meV / A
+2026-12-26 16:00:50.231 INFO: Epoch 242: head: Default, loss=0.00022950, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.50 meV / A
+2026-12-26 16:00:50.234 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-240_swa.pt
+2026-12-26 16:00:50.240 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-242_swa.pt
+2026-12-26 16:02:00.098 INFO: Epoch 243: head: Default, loss=0.00022919, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.50 meV / A
+2026-12-26 16:02:00.101 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-242_swa.pt
+2026-12-26 16:02:00.107 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-243_swa.pt
+2026-12-26 16:03:10.099 INFO: Epoch 244: head: Default, loss=0.00022913, RMSE_E_per_atom=    0.20 meV, RMSE_F=    7.49 meV / A
+2026-12-26 16:03:10.102 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-243_swa.pt
+2026-12-26 16:03:10.108 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-244_swa.pt
+2026-12-26 16:04:20.356 INFO: Epoch 245: head: Default, loss=0.00022887, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.49 meV / A
+2026-12-26 16:04:20.359 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-244_swa.pt
+2026-12-26 16:04:20.364 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-245_swa.pt
+2026-12-26 16:05:30.260 INFO: Epoch 246: head: Default, loss=0.00022881, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.49 meV / A
+2026-12-26 16:05:30.264 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-245_swa.pt
+2026-12-26 16:05:30.270 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-246_swa.pt
+2026-12-26 16:06:40.155 INFO: Epoch 247: head: Default, loss=0.00022853, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.48 meV / A
+2026-12-26 16:06:40.158 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-246_swa.pt
+2026-12-26 16:06:40.164 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-247_swa.pt
+2026-12-26 16:07:50.081 INFO: Epoch 248: head: Default, loss=0.00022823, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.47 meV / A
+2026-12-26 16:07:50.084 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-247_swa.pt
+2026-12-26 16:07:50.089 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-248_swa.pt
+2026-12-26 16:09:00.062 INFO: Epoch 249: head: Default, loss=0.00022842, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.48 meV / A
+2026-12-26 16:10:09.868 INFO: Epoch 250: head: Default, loss=0.00022821, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.47 meV / A
+2026-12-26 16:10:09.871 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-248_swa.pt
+2026-12-26 16:10:09.877 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-250_swa.pt
+2026-12-26 16:11:19.707 INFO: Epoch 251: head: Default, loss=0.00022789, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.47 meV / A
+2026-12-26 16:11:19.710 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-250_swa.pt
+2026-12-26 16:11:19.716 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-251_swa.pt
+2026-12-26 16:12:29.479 INFO: Epoch 252: head: Default, loss=0.00022807, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.47 meV / A
+2026-12-26 16:13:39.431 INFO: Epoch 253: head: Default, loss=0.00022780, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.47 meV / A
+2026-12-26 16:13:39.434 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-251_swa.pt
+2026-12-26 16:13:39.440 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-253_swa.pt
+2026-12-26 16:14:49.467 INFO: Epoch 254: head: Default, loss=0.00022749, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.46 meV / A
+2026-12-26 16:14:49.470 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-253_swa.pt
+2026-12-26 16:14:49.476 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-254_swa.pt
+2026-12-26 16:15:59.349 INFO: Epoch 255: head: Default, loss=0.00022737, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.46 meV / A
+2026-12-26 16:15:59.352 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-254_swa.pt
+2026-12-26 16:15:59.356 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-255_swa.pt
+2026-12-26 16:17:09.301 INFO: Epoch 256: head: Default, loss=0.00022730, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.46 meV / A
+2026-12-26 16:17:09.304 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-255_swa.pt
+2026-12-26 16:17:09.310 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-256_swa.pt
+2026-12-26 16:18:19.261 INFO: Epoch 257: head: Default, loss=0.00022706, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.46 meV / A
+2026-12-26 16:18:19.264 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-256_swa.pt
+2026-12-26 16:18:19.271 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-257_swa.pt
+2026-12-26 16:19:29.066 INFO: Epoch 258: head: Default, loss=0.00022683, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.45 meV / A
+2026-12-26 16:19:29.068 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-257_swa.pt
+2026-12-26 16:19:29.074 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-258_swa.pt
+2026-12-26 16:20:39.070 INFO: Epoch 259: head: Default, loss=0.00022668, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.45 meV / A
+2026-12-26 16:20:39.073 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-258_swa.pt
+2026-12-26 16:20:39.079 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-259_swa.pt
+2026-12-26 16:21:49.054 INFO: Epoch 260: head: Default, loss=0.00022644, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.45 meV / A
+2026-12-26 16:21:49.057 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-259_swa.pt
+2026-12-26 16:21:49.063 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-260_swa.pt
+2026-12-26 16:22:58.781 INFO: Epoch 261: head: Default, loss=0.00022638, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.45 meV / A
+2026-12-26 16:22:58.783 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-260_swa.pt
+2026-12-26 16:22:58.790 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-261_swa.pt
+2026-12-26 16:24:08.709 INFO: Epoch 262: head: Default, loss=0.00022623, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.44 meV / A
+2026-12-26 16:24:08.712 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-261_swa.pt
+2026-12-26 16:24:08.719 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-262_swa.pt
+2026-12-26 16:25:19.022 INFO: Epoch 263: head: Default, loss=0.00022614, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.44 meV / A
+2026-12-26 16:25:19.025 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-262_swa.pt
+2026-12-26 16:25:19.032 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-263_swa.pt
+2026-12-26 16:26:29.144 INFO: Epoch 264: head: Default, loss=0.00022607, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.44 meV / A
+2026-12-26 16:26:29.147 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-263_swa.pt
+2026-12-26 16:26:29.153 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-264_swa.pt
+2026-12-26 16:27:38.973 INFO: Epoch 265: head: Default, loss=0.00022605, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.44 meV / A
+2026-12-26 16:27:38.975 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-264_swa.pt
+2026-12-26 16:27:38.982 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-265_swa.pt
+2026-12-26 16:28:48.986 INFO: Epoch 266: head: Default, loss=0.00022584, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.44 meV / A
+2026-12-26 16:28:48.988 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-265_swa.pt
+2026-12-26 16:28:48.994 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-266_swa.pt
+2026-12-26 16:29:58.920 INFO: Epoch 267: head: Default, loss=0.00022556, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.43 meV / A
+2026-12-26 16:29:58.924 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-266_swa.pt
+2026-12-26 16:29:58.931 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-267_swa.pt
+2026-12-26 16:31:08.776 INFO: Epoch 268: head: Default, loss=0.00022551, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.43 meV / A
+2026-12-26 16:31:08.779 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-267_swa.pt
+2026-12-26 16:31:08.784 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-268_swa.pt
+2026-12-26 16:32:19.131 INFO: Epoch 269: head: Default, loss=0.00022564, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.43 meV / A
+2026-12-26 16:33:28.932 INFO: Epoch 270: head: Default, loss=0.00022526, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.42 meV / A
+2026-12-26 16:33:28.935 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-268_swa.pt
+2026-12-26 16:33:28.941 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-270_swa.pt
+2026-12-26 16:34:38.797 INFO: Epoch 271: head: Default, loss=0.00022511, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.42 meV / A
+2026-12-26 16:34:38.799 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-270_swa.pt
+2026-12-26 16:34:38.806 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-271_swa.pt
+2026-12-26 16:35:48.953 INFO: Epoch 272: head: Default, loss=0.00022514, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.42 meV / A
+2026-12-26 16:36:58.690 INFO: Epoch 273: head: Default, loss=0.00022482, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.42 meV / A
+2026-12-26 16:36:58.694 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-271_swa.pt
+2026-12-26 16:36:58.700 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-273_swa.pt
+2026-12-26 16:38:08.722 INFO: Epoch 274: head: Default, loss=0.00022472, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.42 meV / A
+2026-12-26 16:38:08.726 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-273_swa.pt
+2026-12-26 16:38:08.731 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-274_swa.pt
+2026-12-26 16:39:18.845 INFO: Epoch 275: head: Default, loss=0.00022497, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.42 meV / A
+2026-12-26 16:40:28.532 INFO: Epoch 276: head: Default, loss=0.00022467, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.41 meV / A
+2026-12-26 16:40:28.535 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-274_swa.pt
+2026-12-26 16:40:28.541 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-276_swa.pt
+2026-12-26 16:41:38.491 INFO: Epoch 277: head: Default, loss=0.00022465, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.41 meV / A
+2026-12-26 16:41:38.495 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-276_swa.pt
+2026-12-26 16:41:38.501 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-277_swa.pt
+2026-12-26 16:42:48.318 INFO: Epoch 278: head: Default, loss=0.00022455, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.41 meV / A
+2026-12-26 16:42:48.320 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-277_swa.pt
+2026-12-26 16:42:48.325 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-278_swa.pt
+2026-12-26 16:43:58.079 INFO: Epoch 279: head: Default, loss=0.00022421, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.41 meV / A
+2026-12-26 16:43:58.081 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-278_swa.pt
+2026-12-26 16:43:58.089 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-279_swa.pt
+2026-12-26 16:45:07.963 INFO: Epoch 280: head: Default, loss=0.00022419, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.41 meV / A
+2026-12-26 16:45:07.965 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-279_swa.pt
+2026-12-26 16:45:07.972 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-280_swa.pt
+2026-12-26 16:46:18.237 INFO: Epoch 281: head: Default, loss=0.00022442, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.41 meV / A
+2026-12-26 16:47:28.095 INFO: Epoch 282: head: Default, loss=0.00022394, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.40 meV / A
+2026-12-26 16:47:28.098 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-280_swa.pt
+2026-12-26 16:47:28.105 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-282_swa.pt
+2026-12-26 16:48:37.902 INFO: Epoch 283: head: Default, loss=0.00022406, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.40 meV / A
+2026-12-26 16:49:47.683 INFO: Epoch 284: head: Default, loss=0.00022384, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.40 meV / A
+2026-12-26 16:49:47.686 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-282_swa.pt
+2026-12-26 16:49:47.692 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-284_swa.pt
+2026-12-26 16:50:58.319 INFO: Epoch 285: head: Default, loss=0.00022353, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 16:50:58.322 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-284_swa.pt
+2026-12-26 16:50:58.328 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-285_swa.pt
+2026-12-26 16:52:08.787 INFO: Epoch 286: head: Default, loss=0.00022365, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 16:53:18.915 INFO: Epoch 287: head: Default, loss=0.00022345, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 16:53:18.918 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-285_swa.pt
+2026-12-26 16:53:18.922 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-287_swa.pt
+2026-12-26 16:54:29.160 INFO: Epoch 288: head: Default, loss=0.00022334, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 16:54:29.163 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-287_swa.pt
+2026-12-26 16:54:29.169 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-288_swa.pt
+2026-12-26 16:55:39.305 INFO: Epoch 289: head: Default, loss=0.00022343, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 16:56:49.450 INFO: Epoch 290: head: Default, loss=0.00022306, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 16:56:49.453 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-288_swa.pt
+2026-12-26 16:56:49.460 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-290_swa.pt
+2026-12-26 16:58:00.095 INFO: Epoch 291: head: Default, loss=0.00022310, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 16:59:10.161 INFO: Epoch 292: head: Default, loss=0.00022322, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 17:00:20.179 INFO: Epoch 293: head: Default, loss=0.00022312, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.39 meV / A
+2026-12-26 17:01:29.728 INFO: Epoch 294: head: Default, loss=0.00022271, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.38 meV / A
+2026-12-26 17:01:29.731 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-290_swa.pt
+2026-12-26 17:01:29.736 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-294_swa.pt
+2026-12-26 17:02:39.565 INFO: Epoch 295: head: Default, loss=0.00022272, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.38 meV / A
+2026-12-26 17:03:49.182 INFO: Epoch 296: head: Default, loss=0.00022254, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.38 meV / A
+2026-12-26 17:03:49.186 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-294_swa.pt
+2026-12-26 17:03:49.191 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-296_swa.pt
+2026-12-26 17:04:59.020 INFO: Epoch 297: head: Default, loss=0.00022239, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.38 meV / A
+2026-12-26 17:04:59.023 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-296_swa.pt
+2026-12-26 17:04:59.029 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-297_swa.pt
+2026-12-26 17:06:09.068 INFO: Epoch 298: head: Default, loss=0.00022252, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.38 meV / A
+2026-12-26 17:07:18.929 INFO: Epoch 299: head: Default, loss=0.00022219, RMSE_E_per_atom=    0.19 meV, RMSE_F=    7.37 meV / A
+2026-12-26 17:07:18.932 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-297_swa.pt
+2026-12-26 17:07:18.938 DEBUG: Saving checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-299_swa.pt
+2026-12-26 17:07:19.153 INFO: Training complete
+2026-12-26 17:07:19.153 INFO: 
+2026-12-26 17:07:19.153 INFO: ===========RESULTS===========
+2026-12-26 17:07:19.155 INFO: Loading checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-187.pt
+2026-12-26 17:07:19.203 INFO: Loaded Stage one model from epoch 187 for evaluation
+2026-12-26 17:07:19.204 INFO: Saving model to results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1.model
+2026-12-26 17:07:19.980 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-26 17:07:19.980 INFO: Compiling model, saving metadata to results/transfer/runs/clusters_uiun_s1/clusters_uiun_s1_compiled.model
+2026-12-26 17:07:21.008 WARNING: Compiling the model failed, so clusters_uiun_s1_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-26 17:07:21.009 INFO: Computing metrics for training, validation, and test sets
+2026-12-26 17:07:21.010 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-26 17:07:21.010 INFO: Evaluating train_Default ...
+2026-12-26 17:07:48.344 INFO: Evaluating valid_Default ...
+2026-12-26 17:07:51.442 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.8      |          6.1     |          0.24     |
+| valid_Default |            0.8      |          7.8     |          0.32     |
++---------------+---------------------+------------------+-------------------+
+2026-12-26 17:07:51.443 DEBUG: Running inference on train_Default dataset
+2026-12-26 17:08:19.212 DEBUG: Running inference on valid_Default dataset
+2026-12-26 17:08:24.980 INFO: Loading checkpoint: results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_epoch-299_swa.pt
+2026-12-26 17:08:25.025 INFO: Loaded Stage two model from epoch 299 for evaluation
+2026-12-26 17:08:25.026 INFO: Saving model to results/transfer/runs/clusters_uiun_s1/checkpoints/clusters_uiun_s1_run-1_stagetwo.model
+2026-12-26 17:08:25.538 INFO: Compiling model, saving metadata results/transfer/runs/clusters_uiun_s1/clusters_uiun_s1_stagetwo_compiled.model
+2026-12-26 17:08:26.337 WARNING: Compiling the model failed, so clusters_uiun_s1_stagetwo_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-26 17:08:26.339 INFO: Computing metrics for training, validation, and test sets
+2026-12-26 17:08:26.339 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-26 17:08:26.339 INFO: Evaluating train_Default ...
+2026-12-26 17:08:53.896 INFO: Evaluating valid_Default ...
+2026-12-26 17:08:56.985 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.2      |          5.7     |          0.23     |
+| valid_Default |            0.2      |          7.4     |          0.30     |
++---------------+---------------------+------------------+-------------------+
+2026-12-26 17:08:56.986 DEBUG: Running inference on train_Default dataset
+2026-12-26 17:09:24.824 DEBUG: Running inference on valid_Default dataset
+2026-12-26 17:09:30.622 INFO: Done

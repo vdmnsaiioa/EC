@@ -1,0 +1,42 @@
+Node: x107.nifl.fysik.dtu.dk  Date: Sat Dec 26 05:41:00 PM CET 2026  Git commit: 8039ebfa242039c91caaf8ca2205a0e906cabecf  clusters
+clusters: 72 clusters, cells [] (failed: {}), on [CpuDevice(id=0)]  [34 s]
+  Clusters: Jacobian (864, 68)  [14 s]
+  step 0: cost 0.001747, gamma 3.400, c0 0.700, |C| 0.000  [24 s]
+  step 1: cost 0.001093, gamma 4.080, c0 0.269, |C| 0.053  [24 s]
+  step 2: cost 0.001093, gamma 4.077, c0 0.271, |C| 0.053  [24 s]
+  step 3: cost 0.001093, gamma 4.077, c0 0.271, |C| 0.053  [24 s]
+  step 4: cost 0.001093, gamma 4.077, c0 0.271, |C| 0.053  [24 s]
+results/fs/fit_clusters.json: held out {"cells": [21, 84, 156, 157, 193], "T5a": 0.08875694452446314, "T5b": 0.10420576568135696, "chi": 0.0035997835934517665, "clusters": {"induced_dipole": 0.049914315043016425, "alpha": 0.0043718614720071325, "of": 8}}  [88 s]
+data/e4/fs/clusters_oursc_valid.extxyz: 308 frames of data/e4/transfer/clusters_valid.extxyz; the forces' rms 2.449 -> 2.475 eV/A  [238 s]
+data/e4/fs/clusters_oursc_train.extxyz: 2792 frames of data/e4/transfer/clusters_train.extxyz; the forces' rms 2.508 -> 2.523 eV/A  [445 s]
+03_ours_s0_bulk.sh
+03_ours_s0_clusters.sh
+03_ours_s1_bulk.sh
+03_ours_s1_clusters.sh
+03_ours_s2_bulk.sh
+03_ours_s2_clusters.sh
+62_fs_both_maceles_s2.sh
+62_fs_both_mace_s2.sh
+62_fs_bulk_mace_s2.sh
+70_transfer_4_s0.sh
+70_transfer_4_s1.sh
+70_transfer_4_s2.sh
+  slab 0  [132 s]
+  slab 1  [247 s]
+  slab 2  [362 s]
+  slab 3  [476 s]
+  slab 4  [590 s]
+  slab 5  [705 s]
+  slab 6  [819 s]
+  slab 7  [933 s]
+  slab 8  [1016 s]
+  slab 9  [1251 s]
+  slab 10  [1322 s]
+  slab 11  [1544 s]
+results/fs/lr/clusters/slabs.npz
+results/fs/lr/clusters/t0.npz  [102 s]
+results/fs/lr/clusters/clusters.npz  [115 s]
+results/fs/lr/clusters/response.npz  [49 s]
+results/fs/lr/clusters/cells.npz  [552 s]
+results/fs/lr/clusters/field.npz  [583 s]
+== done: Sat Dec 26 06:45:19 PM CET 2026, exit 0
