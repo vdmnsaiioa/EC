@@ -215,7 +215,7 @@ def alpha_correction(params, rung, surfaces, b, x):
 
 
 # ---------------------------------------------------------------- the H-bond charge flux (v0.0.56) -----------------
-def with_charge_flux(surfaces, gamma, on_A=5.0, off_A=6.0):
+def with_charge_flux(surfaces, gamma, on_A=5.0, off_A=6.0, c0=0.0):
     """a copy of the surfaces with the hydrogen-bond charge flux on (after B2a's reading: the liquid's Born charge
     along O-H, VASP's +0.78 e against the gas-phase surface's +0.16, tracks each H's hydrogen bond).  Each H gets
 
@@ -224,11 +224,14 @@ def with_charge_flux(surfaces, gamma, on_A=5.0, off_A=6.0):
     E_par the field along its O-H at the H from the other molecules' surface charges (hbond_field), so every molecule
     stays neutral and nothing is self-consistent.  It is a permanent charge: the external field acts on it through
     Rung.field_on_permanent, so d dq / dx enters the Born charges, and the clamped-nuclei polarisability is unchanged.
-    gamma in e / (bohr au^k); on_A, off_A the taper of each source molecule's weight on its O's distance to the H (A)."""
+    gamma in e / (bohr au^k); on_A, off_A the taper of each source molecule's weight on its O's distance to the H (A).
+
+    c0 (v0.0.59, 26 Dec 2026; notes/interface-comparison.md section 2), e / au: dq_H gets c0 E_par as well, the flux at the
+    bond's own length r_OH = R0, of which gamma's linear term is the change with the length."""
     import copy
     s = copy.copy(surfaces)
     s.charge_flux = {"gamma": [float(g) for g in np.atleast_1d(gamma)], "on": float(on_A) / 0.529177210903,
-                     "off": float(off_A) / 0.529177210903}
+                     "off": float(off_A) / 0.529177210903, "c0": float(c0)}
     return s
 
 
@@ -271,6 +274,9 @@ def hbond_charge_flux(surfaces, p, on, cell):
     Ep = hbond_field(surfaces, p, on, cell)                                  # (F, 2)
     r = jnp.linalg.norm(p[:, 1:3] - p[:, :1], axis=-1)                       # (F, 2)
     dq = (r - MO.R0) * sum(gk * Ep ** (k + 1) for k, gk in enumerate(g))
+    c0 = charge_flux(surfaces).get("c0", 0.0)
+    if not (isinstance(c0, float) and c0 == 0.0):                            # v0.0.59 (traced in a fit)
+        dq = dq + c0 * Ep
     return jnp.stack([jnp.zeros_like(dq[:, 0]), dq[:, 0], dq[:, 1], -(dq[:, 0] + dq[:, 1])], axis=-1)
 
 

@@ -147,9 +147,21 @@ def electrostatics(side, b=None, flux=True):
     return model(side, S0, params, setup, K, om, in_cell, readout, gamma)
 
 
+def flux_dipole(S, x):
+    """(3,) e bohr: the charge flux's own dipole, sum dq r over its sites, of an open structure x (3n, 3) bohr."""
+    import jax.numpy as jnp
+    from sseft import flexible as FX
+    p = x.reshape(-1, 3, 3)
+    q = FX.hbond_charge_flux(S, p, jnp.ones(p.shape[0], bool), 1e6 * jnp.eye(3, dtype=x.dtype))
+    return jnp.einsum("ms,msk->k", q, S.sites(p))
+
+
 def interaction_dipoles(m, P_list, chunk=16):
-    """(n, 3) e bohr: each open structure's dipole less its molecules' own (their surfaces', alone): what induction and
-    the charge flux add, -dE/dE_ext of the interaction at zero field, the field on the permanent charges too."""
+    """(n, 3) e bohr: each open structure's dipole less its molecules' own (their surfaces', alone): the induced dipoles
+    and the charge flux's own.  The first is -dE/dE_ext of the interaction at zero field.  The second has to be added:
+    the interaction takes off every molecule alone with the charges it has in the structure, the flux's included, so the
+    field's work on them cancels there.  Until 26 Dec 2026 it was left out: the fit of gamma saw the flux through the
+    dipoles it induces alone, 18 % of its size, and gave 17.2 (notes/transfer-registration.md section 10)."""
     from dataclasses import replace
     import jax
     import jax.numpy as jnp
@@ -161,6 +173,9 @@ def interaction_dipoles(m, P_list, chunk=16):
         return -jax.grad(lambda e: FX.interaction_energy(m["params"], rung, {**b, "E_ext": e}, m["S"])[0])(
             jnp.zeros(3, b["positions"].dtype))
     f, sts, out = jax.jit(jax.vmap(mu)), m["pin"](P_list), np.zeros((len(P_list), 3))
+    if FX.charge_flux(m["S"]) is not None:
+        own = jax.jit(lambda x: flux_dipole(m["S"], x))
+        out += np.stack([np.asarray(own(jnp.asarray(np.asarray(p, float) / BOHR))) for p in P_list])
     groups = {}
     for i, s in enumerate(sts):
         groups.setdefault(s.n_atoms, []).append(i)
@@ -169,7 +184,7 @@ def interaction_dipoles(m, P_list, chunk=16):
         for k in range(0, len(ix), size):
             sel = ix[k:k + size]
             b = pad_batch([sts[i] for i in sel + [sel[0]] * (size - len(sel))], n_freq=rung.K)
-            out[sel] = np.asarray(f(b))[:len(sel)]
+            out[sel] += np.asarray(f(b))[:len(sel)]
     return out
 
 

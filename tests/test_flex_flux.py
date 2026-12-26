@@ -51,6 +51,25 @@ def test_neutral_zero_at_r0_and_beyond_the_taper():
     assert np.abs(dqf[onf]).max() == 0.0                                   # 8 A apart: past the 6 A taper
 
 
+def test_c0():
+    """c0 (v0.0.59): at the rigid bond length the flux is c0 E_par, neutral and gone beyond the taper; at c0 = 0 it is
+    gamma's alone, to the last bit."""
+    b = one(structure(rigidified(flexed(4, 3))))
+    S = FX.with_charge_flux(SURF, [12.0, 40.0], c0=0.7)
+    dq, on = flux(b, S)
+    p, _, o = FX._geometries(b, b["positions"])
+    E = np.asarray(FX.hbond_field(S, p, o, b["cell"]))
+    assert np.allclose(dq[on][:, 1:3], 0.7 * E[on], atol=1e-13) and np.abs(E[on]).max() > 1e-4
+    assert np.abs(dq[on].sum(1)).max() < 1e-14 and np.all(dq[:, 0] == 0)
+    b = one(structure(flexed(4, 3)))
+    assert np.array_equal(flux(b, FX.with_charge_flux(SURF, [12.0, 40.0], c0=0.0))[0], flux(b)[0])
+    assert np.allclose(flux(b, S)[0] - flux(b)[0], flux(b, FX.with_charge_flux(SURF, [0.0], c0=0.7))[0], atol=1e-13)
+    A, B = flexed(1, 5), flexed(1, 6)
+    far = np.concatenate([A, B - B.mean(0) + A.mean(0) + np.array([8.0, 0, 0])])
+    dqf, onf = flux(one(structure(far)), S)
+    assert np.abs(dqf[onf]).max() == 0.0
+
+
 def test_images_and_rotation():
     box = 7.0
     pos = flexed(8, 11, box=box, cell=True)

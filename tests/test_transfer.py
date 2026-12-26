@@ -148,6 +148,24 @@ def test_interaction_dipole():
     assert np.allclose(own, (q[..., None] * mol).sum((0, 1))) and 0.2 < np.linalg.norm(own) < 2.0
 
 
+def test_interaction_dipole_has_the_flux():
+    """with the charge flux on, the whole structure's dipole (every charge at its site and the induced dipoles, nothing
+    taken off) less the molecules' own is interaction_dipoles' (26 Dec 2026: the flux's own part was missing, and gamma
+    came out 3.5 times too large)."""
+    P = [flexed(2, 91), flexed(4, 92)]
+    m = ours("clusters", {"gamma": [5.0], "on_A": 5.0, "off_A": 6.0})
+    got = TF.interaction_dipoles(m, P)
+    for p, g in zip(P, got):
+        b = one(m["pin"]([p])[0])
+        bb = FX.flexible_batch(b, m["S"], params=m["params"], rung=m["rung_open"])
+        n, x = len(p), np.asarray(bb["positions"])
+        whole = (np.asarray(bb["pin_q_site"])[:n] @ x[:n] + np.asarray(bb["vs_q"]) @ (np.asarray(bb["vs_w"]) @ x)
+                 + np.asarray(M.whole_induced_dipole(m["params"], m["rung_open"], bb)))
+        assert np.allclose(g, whole - TF.molecules_dipole(SURF, p), atol=1e-10)
+        own = np.asarray(TF.flux_dipole(m["S"], jnp.asarray(p / TF.BOHR)))
+        assert np.linalg.norm(own) > 1e-4
+
+
 def test_common_truth():
     """a cell's truth moves by the two codes' monomer difference, energy and forces, and by nothing else."""
     delta = {"powers": [[1, 0, 0], [2, 0, 0]], "coef": [1e-3, 2e-3]}
