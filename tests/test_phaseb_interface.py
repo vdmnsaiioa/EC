@@ -87,6 +87,41 @@ def test_stages_and_incars():
     assert (s, e, seed) == ("eps", "std", None) and t["LCALCEPS"] == ".TRUE." and "LDIPOL" not in t
 
 
+def test_film_starts():
+    """the films' boxes and start structures: their molecules, in as many layers, none on another."""
+    assert np.allclose(B3.box_sides(1), [12.42, 12.42, 18.1], atol=0.01) and B3.box_sides()[2] == B3.box_sides()[0] + 15
+    assert [B3.tag_of("normal"), B3.tag_of("normal", True, 2)] == ["normal", "dry_film2_normal"]
+    for film, (n, h) in B3.FILMS.items():
+        Ls = B3.box_sides(film)
+        W = B3.film_start(film, Ls, 200)
+        assert W.shape == (n, 3, 3) and np.allclose(np.linalg.norm(W[:, 1:] - W[:, :1], axis=-1), 0.9572)
+        z = np.unique(np.round(W[:, 0, 2], 6))
+        assert len(z) == film and np.abs(z - Ls[2] / 2).max() < h / 2 - 2.5
+        d = W[:, None, 0] - W[None, :, 0]
+        d[..., :2] -= np.round(d[..., :2] / Ls[:2]) * Ls[:2]
+        assert (np.linalg.norm(d, axis=-1) + 9 * np.eye(n)).min() > 2.4
+    t = {s: inc for s, _, _, inc in B3.stages("normal", 0, film=2)}
+    assert "b3_film2_normal_0_f0" in t["f0"]
+
+
+def test_a_film_between_its_walls(tmp_path, monkeypatch):
+    """a short run of the one-layer film: a flat layer that stays between the walls, cut into units."""
+    pytest.importorskip("openmm")
+    monkeypatch.setattr(B3.FD, "DATA", str(tmp_path))
+    monkeypatch.setattr(B3, "FRAME_PS", 0.1)
+    for seed in B3.SEEDS:
+        B3.run_sample(argparse.Namespace(seed=seed, film=1, ps=0.3, equil_ps=0.1, classical_ps=0.5, beads=4, dt=0.5,
+                                         temperature=300.0, friction=1.0, contract=1, platform="CPU", threads=1))
+        B = np.load(B3.sampled_file(seed, 1))["beads"]
+        assert B.shape == (3, 4, 16, 3, 3)
+        assert np.abs(B[:, :, :, 0, 2] - B3.box_sides(1)[2] / 2).max() < 1.5
+    B3.run_cut(argparse.Namespace(film=1))
+    d = np.load(B3.slabs_file(1))
+    assert d["positions"].shape == (4, 48, 3) and d["inplane"].tolist() == [True, False, True, False]
+    assert str(d["source"][2]).startswith("film1_s201 frame 0") and np.isclose(d["cell"][2, 2], 18.1)
+    assert B3.unit_structure(3, film=1)["positions"].shape == (48, 3)
+
+
 def _work(tmp_path):
     w = tmp_path / "work"
     (w / "notes").mkdir(parents=True)
@@ -115,7 +150,7 @@ def _work(tmp_path):
     env = {**os.environ, "PATH": f"{b}:{os.environ['PATH']}", "SLURM_SUBMIT_DIR": str(w), "SLURM_NTASKS": "2",
            "B3_PY": sys.executable, "B3_NO_MODULES": "1", "B3_POTCARS": _pot(tmp_path),
            "FAKE_LOG": str(tmp_path / "ran"), "OMP_NUM_THREADS": "1"}
-    for k in ("SLURM_ARRAY_TASK_ID", "B3_DRY", "B3_ONLY", "B3_STOP_AFTER", "B3_SET"):
+    for k in ("SLURM_ARRAY_TASK_ID", "B3_DRY", "B3_ONLY", "B3_STOP_AFTER", "B3_SET", "B3_FILM"):
         env.pop(k, None)
     return w, env
 
@@ -152,3 +187,24 @@ def test_vasp_body_end_to_end(tmp_path):
     assert (tmp_path / "ran").read_text() == before
     r = run(B3_UNIT="1", B3_DRY="1")                                    # a validation cell is never a dry slab
     assert r.returncode == 1 and "validation cell" in r.stdout + r.stderr
+
+
+def test_a_film_end_to_end(tmp_path):
+    """B3_FILM: the dry film from the training cell's lowest molecules, its chain and its files, and the guard."""
+    w, env = _work(tmp_path)
+
+    def run(**kw):
+        return subprocess.run(["bash", "run_b3_vasp.sh"], cwd=w, env={**env, "B3_UNIT": "0", "B3_FILM": "1", **kw},
+                              capture_output=True, text=True, timeout=300)
+    for kw in ({}, {"B3_ONLY": "fp"}, {"B3_ONLY": "fm"}):
+        r = run(B3_DRY="1", **kw)
+        assert r.returncode == 0, r.stdout + r.stderr
+    ran = (tmp_path / "ran").read_text().split("\n")
+    assert ran[0] == "b3_film1_normal_0_gga -" and ran[3] == "b3_film1_normal_0_fm b3_film1_normal_0_f0"
+    a = np.load(w / "results" / "phaseb_b3" / "dry_film1_normal" / "unit_0.npz")
+    assert a["positions"].shape == a["f0_forces_eV_A"].shape == (48, 3) and np.isclose(a["cell"][2, 2], 18.1)
+    z = a["positions"].reshape(-1, 3, 3)[:, 0, 2]
+    assert np.isclose(z.mean(), 9.05, atol=1e-6) and np.ptp(z) < 6
+    r = run()
+    assert r.returncode == 1 and "wait for" in r.stdout + r.stderr
+    assert not (w / "results" / "phaseb_b3" / "vasp" / "film1_normal").exists()

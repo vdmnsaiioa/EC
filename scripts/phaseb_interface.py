@@ -9,6 +9,7 @@ phaseb_interface.py -- Phase B, B3: flexible water's liquid-vapour interface aga
     python scripts/phaseb_interface.py inputs SET K [--dry]    # results/phaseb_b3/vasp/<set>/unit_K/ (guarded)
     python scripts/phaseb_interface.py parse SET K [--dry]     # results/phaseb_b3/<set>/unit_K.npz (guarded)
     python scripts/phaseb_interface.py status
+sample, cut, inputs and parse take --film 1, 2 or 3 for the films of confined water below instead of the slabs.
 
 The structures.  Liquid-vapour slabs of N_MOL flexible waters in the flexible cells' in-plane box (12.42 A square) with
 GAP of vacuum, from ring-polymer MD of q-TIP4P/F (scripts/flex_data.py's model and settings: 32 beads, 300 K, 0.5 fs,
@@ -17,6 +18,14 @@ frame is kept.  Two seeds of their own (SEEDS, past Phase B's test seeds), frame
 (drawn); a frame is kept if every molecule lies inside the monomer surfaces' range, no molecule has left the slab (an
 O with no other O within ISOLATED_A) and the slab, centred along z, keeps MARGIN_A from the box's faces.  The first
 UNITS_PER_SEED kept frames of each seed are the units (8); the first two of each seed also get the in-plane set.
+
+The films (27 Dec 2026; Vadic: the nanoconfined test).  One, two and three layers of the same water in the same square,
+held flat while they are sampled by two smooth walls (FILMS: molecules, A between the walls), which act on the O atoms
+alone with the 10-4 potential of a sheet of carbon as dense as graphene (WALL; Werder et al., J. Phys. Chem. B 107, 1345
+(2003): O-C 3.19 A, 0.392 kJ/mol).  The walls are gone from the labels and from every model: what is tested is confined
+water's own response, on shapes no model was trained on, and not the walls'.  Everything else is the slabs': seeds,
+beads, the cut's rule (FILM_UNITS a seed, the first FILM_INPLANE of them in-plane too) and the labels.  A film's box has
+LAYER_A for every layer and GAP of vacuum.
 
 The labels (VASP at A1's settings: revPBE0, O_h and H_h at 1000 eV, PRECFOCK Normal, Gamma; ALGO All for the hybrid
 stages, A3's choice for polar slabs):
@@ -72,11 +81,32 @@ MARGIN_A = 3.0
 CUT_SEED = 20261220
 SETS = ("normal", "inplane")
 HYBRID_ALGO = "All"
+FILMS = {1: (16, 6.7), 2: (32, 9.5), 3: (48, 12.5)}        # layers: molecules, A between the walls
+LAYER_A = 3.1                                               # a layer's share of a film's box
+WALL = {"sigma": 0.319, "epsilon": 0.392, "density": 38.2}  # nm, kJ/mol, carbon atoms a nm^2
+FILM_UNITS, FILM_INPLANE = 2, 1                             # a seed
 
 
-def box_sides():
+def n_mol(film=None):
+    return FILMS[film][0] if film else N_MOL
+
+
+def box_sides(film=None):
     L = FD.box_side(N_MOL)
-    return np.array([L, L, L + GAP])
+    return np.array([L, L, (LAYER_A * film if film else L) + GAP])
+
+
+def slabs_file(film=None):
+    return os.path.join(FD.DATA, f"b3_film{film}.npz") if film else SLABS
+
+
+def sampled_file(seed, film=None):
+    return os.path.join(FD.DATA, f"film{film}_s{seed}.npz" if film else f"slab_n{N_MOL}_s{seed}.npz")
+
+
+def tag_of(which, dry=False, film=None):
+    """a set's name in results/phaseb_b3/: normal, film2_inplane, dry_normal, dry_film1_normal."""
+    return ("dry_" if dry else "") + (f"film{film}_" if film else "") + which
 
 
 # --------------------------------------------------------------------------------------------- the registration
@@ -201,22 +231,53 @@ def run_effect_sizes(a):
 
 
 # ------------------------------------------------------------------------------------------------------ sampling
+def add_walls(system, n, h, Lz):
+    """two sheets of carbon, smeared flat, h (A) apart about the middle of a box Lz (A) long, on the O atoms alone:
+    2 pi eps rho sigma^2 [2/5 (sigma/d)^10 - (sigma/d)^4] each, d the distance to the sheet."""
+    import openmm as mm
+    f = mm.CustomExternalForce("A*(0.4*((s/(z-lo))^10+(s/(hi-z))^10)-(s/(z-lo))^4-(s/(hi-z))^4)")
+    f.addGlobalParameter("A", 2 * np.pi * WALL["epsilon"] * WALL["density"] * WALL["sigma"] ** 2)
+    f.addGlobalParameter("s", WALL["sigma"])
+    f.addGlobalParameter("lo", (Lz - h) / 20.0)
+    f.addGlobalParameter("hi", (Lz + h) / 20.0)
+    for i in range(n):
+        f.addParticle(4 * i, [])
+    system.addForce(f)
+
+
+def film_start(film, Ls, seed):
+    """(n, 3, 3) A: a film's waters on a square grid a layer, turned at random, about the middle of the box."""
+    rng, n = np.random.default_rng(seed), n_mol(film)
+    k = int(np.ceil(np.sqrt(n / film)))
+    g = np.array([[(i + 0.5 * (m % 2)) / k * Ls[0], (j + 0.5 * (m % 2)) / k * Ls[1],
+                   Ls[2] / 2 + (m - (film - 1) / 2) * LAYER_A]
+                  for m in range(film) for i in range(k) for j in range(k)])
+    keep = np.sort(np.concatenate([m * k * k + rng.permutation(k * k)[:n // film] for m in range(film)]))
+    half = np.radians(104.52 / 2)
+    w = 0.9572 * np.array([[0, 0, 0], [np.sin(half), 0, np.cos(half)], [-np.sin(half), 0, np.cos(half)]])
+    turn = [np.linalg.qr(rng.normal(size=(3, 3)))[0] for _ in keep]
+    return np.stack([g[i] + w @ q for i, q in zip(keep, turn)])
+
+
 def run_sample(a):
-    """ring-polymer MD of N_MOL q-TIP4P/F waters in the slab box (flex_data's model and integrator settings): the
-    cubic start box at the bottom of a box GAP longer along z, minimised and run --classical_ps classically, EQUIL_PS
-    of RPMD, then SAMPLE_PS with every bead's O, H, H saved each FRAME_PS (A, molecules whole, unwrapped along z)."""
+    """ring-polymer MD of the slab's or a film's q-TIP4P/F waters in its box (flex_data's model and integrator
+    settings): the slab's cubic start box at the bottom of a box GAP longer along z, or the film's between its walls,
+    minimised and run --classical_ps classically, EQUIL_PS of RPMD, then SAMPLE_PS with every bead's O, H, H saved each
+    FRAME_PS (A, molecules whole, unwrapped along z)."""
     import openmm as mm
     import openmm.unit as u
     if a.seed not in SEEDS:
         raise SystemExit(f"B3's slabs are seeds {SEEDS}, not {a.seed}")
     os.makedirs(FD.DATA, exist_ok=True)
-    dest = os.path.join(FD.DATA, f"slab_n{N_MOL}_s{a.seed}.npz")
+    film, n, dest = a.film, n_mol(a.film), sampled_file(a.seed, a.film)
     if os.path.exists(dest):
         print(f"{dest}: sampled already")
         return
-    Ls = box_sides()
+    Ls = box_sides(film)
     t0 = time.time()
-    system = FD.qtip4pf_system(N_MOL, Ls[0], contract=a.contract, Lz=Ls[2])
+    system = FD.qtip4pf_system(n, Ls[0], contract=a.contract, Lz=Ls[2])
+    if film:
+        add_walls(system, n, FILMS[film][1], Ls[2])
     plat = mm.Platform.getPlatformByName(a.platform)
     props = {"Threads": str(a.threads)} if a.platform == "CPU" else {}
     integ = mm.RPMDIntegrator(a.beads, a.temperature * u.kelvin, a.friction / u.picosecond, a.dt * u.femtosecond,
@@ -224,19 +285,21 @@ def run_sample(a):
     integ.setRandomNumberSeed(1000 + a.seed)
     ctx = mm.Context(system, integ, plat, props)
     ctx.setPeriodicBoxVectors(*system.getDefaultPeriodicBoxVectors())
-    a.size = N_MOL                                          # flex_data.classical_start's argument names
-    P0 = FD.classical_start(system, a, Ls[0], plat, props)
+    a.size = n                                              # flex_data.classical_start's argument names
+    P0 = FD.classical_start(system, a, Ls[0], plat, props, film_start(film, Ls, a.seed) if film else None)
     for k in range(a.beads):
         integ.setPositions(k, P0 * u.nanometer)
     integ.step(int(round(a.equil_ps * 1000 / a.dt)))
-    print(f"slab seed {a.seed}: RPMD equilibrated ({a.equil_ps} ps)  [{time.time() - t0:.0f} s]", flush=True)
+    print(f"{f'film {film}' if film else 'slab'} seed {a.seed}: RPMD equilibrated ({a.equil_ps} ps)  "
+          f"[{time.time() - t0:.0f} s]", flush=True)
     frames = []
     for _ in range(int(round(a.ps / FRAME_PS))):
         integ.step(int(round(FRAME_PS * 1000 / a.dt)))
         frames.append(np.array([FD.whole(integ.getState(k, getPositions=True).getPositions(asNumpy=True)
                                          .value_in_unit(u.angstrom), Ls) for k in range(a.beads)]))
         print(f"  {len(frames)} frames  [{time.time() - t0:.0f} s]", flush=True)
-    meta = {"seed": a.seed, "n_mol": N_MOL, "beads": a.beads, "T_K": a.temperature, "dt_fs": a.dt, "frame_ps": FRAME_PS,
+    meta = {"seed": a.seed, "n_mol": n, "film": film, "walls_A": FILMS[film][1] if film else None, "beads": a.beads,
+            "T_K": a.temperature, "dt_fs": a.dt, "frame_ps": FRAME_PS,
             "equil_ps": a.equil_ps, "ps": a.ps, "box_A": Ls.tolist(), "gap_A": GAP, "model": "q-TIP4P/F",
             "contract": a.contract, "seconds": time.time() - t0, "written": time.strftime("%Y-%m-%d %H:%M")}
     np.savez(dest + ".tmp.npz", beads=np.asarray(frames, np.float32), box=Ls,
@@ -274,15 +337,17 @@ def slab_ok(W, Ls, S):
 
 
 def run_cut(a):
-    """data/e4/flex/b3_slabs.npz (positions only, as B2a's cut-test): each seed's first UNITS_PER_SEED kept frames, one
-    drawn bead each, centred; the first INPLANE_PER_SEED of each seed marked for the in-plane set.  The rule is the
-    note's (section 3); no label exists until the registration."""
-    S = FD.surfaces()
-    rng = np.random.default_rng(CUT_SEED)
-    Ls = box_sides()
+    """data/e4/flex/b3_slabs.npz, or b3_film<n>.npz (positions only, as B2a's cut-test): each seed's first
+    UNITS_PER_SEED kept frames, one drawn bead each, centred; the first INPLANE_PER_SEED of each seed marked for the
+    in-plane set (a film: FILM_UNITS, FILM_INPLANE).  The rule is the note's (section 3); no label exists until the
+    registration."""
+    film, S = a.film, FD.surfaces()
+    units, inplane_n = (FILM_UNITS, FILM_INPLANE) if film else (UNITS_PER_SEED, INPLANE_PER_SEED)
+    rng = np.random.default_rng(CUT_SEED + (film or 0))
+    Ls, out = box_sides(film), slabs_file(film)
     P, src, inplane, seeds, frames, beads, times, skipped = [], [], [], [], [], [], [], []
     for seed in SEEDS:
-        f = os.path.join(FD.DATA, f"slab_n{N_MOL}_s{seed}.npz")
+        f = sampled_file(seed, film)
         if not os.path.exists(f):
             raise SystemExit(f"{f}: sample --seed {seed} first")
         d = np.load(f, allow_pickle=False)
@@ -296,27 +361,28 @@ def run_cut(a):
                 skipped.append(f"seed {seed} frame {fi} bead {bi}: {why}")
                 continue
             P.append(W.reshape(-1, 3))
-            src.append(f"slab_n{N_MOL}_s{seed} frame {fi} bead {bi} ({tps[fi]:g} ps)")
-            inplane.append(kept < INPLANE_PER_SEED)
+            src.append(f"{os.path.basename(f)[:-len('.npz')]} frame {fi} bead {bi} ({tps[fi]:g} ps)")
+            inplane.append(kept < inplane_n)
             seeds.append(seed)
             frames.append(fi)
             beads.append(bi)
             times.append(tps[fi])
             kept += 1
-            if kept == UNITS_PER_SEED:
+            if kept == units:
                 break
-        if kept < UNITS_PER_SEED:
-            raise SystemExit(f"seed {seed}: {kept} slabs kept of {UNITS_PER_SEED}: sample longer ({skipped})")
-    np.savez(SLABS, positions=np.asarray(P), cell=np.diag(Ls), source=np.array(src), inplane=np.array(inplane),
+        if kept < units:
+            raise SystemExit(f"seed {seed}: {kept} slabs kept of {units}: sample longer ({skipped})")
+    np.savez(out, positions=np.asarray(P), cell=np.diag(Ls), source=np.array(src), inplane=np.array(inplane),
              seed=np.array(seeds), frame=np.array(frames), bead=np.array(beads), time_ps=np.array(times),
              skipped=np.array(skipped if skipped else [""]))
-    print(f"{SLABS}: {len(P)} slabs ({sum(inplane)} in-plane); skipped {len(skipped)}")
+    print(f"{out}: {len(P)} slabs ({sum(inplane)} in-plane); skipped {len(skipped)}")
 
 
 # ---------------------------------------------------------------------------------------------------- VASP inputs
-def dry_slab(k):
+def dry_slab(k, film=None):
     """a slab made from flexible training cell k (A0's construction: the box lengthened along z by GAP, the molecules
-    whole and moved up by half of it): --dry's structure, to check the scripts and time the runs before registering."""
+    whole and moved up by half of it): --dry's structure, to check the scripts and time the runs before registering.  A
+    film's: as many of the cell's molecules as it has, the lowest ones, in its box."""
     s = FD.flex_cell(k, False)
     if s["valid"]:
         raise SystemExit(f"cell {k} is a validation cell")
@@ -325,31 +391,37 @@ def dry_slab(k):
     W = W - np.floor(W[:, :1] / L) * L                        # each O in the box, the molecule whole with it
     d = W[:, 1:] - W[:, :1]
     W[:, 1:] = W[:, :1] + d - np.round(d / L) * L
+    if film:
+        W, Ls = W[np.sort(np.argsort(W[:, 0, 2], kind="stable")[:n_mol(film)])], box_sides(film)
+        cell = np.diag([L[0], L[1], Ls[2]])
+        W[..., 2] += Ls[2] / 2 - W[:, 0, 2].mean()
+        return {"positions": W.reshape(-1, 3), "cell": cell, "inplane": True,
+                "source": f"flex training cell {k}, its lowest {n_mol(film)} molecules, box {Ls[2]:.1f} A"}
     cell = np.diag([L[0], L[1], L[2] + GAP])
     return {"positions": (W + np.array([0, 0, GAP / 2])).reshape(-1, 3), "cell": cell,
             "source": f"flex training cell {k} + {GAP:g} A (A0's construction)", "inplane": True}
 
 
-def unit_structure(k, dry=False):
+def unit_structure(k, dry=False, film=None):
     if dry:
-        return dry_slab(k)
-    d = np.load(SLABS, allow_pickle=False)
+        return dry_slab(k, film)
+    d = np.load(slabs_file(film), allow_pickle=False)
     if not 0 <= k < len(d["positions"]):
         raise SystemExit(f"B3 has {len(d['positions'])} slabs, not unit {k}")
     return {"positions": np.asarray(d["positions"][k], float), "cell": np.asarray(d["cell"], float),
             "source": str(d["source"][k]), "inplane": bool(d["inplane"][k])}
 
 
-def stages(which, k, algo=HYBRID_ALGO):
+def stages(which, k, algo=HYBRID_ALGO, film=None):
     """[(stage, executable, seed stage or None, INCAR)] in the order they run."""
     import e4_a1 as A1
     import e4_a3 as A3
-    name = f"b3_{which}_{k}"
+    name, n = f"b3_{tag_of(which, film=film)}_{k}", n_mol(film)
     if which == "normal":
-        return [("gga", "gam", None, A3.slab_incar(f"{name}_gga", N_MOL, None)),
-                ("f0", "gam", "gga", A3.slab_incar(f"{name}_f0", N_MOL, 0.0, algo)),
-                ("fp", "gam", "f0", A3.slab_incar(f"{name}_fp", N_MOL, FIELD, algo)),
-                ("fm", "gam", "f0", A3.slab_incar(f"{name}_fm", N_MOL, -FIELD, algo))]
+        return [("gga", "gam", None, A3.slab_incar(f"{name}_gga", n, None)),
+                ("f0", "gam", "gga", A3.slab_incar(f"{name}_f0", n, 0.0, algo)),
+                ("fp", "gam", "f0", A3.slab_incar(f"{name}_fp", n, FIELD, algo)),
+                ("fm", "gam", "f0", A3.slab_incar(f"{name}_fm", n, -FIELD, algo))]
     if which == "inplane":
         return [("eps", "std", None, A1.eps_incar(name))]
     raise SystemExit(f"no B3 set {which!r} ({', '.join(SETS)})")
@@ -359,19 +431,19 @@ def _sha(text):
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-def write_inputs(which, k, out=OUT, potcars=None, dry=False, replace=False):
+def write_inputs(which, k, out=OUT, potcars=None, dry=False, replace=False, film=None):
     """results/phaseb_b3/vasp/<set>/unit_K/ (--dry: vasp/dry_<set>/): POSCAR, KPOINTS (Gamma), POTCAR (O_h, H_h),
     INCAR.<stage>, stages.list (stage, executable, seed), unit.json.  Kept if the same; refused if different unless
     replace (the old as *.prev).  Guarded unless dry."""
     import e4_a0 as A
     import e4_a1 as A1
-    reg = None if dry else require_registration(f"inputs {which} {k}")
-    u = unit_structure(k, dry)
+    tag = tag_of(which, dry, film)
+    reg = None if dry else require_registration(f"inputs {tag} {k}")
+    u = unit_structure(k, dry, film)
     if which == "inplane" and not u["inplane"]:
         raise SystemExit(f"unit {k} is not one of the in-plane slabs")
-    st = stages(which, k)
+    st = stages(which, k, film=film)
     text, info = A.potcar(potcars or A1.POTCARS, A1.SUFFIX)
-    tag = f"dry_{which}" if dry else which
     files = {"POSCAR": A.poscar(f"b3_{tag}_{k} {u['source']}", u["positions"], u["cell"]), "KPOINTS": A.GAMMA,
              "POTCAR": text, "stages.list": "".join(f"{s} {exe} {seed or '-'}\n" for s, exe, seed, _ in st)}
     files.update({f"INCAR.{s}": inc for s, _, _, inc in st})
@@ -388,10 +460,10 @@ def write_inputs(which, k, out=OUT, potcars=None, dry=False, replace=False):
         if not os.path.exists(p):
             with open(p, "w") as fh:
                 fh.write(t)
-    rec = {"set": which, "dry": bool(dry), "unit": int(k), "source": u["source"], "n_mol": N_MOL,
+    rec = {"set": which, "dry": bool(dry), "film": film, "unit": int(k), "source": u["source"], "n_mol": n_mol(film),
            "field_V_A": FIELD if which == "normal" else None, "algo_hybrid": HYBRID_ALGO,
            "stages": [[s, exe, seed] for s, exe, seed, _ in st], "incar_sha": {s: _sha(inc) for s, _, _, inc in st},
-           "potcars": {e: v["TITEL"] for e, v in info.items()}, "order": A.vasp_order(3 * N_MOL).tolist(),
+           "potcars": {e: v["TITEL"] for e, v in info.items()}, "order": A.vasp_order(3 * n_mol(film)).tolist(),
            "registration": reg, "written": time.strftime("%Y-%m-%dT%H:%M:%S")}
     with open(os.path.join(d, "unit.json"), "w") as fh:
         json.dump(rec, fh, indent=1)
@@ -400,16 +472,16 @@ def write_inputs(which, k, out=OUT, potcars=None, dry=False, replace=False):
 
 
 # ------------------------------------------------------------------------------------------------------- parsing
-def parse_unit(which, k, out=OUT, dry=False):
+def parse_unit(which, k, out=OUT, dry=False, film=None):
     """unit K's runs into results/phaseb_b3/<set>/unit_K.npz, or unit_K.failed.json with the reasons.  normal: every
     stage's energy (eV), forces (eV/A, our order), the dipole correction's dipole (e A) and time; gga must finish
     only (a seed, A3's rule); the others must converge and print a dipole.  inplane: eps_inf and the Born charges
     (our order, VASP's rows: the field's index first).  Guarded unless dry."""
     import e4_a1 as A1
     import e4_a2 as A2
+    tag = tag_of(which, dry, film)
     if not dry:
-        require_registration(f"parse {which} {k}")
-    tag = f"dry_{which}" if dry else which
+        require_registration(f"parse {tag} {k}")
     d = os.path.join(out, "vasp", tag, f"unit_{k}")
     rec = json.load(open(os.path.join(d, "unit.json")))
     order = np.asarray(rec["order"])
@@ -444,7 +516,7 @@ def parse_unit(which, k, out=OUT, dry=False):
     if why:
         json.dump({"set": tag, "unit": int(k), "why": why}, open(fp, "w"), indent=1)
         return False, {"unit": int(k), "why": why}
-    u = unit_structure(k, dry)
+    u = unit_structure(k, dry, film)
     arrays = {"set": np.array(tag), "unit": np.array(int(k)), "source": np.array(rec["source"]),
               "positions": u["positions"], "cell": u["cell"], "field_V_A": np.array(rec["field_V_A"] or np.nan),
               "incar_sha": np.array(json.dumps(rec["incar_sha"])),
@@ -469,7 +541,7 @@ def parse_unit(which, k, out=OUT, dry=False):
 
 def run_status(a):
     for which in SETS:
-        for tag in (which, f"dry_{which}"):
+        for tag in (tag_of(which, dry, film) for film in (None, *FILMS) for dry in (False, True)):
             done = sorted(glob.glob(os.path.join(OUT, tag, "unit_*.npz")))
             failed = sorted(glob.glob(os.path.join(OUT, tag, "unit_*.failed.json")))
             if done or failed:
@@ -501,12 +573,15 @@ def main():
     s.add_argument("--contract", type=int, default=1)
     s.add_argument("--platform", default="CPU")
     s.add_argument("--threads", type=int, default=8)
-    sub.add_parser("cut")
+    film = {"type": int, "choices": tuple(FILMS), "default": None, "help": "a film of this many layers, not the slab"}
+    s.add_argument("--film", **film)
+    sub.add_parser("cut").add_argument("--film", **film)
     for name in ("inputs", "parse"):
         p = sub.add_parser(name)
         p.add_argument("set", choices=SETS)
         p.add_argument("unit", type=int)
-        p.add_argument("--dry", action="store_true", help="a slab from flexible training cell <unit> (A0's construction)")
+        p.add_argument("--dry", action="store_true", help="made from flexible training cell <unit> (A0's construction)")
+        p.add_argument("--film", **film)
         if name == "inputs":
             p.add_argument("--potcars", default=None)
             p.add_argument("--replace", action="store_true")
@@ -523,9 +598,9 @@ def main():
     elif a.cmd == "cut":
         run_cut(a)
     elif a.cmd == "inputs":
-        write_inputs(a.set, a.unit, potcars=a.potcars, dry=a.dry, replace=a.replace)
+        write_inputs(a.set, a.unit, potcars=a.potcars, dry=a.dry, replace=a.replace, film=a.film)
     elif a.cmd == "parse":
-        ok, rec = parse_unit(a.set, a.unit, dry=a.dry)
+        ok, rec = parse_unit(a.set, a.unit, dry=a.dry, film=a.film)
         print(rec)
         if not ok:
             sys.exit(1)

@@ -249,14 +249,15 @@ def whole(X, L):
     return W
 
 
-def classical_start(system, a, L, plat, props):
-    """(4n, 3) nm: the start box minimised and run --classical_ps classically (Langevin, 0.5 fs)."""
+def classical_start(system, a, L, plat, props, W=None):
+    """(4n, 3) nm: the start box, or the waters W (n, 3, 3) A, minimised and run --classical_ps classically (Langevin,
+    0.5 fs)."""
     import openmm as mm
     import openmm.unit as u
     integ = mm.LangevinMiddleIntegrator(a.temperature * u.kelvin, 1.0 / u.picosecond, 0.5 * u.femtosecond)
     integ.setRandomNumberSeed(2000 + a.seed)
     ctx = mm.Context(system, integ, plat, props)
-    ctx.setPositions(with_m(start_box(a.size, L, a.seed)).reshape(-1, 3) / 10.0 * u.nanometer)
+    ctx.setPositions(with_m(start_box(a.size, L, a.seed) if W is None else W).reshape(-1, 3) / 10.0 * u.nanometer)
     ctx.computeVirtualSites()
     mm.LocalEnergyMinimizer.minimize(ctx, 10.0, 2000)
     ctx.setVelocitiesToTemperature(a.temperature * u.kelvin, 3000 + a.seed)

@@ -28,10 +28,13 @@
 #              sbatch --time=26:00:00 --export=ALL,B3_ONLY=fm run_b3_vasp.sh            #   (fp and fm in parallel)
 #   inplane  LCALCEPS (vasp_std, no dipole correction), units 0, 1, 4, 5 (the cut's in-plane slabs):
 #              sbatch --array=0,1,4,5 --time=48:00:00 --mem=200G --export=ALL,B3_SET=inplane run_b3_vasp.sh
+# The films of confined water (B3_FILM=1, 2 or 3 layers; 27 Dec): the same passes, 4 units each (--array=0-3), in-plane
+#   units 0 and 2.  They need less memory and time than the slab: by the electrons squared and the box, about 0.04, 0.2
+#   and 0.5 of it; the dry run says.
 # The dry run (before registering: timing and the scripts on a slab from training cell 0):
-#   B3_DRY=1 sbatch --array=0 run_b3_vasp.sh ; then B3_ONLY=fp ; and B3_SET=inplane the same way
-# Environment: B3_SET (normal), B3_UNIT (the array task), B3_DRY, B3_ONLY (one stage, its seed's WAVECAR there),
-#   B3_STOP_AFTER (stop after this stage; default: pass 1 of normal stops after f0), B3_POTCARS, B3_PY,
+#   B3_DRY=1 sbatch --array=0 run_b3_vasp.sh ; then B3_ONLY=fp ; and B3_SET=inplane the same way; with B3_FILM a film's
+# Environment: B3_SET (normal), B3_FILM, B3_UNIT (the array task), B3_DRY, B3_ONLY (one stage, its seed's WAVECAR
+#   there), B3_STOP_AFTER (stop after this stage; default: pass 1 of normal stops after f0), B3_POTCARS, B3_PY,
 #   B3_NO_MODULES (tests).
 
 set -uo pipefail
@@ -46,7 +49,8 @@ export PYTHONNOUSERSITE=1
 PY=${B3_PY:-$(which python)}
 TAG=$SET
 DRY=()
-if [ -n "${B3_DRY:-}" ]; then TAG=dry_$SET; DRY=(--dry); fi
+if [ -n "${B3_FILM:-}" ]; then TAG=film${B3_FILM}_$TAG; DRY+=(--film "$B3_FILM"); fi
+if [ -n "${B3_DRY:-}" ]; then TAG=dry_$TAG; DRY+=(--dry); fi
 D=results/phaseb_b3/vasp/$TAG/unit_$K
 NPZ=results/phaseb_b3/$TAG/unit_$K.npz
 NR=${SLURM_NTASKS:-12}

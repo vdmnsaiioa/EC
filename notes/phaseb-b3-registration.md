@@ -7,6 +7,10 @@ registered by the commit that turns this line into "Registered <date>" after §1
 note). After it, nothing in §§2–8 changes, and anything added later is labelled exploratory, except an arm added by a
 dated addendum before any B3 label exists (§5).*
 
+*27 Dec 2026, Vadic: the question is whether our architecture beats the others on shapes no model was trained on. Films
+of confined water join the slabs (§3). §§5, 6 and 8 still name the arms, bands and predictions of 20 Dec. They are
+rewritten once our arm is chosen (`notes/interface-comparison.md` §11), before the registration (§11).*
+
 ## 1. Why
 
 - **The paper's decisive transfer test** (`notes/programme-plan.md` §5): slabs no model trained on, read against DFT
@@ -26,9 +30,9 @@ dated addendum before any B3 label exists (§5).*
 ## 2. The reference
 
 VASP at A1's settings (`notes/e4-a2-registration.md` §2): revPBE0, O_h and H_h at 1000 eV, PRECFOCK Normal, Gamma,
-EDIFF 1e-6. The hybrid stages run ALGO All (A3's choice for polar slabs, the same calculation as Normal by A0d). D3 does
-not enter a field difference. The zero-field energies and forces are read beside with D3(0)'s two-body term added, as
-B2a's cells.
+EDIFF 1e-6. The hybrid stages run ALGO All (A3's choice for polar slabs). ALGO Normal is not used: on slabs it stops
+with the dipole unconverged (26 Dec, `run_t4_all.sh`; A0d compared the two on the bulk cell only). D3 does not enter a
+field difference. The zero-field energies and forces are read beside with D3(0)'s two-body term added, as B2a's cells.
 
 ## 3. The structures
 
@@ -46,6 +50,19 @@ B2a's cells.
   other O, and every atom is at least 3 Å from the faces along z.
 - **The units:** the first 4 kept frames of each seed, 8 slabs. Of each seed, the first 2 also get the in-plane set
   (units 0, 1, 4, 5).
+- **Films of confined water** (added 27 Dec): one, two and three layers in the same square, 16, 32 and 48 molecules.
+  - Two smooth walls hold a film flat while it is sampled, 6.7, 9.5 and 12.5 Å apart. They act on the O atoms alone,
+    with the 10-4 potential of a sheet of carbon as dense as graphene (Werder et al., J. Phys. Chem. B 107, 1345, 2003).
+  - The walls are gone from the labels and from every model. The films test confined water's own response. They do not
+    test the walls', and they do not give the dielectric constant an experiment measures.
+  - The numbers of molecules leave little sideways pressure in classical runs of the same model: −1.4 ± 0.4, −0.1 ± 0.5
+    and +1.2 ± 0.3 kbar.
+  - A film's box has 3.1 Å for each layer and 15 Å of vacuum. Seeds, beads and the cut are the slabs'. The first two
+    kept frames of each seed are the units, 4 films of each thickness. The first of each seed also gets the in-plane set
+    (units 0 and 2).
+  - Why they are worth it, from our electrostatics on short trial samples with quantum nuclei: a molecule's
+    polarisability across the film is 0.68 of a lone one's for one, two and three layers, and 1.27, 1.25 and 1.24 along
+    it. A model that adds up its molecules gives the same number both ways.
 - Positions only until the registration, as B2a's test seeds.
 
 ## 4. The labels
@@ -165,7 +182,12 @@ and 0.1 V/Å; read in A3, so no B3 label is looked at). Computed 20 Dec:
   three passes: gga + f0, then fp and fm in parallel. Wall-clock is about 2 days if the queue allows.
 - **B3 in-plane:** 4 LCALCEPS slab runs. The cost is unmeasured: bulk LCALCEPS took 4.7–5 h on 19 AMD ranks, and
   the slab has 2.2 × the volume. Expect about 10–20 h each. The dry run measures it before registering.
-- **The dry run** (exempt from the guard; a slab made from flexible training cell 0, A0's construction):
+- **The films, normal** (`B3_FILM=1`, `2`, `3`): estimated from the slab's cost by the electrons squared and the box,
+  18, 82 and 212 core-hours a film, about 1,250 for the twelve. In-plane is not costed.
+- **Sampling** (27 Dec): one job of 8 cores and a few hours for slabs and films, no GPU (`run_b3_sample.sh`). A run
+  takes one core; the two jobs of 24 cores it replaces were waste.
+- **The dry run** (exempt from the guard; a slab made from flexible training cell 0, A0's construction; a film from the
+  same cell's lowest molecules, with `B3_FILM`):
   - `B3_DRY=1 sbatch --array=0 run_b3_vasp.sh`, then `B3_ONLY=fp`, then `B3_SET=inplane`.
   - It checks the chain, the dipoles' sign and the cost on real hardware. Its timings go in §9 before registering.
 
@@ -179,17 +201,20 @@ and 0.1 V/Å; read in A3, so no B3 label is looked at). Computed 20 Dec:
 
 ## 11. Before registering
 
-1. The model frozen: the energy-weight screen read (`notes/phase-b-flex.md` §14), and the arm named in §5.
-2. The dry run's costs and the sign check read (§9), the timings written in.
-3. The slabs sampled and cut (positions only), the units' free O–H counted. If fewer than 40 over the 8 slabs, B3c
-   pools the f0 / fp / fm units of 4 more frames (written here before registering).
-4. The reader (`phaseb_interface.py predict` and `read`) written and committed before the registration, as B2a's
-   (`scripts/phaseb_read.py`, a95ac6e).
-5. MACELES-uiu: in (an addendum with its route) or out.
-6. The label-supervised local arms (§5): in, with their routes and predictions, or out.
-7. For every arm, whether its response carries the depolarising field, stated before its prediction.
-   - PolarMACE's 1.8 × (§8) assumes it does not. Read its code.
-   - A fully self-consistent response routed through the tin-foil box would read about 1.24 × instead. The box holds
-     the cell's mean field at the vacuum field, so the interior gets ε L / (t + ε g) of the truth's field: t ≈ 12.4 Å
-     of liquid, g = 15 Å of vacuum, L = 27.42 Å.
+*Rewritten 27 Dec.*
+
+1. Our arm frozen: `oursd` or `oursc`, by `notes/interface-comparison.md` §11.
+2. The arms named in §5, with how each reads a slab and a film: uiu, neutral uiu, uiu with its published backbone,
+   MACE-LES and plain MACE, trained on the same clusters and cells, and as the control neutral uiu with our response
+   labels. For every arm, whether its response carries the depolarising field.
+3. What counts as a win (§6), against the best rival on each reading, with predictions (§8). The readings: the atoms'
+   response to a field across and along, the film's and slab's polarisability, and at zero field the net forces, the
+   torques and the energy of making the surfaces.
+4. The reader (`phaseb_interface.py predict` and `read`) written, tested on Phase A's slabs and committed.
+5. The dry runs' costs and the sign check read (§9), the timings written in: the slab and a film.
+6. The slabs and films sampled and cut (positions only), the slabs' free O–H counted. If fewer than 40 over the 8 slabs,
+   B3c pools the f0 / fp / fm units of 4 more frames (written here before registering).
+7. The labels' own check, run before any model is read. From the energies at +E, 0 and −E: M₀ = −[E(+) − E(−)]/2E and
+   α = −[E(+) + E(−) − 2E(0)]/E². Both must agree with the printed dipoles within 0.5 %. A unit that fails is converged
+   further and not read until it passes. (§7's effect sizes come from A3's eight slabs, four of which fail this check.)
 8. Vadic's go.
