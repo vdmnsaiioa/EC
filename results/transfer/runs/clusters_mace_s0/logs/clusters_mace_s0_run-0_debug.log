@@ -1,0 +1,805 @@
+2026-12-25 23:29:23.673 INFO: ===========VERIFYING SETTINGS===========
+2026-12-25 23:29:23.673 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-25 23:29:23.673 INFO: MACE version: 0.3.18
+2026-12-25 23:29:23.673 DEBUG: Configuration: Namespace(config=None, name='clusters_mace_s0', seed=0, work_dir='results/transfer/runs/clusters_mace_s0', log_dir='results/transfer/runs/clusters_mace_s0/logs', model_dir='results/transfer/runs/clusters_mace_s0', checkpoints_dir='results/transfer/runs/clusters_mace_s0/checkpoints', results_dir='results/transfer/runs/clusters_mace_s0/results', downloads_dir='results/transfer/runs/clusters_mace_s0/downloads', device='cuda', default_dtype='float64', distributed=False, launcher='slurm', log_level='INFO', plot=True, plot_frequency=0, plot_interaction_e=False, error_table='PerAtomRMSE', model='MACE', r_max=6.0, radial_type='bessel', num_radial_basis=8, num_cutoff_basis=5, pair_repulsion=False, distance_transform='None', apply_cutoff=True, use_last_readout_only=False, use_embedding_readout=False, interaction='RealAgnosticResidualInteractionBlock', interaction_first='RealAgnosticResidualInteractionBlock', max_ell=3, correlation=3, use_reduced_cg=False, use_so3=False, use_agnostic_product=False, num_interactions=2, MLP_irreps='16x0e', radial_MLP='[64, 64, 64]', hidden_irreps=64x0e+64x1o, edge_irreps=None, use_edge_irreps_first=False, num_channels=64, max_L=1, gate='silu', kspace_cutoff_factor=1.5, atomic_multipoles_max_l=0, atomic_multipoles_smearing_width=1.0, field_feature_max_l=0, field_feature_widths='[1.0]', field_feature_norms=None, num_recursion_steps=1, field_si=False, include_electrostatic_self_interaction=False, add_local_electron_energy=False, quadrupole_feature_corrections=False, return_electrostatic_potentials=False, field_norm_factor=0.02, fixedpoint_update_config=None, field_readout_config=None, scaling='rms_forces_scaling', avg_num_neighbors=1, compute_avg_num_neighbors=True, compute_stress=False, compute_forces=True, compute_polarizability=False, compute_atomic_dipole=False, compute_magforces=False, train_file='data/e4/transfer/clusters_train.extxyz', valid_file='data/e4/transfer/clusters_valid.extxyz', valid_fraction=0.1, test_file=None, test_dir=None, multi_processed_test=False, num_workers=0, pin_memory=True, atomic_numbers=None, mean=None, std=None, statistics_file=None, les_arguments=None, E0s='{1: 0.0, 8: 0.0}', pseudolabel_replay=False, pseudolabel_replay_compute_stress=False, heads=None, multiheads_finetuning=True, foundation_head=None, weight_pt_head=1.0, real_pt_data_ratio_threshold=0.1, num_samples_pt=10000, force_mh_ft_lr=False, subselect_pt='random', filter_type_pt='none', allow_random_padding_pt=True, pt_train_file=None, pt_valid_file=None, foundation_model_elements=False, keep_isolated_atoms=False, lora=False, lora_rank=4, lora_alpha=1.0, energy_key='REF_energy', forces_key='REF_forces', virials_key='REF_virials', stress_key='REF_stress', dipole_key='dipole', polarizability_key='polarizability', magmom_key='REF_magmom', magforces_key='REF_magforces', head_key='head', charges_key='REF_charges', elec_temp_key='elec_temp', total_spin_key='total_spin', total_charge_key='total_charge', embedding_specs=None, skip_evaluate_heads='pt_head', loss='weighted', forces_weight=1000.0, swa_forces_weight=100.0, magforces_weight=100.0, swa_magforces_weight=100.0, energy_weight=10.0, swa_energy_weight=1000.0, virials_weight=1.0, swa_virials_weight=10.0, stress_weight=0.0, swa_stress_weight=10.0, dipole_weight=1.0, swa_dipole_weight=1.0, swa_polarizability_weight=1.0, polarizability_weight=1.0, config_type_weights='{"Default":1.0}', huber_delta=0.01, optimizer='adam', beta=0.9, beta1_schedulefree=0.9, beta2_schedulefree=0.98, warmup_steps_schedulefree=0, batch_size=16, valid_batch_size=16, lr=0.01, swa_lr=0.001, weight_decay=5e-07, lr_params_factors='{"embedding_lr_factor": 1.0, "interactions_lr_factor": 1.0, "products_lr_factor": 1.0, "readouts_lr_factor": 1.0}', freeze=None, amsgrad=True, scheduler='ReduceLROnPlateau', lr_factor=0.8, scheduler_patience=15, lr_scheduler_gamma=0.9993, swa=True, start_swa=200, lbfgs=False, ema=True, ema_decay=0.99, max_num_epochs=300, patience=100, foundation_model=None, foundation_model_kwargs='{}', foundation_model_readout=True, finetune_dipoles_polarizabilities=False, eval_interval=1, keep_checkpoints=False, save_all_checkpoints=False, restart_latest=True, save_cpu=True, clip_grad=10.0, dry_run=False, enable_cueq=False, only_cueq=False, cueq_conv_fusion=False, enable_oeq=False, wandb=False, wandb_dir=None, wandb_project='', wandb_entity='', wandb_name='', wandb_log_hypers=['num_channels', 'max_L', 'correlation', 'lr', 'swa_lr', 'weight_decay', 'batch_size', 'max_num_epochs', 'start_swa', 'energy_weight', 'forces_weight'], num_mag_radial_basis_one_body=10, m_max=None, max_m_ell=3, num_mag_radial_basis=8, use_magmom_one_body=False, train_one_body_contribution=True, data_aug_magmom=False, data_aug_magmom_mode='non-soc', key_specification=KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'}))
+2026-12-25 23:29:24.263 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-25 23:29:24.891 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-25 23:29:24.897 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-25 23:29:24.900 DEBUG: sys.platform='linux', git_executable='git'
+2026-12-25 23:29:24.904 DEBUG: Popen(['git', 'cat-file', '--batch-check'], cwd=/home/energy/s234633/EC, stdin=<valid stream>, shell=False, universal_newlines=False)
+2026-12-25 23:29:24.984 DEBUG: Current Git commit: f43ba7ed78483cc246d4a50a43addd3b14e219b1
+2026-12-25 23:29:24.984 INFO: ===========LOADING INPUT DATA===========
+2026-12-25 23:29:24.984 INFO: Using heads: ['Default']
+2026-12-25 23:29:24.984 INFO: Using the key specifications to parse data:
+2026-12-25 23:29:24.984 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-25 23:29:24.984 INFO: =============    Processing head Default     ===========
+2026-12-25 23:29:24.986 DEBUG: Loading training file: data/e4/transfer/clusters_train.extxyz
+2026-12-25 23:29:25.747 INFO: Training set 1/1 [energy: 2792, stress: 0, virials: 0, dipole components: 0, head: 2792, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2792, charges: 0, magmom: 0, magforces: 0]
+2026-12-25 23:29:25.750 INFO: Total Training set [energy: 2792, stress: 0, virials: 0, dipole components: 0, head: 2792, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2792, charges: 0, magmom: 0, magforces: 0]
+2026-12-25 23:29:25.835 INFO: Validation set 1/1 [energy: 308, stress: 0, virials: 0, dipole components: 0, head: 308, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 308, charges: 0, magmom: 0, magforces: 0]
+2026-12-25 23:29:25.835 INFO: Total Validation set [energy: 308, stress: 0, virials: 0, dipole components: 0, head: 308, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 308, charges: 0, magmom: 0, magforces: 0]
+2026-12-25 23:29:25.835 INFO: Total number of configurations: train=2792, valid=308, tests=[],
+2026-12-25 23:29:25.843 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-25 23:29:25.844 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-25 23:29:25.844 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-25 23:29:25.844 INFO: Processing datasets for head 'Default'
+2026-12-25 23:29:28.289 DEBUG: Successfully loaded dataset from ASE files: ['data/e4/transfer/clusters_train.extxyz']
+2026-12-25 23:29:28.289 INFO: Combining 1 list datasets for head 'Default'
+2026-12-25 23:29:28.547 DEBUG: Successfully loaded validation dataset from ASE files: ['data/e4/transfer/clusters_valid.extxyz']
+2026-12-25 23:29:28.547 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-25 23:29:28.547 INFO: Combined validation datasets for Default
+2026-12-25 23:29:28.547 INFO: Head 'Default' training dataset size: 2792
+2026-12-25 23:29:28.547 INFO: Computing average number of neighbors
+2026-12-25 23:29:29.740 INFO: Average number of neighbors: 20.351903435468895
+2026-12-25 23:29:29.740 INFO: During training the following quantities will be reported: energy, forces
+2026-12-25 23:29:29.740 INFO: ===========MODEL DETAILS===========
+2026-12-25 23:29:30.655 INFO: Building model
+2026-12-25 23:29:30.655 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-25 23:29:30.655 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-25 23:29:30.655 INFO: 8 radial and 5 basis functions
+2026-12-25 23:29:30.655 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-25 23:29:30.655 INFO: Distance transform for radial basis functions: None
+2026-12-25 23:29:30.655 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-25 23:29:30.656 WARNING: MACE v1.0 removes the silent rewrite of an unsupported --interaction_first to RealAgnosticInteractionBlock (--interaction_first RealAgnosticResidualInteractionBlock is being replaced by RealAgnosticInteractionBlock for --model MACE): a config value the tool overwrites without a word is worse than a rejected one: the run trains a different architecture than the user asked for and nothing says so. v1 fails the combination in config validation. See the MACE v1.0 migration guide.
+2026-12-25 23:29:32.380 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-25 23:29:32.380 INFO: Using ADAM as parameter optimizer
+2026-12-25 23:29:32.380 INFO: Batch size: 16
+2026-12-25 23:29:32.380 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-25 23:29:32.381 INFO: Number of gradient updates: 52350
+2026-12-25 23:29:32.381 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-25 23:29:32.381 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-25 23:29:32.381 INFO: === Layer's learning rates ===
+2026-12-25 23:29:32.382 INFO: Param group 0: lr = 0.01
+2026-12-25 23:29:32.382 INFO: Param group 1: lr = 0.01
+2026-12-25 23:29:32.382 INFO: Param group 2: lr = 0.01
+2026-12-25 23:29:32.382 INFO: Param group 3: lr = 0.01
+2026-12-25 23:29:32.382 INFO: Param group 4: lr = 0.01
+2026-12-25 23:29:32.382 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-25 23:29:32.480 WARNING: Cannot find checkpoint with tag 'clusters_mace_s0_run-0' in 'results/transfer/runs/clusters_mace_s0/checkpoints'
+2026-12-25 23:29:32.481 INFO: Using gradient clipping with tolerance=10.000
+2026-12-25 23:29:32.481 INFO: 
+2026-12-25 23:29:32.481 INFO: ===========TRAINING===========
+2026-12-25 23:29:32.481 INFO: Started training, reporting errors on validation set
+2026-12-25 23:29:32.481 INFO: Loss metrics on validation set
+2026-12-25 23:29:42.149 INFO: Initial: head: Default, loss=394.84025497, RMSE_E_per_atom=   77.96 meV, RMSE_F= 2462.63 meV / A
+2026-12-25 23:30:18.599 INFO: Epoch 0: head: Default, loss=1.62760140, RMSE_E_per_atom=  840.73 meV, RMSE_F=  155.74 meV / A
+2026-12-25 23:30:18.602 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-0.pt
+2026-12-25 23:30:44.508 INFO: Epoch 1: head: Default, loss=0.53554615, RMSE_E_per_atom=  437.17 meV, RMSE_F=   95.22 meV / A
+2026-12-25 23:30:44.510 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-0.pt
+2026-12-25 23:30:44.514 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-1.pt
+2026-12-25 23:31:10.793 INFO: Epoch 2: head: Default, loss=0.27907958, RMSE_E_per_atom=  305.67 meV, RMSE_F=   68.37 meV / A
+2026-12-25 23:31:10.795 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-1.pt
+2026-12-25 23:31:10.798 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-2.pt
+2026-12-25 23:31:36.854 INFO: Epoch 3: head: Default, loss=0.16720983, RMSE_E_per_atom=  209.99 meV, RMSE_F=   54.94 meV / A
+2026-12-25 23:31:36.856 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-2.pt
+2026-12-25 23:31:36.860 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-3.pt
+2026-12-25 23:32:03.184 INFO: Epoch 4: head: Default, loss=0.13691543, RMSE_E_per_atom=  162.39 meV, RMSE_F=   50.82 meV / A
+2026-12-25 23:32:03.185 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-3.pt
+2026-12-25 23:32:03.189 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-4.pt
+2026-12-25 23:32:29.188 INFO: Epoch 5: head: Default, loss=0.09421863, RMSE_E_per_atom=   96.26 meV, RMSE_F=   44.80 meV / A
+2026-12-25 23:32:29.190 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-4.pt
+2026-12-25 23:32:29.194 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-5.pt
+2026-12-25 23:32:55.204 INFO: Epoch 6: head: Default, loss=0.08149126, RMSE_E_per_atom=   99.12 meV, RMSE_F=   42.00 meV / A
+2026-12-25 23:32:55.206 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-5.pt
+2026-12-25 23:32:55.210 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-6.pt
+2026-12-25 23:33:21.198 INFO: Epoch 7: head: Default, loss=0.07713250, RMSE_E_per_atom=  105.44 meV, RMSE_F=   39.92 meV / A
+2026-12-25 23:33:21.200 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-6.pt
+2026-12-25 23:33:21.204 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-7.pt
+2026-12-25 23:33:47.869 INFO: Epoch 8: head: Default, loss=0.06763114, RMSE_E_per_atom=  102.52 meV, RMSE_F=   37.55 meV / A
+2026-12-25 23:33:47.871 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-7.pt
+2026-12-25 23:33:47.875 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-8.pt
+2026-12-25 23:34:13.868 INFO: Epoch 9: head: Default, loss=0.05699249, RMSE_E_per_atom=   78.25 meV, RMSE_F=   35.27 meV / A
+2026-12-25 23:34:13.870 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-8.pt
+2026-12-25 23:34:13.874 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-9.pt
+2026-12-25 23:34:40.013 INFO: Epoch 10: head: Default, loss=0.04884740, RMSE_E_per_atom=   65.46 meV, RMSE_F=   33.16 meV / A
+2026-12-25 23:34:40.015 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-9.pt
+2026-12-25 23:34:40.019 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-10.pt
+2026-12-25 23:35:06.269 INFO: Epoch 11: head: Default, loss=0.04533433, RMSE_E_per_atom=   67.31 meV, RMSE_F=   31.74 meV / A
+2026-12-25 23:35:06.270 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-10.pt
+2026-12-25 23:35:06.275 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-11.pt
+2026-12-25 23:35:32.503 INFO: Epoch 12: head: Default, loss=0.04246805, RMSE_E_per_atom=   60.71 meV, RMSE_F=   30.65 meV / A
+2026-12-25 23:35:32.505 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-11.pt
+2026-12-25 23:35:32.509 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-12.pt
+2026-12-25 23:35:58.940 INFO: Epoch 13: head: Default, loss=0.03922747, RMSE_E_per_atom=   53.57 meV, RMSE_F=   29.85 meV / A
+2026-12-25 23:35:58.942 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-12.pt
+2026-12-25 23:35:58.946 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-13.pt
+2026-12-25 23:36:25.035 INFO: Epoch 14: head: Default, loss=0.03333925, RMSE_E_per_atom=   34.29 meV, RMSE_F=   27.78 meV / A
+2026-12-25 23:36:25.037 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-13.pt
+2026-12-25 23:36:25.041 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-14.pt
+2026-12-25 23:36:51.043 INFO: Epoch 15: head: Default, loss=0.03322443, RMSE_E_per_atom=   40.66 meV, RMSE_F=   27.61 meV / A
+2026-12-25 23:36:51.045 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-14.pt
+2026-12-25 23:36:51.049 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-15.pt
+2026-12-25 23:37:17.245 INFO: Epoch 16: head: Default, loss=0.03216770, RMSE_E_per_atom=   37.69 meV, RMSE_F=   27.17 meV / A
+2026-12-25 23:37:17.247 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-15.pt
+2026-12-25 23:37:17.250 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-16.pt
+2026-12-25 23:37:43.477 INFO: Epoch 17: head: Default, loss=0.03110066, RMSE_E_per_atom=   32.58 meV, RMSE_F=   26.63 meV / A
+2026-12-25 23:37:43.479 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-16.pt
+2026-12-25 23:37:43.483 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-17.pt
+2026-12-25 23:38:09.558 INFO: Epoch 18: head: Default, loss=0.02753991, RMSE_E_per_atom=   33.39 meV, RMSE_F=   25.37 meV / A
+2026-12-25 23:38:09.560 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-17.pt
+2026-12-25 23:38:09.564 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-18.pt
+2026-12-25 23:38:35.586 INFO: Epoch 19: head: Default, loss=0.02842662, RMSE_E_per_atom=   25.36 meV, RMSE_F=   25.38 meV / A
+2026-12-25 23:39:01.441 INFO: Epoch 20: head: Default, loss=0.02427454, RMSE_E_per_atom=   21.31 meV, RMSE_F=   23.94 meV / A
+2026-12-25 23:39:01.443 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-18.pt
+2026-12-25 23:39:01.447 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-20.pt
+2026-12-25 23:39:27.523 INFO: Epoch 21: head: Default, loss=0.02343544, RMSE_E_per_atom=   22.21 meV, RMSE_F=   23.67 meV / A
+2026-12-25 23:39:27.525 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-20.pt
+2026-12-25 23:39:27.528 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-21.pt
+2026-12-25 23:39:53.778 INFO: Epoch 22: head: Default, loss=0.02475807, RMSE_E_per_atom=   34.80 meV, RMSE_F=   23.73 meV / A
+2026-12-25 23:40:19.625 INFO: Epoch 23: head: Default, loss=0.02619325, RMSE_E_per_atom=   30.66 meV, RMSE_F=   24.30 meV / A
+2026-12-25 23:40:45.904 INFO: Epoch 24: head: Default, loss=0.02145261, RMSE_E_per_atom=   19.78 meV, RMSE_F=   22.52 meV / A
+2026-12-25 23:40:45.906 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-21.pt
+2026-12-25 23:40:45.910 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-24.pt
+2026-12-25 23:41:12.013 INFO: Epoch 25: head: Default, loss=0.02063714, RMSE_E_per_atom=   16.13 meV, RMSE_F=   22.04 meV / A
+2026-12-25 23:41:12.014 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-24.pt
+2026-12-25 23:41:12.018 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-25.pt
+2026-12-25 23:41:38.199 INFO: Epoch 26: head: Default, loss=0.01951013, RMSE_E_per_atom=   16.13 meV, RMSE_F=   21.36 meV / A
+2026-12-25 23:41:38.201 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-25.pt
+2026-12-25 23:41:38.206 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-26.pt
+2026-12-25 23:42:04.566 INFO: Epoch 27: head: Default, loss=0.01763760, RMSE_E_per_atom=   10.34 meV, RMSE_F=   20.56 meV / A
+2026-12-25 23:42:04.567 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-26.pt
+2026-12-25 23:42:04.572 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-27.pt
+2026-12-25 23:42:30.587 INFO: Epoch 28: head: Default, loss=0.01855232, RMSE_E_per_atom=   14.02 meV, RMSE_F=   20.70 meV / A
+2026-12-25 23:42:56.410 INFO: Epoch 29: head: Default, loss=0.02490951, RMSE_E_per_atom=   37.82 meV, RMSE_F=   23.78 meV / A
+2026-12-25 23:43:22.788 INFO: Epoch 30: head: Default, loss=0.02392200, RMSE_E_per_atom=   17.97 meV, RMSE_F=   23.41 meV / A
+2026-12-25 23:43:48.585 INFO: Epoch 31: head: Default, loss=0.01992139, RMSE_E_per_atom=   13.13 meV, RMSE_F=   21.48 meV / A
+2026-12-25 23:44:14.663 INFO: Epoch 32: head: Default, loss=0.02282132, RMSE_E_per_atom=   12.44 meV, RMSE_F=   21.81 meV / A
+2026-12-25 23:44:40.702 INFO: Epoch 33: head: Default, loss=0.02008706, RMSE_E_per_atom=   11.91 meV, RMSE_F=   20.72 meV / A
+2026-12-25 23:45:06.776 INFO: Epoch 34: head: Default, loss=0.01614868, RMSE_E_per_atom=    6.36 meV, RMSE_F=   19.43 meV / A
+2026-12-25 23:45:06.778 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-27.pt
+2026-12-25 23:45:06.782 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-34.pt
+2026-12-25 23:45:32.875 INFO: Epoch 35: head: Default, loss=0.01646649, RMSE_E_per_atom=   13.15 meV, RMSE_F=   19.40 meV / A
+2026-12-25 23:45:58.842 INFO: Epoch 36: head: Default, loss=0.01479103, RMSE_E_per_atom=    7.03 meV, RMSE_F=   18.64 meV / A
+2026-12-25 23:45:58.844 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-34.pt
+2026-12-25 23:45:58.848 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-36.pt
+2026-12-25 23:46:24.833 INFO: Epoch 37: head: Default, loss=0.01385425, RMSE_E_per_atom=    6.28 meV, RMSE_F=   18.18 meV / A
+2026-12-25 23:46:24.834 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-36.pt
+2026-12-25 23:46:24.839 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-37.pt
+2026-12-25 23:46:51.142 INFO: Epoch 38: head: Default, loss=0.01606537, RMSE_E_per_atom=    5.78 meV, RMSE_F=   18.66 meV / A
+2026-12-25 23:47:17.287 INFO: Epoch 39: head: Default, loss=0.01520046, RMSE_E_per_atom=    8.40 meV, RMSE_F=   18.65 meV / A
+2026-12-25 23:47:43.229 INFO: Epoch 40: head: Default, loss=0.01464193, RMSE_E_per_atom=    5.33 meV, RMSE_F=   18.38 meV / A
+2026-12-25 23:48:09.150 INFO: Epoch 41: head: Default, loss=0.01330940, RMSE_E_per_atom=    9.13 meV, RMSE_F=   17.78 meV / A
+2026-12-25 23:48:09.151 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-37.pt
+2026-12-25 23:48:09.156 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-41.pt
+2026-12-25 23:48:35.309 INFO: Epoch 42: head: Default, loss=0.01331526, RMSE_E_per_atom=    6.12 meV, RMSE_F=   17.69 meV / A
+2026-12-25 23:49:01.331 INFO: Epoch 43: head: Default, loss=0.01315584, RMSE_E_per_atom=    3.39 meV, RMSE_F=   17.77 meV / A
+2026-12-25 23:49:01.333 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-41.pt
+2026-12-25 23:49:01.337 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-43.pt
+2026-12-25 23:49:27.602 INFO: Epoch 44: head: Default, loss=0.01408370, RMSE_E_per_atom=   10.80 meV, RMSE_F=   18.03 meV / A
+2026-12-25 23:49:53.380 INFO: Epoch 45: head: Default, loss=0.01287248, RMSE_E_per_atom=    4.53 meV, RMSE_F=   17.48 meV / A
+2026-12-25 23:49:53.382 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-43.pt
+2026-12-25 23:49:53.386 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-45.pt
+2026-12-25 23:50:19.564 INFO: Epoch 46: head: Default, loss=0.01304494, RMSE_E_per_atom=    8.50 meV, RMSE_F=   17.55 meV / A
+2026-12-25 23:50:45.584 INFO: Epoch 47: head: Default, loss=0.01207823, RMSE_E_per_atom=    3.03 meV, RMSE_F=   16.89 meV / A
+2026-12-25 23:50:45.586 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-45.pt
+2026-12-25 23:50:45.614 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-47.pt
+2026-12-27 01:54:48.500 INFO: ===========VERIFYING SETTINGS===========
+2026-12-27 01:54:48.500 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-27 01:54:48.500 INFO: MACE version: 0.3.18
+2026-12-27 01:54:48.500 DEBUG: Configuration: Namespace(config=None, name='clusters_mace_s0', seed=0, work_dir='results/transfer/runs/clusters_mace_s0', log_dir='results/transfer/runs/clusters_mace_s0/logs', model_dir='results/transfer/runs/clusters_mace_s0', checkpoints_dir='results/transfer/runs/clusters_mace_s0/checkpoints', results_dir='results/transfer/runs/clusters_mace_s0/results', downloads_dir='results/transfer/runs/clusters_mace_s0/downloads', device='cuda', default_dtype='float64', distributed=False, launcher='slurm', log_level='INFO', plot=True, plot_frequency=0, plot_interaction_e=False, error_table='PerAtomRMSE', model='MACE', r_max=6.0, radial_type='bessel', num_radial_basis=8, num_cutoff_basis=5, pair_repulsion=False, distance_transform='None', apply_cutoff=True, use_last_readout_only=False, use_embedding_readout=False, interaction='RealAgnosticResidualInteractionBlock', interaction_first='RealAgnosticResidualInteractionBlock', max_ell=3, correlation=3, use_reduced_cg=False, use_so3=False, use_agnostic_product=False, num_interactions=2, MLP_irreps='16x0e', radial_MLP='[64, 64, 64]', hidden_irreps=64x0e+64x1o, edge_irreps=None, use_edge_irreps_first=False, num_channels=64, max_L=1, gate='silu', kspace_cutoff_factor=1.5, atomic_multipoles_max_l=0, atomic_multipoles_smearing_width=1.0, field_feature_max_l=0, field_feature_widths='[1.0]', field_feature_norms=None, num_recursion_steps=1, field_si=False, include_electrostatic_self_interaction=False, add_local_electron_energy=False, quadrupole_feature_corrections=False, return_electrostatic_potentials=False, field_norm_factor=0.02, fixedpoint_update_config=None, field_readout_config=None, scaling='rms_forces_scaling', avg_num_neighbors=1, compute_avg_num_neighbors=True, compute_stress=False, compute_forces=True, compute_polarizability=False, compute_atomic_dipole=False, compute_magforces=False, train_file='data/e4/transfer/clusters_train.extxyz', valid_file='data/e4/transfer/clusters_valid.extxyz', valid_fraction=0.1, test_file=None, test_dir=None, multi_processed_test=False, num_workers=0, pin_memory=True, atomic_numbers=None, mean=None, std=None, statistics_file=None, les_arguments=None, E0s='{1: 0.0, 8: 0.0}', pseudolabel_replay=False, pseudolabel_replay_compute_stress=False, heads=None, multiheads_finetuning=True, foundation_head=None, weight_pt_head=1.0, real_pt_data_ratio_threshold=0.1, num_samples_pt=10000, force_mh_ft_lr=False, subselect_pt='random', filter_type_pt='none', allow_random_padding_pt=True, pt_train_file=None, pt_valid_file=None, foundation_model_elements=False, keep_isolated_atoms=False, lora=False, lora_rank=4, lora_alpha=1.0, energy_key='REF_energy', forces_key='REF_forces', virials_key='REF_virials', stress_key='REF_stress', dipole_key='dipole', polarizability_key='polarizability', magmom_key='REF_magmom', magforces_key='REF_magforces', head_key='head', charges_key='REF_charges', elec_temp_key='elec_temp', total_spin_key='total_spin', total_charge_key='total_charge', embedding_specs=None, skip_evaluate_heads='pt_head', loss='weighted', forces_weight=1000.0, swa_forces_weight=100.0, magforces_weight=100.0, swa_magforces_weight=100.0, energy_weight=10.0, swa_energy_weight=1000.0, virials_weight=1.0, swa_virials_weight=10.0, stress_weight=0.0, swa_stress_weight=10.0, dipole_weight=1.0, swa_dipole_weight=1.0, swa_polarizability_weight=1.0, polarizability_weight=1.0, config_type_weights='{"Default":1.0}', huber_delta=0.01, optimizer='adam', beta=0.9, beta1_schedulefree=0.9, beta2_schedulefree=0.98, warmup_steps_schedulefree=0, batch_size=16, valid_batch_size=16, lr=0.01, swa_lr=0.001, weight_decay=5e-07, lr_params_factors='{"embedding_lr_factor": 1.0, "interactions_lr_factor": 1.0, "products_lr_factor": 1.0, "readouts_lr_factor": 1.0}', freeze=None, amsgrad=True, scheduler='ReduceLROnPlateau', lr_factor=0.8, scheduler_patience=15, lr_scheduler_gamma=0.9993, swa=True, start_swa=200, lbfgs=False, ema=True, ema_decay=0.99, max_num_epochs=300, patience=100, foundation_model=None, foundation_model_kwargs='{}', foundation_model_readout=True, finetune_dipoles_polarizabilities=False, eval_interval=1, keep_checkpoints=False, save_all_checkpoints=False, restart_latest=True, save_cpu=True, clip_grad=10.0, dry_run=False, enable_cueq=False, only_cueq=False, cueq_conv_fusion=False, enable_oeq=False, wandb=False, wandb_dir=None, wandb_project='', wandb_entity='', wandb_name='', wandb_log_hypers=['num_channels', 'max_L', 'correlation', 'lr', 'swa_lr', 'weight_decay', 'batch_size', 'max_num_epochs', 'start_swa', 'energy_weight', 'forces_weight'], num_mag_radial_basis_one_body=10, m_max=None, max_m_ell=3, num_mag_radial_basis=8, use_magmom_one_body=False, train_one_body_contribution=True, data_aug_magmom=False, data_aug_magmom_mode='non-soc', key_specification=KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'}))
+2026-12-27 01:54:48.624 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-27 01:54:48.686 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-27 01:54:48.750 DEBUG: Popen(['git', 'version'], cwd=/home/energy/s234633/EC, stdin=None, shell=False, universal_newlines=False)
+2026-12-27 01:54:48.754 DEBUG: sys.platform='linux', git_executable='git'
+2026-12-27 01:54:48.756 DEBUG: Popen(['git', 'cat-file', '--batch-check'], cwd=/home/energy/s234633/EC, stdin=<valid stream>, shell=False, universal_newlines=False)
+2026-12-27 01:54:48.766 DEBUG: Current Git commit: 3a0253ba412baa439b6941c0c659d9eddd6d6ef1
+2026-12-27 01:54:48.766 INFO: ===========LOADING INPUT DATA===========
+2026-12-27 01:54:48.766 INFO: Using heads: ['Default']
+2026-12-27 01:54:48.766 INFO: Using the key specifications to parse data:
+2026-12-27 01:54:48.766 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-27 01:54:48.766 INFO: =============    Processing head Default     ===========
+2026-12-27 01:54:48.766 DEBUG: Loading training file: data/e4/transfer/clusters_train.extxyz
+2026-12-27 01:54:49.346 INFO: Training set 1/1 [energy: 2792, stress: 0, virials: 0, dipole components: 0, head: 2792, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2792, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 01:54:49.348 INFO: Total Training set [energy: 2792, stress: 0, virials: 0, dipole components: 0, head: 2792, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2792, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 01:54:49.423 INFO: Validation set 1/1 [energy: 308, stress: 0, virials: 0, dipole components: 0, head: 308, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 308, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 01:54:49.423 INFO: Total Validation set [energy: 308, stress: 0, virials: 0, dipole components: 0, head: 308, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 308, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 01:54:49.423 INFO: Total number of configurations: train=2792, valid=308, tests=[],
+2026-12-27 01:54:49.431 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-27 01:54:49.431 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-27 01:54:49.431 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-27 01:54:49.432 INFO: Processing datasets for head 'Default'
+2026-12-27 01:54:51.622 DEBUG: Successfully loaded dataset from ASE files: ['data/e4/transfer/clusters_train.extxyz']
+2026-12-27 01:54:51.622 INFO: Combining 1 list datasets for head 'Default'
+2026-12-27 01:54:51.850 DEBUG: Successfully loaded validation dataset from ASE files: ['data/e4/transfer/clusters_valid.extxyz']
+2026-12-27 01:54:51.850 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-27 01:54:51.850 INFO: Combined validation datasets for Default
+2026-12-27 01:54:51.850 INFO: Head 'Default' training dataset size: 2792
+2026-12-27 01:54:51.851 INFO: Computing average number of neighbors
+2026-12-27 01:54:52.853 INFO: Average number of neighbors: 20.351903435468895
+2026-12-27 01:54:52.853 INFO: During training the following quantities will be reported: energy, forces
+2026-12-27 01:54:52.854 INFO: ===========MODEL DETAILS===========
+2026-12-27 01:54:53.717 INFO: Building model
+2026-12-27 01:54:53.717 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-27 01:54:53.717 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-27 01:54:53.717 INFO: 8 radial and 5 basis functions
+2026-12-27 01:54:53.717 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-27 01:54:53.717 INFO: Distance transform for radial basis functions: None
+2026-12-27 01:54:53.717 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-27 01:54:53.718 WARNING: MACE v1.0 removes the silent rewrite of an unsupported --interaction_first to RealAgnosticInteractionBlock (--interaction_first RealAgnosticResidualInteractionBlock is being replaced by RealAgnosticInteractionBlock for --model MACE): a config value the tool overwrites without a word is worse than a rejected one: the run trains a different architecture than the user asked for and nothing says so. v1 fails the combination in config validation. See the MACE v1.0 migration guide.
+2026-12-27 01:54:55.295 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-27 01:54:55.295 INFO: Using ADAM as parameter optimizer
+2026-12-27 01:54:55.295 INFO: Batch size: 16
+2026-12-27 01:54:55.295 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-27 01:54:55.295 INFO: Number of gradient updates: 52350
+2026-12-27 01:54:55.295 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-27 01:54:55.295 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-27 01:54:55.296 INFO: === Layer's learning rates ===
+2026-12-27 01:54:55.296 INFO: Param group 0: lr = 0.01
+2026-12-27 01:54:55.296 INFO: Param group 1: lr = 0.01
+2026-12-27 01:54:55.296 INFO: Param group 2: lr = 0.01
+2026-12-27 01:54:55.296 INFO: Param group 3: lr = 0.01
+2026-12-27 01:54:55.296 INFO: Param group 4: lr = 0.01
+2026-12-27 01:54:55.296 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-27 01:54:55.387 WARNING: No SWA checkpoint found, while SWA is enabled. Compare the swa_start parameter and the latest checkpoint.
+2026-12-27 01:54:55.388 INFO: Loading checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-47.pt
+2026-12-27 01:54:55.687 INFO: Using gradient clipping with tolerance=10.000
+2026-12-27 01:54:55.687 INFO: 
+2026-12-27 01:54:55.687 INFO: ===========TRAINING===========
+2026-12-27 01:54:55.687 INFO: Started training, reporting errors on validation set
+2026-12-27 01:54:55.687 INFO: Loss metrics on validation set
+2026-12-27 01:55:04.948 INFO: Initial: head: Default, loss=0.01207823, RMSE_E_per_atom=    3.03 meV, RMSE_F=   16.89 meV / A
+2026-12-27 01:55:41.488 INFO: Epoch 47: head: Default, loss=0.01934005, RMSE_E_per_atom=    3.83 meV, RMSE_F=   19.65 meV / A
+2026-12-27 01:55:41.491 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-47.pt
+2026-12-27 01:56:08.093 INFO: Epoch 48: head: Default, loss=0.01330145, RMSE_E_per_atom=    9.74 meV, RMSE_F=   17.79 meV / A
+2026-12-27 01:56:08.095 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-47.pt
+2026-12-27 01:56:08.109 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-48.pt
+2026-12-27 01:56:34.539 INFO: Epoch 49: head: Default, loss=0.01385238, RMSE_E_per_atom=    3.51 meV, RMSE_F=   17.68 meV / A
+2026-12-27 01:57:00.857 INFO: Epoch 50: head: Default, loss=0.01203438, RMSE_E_per_atom=    3.04 meV, RMSE_F=   16.72 meV / A
+2026-12-27 01:57:00.859 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-48.pt
+2026-12-27 01:57:00.863 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-50.pt
+2026-12-27 01:57:27.335 INFO: Epoch 51: head: Default, loss=0.01143930, RMSE_E_per_atom=    2.92 meV, RMSE_F=   16.43 meV / A
+2026-12-27 01:57:27.337 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-50.pt
+2026-12-27 01:57:27.341 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-51.pt
+2026-12-27 01:57:53.721 INFO: Epoch 52: head: Default, loss=0.01173156, RMSE_E_per_atom=    2.59 meV, RMSE_F=   16.60 meV / A
+2026-12-27 01:58:19.932 INFO: Epoch 53: head: Default, loss=0.01099570, RMSE_E_per_atom=    2.00 meV, RMSE_F=   16.27 meV / A
+2026-12-27 01:58:19.934 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-51.pt
+2026-12-27 01:58:19.939 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-53.pt
+2026-12-27 01:58:46.262 INFO: Epoch 54: head: Default, loss=0.01170303, RMSE_E_per_atom=    3.53 meV, RMSE_F=   16.49 meV / A
+2026-12-27 01:59:12.621 INFO: Epoch 55: head: Default, loss=0.01260062, RMSE_E_per_atom=    3.57 meV, RMSE_F=   16.84 meV / A
+2026-12-27 01:59:38.968 INFO: Epoch 56: head: Default, loss=0.01230812, RMSE_E_per_atom=    7.06 meV, RMSE_F=   17.28 meV / A
+2026-12-27 02:00:05.541 INFO: Epoch 57: head: Default, loss=0.01174364, RMSE_E_per_atom=    6.08 meV, RMSE_F=   16.63 meV / A
+2026-12-27 02:00:31.940 INFO: Epoch 58: head: Default, loss=0.01064833, RMSE_E_per_atom=    3.72 meV, RMSE_F=   15.79 meV / A
+2026-12-27 02:00:31.942 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-53.pt
+2026-12-27 02:00:31.947 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-58.pt
+2026-12-27 02:00:58.462 INFO: Epoch 59: head: Default, loss=0.01057248, RMSE_E_per_atom=    3.66 meV, RMSE_F=   15.83 meV / A
+2026-12-27 02:00:58.463 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-58.pt
+2026-12-27 02:00:58.467 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-59.pt
+2026-12-27 02:01:25.007 INFO: Epoch 60: head: Default, loss=0.01036997, RMSE_E_per_atom=    2.69 meV, RMSE_F=   15.66 meV / A
+2026-12-27 02:01:25.009 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-59.pt
+2026-12-27 02:01:25.013 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-60.pt
+2026-12-27 02:01:51.500 INFO: Epoch 61: head: Default, loss=0.01068445, RMSE_E_per_atom=    4.39 meV, RMSE_F=   15.86 meV / A
+2026-12-27 02:02:17.744 INFO: Epoch 62: head: Default, loss=0.01115942, RMSE_E_per_atom=    7.98 meV, RMSE_F=   16.15 meV / A
+2026-12-27 02:02:44.102 INFO: Epoch 63: head: Default, loss=0.01071326, RMSE_E_per_atom=    5.06 meV, RMSE_F=   15.83 meV / A
+2026-12-27 02:03:10.541 INFO: Epoch 64: head: Default, loss=0.01056984, RMSE_E_per_atom=    3.76 meV, RMSE_F=   15.67 meV / A
+2026-12-27 02:03:37.095 INFO: Epoch 65: head: Default, loss=0.00988871, RMSE_E_per_atom=    2.56 meV, RMSE_F=   15.25 meV / A
+2026-12-27 02:03:37.097 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-60.pt
+2026-12-27 02:03:37.101 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-65.pt
+2026-12-27 02:04:03.623 INFO: Epoch 66: head: Default, loss=0.00945623, RMSE_E_per_atom=    2.02 meV, RMSE_F=   14.96 meV / A
+2026-12-27 02:04:03.625 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-65.pt
+2026-12-27 02:04:03.629 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-66.pt
+2026-12-27 02:04:30.041 INFO: Epoch 67: head: Default, loss=0.00938049, RMSE_E_per_atom=    1.81 meV, RMSE_F=   14.91 meV / A
+2026-12-27 02:04:30.043 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-66.pt
+2026-12-27 02:04:30.047 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-67.pt
+2026-12-27 02:04:56.517 INFO: Epoch 68: head: Default, loss=0.01013167, RMSE_E_per_atom=    1.98 meV, RMSE_F=   15.16 meV / A
+2026-12-27 02:05:22.916 INFO: Epoch 69: head: Default, loss=0.00991884, RMSE_E_per_atom=    2.85 meV, RMSE_F=   14.92 meV / A
+2026-12-27 02:05:49.269 INFO: Epoch 70: head: Default, loss=0.00882815, RMSE_E_per_atom=    1.49 meV, RMSE_F=   14.42 meV / A
+2026-12-27 02:05:49.271 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-67.pt
+2026-12-27 02:05:49.276 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-70.pt
+2026-12-27 02:06:15.794 INFO: Epoch 71: head: Default, loss=0.00892320, RMSE_E_per_atom=    2.82 meV, RMSE_F=   14.42 meV / A
+2026-12-27 02:06:42.244 INFO: Epoch 72: head: Default, loss=0.00891315, RMSE_E_per_atom=    1.82 meV, RMSE_F=   14.54 meV / A
+2026-12-27 02:07:08.553 INFO: Epoch 73: head: Default, loss=0.01083614, RMSE_E_per_atom=    3.14 meV, RMSE_F=   15.54 meV / A
+2026-12-27 02:07:35.050 INFO: Epoch 74: head: Default, loss=0.00898253, RMSE_E_per_atom=    2.49 meV, RMSE_F=   14.53 meV / A
+2026-12-27 02:08:01.329 INFO: Epoch 75: head: Default, loss=0.00878683, RMSE_E_per_atom=    3.08 meV, RMSE_F=   14.50 meV / A
+2026-12-27 02:08:01.331 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-70.pt
+2026-12-27 02:08:01.336 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-75.pt
+2026-12-27 02:08:27.880 INFO: Epoch 76: head: Default, loss=0.00963214, RMSE_E_per_atom=    3.92 meV, RMSE_F=   15.10 meV / A
+2026-12-27 02:08:54.235 INFO: Epoch 77: head: Default, loss=0.00958292, RMSE_E_per_atom=    2.94 meV, RMSE_F=   15.00 meV / A
+2026-12-27 02:09:20.568 INFO: Epoch 78: head: Default, loss=0.00889478, RMSE_E_per_atom=    1.85 meV, RMSE_F=   14.51 meV / A
+2026-12-27 02:09:46.953 INFO: Epoch 79: head: Default, loss=0.00846714, RMSE_E_per_atom=    1.48 meV, RMSE_F=   14.09 meV / A
+2026-12-27 02:09:46.955 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-75.pt
+2026-12-27 02:09:46.959 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-79.pt
+2026-12-27 02:10:13.417 INFO: Epoch 80: head: Default, loss=0.00888863, RMSE_E_per_atom=    1.62 meV, RMSE_F=   14.29 meV / A
+2026-12-27 02:10:39.737 INFO: Epoch 81: head: Default, loss=0.00824173, RMSE_E_per_atom=    1.49 meV, RMSE_F=   13.84 meV / A
+2026-12-27 02:10:39.739 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-79.pt
+2026-12-27 02:10:39.744 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-81.pt
+2026-12-27 02:11:06.308 INFO: Epoch 82: head: Default, loss=0.00821439, RMSE_E_per_atom=    1.41 meV, RMSE_F=   13.88 meV / A
+2026-12-27 02:11:06.310 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-81.pt
+2026-12-27 02:11:06.314 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-82.pt
+2026-12-27 02:11:32.782 INFO: Epoch 83: head: Default, loss=0.00886014, RMSE_E_per_atom=    1.94 meV, RMSE_F=   14.10 meV / A
+2026-12-27 02:11:59.138 INFO: Epoch 84: head: Default, loss=0.00856007, RMSE_E_per_atom=    2.16 meV, RMSE_F=   14.00 meV / A
+2026-12-27 02:12:25.460 INFO: Epoch 85: head: Default, loss=0.00805155, RMSE_E_per_atom=    2.53 meV, RMSE_F=   13.68 meV / A
+2026-12-27 02:12:25.462 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-82.pt
+2026-12-27 02:12:25.466 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-85.pt
+2026-12-27 02:12:51.964 INFO: Epoch 86: head: Default, loss=0.00743354, RMSE_E_per_atom=    1.53 meV, RMSE_F=   13.25 meV / A
+2026-12-27 02:12:51.966 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-85.pt
+2026-12-27 02:12:51.970 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-86.pt
+2026-12-27 02:13:18.410 INFO: Epoch 87: head: Default, loss=0.00737164, RMSE_E_per_atom=    1.34 meV, RMSE_F=   13.15 meV / A
+2026-12-27 02:13:18.411 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-86.pt
+2026-12-27 02:13:18.416 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-87.pt
+2026-12-27 02:13:44.866 INFO: Epoch 88: head: Default, loss=0.00793625, RMSE_E_per_atom=    1.50 meV, RMSE_F=   13.54 meV / A
+2026-12-27 02:14:11.170 INFO: Epoch 89: head: Default, loss=0.00692518, RMSE_E_per_atom=    1.98 meV, RMSE_F=   12.75 meV / A
+2026-12-27 02:14:11.172 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-87.pt
+2026-12-27 02:14:11.176 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-89.pt
+2026-12-27 02:14:37.710 INFO: Epoch 90: head: Default, loss=0.00763779, RMSE_E_per_atom=    2.05 meV, RMSE_F=   13.20 meV / A
+2026-12-27 02:15:04.115 INFO: Epoch 91: head: Default, loss=0.00692562, RMSE_E_per_atom=    1.49 meV, RMSE_F=   12.79 meV / A
+2026-12-27 02:15:30.467 INFO: Epoch 92: head: Default, loss=0.00790065, RMSE_E_per_atom=    1.49 meV, RMSE_F=   13.24 meV / A
+2026-12-27 02:15:56.850 INFO: Epoch 93: head: Default, loss=0.00711976, RMSE_E_per_atom=    1.61 meV, RMSE_F=   12.89 meV / A
+2026-12-27 02:16:23.242 INFO: Epoch 94: head: Default, loss=0.00717211, RMSE_E_per_atom=    2.75 meV, RMSE_F=   12.85 meV / A
+2026-12-27 02:16:49.495 INFO: Epoch 95: head: Default, loss=0.00738033, RMSE_E_per_atom=    1.85 meV, RMSE_F=   13.03 meV / A
+2026-12-27 02:17:15.949 INFO: Epoch 96: head: Default, loss=0.00716161, RMSE_E_per_atom=    1.62 meV, RMSE_F=   12.86 meV / A
+2026-12-27 02:17:42.421 INFO: Epoch 97: head: Default, loss=0.00686550, RMSE_E_per_atom=    1.82 meV, RMSE_F=   12.65 meV / A
+2026-12-27 02:17:42.423 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-89.pt
+2026-12-27 02:17:42.428 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-97.pt
+2026-12-27 02:18:09.206 INFO: Epoch 98: head: Default, loss=0.00728142, RMSE_E_per_atom=    1.86 meV, RMSE_F=   12.79 meV / A
+2026-12-27 02:18:35.484 INFO: Epoch 99: head: Default, loss=0.00736211, RMSE_E_per_atom=    2.98 meV, RMSE_F=   13.11 meV / A
+2026-12-27 02:19:01.818 INFO: Epoch 100: head: Default, loss=0.00790074, RMSE_E_per_atom=    1.32 meV, RMSE_F=   13.34 meV / A
+2026-12-27 02:19:28.363 INFO: Epoch 101: head: Default, loss=0.00705174, RMSE_E_per_atom=    1.55 meV, RMSE_F=   12.80 meV / A
+2026-12-27 02:19:54.728 INFO: Epoch 102: head: Default, loss=0.00661376, RMSE_E_per_atom=    1.27 meV, RMSE_F=   12.51 meV / A
+2026-12-27 02:19:54.730 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-97.pt
+2026-12-27 02:19:54.735 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-102.pt
+2026-12-27 02:20:21.286 INFO: Epoch 103: head: Default, loss=0.00750418, RMSE_E_per_atom=    1.23 meV, RMSE_F=   13.04 meV / A
+2026-12-27 02:20:47.812 INFO: Epoch 104: head: Default, loss=0.00671279, RMSE_E_per_atom=    2.44 meV, RMSE_F=   12.51 meV / A
+2026-12-27 02:21:14.193 INFO: Epoch 105: head: Default, loss=0.00677242, RMSE_E_per_atom=    1.50 meV, RMSE_F=   12.37 meV / A
+2026-12-27 02:21:40.629 INFO: Epoch 106: head: Default, loss=0.00668702, RMSE_E_per_atom=    1.68 meV, RMSE_F=   12.35 meV / A
+2026-12-27 02:22:07.049 INFO: Epoch 107: head: Default, loss=0.00681083, RMSE_E_per_atom=    1.68 meV, RMSE_F=   12.51 meV / A
+2026-12-27 02:22:33.408 INFO: Epoch 108: head: Default, loss=0.00692289, RMSE_E_per_atom=    1.59 meV, RMSE_F=   12.69 meV / A
+2026-12-27 02:23:00.023 INFO: Epoch 109: head: Default, loss=0.00645244, RMSE_E_per_atom=    1.87 meV, RMSE_F=   12.36 meV / A
+2026-12-27 02:23:00.025 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-102.pt
+2026-12-27 02:23:00.029 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-109.pt
+2026-12-27 02:23:26.720 INFO: Epoch 110: head: Default, loss=0.00619064, RMSE_E_per_atom=    1.13 meV, RMSE_F=   12.09 meV / A
+2026-12-27 02:23:26.722 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-109.pt
+2026-12-27 02:23:26.726 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-110.pt
+2026-12-27 02:23:53.235 INFO: Epoch 111: head: Default, loss=0.00683897, RMSE_E_per_atom=    2.11 meV, RMSE_F=   12.45 meV / A
+2026-12-27 02:24:19.666 INFO: Epoch 112: head: Default, loss=0.00636854, RMSE_E_per_atom=    2.16 meV, RMSE_F=   12.28 meV / A
+2026-12-27 02:24:46.085 INFO: Epoch 113: head: Default, loss=0.00645800, RMSE_E_per_atom=    1.23 meV, RMSE_F=   12.28 meV / A
+2026-12-27 02:25:12.676 INFO: Epoch 114: head: Default, loss=0.00663718, RMSE_E_per_atom=    0.98 meV, RMSE_F=   12.28 meV / A
+2026-12-27 02:25:39.182 INFO: Epoch 115: head: Default, loss=0.00663513, RMSE_E_per_atom=    1.53 meV, RMSE_F=   12.28 meV / A
+2026-12-27 02:26:05.735 INFO: Epoch 116: head: Default, loss=0.00654497, RMSE_E_per_atom=    1.19 meV, RMSE_F=   12.39 meV / A
+2026-12-27 02:26:32.210 INFO: Epoch 117: head: Default, loss=0.00626346, RMSE_E_per_atom=    1.16 meV, RMSE_F=   12.16 meV / A
+2026-12-27 02:26:58.656 INFO: Epoch 118: head: Default, loss=0.00629441, RMSE_E_per_atom=    1.18 meV, RMSE_F=   12.09 meV / A
+2026-12-27 02:27:25.075 INFO: Epoch 119: head: Default, loss=0.00611746, RMSE_E_per_atom=    1.19 meV, RMSE_F=   12.03 meV / A
+2026-12-27 02:27:25.077 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-110.pt
+2026-12-27 02:27:25.082 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-119.pt
+2026-12-27 02:27:51.621 INFO: Epoch 120: head: Default, loss=0.00669153, RMSE_E_per_atom=    1.61 meV, RMSE_F=   12.45 meV / A
+2026-12-27 02:28:18.153 INFO: Epoch 121: head: Default, loss=0.00653002, RMSE_E_per_atom=    1.63 meV, RMSE_F=   12.25 meV / A
+2026-12-27 02:28:44.737 INFO: Epoch 122: head: Default, loss=0.00612220, RMSE_E_per_atom=    1.40 meV, RMSE_F=   12.00 meV / A
+2026-12-27 02:29:11.385 INFO: Epoch 123: head: Default, loss=0.00602685, RMSE_E_per_atom=    1.36 meV, RMSE_F=   11.91 meV / A
+2026-12-27 02:29:11.387 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-119.pt
+2026-12-27 02:29:11.391 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-123.pt
+2026-12-27 02:29:38.240 INFO: Epoch 124: head: Default, loss=0.00621308, RMSE_E_per_atom=    1.33 meV, RMSE_F=   11.93 meV / A
+2026-12-27 02:30:04.872 INFO: Epoch 125: head: Default, loss=0.00598905, RMSE_E_per_atom=    1.55 meV, RMSE_F=   11.84 meV / A
+2026-12-27 02:30:04.874 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-123.pt
+2026-12-27 02:30:04.879 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-125.pt
+2026-12-27 02:30:31.431 INFO: Epoch 126: head: Default, loss=0.00585386, RMSE_E_per_atom=    1.29 meV, RMSE_F=   11.64 meV / A
+2026-12-27 02:30:31.434 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-125.pt
+2026-12-27 02:30:31.438 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-126.pt
+2026-12-27 02:30:58.245 INFO: Epoch 127: head: Default, loss=0.00611432, RMSE_E_per_atom=    2.26 meV, RMSE_F=   11.79 meV / A
+2026-12-27 02:31:24.835 INFO: Epoch 128: head: Default, loss=0.00606446, RMSE_E_per_atom=    1.31 meV, RMSE_F=   11.81 meV / A
+2026-12-27 02:31:51.332 INFO: Epoch 129: head: Default, loss=0.00712537, RMSE_E_per_atom=    2.02 meV, RMSE_F=   12.66 meV / A
+2026-12-27 02:32:17.918 INFO: Epoch 130: head: Default, loss=0.00632567, RMSE_E_per_atom=    1.87 meV, RMSE_F=   11.97 meV / A
+2026-12-27 02:32:44.436 INFO: Epoch 131: head: Default, loss=0.00602488, RMSE_E_per_atom=    1.53 meV, RMSE_F=   11.68 meV / A
+2026-12-27 02:33:10.756 INFO: Epoch 132: head: Default, loss=0.00584846, RMSE_E_per_atom=    1.66 meV, RMSE_F=   11.64 meV / A
+2026-12-27 02:33:10.758 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-126.pt
+2026-12-27 02:33:10.763 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-132.pt
+2026-12-27 02:33:37.537 INFO: Epoch 133: head: Default, loss=0.00629167, RMSE_E_per_atom=    1.42 meV, RMSE_F=   11.79 meV / A
+2026-12-27 02:34:03.886 INFO: Epoch 134: head: Default, loss=0.00632773, RMSE_E_per_atom=    1.04 meV, RMSE_F=   11.82 meV / A
+2026-12-27 02:34:30.286 INFO: Epoch 135: head: Default, loss=0.00617140, RMSE_E_per_atom=    1.14 meV, RMSE_F=   11.88 meV / A
+2026-12-27 02:34:56.670 INFO: Epoch 136: head: Default, loss=0.00550398, RMSE_E_per_atom=    1.15 meV, RMSE_F=   11.35 meV / A
+2026-12-27 02:34:56.672 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-132.pt
+2026-12-27 02:34:56.676 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-136.pt
+2026-12-27 02:35:23.280 INFO: Epoch 137: head: Default, loss=0.00562837, RMSE_E_per_atom=    1.20 meV, RMSE_F=   11.40 meV / A
+2026-12-27 02:35:49.702 INFO: Epoch 138: head: Default, loss=0.00560899, RMSE_E_per_atom=    1.99 meV, RMSE_F=   11.46 meV / A
+2026-12-27 02:36:16.083 INFO: Epoch 139: head: Default, loss=0.00557730, RMSE_E_per_atom=    1.83 meV, RMSE_F=   11.42 meV / A
+2026-12-27 02:36:42.463 INFO: Epoch 140: head: Default, loss=0.00573075, RMSE_E_per_atom=    1.38 meV, RMSE_F=   11.61 meV / A
+2026-12-27 02:37:09.082 INFO: Epoch 141: head: Default, loss=0.00614237, RMSE_E_per_atom=    2.07 meV, RMSE_F=   11.88 meV / A
+2026-12-27 02:37:35.548 INFO: Epoch 142: head: Default, loss=0.00735553, RMSE_E_per_atom=    3.31 meV, RMSE_F=   12.97 meV / A
+2026-12-27 02:38:02.006 INFO: Epoch 143: head: Default, loss=0.00690651, RMSE_E_per_atom=    2.33 meV, RMSE_F=   12.47 meV / A
+2026-12-27 02:38:28.370 INFO: Epoch 144: head: Default, loss=0.00623463, RMSE_E_per_atom=    1.49 meV, RMSE_F=   12.02 meV / A
+2026-12-27 02:38:54.853 INFO: Epoch 145: head: Default, loss=0.00639376, RMSE_E_per_atom=    1.53 meV, RMSE_F=   11.97 meV / A
+2026-12-27 02:39:21.289 INFO: Epoch 146: head: Default, loss=0.00659860, RMSE_E_per_atom=    1.23 meV, RMSE_F=   11.95 meV / A
+2026-12-27 02:39:47.766 INFO: Epoch 147: head: Default, loss=0.00561350, RMSE_E_per_atom=    1.43 meV, RMSE_F=   11.49 meV / A
+2026-12-27 02:40:14.134 INFO: Epoch 148: head: Default, loss=0.00557069, RMSE_E_per_atom=    1.29 meV, RMSE_F=   11.43 meV / A
+2026-12-27 02:40:40.644 INFO: Epoch 149: head: Default, loss=0.00563138, RMSE_E_per_atom=    1.70 meV, RMSE_F=   11.41 meV / A
+2026-12-27 02:41:06.947 INFO: Epoch 150: head: Default, loss=0.00539914, RMSE_E_per_atom=    1.12 meV, RMSE_F=   11.18 meV / A
+2026-12-27 02:41:06.949 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-136.pt
+2026-12-27 02:41:06.953 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-150.pt
+2026-12-27 02:41:33.623 INFO: Epoch 151: head: Default, loss=0.00530715, RMSE_E_per_atom=    1.23 meV, RMSE_F=   11.06 meV / A
+2026-12-27 02:41:33.625 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-150.pt
+2026-12-27 02:41:33.629 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-151.pt
+2026-12-27 02:42:00.332 INFO: Epoch 152: head: Default, loss=0.00532362, RMSE_E_per_atom=    1.34 meV, RMSE_F=   11.11 meV / A
+2026-12-27 02:42:26.867 INFO: Epoch 153: head: Default, loss=0.00529501, RMSE_E_per_atom=    1.18 meV, RMSE_F=   11.04 meV / A
+2026-12-27 02:42:26.869 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-151.pt
+2026-12-27 02:42:26.874 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-153.pt
+2026-12-27 02:42:53.671 INFO: Epoch 154: head: Default, loss=0.00552519, RMSE_E_per_atom=    1.11 meV, RMSE_F=   11.16 meV / A
+2026-12-27 02:43:20.151 INFO: Epoch 155: head: Default, loss=0.00546407, RMSE_E_per_atom=    1.23 meV, RMSE_F=   11.23 meV / A
+2026-12-27 02:43:46.551 INFO: Epoch 156: head: Default, loss=0.00569351, RMSE_E_per_atom=    1.25 meV, RMSE_F=   11.26 meV / A
+2026-12-27 02:44:13.151 INFO: Epoch 157: head: Default, loss=0.00592311, RMSE_E_per_atom=    1.32 meV, RMSE_F=   11.45 meV / A
+2026-12-27 02:44:39.593 INFO: Epoch 158: head: Default, loss=0.00568705, RMSE_E_per_atom=    0.97 meV, RMSE_F=   11.21 meV / A
+2026-12-27 02:45:06.106 INFO: Epoch 159: head: Default, loss=0.00541800, RMSE_E_per_atom=    2.27 meV, RMSE_F=   11.21 meV / A
+2026-12-27 02:45:32.510 INFO: Epoch 160: head: Default, loss=0.00541959, RMSE_E_per_atom=    1.42 meV, RMSE_F=   11.21 meV / A
+2026-12-27 02:45:58.891 INFO: Epoch 161: head: Default, loss=0.00589530, RMSE_E_per_atom=    2.02 meV, RMSE_F=   11.68 meV / A
+2026-12-27 02:46:25.065 INFO: Epoch 162: head: Default, loss=0.00548126, RMSE_E_per_atom=    1.24 meV, RMSE_F=   11.18 meV / A
+2026-12-27 02:46:51.294 INFO: Epoch 163: head: Default, loss=0.00536090, RMSE_E_per_atom=    1.37 meV, RMSE_F=   11.14 meV / A
+2026-12-27 02:47:18.089 INFO: Epoch 164: head: Default, loss=0.00519637, RMSE_E_per_atom=    1.24 meV, RMSE_F=   10.96 meV / A
+2026-12-27 02:47:18.091 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-153.pt
+2026-12-27 02:47:18.095 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-164.pt
+2026-12-27 02:47:44.929 INFO: Epoch 165: head: Default, loss=0.00509455, RMSE_E_per_atom=    1.08 meV, RMSE_F=   10.78 meV / A
+2026-12-27 02:47:44.930 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-164.pt
+2026-12-27 02:47:44.935 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-165.pt
+2026-12-27 02:48:11.697 INFO: Epoch 166: head: Default, loss=0.00592851, RMSE_E_per_atom=    1.87 meV, RMSE_F=   11.33 meV / A
+2026-12-27 02:48:38.353 INFO: Epoch 167: head: Default, loss=0.00528285, RMSE_E_per_atom=    1.91 meV, RMSE_F=   10.97 meV / A
+2026-12-27 02:49:04.860 INFO: Epoch 168: head: Default, loss=0.00543144, RMSE_E_per_atom=    1.89 meV, RMSE_F=   11.12 meV / A
+2026-12-27 02:49:31.557 INFO: Epoch 169: head: Default, loss=0.00545687, RMSE_E_per_atom=    1.01 meV, RMSE_F=   11.19 meV / A
+2026-12-27 02:49:58.144 INFO: Epoch 170: head: Default, loss=0.00509886, RMSE_E_per_atom=    0.95 meV, RMSE_F=   10.92 meV / A
+2026-12-27 02:50:24.719 INFO: Epoch 171: head: Default, loss=0.00574473, RMSE_E_per_atom=    2.86 meV, RMSE_F=   11.23 meV / A
+2026-12-27 02:50:51.274 INFO: Epoch 172: head: Default, loss=0.00578185, RMSE_E_per_atom=    1.34 meV, RMSE_F=   11.42 meV / A
+2026-12-27 02:51:17.748 INFO: Epoch 173: head: Default, loss=0.00601959, RMSE_E_per_atom=    0.97 meV, RMSE_F=   11.44 meV / A
+2026-12-27 02:51:44.264 INFO: Epoch 174: head: Default, loss=0.00529533, RMSE_E_per_atom=    1.31 meV, RMSE_F=   11.06 meV / A
+2026-12-27 02:52:10.675 INFO: Epoch 175: head: Default, loss=0.00514248, RMSE_E_per_atom=    0.99 meV, RMSE_F=   10.88 meV / A
+2026-12-27 02:52:37.307 INFO: Epoch 176: head: Default, loss=0.00517643, RMSE_E_per_atom=    1.28 meV, RMSE_F=   10.95 meV / A
+2026-12-27 02:53:03.927 INFO: Epoch 177: head: Default, loss=0.00490993, RMSE_E_per_atom=    0.91 meV, RMSE_F=   10.73 meV / A
+2026-12-27 02:53:03.929 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-165.pt
+2026-12-27 02:53:03.934 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-177.pt
+2026-12-27 02:53:30.634 INFO: Epoch 178: head: Default, loss=0.00479709, RMSE_E_per_atom=    0.98 meV, RMSE_F=   10.59 meV / A
+2026-12-27 02:53:30.636 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-177.pt
+2026-12-27 02:53:30.640 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-178.pt
+2026-12-27 02:53:57.389 INFO: Epoch 179: head: Default, loss=0.00504602, RMSE_E_per_atom=    1.49 meV, RMSE_F=   10.85 meV / A
+2026-12-27 02:54:23.961 INFO: Epoch 180: head: Default, loss=0.00494627, RMSE_E_per_atom=    0.76 meV, RMSE_F=   10.72 meV / A
+2026-12-27 02:54:50.610 INFO: Epoch 181: head: Default, loss=0.00485813, RMSE_E_per_atom=    1.25 meV, RMSE_F=   10.64 meV / A
+2026-12-27 02:55:17.148 INFO: Epoch 182: head: Default, loss=0.00580735, RMSE_E_per_atom=    2.41 meV, RMSE_F=   11.27 meV / A
+2026-12-27 02:55:43.701 INFO: Epoch 183: head: Default, loss=0.00508790, RMSE_E_per_atom=    1.96 meV, RMSE_F=   10.90 meV / A
+2026-12-27 02:56:10.205 INFO: Epoch 184: head: Default, loss=0.00527889, RMSE_E_per_atom=    1.01 meV, RMSE_F=   10.89 meV / A
+2026-12-27 02:56:36.840 INFO: Epoch 185: head: Default, loss=0.00511180, RMSE_E_per_atom=    1.13 meV, RMSE_F=   10.73 meV / A
+2026-12-27 02:57:03.332 INFO: Epoch 186: head: Default, loss=0.00495242, RMSE_E_per_atom=    1.26 meV, RMSE_F=   10.65 meV / A
+2026-12-27 02:57:29.929 INFO: Epoch 187: head: Default, loss=0.00468084, RMSE_E_per_atom=    0.93 meV, RMSE_F=   10.45 meV / A
+2026-12-27 02:57:29.931 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-178.pt
+2026-12-27 02:57:29.936 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-187.pt
+2026-12-27 02:57:56.723 INFO: Epoch 188: head: Default, loss=0.00492842, RMSE_E_per_atom=    1.15 meV, RMSE_F=   10.54 meV / A
+2026-12-27 02:58:23.482 INFO: Epoch 189: head: Default, loss=0.00509093, RMSE_E_per_atom=    1.26 meV, RMSE_F=   10.69 meV / A
+2026-12-27 02:58:50.400 INFO: Epoch 190: head: Default, loss=0.00493093, RMSE_E_per_atom=    1.53 meV, RMSE_F=   10.64 meV / A
+2026-12-27 02:59:17.168 INFO: Epoch 191: head: Default, loss=0.00527426, RMSE_E_per_atom=    1.22 meV, RMSE_F=   10.87 meV / A
+2026-12-27 02:59:43.922 INFO: Epoch 192: head: Default, loss=0.00495230, RMSE_E_per_atom=    1.12 meV, RMSE_F=   10.69 meV / A
+2026-12-27 03:00:10.716 INFO: Epoch 193: head: Default, loss=0.00514393, RMSE_E_per_atom=    1.33 meV, RMSE_F=   10.87 meV / A
+2026-12-27 03:00:37.502 INFO: Epoch 194: head: Default, loss=0.00484566, RMSE_E_per_atom=    1.06 meV, RMSE_F=   10.60 meV / A
+2026-12-27 03:01:04.299 INFO: Epoch 195: head: Default, loss=0.00487383, RMSE_E_per_atom=    1.27 meV, RMSE_F=   10.58 meV / A
+2026-12-27 03:01:31.118 INFO: Epoch 196: head: Default, loss=0.00659582, RMSE_E_per_atom=    3.22 meV, RMSE_F=   12.07 meV / A
+2026-12-27 03:01:57.817 INFO: Epoch 197: head: Default, loss=0.00498936, RMSE_E_per_atom=    1.42 meV, RMSE_F=   10.78 meV / A
+2026-12-27 03:02:24.536 INFO: Epoch 198: head: Default, loss=0.00506171, RMSE_E_per_atom=    1.06 meV, RMSE_F=   10.74 meV / A
+2026-12-27 03:02:51.364 INFO: Epoch 199: head: Default, loss=0.00483681, RMSE_E_per_atom=    0.85 meV, RMSE_F=   10.58 meV / A
+2026-12-27 03:02:51.365 INFO: Changing loss based on Stage Two Weights
+2026-12-27 03:03:18.076 INFO: Epoch 200: head: Default, loss=0.00054153, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.85 meV / A
+2026-12-27 03:03:18.078 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-200_swa.pt
+2026-12-27 03:03:45.053 INFO: Epoch 201: head: Default, loss=0.00051639, RMSE_E_per_atom=    0.51 meV, RMSE_F=   10.67 meV / A
+2026-12-27 03:03:45.055 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-200_swa.pt
+2026-12-27 03:03:45.059 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-201_swa.pt
+2026-12-27 03:04:12.043 INFO: Epoch 202: head: Default, loss=0.00050015, RMSE_E_per_atom=    0.51 meV, RMSE_F=   10.52 meV / A
+2026-12-27 03:04:12.045 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-201_swa.pt
+2026-12-27 03:04:12.050 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-202_swa.pt
+2026-12-27 03:04:39.096 INFO: Epoch 203: head: Default, loss=0.00048769, RMSE_E_per_atom=    0.51 meV, RMSE_F=   10.43 meV / A
+2026-12-27 03:04:39.098 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-202_swa.pt
+2026-12-27 03:04:39.103 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-203_swa.pt
+2026-12-27 03:05:06.038 INFO: Epoch 204: head: Default, loss=0.00048094, RMSE_E_per_atom=    0.51 meV, RMSE_F=   10.37 meV / A
+2026-12-27 03:05:06.040 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-203_swa.pt
+2026-12-27 03:05:06.045 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-204_swa.pt
+2026-12-27 03:05:32.872 INFO: Epoch 205: head: Default, loss=0.00047603, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.32 meV / A
+2026-12-27 03:05:32.874 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-204_swa.pt
+2026-12-27 03:05:32.879 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-205_swa.pt
+2026-12-27 03:05:59.763 INFO: Epoch 206: head: Default, loss=0.00047233, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.29 meV / A
+2026-12-27 03:05:59.765 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-205_swa.pt
+2026-12-27 03:05:59.769 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-206_swa.pt
+2026-12-27 03:06:26.682 INFO: Epoch 207: head: Default, loss=0.00046901, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.26 meV / A
+2026-12-27 03:06:26.684 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-206_swa.pt
+2026-12-27 03:06:26.688 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-207_swa.pt
+2026-12-27 03:06:53.544 INFO: Epoch 208: head: Default, loss=0.00046649, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.24 meV / A
+2026-12-27 03:06:53.546 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-207_swa.pt
+2026-12-27 03:06:53.550 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-208_swa.pt
+2026-12-27 03:07:20.661 INFO: Epoch 209: head: Default, loss=0.00046408, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.22 meV / A
+2026-12-27 03:07:20.662 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-208_swa.pt
+2026-12-27 03:07:20.666 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-209_swa.pt
+2026-12-27 03:07:47.492 INFO: Epoch 210: head: Default, loss=0.00046252, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.21 meV / A
+2026-12-27 03:07:47.494 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-209_swa.pt
+2026-12-27 03:07:47.498 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-210_swa.pt
+2026-12-27 03:08:14.439 INFO: Epoch 211: head: Default, loss=0.00046131, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.20 meV / A
+2026-12-27 03:08:14.441 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-210_swa.pt
+2026-12-27 03:08:14.445 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-211_swa.pt
+2026-12-27 03:08:41.276 INFO: Epoch 212: head: Default, loss=0.00045997, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.18 meV / A
+2026-12-27 03:08:41.278 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-211_swa.pt
+2026-12-27 03:08:41.282 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-212_swa.pt
+2026-12-27 03:09:08.204 INFO: Epoch 213: head: Default, loss=0.00045846, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.17 meV / A
+2026-12-27 03:09:08.206 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-212_swa.pt
+2026-12-27 03:09:08.210 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-213_swa.pt
+2026-12-27 03:09:35.049 INFO: Epoch 214: head: Default, loss=0.00045740, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.16 meV / A
+2026-12-27 03:09:35.051 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-213_swa.pt
+2026-12-27 03:09:35.055 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-214_swa.pt
+2026-12-27 03:10:02.052 INFO: Epoch 215: head: Default, loss=0.00045597, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.15 meV / A
+2026-12-27 03:10:02.054 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-214_swa.pt
+2026-12-27 03:10:02.059 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-215_swa.pt
+2026-12-27 03:10:28.829 INFO: Epoch 216: head: Default, loss=0.00045519, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.15 meV / A
+2026-12-27 03:10:28.831 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-215_swa.pt
+2026-12-27 03:10:28.836 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-216_swa.pt
+2026-12-27 03:10:55.862 INFO: Epoch 217: head: Default, loss=0.00045412, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.13 meV / A
+2026-12-27 03:10:55.864 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-216_swa.pt
+2026-12-27 03:10:55.867 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-217_swa.pt
+2026-12-27 03:11:22.819 INFO: Epoch 218: head: Default, loss=0.00045317, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.13 meV / A
+2026-12-27 03:11:22.820 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-217_swa.pt
+2026-12-27 03:11:22.824 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-218_swa.pt
+2026-12-27 03:11:49.706 INFO: Epoch 219: head: Default, loss=0.00045223, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.11 meV / A
+2026-12-27 03:11:49.708 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-218_swa.pt
+2026-12-27 03:11:49.713 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-219_swa.pt
+2026-12-27 03:12:16.499 INFO: Epoch 220: head: Default, loss=0.00045177, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.11 meV / A
+2026-12-27 03:12:16.501 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-219_swa.pt
+2026-12-27 03:12:16.506 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-220_swa.pt
+2026-12-27 03:12:43.442 INFO: Epoch 221: head: Default, loss=0.00045068, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.10 meV / A
+2026-12-27 03:12:43.444 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-220_swa.pt
+2026-12-27 03:12:43.448 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-221_swa.pt
+2026-12-27 03:13:10.246 INFO: Epoch 222: head: Default, loss=0.00045011, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.09 meV / A
+2026-12-27 03:13:10.248 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-221_swa.pt
+2026-12-27 03:13:10.252 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-222_swa.pt
+2026-12-27 03:13:37.138 INFO: Epoch 223: head: Default, loss=0.00044903, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.08 meV / A
+2026-12-27 03:13:37.140 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-222_swa.pt
+2026-12-27 03:13:37.144 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-223_swa.pt
+2026-12-27 03:14:03.868 INFO: Epoch 224: head: Default, loss=0.00044895, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.08 meV / A
+2026-12-27 03:14:03.870 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-223_swa.pt
+2026-12-27 03:14:03.875 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-224_swa.pt
+2026-12-27 03:14:30.633 INFO: Epoch 225: head: Default, loss=0.00044782, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.07 meV / A
+2026-12-27 03:14:30.635 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-224_swa.pt
+2026-12-27 03:14:30.640 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-225_swa.pt
+2026-12-27 03:14:57.490 INFO: Epoch 226: head: Default, loss=0.00044735, RMSE_E_per_atom=    0.50 meV, RMSE_F=   10.07 meV / A
+2026-12-27 03:14:57.492 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-225_swa.pt
+2026-12-27 03:14:57.496 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-226_swa.pt
+2026-12-27 03:15:24.311 INFO: Epoch 227: head: Default, loss=0.00044666, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.06 meV / A
+2026-12-27 03:15:24.313 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-226_swa.pt
+2026-12-27 03:15:24.317 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-227_swa.pt
+2026-12-27 03:15:51.182 INFO: Epoch 228: head: Default, loss=0.00044569, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.05 meV / A
+2026-12-27 03:15:51.184 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-227_swa.pt
+2026-12-27 03:15:51.188 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-228_swa.pt
+2026-12-27 03:16:18.027 INFO: Epoch 229: head: Default, loss=0.00044523, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.04 meV / A
+2026-12-27 03:16:18.028 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-228_swa.pt
+2026-12-27 03:16:18.033 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-229_swa.pt
+2026-12-27 03:16:44.797 INFO: Epoch 230: head: Default, loss=0.00044468, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.04 meV / A
+2026-12-27 03:16:44.799 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-229_swa.pt
+2026-12-27 03:16:44.803 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-230_swa.pt
+2026-12-27 03:17:11.710 INFO: Epoch 231: head: Default, loss=0.00044407, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.03 meV / A
+2026-12-27 03:17:11.712 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-230_swa.pt
+2026-12-27 03:17:11.717 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-231_swa.pt
+2026-12-27 03:17:38.689 INFO: Epoch 232: head: Default, loss=0.00044348, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.02 meV / A
+2026-12-27 03:17:38.691 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-231_swa.pt
+2026-12-27 03:17:38.695 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-232_swa.pt
+2026-12-27 03:18:05.475 INFO: Epoch 233: head: Default, loss=0.00044286, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.02 meV / A
+2026-12-27 03:18:05.477 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-232_swa.pt
+2026-12-27 03:18:05.481 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-233_swa.pt
+2026-12-27 03:18:32.462 INFO: Epoch 234: head: Default, loss=0.00044244, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.01 meV / A
+2026-12-27 03:18:32.464 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-233_swa.pt
+2026-12-27 03:18:32.468 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-234_swa.pt
+2026-12-27 03:18:59.473 INFO: Epoch 235: head: Default, loss=0.00044186, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.01 meV / A
+2026-12-27 03:18:59.475 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-234_swa.pt
+2026-12-27 03:18:59.479 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-235_swa.pt
+2026-12-27 03:19:26.336 INFO: Epoch 236: head: Default, loss=0.00044167, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.00 meV / A
+2026-12-27 03:19:26.337 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-235_swa.pt
+2026-12-27 03:19:26.342 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-236_swa.pt
+2026-12-27 03:19:53.204 INFO: Epoch 237: head: Default, loss=0.00044095, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.00 meV / A
+2026-12-27 03:19:53.206 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-236_swa.pt
+2026-12-27 03:19:53.210 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-237_swa.pt
+2026-12-27 03:20:20.107 INFO: Epoch 238: head: Default, loss=0.00044040, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.99 meV / A
+2026-12-27 03:20:20.109 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-237_swa.pt
+2026-12-27 03:20:20.114 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-238_swa.pt
+2026-12-27 03:20:47.122 INFO: Epoch 239: head: Default, loss=0.00043995, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.99 meV / A
+2026-12-27 03:20:47.124 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-238_swa.pt
+2026-12-27 03:20:47.129 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-239_swa.pt
+2026-12-27 03:21:13.961 INFO: Epoch 240: head: Default, loss=0.00043953, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.98 meV / A
+2026-12-27 03:21:13.963 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-239_swa.pt
+2026-12-27 03:21:13.967 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-240_swa.pt
+2026-12-27 03:21:40.888 INFO: Epoch 241: head: Default, loss=0.00043919, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.98 meV / A
+2026-12-27 03:21:40.890 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-240_swa.pt
+2026-12-27 03:21:40.894 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-241_swa.pt
+2026-12-27 03:22:08.634 INFO: Epoch 242: head: Default, loss=0.00043845, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.97 meV / A
+2026-12-27 03:22:08.636 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-241_swa.pt
+2026-12-27 03:22:08.641 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-242_swa.pt
+2026-12-27 03:22:36.194 INFO: Epoch 243: head: Default, loss=0.00043786, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.96 meV / A
+2026-12-27 03:22:36.197 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-242_swa.pt
+2026-12-27 03:22:36.201 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-243_swa.pt
+2026-12-27 03:23:03.607 INFO: Epoch 244: head: Default, loss=0.00043737, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.95 meV / A
+2026-12-27 03:23:03.609 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-243_swa.pt
+2026-12-27 03:23:03.614 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-244_swa.pt
+2026-12-27 03:23:31.116 INFO: Epoch 245: head: Default, loss=0.00043726, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.96 meV / A
+2026-12-27 03:23:31.118 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-244_swa.pt
+2026-12-27 03:23:31.122 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-245_swa.pt
+2026-12-27 03:23:58.498 INFO: Epoch 246: head: Default, loss=0.00043674, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.95 meV / A
+2026-12-27 03:23:58.500 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-245_swa.pt
+2026-12-27 03:23:58.504 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-246_swa.pt
+2026-12-27 03:24:25.736 INFO: Epoch 247: head: Default, loss=0.00043598, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.94 meV / A
+2026-12-27 03:24:25.738 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-246_swa.pt
+2026-12-27 03:24:25.742 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-247_swa.pt
+2026-12-27 03:24:53.083 INFO: Epoch 248: head: Default, loss=0.00043588, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.94 meV / A
+2026-12-27 03:24:53.085 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-247_swa.pt
+2026-12-27 03:24:53.090 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-248_swa.pt
+2026-12-27 03:25:20.410 INFO: Epoch 249: head: Default, loss=0.00043570, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.94 meV / A
+2026-12-27 03:25:20.413 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-248_swa.pt
+2026-12-27 03:25:20.416 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-249_swa.pt
+2026-12-27 03:25:47.770 INFO: Epoch 250: head: Default, loss=0.00043468, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.93 meV / A
+2026-12-27 03:25:47.772 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-249_swa.pt
+2026-12-27 03:25:47.776 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-250_swa.pt
+2026-12-27 03:26:15.192 INFO: Epoch 251: head: Default, loss=0.00043442, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.92 meV / A
+2026-12-27 03:26:15.194 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-250_swa.pt
+2026-12-27 03:26:15.198 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-251_swa.pt
+2026-12-27 03:26:42.604 INFO: Epoch 252: head: Default, loss=0.00043406, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.92 meV / A
+2026-12-27 03:26:42.606 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-251_swa.pt
+2026-12-27 03:26:42.611 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-252_swa.pt
+2026-12-27 03:27:09.919 INFO: Epoch 253: head: Default, loss=0.00043358, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.91 meV / A
+2026-12-27 03:27:09.922 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-252_swa.pt
+2026-12-27 03:27:09.926 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-253_swa.pt
+2026-12-27 03:27:37.177 INFO: Epoch 254: head: Default, loss=0.00043334, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.91 meV / A
+2026-12-27 03:27:37.179 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-253_swa.pt
+2026-12-27 03:27:37.183 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-254_swa.pt
+2026-12-27 03:28:04.513 INFO: Epoch 255: head: Default, loss=0.00043279, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.90 meV / A
+2026-12-27 03:28:04.515 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-254_swa.pt
+2026-12-27 03:28:04.519 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-255_swa.pt
+2026-12-27 03:28:31.685 INFO: Epoch 256: head: Default, loss=0.00043244, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.90 meV / A
+2026-12-27 03:28:31.687 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-255_swa.pt
+2026-12-27 03:28:31.691 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-256_swa.pt
+2026-12-27 03:28:59.010 INFO: Epoch 257: head: Default, loss=0.00043233, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.90 meV / A
+2026-12-27 03:28:59.011 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-256_swa.pt
+2026-12-27 03:28:59.015 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-257_swa.pt
+2026-12-27 03:29:26.395 INFO: Epoch 258: head: Default, loss=0.00043175, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.89 meV / A
+2026-12-27 03:29:26.397 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-257_swa.pt
+2026-12-27 03:29:26.401 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-258_swa.pt
+2026-12-27 03:29:53.570 INFO: Epoch 259: head: Default, loss=0.00043139, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.89 meV / A
+2026-12-27 03:29:53.572 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-258_swa.pt
+2026-12-27 03:29:53.576 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-259_swa.pt
+2026-12-27 03:30:20.985 INFO: Epoch 260: head: Default, loss=0.00043084, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.88 meV / A
+2026-12-27 03:30:20.987 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-259_swa.pt
+2026-12-27 03:30:20.991 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-260_swa.pt
+2026-12-27 03:30:48.255 INFO: Epoch 261: head: Default, loss=0.00043047, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.87 meV / A
+2026-12-27 03:30:48.257 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-260_swa.pt
+2026-12-27 03:30:48.261 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-261_swa.pt
+2026-12-27 03:31:15.618 INFO: Epoch 262: head: Default, loss=0.00043034, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.87 meV / A
+2026-12-27 03:31:15.620 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-261_swa.pt
+2026-12-27 03:31:15.625 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-262_swa.pt
+2026-12-27 03:31:42.899 INFO: Epoch 263: head: Default, loss=0.00042985, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.87 meV / A
+2026-12-27 03:31:42.901 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-262_swa.pt
+2026-12-27 03:31:42.905 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-263_swa.pt
+2026-12-27 03:32:10.176 INFO: Epoch 264: head: Default, loss=0.00042932, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.86 meV / A
+2026-12-27 03:32:10.179 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-263_swa.pt
+2026-12-27 03:32:10.183 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-264_swa.pt
+2026-12-27 03:32:37.612 INFO: Epoch 265: head: Default, loss=0.00042922, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.86 meV / A
+2026-12-27 03:32:37.614 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-264_swa.pt
+2026-12-27 03:32:37.618 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-265_swa.pt
+2026-12-27 03:33:05.002 INFO: Epoch 266: head: Default, loss=0.00042902, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.86 meV / A
+2026-12-27 03:33:05.004 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-265_swa.pt
+2026-12-27 03:33:05.009 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-266_swa.pt
+2026-12-27 03:33:32.781 INFO: Epoch 267: head: Default, loss=0.00042850, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.85 meV / A
+2026-12-27 03:33:32.783 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-266_swa.pt
+2026-12-27 03:33:32.786 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-267_swa.pt
+2026-12-27 03:34:00.169 INFO: Epoch 268: head: Default, loss=0.00042828, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.85 meV / A
+2026-12-27 03:34:00.171 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-267_swa.pt
+2026-12-27 03:34:00.176 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-268_swa.pt
+2026-12-27 03:34:27.588 INFO: Epoch 269: head: Default, loss=0.00042770, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.84 meV / A
+2026-12-27 03:34:27.590 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-268_swa.pt
+2026-12-27 03:34:27.594 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-269_swa.pt
+2026-12-27 03:34:54.747 INFO: Epoch 270: head: Default, loss=0.00042776, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.84 meV / A
+2026-12-27 03:35:21.837 INFO: Epoch 271: head: Default, loss=0.00042739, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.84 meV / A
+2026-12-27 03:35:21.839 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-269_swa.pt
+2026-12-27 03:35:21.843 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-271_swa.pt
+2026-12-27 03:35:48.956 INFO: Epoch 272: head: Default, loss=0.00042695, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.83 meV / A
+2026-12-27 03:35:48.958 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-271_swa.pt
+2026-12-27 03:35:48.963 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-272_swa.pt
+2026-12-27 03:36:16.575 INFO: Epoch 273: head: Default, loss=0.00042652, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.83 meV / A
+2026-12-27 03:36:16.577 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-272_swa.pt
+2026-12-27 03:36:16.581 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-273_swa.pt
+2026-12-27 03:36:43.911 INFO: Epoch 274: head: Default, loss=0.00042636, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.83 meV / A
+2026-12-27 03:36:43.913 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-273_swa.pt
+2026-12-27 03:36:43.916 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-274_swa.pt
+2026-12-27 03:37:11.335 INFO: Epoch 275: head: Default, loss=0.00042599, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.82 meV / A
+2026-12-27 03:37:11.337 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-274_swa.pt
+2026-12-27 03:37:11.341 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-275_swa.pt
+2026-12-27 03:37:38.644 INFO: Epoch 276: head: Default, loss=0.00042556, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.82 meV / A
+2026-12-27 03:37:38.646 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-275_swa.pt
+2026-12-27 03:37:38.651 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-276_swa.pt
+2026-12-27 03:38:06.128 INFO: Epoch 277: head: Default, loss=0.00042511, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.81 meV / A
+2026-12-27 03:38:06.130 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-276_swa.pt
+2026-12-27 03:38:06.134 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-277_swa.pt
+2026-12-27 03:38:33.560 INFO: Epoch 278: head: Default, loss=0.00042511, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.81 meV / A
+2026-12-27 03:38:33.562 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-277_swa.pt
+2026-12-27 03:38:33.566 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-278_swa.pt
+2026-12-27 03:39:00.834 INFO: Epoch 279: head: Default, loss=0.00042454, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.81 meV / A
+2026-12-27 03:39:00.836 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-278_swa.pt
+2026-12-27 03:39:00.840 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-279_swa.pt
+2026-12-27 03:39:28.747 INFO: Epoch 280: head: Default, loss=0.00042421, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.80 meV / A
+2026-12-27 03:39:28.750 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-279_swa.pt
+2026-12-27 03:39:28.754 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-280_swa.pt
+2026-12-27 03:39:55.970 INFO: Epoch 281: head: Default, loss=0.00042420, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.80 meV / A
+2026-12-27 03:39:55.972 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-280_swa.pt
+2026-12-27 03:39:55.980 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-281_swa.pt
+2026-12-27 03:40:23.364 INFO: Epoch 282: head: Default, loss=0.00042393, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.80 meV / A
+2026-12-27 03:40:23.366 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-281_swa.pt
+2026-12-27 03:40:23.370 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-282_swa.pt
+2026-12-27 03:40:51.051 INFO: Epoch 283: head: Default, loss=0.00042358, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.79 meV / A
+2026-12-27 03:40:51.053 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-282_swa.pt
+2026-12-27 03:40:51.057 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-283_swa.pt
+2026-12-27 03:41:18.593 INFO: Epoch 284: head: Default, loss=0.00042310, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.79 meV / A
+2026-12-27 03:41:18.595 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-283_swa.pt
+2026-12-27 03:41:18.599 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-284_swa.pt
+2026-12-27 03:41:45.968 INFO: Epoch 285: head: Default, loss=0.00042299, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.79 meV / A
+2026-12-27 03:41:45.970 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-284_swa.pt
+2026-12-27 03:41:45.974 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-285_swa.pt
+2026-12-27 03:42:13.316 INFO: Epoch 286: head: Default, loss=0.00042249, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.78 meV / A
+2026-12-27 03:42:13.318 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-285_swa.pt
+2026-12-27 03:42:13.322 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-286_swa.pt
+2026-12-27 03:42:40.621 INFO: Epoch 287: head: Default, loss=0.00042237, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.78 meV / A
+2026-12-27 03:42:40.623 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-286_swa.pt
+2026-12-27 03:42:40.627 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-287_swa.pt
+2026-12-27 03:43:07.995 INFO: Epoch 288: head: Default, loss=0.00042236, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.78 meV / A
+2026-12-27 03:43:07.997 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-287_swa.pt
+2026-12-27 03:43:08.001 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-288_swa.pt
+2026-12-27 03:43:34.960 INFO: Epoch 289: head: Default, loss=0.00042185, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.77 meV / A
+2026-12-27 03:43:34.962 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-288_swa.pt
+2026-12-27 03:43:34.966 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-289_swa.pt
+2026-12-27 03:44:01.742 INFO: Epoch 290: head: Default, loss=0.00042160, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.77 meV / A
+2026-12-27 03:44:01.744 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-289_swa.pt
+2026-12-27 03:44:01.748 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-290_swa.pt
+2026-12-27 03:44:28.698 INFO: Epoch 291: head: Default, loss=0.00042155, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.77 meV / A
+2026-12-27 03:44:28.700 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-290_swa.pt
+2026-12-27 03:44:28.704 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-291_swa.pt
+2026-12-27 03:44:55.579 INFO: Epoch 292: head: Default, loss=0.00042069, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.76 meV / A
+2026-12-27 03:44:55.581 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-291_swa.pt
+2026-12-27 03:44:55.585 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-292_swa.pt
+2026-12-27 03:45:22.453 INFO: Epoch 293: head: Default, loss=0.00042067, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.76 meV / A
+2026-12-27 03:45:22.455 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-292_swa.pt
+2026-12-27 03:45:22.459 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-293_swa.pt
+2026-12-27 03:45:49.532 INFO: Epoch 294: head: Default, loss=0.00042027, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.75 meV / A
+2026-12-27 03:45:49.534 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-293_swa.pt
+2026-12-27 03:45:49.537 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-294_swa.pt
+2026-12-27 03:46:16.401 INFO: Epoch 295: head: Default, loss=0.00042007, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.75 meV / A
+2026-12-27 03:46:16.403 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-294_swa.pt
+2026-12-27 03:46:16.407 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-295_swa.pt
+2026-12-27 03:46:43.262 INFO: Epoch 296: head: Default, loss=0.00041966, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.75 meV / A
+2026-12-27 03:46:43.264 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-295_swa.pt
+2026-12-27 03:46:43.267 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-296_swa.pt
+2026-12-27 03:47:10.053 INFO: Epoch 297: head: Default, loss=0.00041945, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.74 meV / A
+2026-12-27 03:47:10.055 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-296_swa.pt
+2026-12-27 03:47:10.059 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-297_swa.pt
+2026-12-27 03:47:36.934 INFO: Epoch 298: head: Default, loss=0.00041938, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.74 meV / A
+2026-12-27 03:47:36.936 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-297_swa.pt
+2026-12-27 03:47:36.940 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-298_swa.pt
+2026-12-27 03:48:03.735 INFO: Epoch 299: head: Default, loss=0.00041915, RMSE_E_per_atom=    0.49 meV, RMSE_F=    9.74 meV / A
+2026-12-27 03:48:03.737 DEBUG: Deleting old checkpoint file: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-298_swa.pt
+2026-12-27 03:48:03.741 DEBUG: Saving checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-299_swa.pt
+2026-12-27 03:48:03.893 INFO: Training complete
+2026-12-27 03:48:03.893 INFO: 
+2026-12-27 03:48:03.893 INFO: ===========RESULTS===========
+2026-12-27 03:48:03.951 INFO: Loading checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-187.pt
+2026-12-27 03:48:03.985 INFO: Loaded Stage one model from epoch 187 for evaluation
+2026-12-27 03:48:03.985 INFO: Saving model to results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0.model
+2026-12-27 03:48:04.336 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-27 03:48:04.336 INFO: Compiling model, saving metadata to results/transfer/runs/clusters_mace_s0/clusters_mace_s0_compiled.model
+2026-12-27 03:48:05.216 INFO: Computing metrics for training, validation, and test sets
+2026-12-27 03:48:05.217 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-27 03:48:05.217 INFO: Evaluating train_Default ...
+2026-12-27 03:48:16.054 INFO: Evaluating valid_Default ...
+2026-12-27 03:48:17.389 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.9      |          9.0     |          0.36     |
+| valid_Default |            0.9      |         10.4     |          0.43     |
++---------------+---------------------+------------------+-------------------+
+2026-12-27 03:48:17.390 DEBUG: Running inference on train_Default dataset
+2026-12-27 03:48:29.647 DEBUG: Running inference on valid_Default dataset
+2026-12-27 03:48:34.044 INFO: Loading checkpoint: results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_epoch-299_swa.pt
+2026-12-27 03:48:34.077 INFO: Loaded Stage two model from epoch 299 for evaluation
+2026-12-27 03:48:34.077 INFO: Saving model to results/transfer/runs/clusters_mace_s0/checkpoints/clusters_mace_s0_run-0_stagetwo.model
+2026-12-27 03:48:34.426 INFO: Compiling model, saving metadata results/transfer/runs/clusters_mace_s0/clusters_mace_s0_stagetwo_compiled.model
+2026-12-27 03:48:35.231 INFO: Computing metrics for training, validation, and test sets
+2026-12-27 03:48:35.232 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-27 03:48:35.232 INFO: Evaluating train_Default ...
+2026-12-27 03:48:46.008 INFO: Evaluating valid_Default ...
+2026-12-27 03:48:47.251 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.5      |          8.0     |          0.32     |
+| valid_Default |            0.5      |          9.7     |          0.40     |
++---------------+---------------------+------------------+-------------------+
+2026-12-27 03:48:47.252 DEBUG: Running inference on train_Default dataset
+2026-12-27 03:49:00.085 DEBUG: Running inference on valid_Default dataset
+2026-12-27 03:49:04.307 INFO: Done

@@ -1,0 +1,581 @@
+Node: s007.nifl.fysik.dtu.dk  Date: Sun Dec 27 12:06:01 AM CET 2026  Git commit: 3a0253ba412baa439b6941c0c659d9eddd6d6ef1
+fs_both_uiunr10_s0
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/e3nn/o3/_wigner.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 replaces --model: model composition is config-driven (BaseMACE + declared outputs), not a class name. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 replaces --model: model composition is config-driven (BaseMACE + declared outputs), not a class name. See the MACE v1.0 migration guide.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 replaces --energy_key: property-key convention of the observable spec. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 replaces --energy_key: property-key convention of the observable spec. See the MACE v1.0 migration guide.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 replaces --forces_key: property-key convention of the observable spec. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 replaces --forces_key: property-key convention of the observable spec. See the MACE v1.0 migration guide.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 replaces --swa: stage two becomes a preset second stage of an arbitrary-stage schedule. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 replaces --swa: stage two becomes a preset second stage of an arbitrary-stage schedule. See the MACE v1.0 migration guide.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 replaces --start_swa: stage two becomes a preset second stage of an arbitrary-stage schedule. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 replaces --start_swa: stage two becomes a preset second stage of an arbitrary-stage schedule. See the MACE v1.0 migration guide.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 replaces --default_dtype: it becomes PrecisionConfig. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 replaces --default_dtype: it becomes PrecisionConfig. See the MACE v1.0 migration guide.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 removes --save_cpu: safetensors checkpoints are device-agnostic, so there is nothing to choose. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 removes --save_cpu: safetensors checkpoints are device-agnostic, so there is nothing to choose. See the MACE v1.0 migration guide.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:87: FutureWarning: MACE v1.0 replaces --model MACELES: selected by declaring the LES long-range term; model composition is config-driven, not a class name. See the MACE v1.0 migration guide.
+  _warn_about_v1_removals(parser, args)
+MACE v1.0 replaces --model MACELES: selected by declaring the LES long-range term; model composition is config-driven, not a class name. See the MACE v1.0 migration guide.
+2026-12-27 00:06:06.438 INFO: ===========VERIFYING SETTINGS===========
+2026-12-27 00:06:06.439 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-27 00:06:06.439 INFO: MACE version: 0.3.18
+2026-12-27 00:06:06.561 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-27 00:06:06.700 INFO: ===========LOADING INPUT DATA===========
+2026-12-27 00:06:06.700 INFO: Using heads: ['Default']
+2026-12-27 00:06:06.700 INFO: Using the key specifications to parse data:
+2026-12-27 00:06:06.700 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-27 00:06:06.700 INFO: =============    Processing head Default     ===========
+2026-12-27 00:06:07.432 INFO: Training set 1/1 [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 00:06:07.434 INFO: Total Training set [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 00:06:07.526 INFO: Validation set 1/1 [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 00:06:07.526 INFO: Total Validation set [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 00:06:07.526 INFO: Total number of configurations: train=2781, valid=309, tests=[],
+2026-12-27 00:06:07.539 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-27 00:06:07.539 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-27 00:06:07.539 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-27 00:06:07.539 INFO: Processing datasets for head 'Default'
+2026-12-27 00:06:10.798 INFO: Combining 1 list datasets for head 'Default'
+2026-12-27 00:06:11.129 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-27 00:06:11.129 INFO: Combined validation datasets for Default
+2026-12-27 00:06:11.129 INFO: Head 'Default' training dataset size: 2781
+2026-12-27 00:06:11.129 INFO: Computing average number of neighbors
+2026-12-27 00:06:12.379 INFO: Average number of neighbors: 48.42695473251029
+2026-12-27 00:06:12.379 INFO: During training the following quantities will be reported: energy, forces
+2026-12-27 00:06:12.379 INFO: ===========MODEL DETAILS===========
+2026-12-27 00:06:13.360 INFO: Building model
+2026-12-27 00:06:13.361 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-27 00:06:13.361 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-27 00:06:13.361 INFO: 8 radial and 5 basis functions
+2026-12-27 00:06:13.361 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-27 00:06:13.361 INFO: Distance transform for radial basis functions: None
+2026-12-27 00:06:13.361 INFO: Hidden irreps: 64x0e+64x1o
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+2026-12-27 00:06:15.205 INFO: use_dipoles True
+2026-12-27 00:06:15.205 INFO: use_induced_charges False
+2026-12-27 00:06:15.205 INFO: use_induced_dipoles True
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+2026-12-27 00:06:15.260 INFO: Using l=1 readout to predict anisotropic polarizability.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+2026-12-27 00:06:15.429 INFO: Using l=1 readout to predict anisotropic polarizability.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+2026-12-27 00:06:15.546 INFO: train_uiu.py: latent charges neutral per molecule ({'les_class': 'ZeroNetChargeLes', 'zero_net_charge': 'molecule', 'dl': 2.0, 'les_dl': 2.0, 'k_max': 3.141592653589793, 'sigma': 1.0, 'remove_self_interaction': True, 'legacy_ewald': True, 'output_scale': 0.1})
+2026-12-27 00:06:15.560 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-27 00:06:15.560 INFO: Using ADAM as parameter optimizer
+2026-12-27 00:06:15.560 INFO: Batch size: 16
+2026-12-27 00:06:15.561 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-27 00:06:15.561 INFO: Number of gradient updates: 52143
+2026-12-27 00:06:15.561 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-27 00:06:15.561 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-27 00:06:15.562 INFO: train_uiu.py: les_u_readouts in the optimiser (128 parameters)
+2026-12-27 00:06:15.562 INFO: train_uiu.py: les_alpha_readouts in the optimiser (1104 parameters)
+2026-12-27 00:06:15.562 INFO: train_uiu.py: les_alpha_1o_readouts in the optimiser (24704 parameters)
+2026-12-27 00:06:15.562 INFO: === Layer's learning rates ===
+2026-12-27 00:06:15.563 INFO: Param group 0: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 1: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 2: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 3: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 4: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 5: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 6: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 7: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Param group 8: lr = 0.01
+2026-12-27 00:06:15.563 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-27 00:06:15.694 WARNING: Cannot find checkpoint with tag 'fs_both_uiunr10_s0_run-0' in 'results/fs/runs/fs_both_uiunr10_s0/checkpoints'
+2026-12-27 00:06:15.696 INFO: Using gradient clipping with tolerance=10.000
+2026-12-27 00:06:15.696 INFO: 
+2026-12-27 00:06:15.696 INFO: ===========TRAINING===========
+2026-12-27 00:06:15.696 INFO: Started training, reporting errors on validation set
+2026-12-27 00:06:15.696 INFO: Loss metrics on validation set
+2026-12-27 00:06:29.080 INFO: Initial: head: Default, loss=398.80811801, RMSE_E_per_atom=  180.86 meV, RMSE_F= 2461.00 meV / A
+2026-12-27 00:06:31.667 INFO: train_resp.py: 72 clusters and 6 cells of data/e4/fs/response_both.npz in the loss, weight 10.0 every 2 steps
+2026-12-27 00:09:12.261 INFO: Epoch 0: head: Default, loss=0.76552473, RMSE_E_per_atom=   18.99 meV, RMSE_F=  120.00 meV / A
+2026-12-27 00:11:45.489 INFO: Epoch 1: head: Default, loss=0.40685879, RMSE_E_per_atom=    7.07 meV, RMSE_F=   86.98 meV / A
+2026-12-27 00:14:17.253 INFO: Epoch 2: head: Default, loss=0.26355103, RMSE_E_per_atom=    9.15 meV, RMSE_F=   70.77 meV / A
+2026-12-27 00:16:49.585 INFO: Epoch 3: head: Default, loss=0.20644751, RMSE_E_per_atom=    9.81 meV, RMSE_F=   63.73 meV / A
+2026-12-27 00:19:21.531 INFO: Epoch 4: head: Default, loss=0.17968625, RMSE_E_per_atom=    3.10 meV, RMSE_F=   60.20 meV / A
+2026-12-27 00:21:15.684 INFO: train_resp.py: step 1000: response loss, clusters 0.10545, cells 0.10133
+2026-12-27 00:21:54.243 INFO: Epoch 5: head: Default, loss=0.13578048, RMSE_E_per_atom=    7.51 meV, RMSE_F=   54.06 meV / A
+2026-12-27 00:24:26.327 INFO: Epoch 6: head: Default, loss=0.10156006, RMSE_E_per_atom=    3.38 meV, RMSE_F=   48.19 meV / A
+2026-12-27 00:26:58.450 INFO: Epoch 7: head: Default, loss=0.07739302, RMSE_E_per_atom=    2.56 meV, RMSE_F=   42.83 meV / A
+2026-12-27 00:29:30.298 INFO: Epoch 8: head: Default, loss=0.07230792, RMSE_E_per_atom=    2.54 meV, RMSE_F=   41.03 meV / A
+2026-12-27 00:32:03.093 INFO: Epoch 9: head: Default, loss=0.06109881, RMSE_E_per_atom=    3.45 meV, RMSE_F=   38.15 meV / A
+2026-12-27 00:34:34.730 INFO: Epoch 10: head: Default, loss=0.05621924, RMSE_E_per_atom=    2.15 meV, RMSE_F=   36.45 meV / A
+2026-12-27 00:35:55.645 INFO: train_resp.py: step 2000: response loss, clusters 0.01021, cells 0.02313
+2026-12-27 00:37:06.752 INFO: Epoch 11: head: Default, loss=0.04943751, RMSE_E_per_atom=    1.93 meV, RMSE_F=   34.35 meV / A
+2026-12-27 00:39:38.316 INFO: Epoch 12: head: Default, loss=0.04584856, RMSE_E_per_atom=    2.20 meV, RMSE_F=   33.13 meV / A
+2026-12-27 00:42:10.885 INFO: Epoch 13: head: Default, loss=0.04137213, RMSE_E_per_atom=    2.25 meV, RMSE_F=   31.37 meV / A
+2026-12-27 00:44:42.716 INFO: Epoch 14: head: Default, loss=0.04118199, RMSE_E_per_atom=    3.18 meV, RMSE_F=   30.99 meV / A
+2026-12-27 00:47:15.164 INFO: Epoch 15: head: Default, loss=0.03654009, RMSE_E_per_atom=    3.04 meV, RMSE_F=   29.45 meV / A
+2026-12-27 00:49:48.300 INFO: Epoch 16: head: Default, loss=0.04237385, RMSE_E_per_atom=    5.23 meV, RMSE_F=   31.57 meV / A
+2026-12-27 00:50:40.719 INFO: train_resp.py: step 3000: response loss, clusters 0.00832, cells 0.01524
+2026-12-27 00:52:21.036 INFO: Epoch 17: head: Default, loss=0.03592460, RMSE_E_per_atom=    2.31 meV, RMSE_F=   29.26 meV / A
+2026-12-27 00:54:53.216 INFO: Epoch 18: head: Default, loss=0.03572281, RMSE_E_per_atom=    2.04 meV, RMSE_F=   28.29 meV / A
+2026-12-27 00:57:26.202 INFO: Epoch 19: head: Default, loss=0.03290832, RMSE_E_per_atom=    2.33 meV, RMSE_F=   27.65 meV / A
+2026-12-27 00:59:58.002 INFO: Epoch 20: head: Default, loss=0.03000404, RMSE_E_per_atom=    2.93 meV, RMSE_F=   26.69 meV / A
+2026-12-27 01:02:30.724 INFO: Epoch 21: head: Default, loss=0.03259504, RMSE_E_per_atom=   17.49 meV, RMSE_F=   26.75 meV / A
+2026-12-27 01:05:02.720 INFO: Epoch 22: head: Default, loss=0.02953939, RMSE_E_per_atom=    4.56 meV, RMSE_F=   26.29 meV / A
+2026-12-27 01:05:21.144 INFO: train_resp.py: step 4000: response loss, clusters 0.00662, cells 0.01098
+2026-12-27 01:07:35.470 INFO: Epoch 23: head: Default, loss=0.02829189, RMSE_E_per_atom=    3.26 meV, RMSE_F=   25.48 meV / A
+2026-12-27 01:10:07.181 INFO: Epoch 24: head: Default, loss=0.02592543, RMSE_E_per_atom=    3.49 meV, RMSE_F=   24.54 meV / A
+2026-12-27 01:12:39.892 INFO: Epoch 25: head: Default, loss=0.02490487, RMSE_E_per_atom=    2.86 meV, RMSE_F=   24.06 meV / A
+2026-12-27 01:15:14.580 INFO: Epoch 26: head: Default, loss=0.02542091, RMSE_E_per_atom=    2.21 meV, RMSE_F=   24.32 meV / A
+2026-12-27 01:17:50.953 INFO: Epoch 27: head: Default, loss=0.02580969, RMSE_E_per_atom=    3.04 meV, RMSE_F=   24.32 meV / A
+2026-12-27 01:20:05.624 INFO: train_resp.py: step 5000: response loss, clusters 0.00670, cells 0.00949
+2026-12-27 01:20:25.777 INFO: Epoch 28: head: Default, loss=0.02326936, RMSE_E_per_atom=    2.82 meV, RMSE_F=   23.47 meV / A
+2026-12-27 01:23:02.381 INFO: Epoch 29: head: Default, loss=0.02158970, RMSE_E_per_atom=    3.29 meV, RMSE_F=   22.71 meV / A
+2026-12-27 01:25:37.717 INFO: Epoch 30: head: Default, loss=0.02438087, RMSE_E_per_atom=    3.02 meV, RMSE_F=   22.91 meV / A
+2026-12-27 01:28:12.808 INFO: Epoch 31: head: Default, loss=0.02886466, RMSE_E_per_atom=    3.48 meV, RMSE_F=   24.48 meV / A
+2026-12-27 01:30:47.651 INFO: Epoch 32: head: Default, loss=0.02110391, RMSE_E_per_atom=    2.87 meV, RMSE_F=   22.53 meV / A
+2026-12-27 01:33:22.385 INFO: Epoch 33: head: Default, loss=0.02030020, RMSE_E_per_atom=    4.17 meV, RMSE_F=   22.15 meV / A
+2026-12-27 01:35:04.038 INFO: train_resp.py: step 6000: response loss, clusters 0.00642, cells 0.00830
+2026-12-27 01:35:57.003 INFO: Epoch 34: head: Default, loss=0.01916205, RMSE_E_per_atom=    2.95 meV, RMSE_F=   21.46 meV / A
+2026-12-27 01:38:32.518 INFO: Epoch 35: head: Default, loss=0.01874511, RMSE_E_per_atom=    3.18 meV, RMSE_F=   21.15 meV / A
+2026-12-27 01:41:07.732 INFO: Epoch 36: head: Default, loss=0.01757906, RMSE_E_per_atom=    3.19 meV, RMSE_F=   20.51 meV / A
+2026-12-27 01:43:42.743 INFO: Epoch 37: head: Default, loss=0.01712713, RMSE_E_per_atom=    3.08 meV, RMSE_F=   20.30 meV / A
+2026-12-27 01:46:17.381 INFO: Epoch 38: head: Default, loss=0.01635193, RMSE_E_per_atom=    3.31 meV, RMSE_F=   19.90 meV / A
+2026-12-27 01:48:53.016 INFO: Epoch 39: head: Default, loss=0.01645404, RMSE_E_per_atom=    4.03 meV, RMSE_F=   20.04 meV / A
+2026-12-27 01:50:03.707 INFO: train_resp.py: step 7000: response loss, clusters 0.00462, cells 0.00592
+2026-12-27 01:51:27.610 INFO: Epoch 40: head: Default, loss=0.01590027, RMSE_E_per_atom=    2.82 meV, RMSE_F=   19.66 meV / A
+2026-12-27 01:54:02.813 INFO: Epoch 41: head: Default, loss=0.01467754, RMSE_E_per_atom=    2.98 meV, RMSE_F=   18.98 meV / A
+2026-12-27 01:56:37.301 INFO: Epoch 42: head: Default, loss=0.01407616, RMSE_E_per_atom=    2.79 meV, RMSE_F=   18.42 meV / A
+2026-12-27 01:59:12.424 INFO: Epoch 43: head: Default, loss=0.01401662, RMSE_E_per_atom=    2.51 meV, RMSE_F=   18.28 meV / A
+2026-12-27 02:01:48.706 INFO: Epoch 44: head: Default, loss=0.01295606, RMSE_E_per_atom=    2.72 meV, RMSE_F=   17.98 meV / A
+2026-12-27 02:04:23.986 INFO: Epoch 45: head: Default, loss=0.01295885, RMSE_E_per_atom=    2.96 meV, RMSE_F=   17.95 meV / A
+2026-12-27 02:04:59.922 INFO: train_resp.py: step 8000: response loss, clusters 0.00406, cells 0.00482
+2026-12-27 02:06:58.695 INFO: Epoch 46: head: Default, loss=0.01207276, RMSE_E_per_atom=    2.77 meV, RMSE_F=   17.46 meV / A
+2026-12-27 02:09:33.289 INFO: Epoch 47: head: Default, loss=0.01224196, RMSE_E_per_atom=    2.44 meV, RMSE_F=   17.40 meV / A
+2026-12-27 02:12:06.661 INFO: Epoch 48: head: Default, loss=0.01359557, RMSE_E_per_atom=    2.98 meV, RMSE_F=   18.35 meV / A
+2026-12-27 02:14:41.360 INFO: Epoch 49: head: Default, loss=0.01267381, RMSE_E_per_atom=    2.87 meV, RMSE_F=   18.01 meV / A
+2026-12-27 02:17:14.620 INFO: Epoch 50: head: Default, loss=0.01465538, RMSE_E_per_atom=    2.25 meV, RMSE_F=   18.37 meV / A
+2026-12-27 02:19:48.736 INFO: Epoch 51: head: Default, loss=0.01299013, RMSE_E_per_atom=    2.58 meV, RMSE_F=   17.95 meV / A
+2026-12-27 02:19:51.411 INFO: train_resp.py: step 9000: response loss, clusters 0.00459, cells 0.00496
+2026-12-27 02:22:22.345 INFO: Epoch 52: head: Default, loss=0.01288645, RMSE_E_per_atom=    2.81 meV, RMSE_F=   17.71 meV / A
+2026-12-27 02:24:57.020 INFO: Epoch 53: head: Default, loss=0.01538353, RMSE_E_per_atom=    4.07 meV, RMSE_F=   18.40 meV / A
+2026-12-27 02:27:30.922 INFO: Epoch 54: head: Default, loss=0.01302321, RMSE_E_per_atom=    4.09 meV, RMSE_F=   17.72 meV / A
+2026-12-27 02:30:04.930 INFO: Epoch 55: head: Default, loss=0.01119965, RMSE_E_per_atom=    2.87 meV, RMSE_F=   16.82 meV / A
+2026-12-27 02:32:39.249 INFO: Epoch 56: head: Default, loss=0.01134713, RMSE_E_per_atom=    3.59 meV, RMSE_F=   16.92 meV / A
+2026-12-27 02:34:42.189 INFO: train_resp.py: step 10000: response loss, clusters 0.00457, cells 0.00498
+2026-12-27 02:35:13.784 INFO: Epoch 57: head: Default, loss=0.01185459, RMSE_E_per_atom=    3.14 meV, RMSE_F=   16.90 meV / A
+2026-12-27 02:37:48.351 INFO: Epoch 58: head: Default, loss=0.01148466, RMSE_E_per_atom=    3.14 meV, RMSE_F=   16.92 meV / A
+2026-12-27 02:40:22.242 INFO: Epoch 59: head: Default, loss=0.01079183, RMSE_E_per_atom=    2.79 meV, RMSE_F=   16.40 meV / A
+2026-12-27 02:42:56.387 INFO: Epoch 60: head: Default, loss=0.01062653, RMSE_E_per_atom=    2.54 meV, RMSE_F=   16.13 meV / A
+2026-12-27 02:45:31.338 INFO: Epoch 61: head: Default, loss=0.00972763, RMSE_E_per_atom=    2.64 meV, RMSE_F=   15.77 meV / A
+2026-12-27 02:48:06.588 INFO: Epoch 62: head: Default, loss=0.00995508, RMSE_E_per_atom=    3.69 meV, RMSE_F=   15.89 meV / A
+2026-12-27 02:49:34.472 INFO: train_resp.py: step 11000: response loss, clusters 0.00355, cells 0.00405
+2026-12-27 02:50:41.126 INFO: Epoch 63: head: Default, loss=0.00953482, RMSE_E_per_atom=    2.78 meV, RMSE_F=   15.65 meV / A
+2026-12-27 02:53:15.150 INFO: Epoch 64: head: Default, loss=0.00967895, RMSE_E_per_atom=    2.64 meV, RMSE_F=   15.51 meV / A
+2026-12-27 02:55:48.962 INFO: Epoch 65: head: Default, loss=0.00932777, RMSE_E_per_atom=    2.70 meV, RMSE_F=   15.40 meV / A
+2026-12-27 02:58:23.229 INFO: Epoch 66: head: Default, loss=0.00953489, RMSE_E_per_atom=    2.58 meV, RMSE_F=   15.33 meV / A
+2026-12-27 03:00:59.413 INFO: Epoch 67: head: Default, loss=0.00917208, RMSE_E_per_atom=    2.67 meV, RMSE_F=   15.23 meV / A
+2026-12-27 03:03:35.499 INFO: Epoch 68: head: Default, loss=0.00912940, RMSE_E_per_atom=    2.76 meV, RMSE_F=   15.14 meV / A
+2026-12-27 03:04:32.007 INFO: train_resp.py: step 12000: response loss, clusters 0.00298, cells 0.00361
+2026-12-27 03:06:12.406 INFO: Epoch 69: head: Default, loss=0.00881916, RMSE_E_per_atom=    2.49 meV, RMSE_F=   14.90 meV / A
+2026-12-27 03:08:48.578 INFO: Epoch 70: head: Default, loss=0.00969751, RMSE_E_per_atom=    2.47 meV, RMSE_F=   15.34 meV / A
+2026-12-27 03:11:24.795 INFO: Epoch 71: head: Default, loss=0.01081425, RMSE_E_per_atom=    2.62 meV, RMSE_F=   15.62 meV / A
+2026-12-27 03:14:00.595 INFO: Epoch 72: head: Default, loss=0.00908809, RMSE_E_per_atom=    2.71 meV, RMSE_F=   15.15 meV / A
+2026-12-27 03:16:36.548 INFO: Epoch 73: head: Default, loss=0.00895113, RMSE_E_per_atom=    2.93 meV, RMSE_F=   15.10 meV / A
+2026-12-27 03:19:13.361 INFO: Epoch 74: head: Default, loss=0.00947162, RMSE_E_per_atom=    2.82 meV, RMSE_F=   15.31 meV / A
+2026-12-27 03:19:34.970 INFO: train_resp.py: step 13000: response loss, clusters 0.00352, cells 0.00390
+2026-12-27 03:21:50.094 INFO: Epoch 75: head: Default, loss=0.00898806, RMSE_E_per_atom=    3.05 meV, RMSE_F=   14.95 meV / A
+2026-12-27 03:24:25.275 INFO: Epoch 76: head: Default, loss=0.00881065, RMSE_E_per_atom=    2.70 meV, RMSE_F=   14.87 meV / A
+2026-12-27 03:27:00.957 INFO: Epoch 77: head: Default, loss=0.00928523, RMSE_E_per_atom=    2.73 meV, RMSE_F=   15.20 meV / A
+2026-12-27 03:29:36.642 INFO: Epoch 78: head: Default, loss=0.00871090, RMSE_E_per_atom=    2.86 meV, RMSE_F=   14.74 meV / A
+2026-12-27 03:32:13.092 INFO: Epoch 79: head: Default, loss=0.00855188, RMSE_E_per_atom=    2.32 meV, RMSE_F=   14.61 meV / A
+2026-12-27 03:34:33.349 INFO: train_resp.py: step 14000: response loss, clusters 0.00298, cells 0.00353
+2026-12-27 03:34:49.958 INFO: Epoch 80: head: Default, loss=0.00840372, RMSE_E_per_atom=    2.86 meV, RMSE_F=   14.59 meV / A
+2026-12-27 03:37:30.572 INFO: Epoch 81: head: Default, loss=0.00791209, RMSE_E_per_atom=    2.25 meV, RMSE_F=   14.34 meV / A
+2026-12-27 03:40:10.063 INFO: Epoch 82: head: Default, loss=0.00784371, RMSE_E_per_atom=    2.25 meV, RMSE_F=   14.17 meV / A
+2026-12-27 03:42:49.158 INFO: Epoch 83: head: Default, loss=0.00851061, RMSE_E_per_atom=    3.11 meV, RMSE_F=   14.60 meV / A
+2026-12-27 03:45:28.218 INFO: Epoch 84: head: Default, loss=0.00851513, RMSE_E_per_atom=    2.77 meV, RMSE_F=   14.53 meV / A
+2026-12-27 03:48:07.581 INFO: Epoch 85: head: Default, loss=0.00921934, RMSE_E_per_atom=    3.19 meV, RMSE_F=   15.01 meV / A
+2026-12-27 03:49:56.228 INFO: train_resp.py: step 15000: response loss, clusters 0.00300, cells 0.00366
+2026-12-27 03:50:46.772 INFO: Epoch 86: head: Default, loss=0.00912940, RMSE_E_per_atom=    2.55 meV, RMSE_F=   14.88 meV / A
+2026-12-27 03:53:26.349 INFO: Epoch 87: head: Default, loss=0.00901542, RMSE_E_per_atom=    2.47 meV, RMSE_F=   14.83 meV / A
+2026-12-27 03:56:03.936 INFO: Epoch 88: head: Default, loss=0.00828858, RMSE_E_per_atom=    2.08 meV, RMSE_F=   14.44 meV / A
+2026-12-27 03:58:42.947 INFO: Epoch 89: head: Default, loss=0.00848982, RMSE_E_per_atom=    2.18 meV, RMSE_F=   14.49 meV / A
+2026-12-27 04:01:22.003 INFO: Epoch 90: head: Default, loss=0.00815935, RMSE_E_per_atom=    2.27 meV, RMSE_F=   14.27 meV / A
+2026-12-27 04:04:00.986 INFO: Epoch 91: head: Default, loss=0.00860918, RMSE_E_per_atom=    2.42 meV, RMSE_F=   14.43 meV / A
+2026-12-27 04:05:11.617 INFO: train_resp.py: step 16000: response loss, clusters 0.00293, cells 0.00334
+2026-12-27 04:06:39.367 INFO: Epoch 92: head: Default, loss=0.00769077, RMSE_E_per_atom=    2.25 meV, RMSE_F=   14.05 meV / A
+2026-12-27 04:09:17.183 INFO: Epoch 93: head: Default, loss=0.00723625, RMSE_E_per_atom=    2.09 meV, RMSE_F=   13.64 meV / A
+2026-12-27 04:11:54.075 INFO: Epoch 94: head: Default, loss=0.01076679, RMSE_E_per_atom=    2.24 meV, RMSE_F=   14.65 meV / A
+2026-12-27 04:14:30.196 INFO: Epoch 95: head: Default, loss=0.00836790, RMSE_E_per_atom=    2.36 meV, RMSE_F=   14.24 meV / A
+2026-12-27 04:17:06.201 INFO: Epoch 96: head: Default, loss=0.00851385, RMSE_E_per_atom=    2.38 meV, RMSE_F=   14.42 meV / A
+2026-12-27 04:19:42.858 INFO: Epoch 97: head: Default, loss=0.00794795, RMSE_E_per_atom=    1.89 meV, RMSE_F=   14.50 meV / A
+2026-12-27 04:20:22.194 INFO: train_resp.py: step 17000: response loss, clusters 0.00270, cells 0.00338
+2026-12-27 04:22:19.630 INFO: Epoch 98: head: Default, loss=0.00746172, RMSE_E_per_atom=    1.75 meV, RMSE_F=   13.80 meV / A
+2026-12-27 04:24:56.665 INFO: Epoch 99: head: Default, loss=0.00796138, RMSE_E_per_atom=    2.54 meV, RMSE_F=   14.07 meV / A
+2026-12-27 04:27:32.439 INFO: Epoch 100: head: Default, loss=0.00816628, RMSE_E_per_atom=    2.33 meV, RMSE_F=   14.17 meV / A
+2026-12-27 04:30:08.903 INFO: Epoch 101: head: Default, loss=0.00920257, RMSE_E_per_atom=    2.01 meV, RMSE_F=   15.15 meV / A
+2026-12-27 04:32:43.777 INFO: Epoch 102: head: Default, loss=0.00810494, RMSE_E_per_atom=    1.92 meV, RMSE_F=   14.21 meV / A
+2026-12-27 04:35:19.806 INFO: Epoch 103: head: Default, loss=0.00729589, RMSE_E_per_atom=    1.85 meV, RMSE_F=   13.68 meV / A
+2026-12-27 04:35:27.062 INFO: train_resp.py: step 18000: response loss, clusters 0.00308, cells 0.00360
+2026-12-27 04:37:56.041 INFO: Epoch 104: head: Default, loss=0.00741296, RMSE_E_per_atom=    2.02 meV, RMSE_F=   13.58 meV / A
+2026-12-27 04:40:33.040 INFO: Epoch 105: head: Default, loss=0.00725866, RMSE_E_per_atom=    2.17 meV, RMSE_F=   13.62 meV / A
+2026-12-27 04:43:09.545 INFO: Epoch 106: head: Default, loss=0.00751756, RMSE_E_per_atom=    1.95 meV, RMSE_F=   13.53 meV / A
+2026-12-27 04:45:45.081 INFO: Epoch 107: head: Default, loss=0.00706681, RMSE_E_per_atom=    2.28 meV, RMSE_F=   13.42 meV / A
+2026-12-27 04:48:21.332 INFO: Epoch 108: head: Default, loss=0.00693417, RMSE_E_per_atom=    2.04 meV, RMSE_F=   13.21 meV / A
+2026-12-27 04:50:25.742 INFO: train_resp.py: step 19000: response loss, clusters 0.00192, cells 0.00294
+2026-12-27 04:50:58.166 INFO: Epoch 109: head: Default, loss=0.00651220, RMSE_E_per_atom=    1.90 meV, RMSE_F=   13.04 meV / A
+2026-12-27 04:53:33.400 INFO: Epoch 110: head: Default, loss=0.00676466, RMSE_E_per_atom=    2.06 meV, RMSE_F=   13.15 meV / A
+2026-12-27 04:56:08.289 INFO: Epoch 111: head: Default, loss=0.00725983, RMSE_E_per_atom=    1.73 meV, RMSE_F=   13.39 meV / A
+2026-12-27 04:58:42.985 INFO: Epoch 112: head: Default, loss=0.00765122, RMSE_E_per_atom=    1.81 meV, RMSE_F=   13.39 meV / A
+2026-12-27 05:01:18.301 INFO: Epoch 113: head: Default, loss=0.00681901, RMSE_E_per_atom=    1.84 meV, RMSE_F=   13.08 meV / A
+2026-12-27 05:03:52.905 INFO: Epoch 114: head: Default, loss=0.00704734, RMSE_E_per_atom=    1.76 meV, RMSE_F=   13.29 meV / A
+2026-12-27 05:05:22.316 INFO: train_resp.py: step 20000: response loss, clusters 0.00206, cells 0.00299
+2026-12-27 05:06:27.421 INFO: Epoch 115: head: Default, loss=0.00705370, RMSE_E_per_atom=    1.57 meV, RMSE_F=   13.27 meV / A
+2026-12-27 05:09:01.465 INFO: Epoch 116: head: Default, loss=0.00728842, RMSE_E_per_atom=    1.93 meV, RMSE_F=   13.16 meV / A
+2026-12-27 05:11:35.202 INFO: Epoch 117: head: Default, loss=0.00652097, RMSE_E_per_atom=    2.09 meV, RMSE_F=   12.92 meV / A
+2026-12-27 05:14:08.941 INFO: Epoch 118: head: Default, loss=0.00698699, RMSE_E_per_atom=    2.54 meV, RMSE_F=   12.99 meV / A
+2026-12-27 05:16:42.481 INFO: Epoch 119: head: Default, loss=0.00672553, RMSE_E_per_atom=    1.89 meV, RMSE_F=   13.03 meV / A
+2026-12-27 05:19:15.941 INFO: Epoch 120: head: Default, loss=0.00701762, RMSE_E_per_atom=    2.25 meV, RMSE_F=   12.94 meV / A
+2026-12-27 05:20:14.702 INFO: train_resp.py: step 21000: response loss, clusters 0.00169, cells 0.00292
+2026-12-27 05:21:49.523 INFO: Epoch 121: head: Default, loss=0.00639910, RMSE_E_per_atom=    2.05 meV, RMSE_F=   12.98 meV / A
+2026-12-27 05:24:22.177 INFO: Epoch 122: head: Default, loss=0.00652628, RMSE_E_per_atom=    2.07 meV, RMSE_F=   12.75 meV / A
+2026-12-27 05:26:53.024 INFO: Epoch 123: head: Default, loss=0.00685521, RMSE_E_per_atom=    1.98 meV, RMSE_F=   13.20 meV / A
+2026-12-27 05:29:23.703 INFO: Epoch 124: head: Default, loss=0.00633889, RMSE_E_per_atom=    1.85 meV, RMSE_F=   12.67 meV / A
+2026-12-27 05:31:55.053 INFO: Epoch 125: head: Default, loss=0.00643945, RMSE_E_per_atom=    2.06 meV, RMSE_F=   12.74 meV / A
+2026-12-27 05:34:26.343 INFO: Epoch 126: head: Default, loss=0.00667802, RMSE_E_per_atom=    2.74 meV, RMSE_F=   12.87 meV / A
+2026-12-27 05:34:51.400 INFO: train_resp.py: step 22000: response loss, clusters 0.00221, cells 0.00320
+2026-12-27 05:36:57.272 INFO: Epoch 127: head: Default, loss=0.00608070, RMSE_E_per_atom=    2.22 meV, RMSE_F=   12.52 meV / A
+2026-12-27 05:39:27.634 INFO: Epoch 128: head: Default, loss=0.00628055, RMSE_E_per_atom=    1.74 meV, RMSE_F=   12.70 meV / A
+2026-12-27 05:41:58.190 INFO: Epoch 129: head: Default, loss=0.00645693, RMSE_E_per_atom=    1.86 meV, RMSE_F=   12.68 meV / A
+2026-12-27 05:44:28.610 INFO: Epoch 130: head: Default, loss=0.00654687, RMSE_E_per_atom=    1.92 meV, RMSE_F=   12.69 meV / A
+2026-12-27 05:46:59.997 INFO: Epoch 131: head: Default, loss=0.00678545, RMSE_E_per_atom=    2.06 meV, RMSE_F=   12.88 meV / A
+2026-12-27 05:49:18.636 INFO: train_resp.py: step 23000: response loss, clusters 0.00199, cells 0.00304
+2026-12-27 05:49:30.471 INFO: Epoch 132: head: Default, loss=0.00590187, RMSE_E_per_atom=    1.91 meV, RMSE_F=   12.48 meV / A
+2026-12-27 05:52:02.387 INFO: Epoch 133: head: Default, loss=0.00634921, RMSE_E_per_atom=    1.71 meV, RMSE_F=   12.66 meV / A
+2026-12-27 05:54:33.267 INFO: Epoch 134: head: Default, loss=0.00629191, RMSE_E_per_atom=    1.48 meV, RMSE_F=   12.53 meV / A
+2026-12-27 05:57:04.288 INFO: Epoch 135: head: Default, loss=0.00605416, RMSE_E_per_atom=    1.84 meV, RMSE_F=   12.43 meV / A
+2026-12-27 05:59:35.352 INFO: Epoch 136: head: Default, loss=0.00582501, RMSE_E_per_atom=    1.83 meV, RMSE_F=   12.30 meV / A
+2026-12-27 06:02:07.396 INFO: Epoch 137: head: Default, loss=0.00640579, RMSE_E_per_atom=    1.70 meV, RMSE_F=   12.37 meV / A
+2026-12-27 06:03:55.763 INFO: train_resp.py: step 24000: response loss, clusters 0.00169, cells 0.00269
+2026-12-27 06:04:38.806 INFO: Epoch 138: head: Default, loss=0.00613614, RMSE_E_per_atom=    1.62 meV, RMSE_F=   12.28 meV / A
+2026-12-27 06:07:10.069 INFO: Epoch 139: head: Default, loss=0.00720961, RMSE_E_per_atom=    1.72 meV, RMSE_F=   12.61 meV / A
+2026-12-27 06:09:41.491 INFO: Epoch 140: head: Default, loss=0.00610510, RMSE_E_per_atom=    1.44 meV, RMSE_F=   12.33 meV / A
+2026-12-27 06:12:13.982 INFO: Epoch 141: head: Default, loss=0.00603421, RMSE_E_per_atom=    1.94 meV, RMSE_F=   12.34 meV / A
+2026-12-27 06:14:46.235 INFO: Epoch 142: head: Default, loss=0.00590855, RMSE_E_per_atom=    1.69 meV, RMSE_F=   12.24 meV / A
+2026-12-27 06:17:19.025 INFO: Epoch 143: head: Default, loss=0.00591278, RMSE_E_per_atom=    1.89 meV, RMSE_F=   12.24 meV / A
+2026-12-27 06:18:34.582 INFO: train_resp.py: step 25000: response loss, clusters 0.00133, cells 0.00250
+2026-12-27 06:19:51.479 INFO: Epoch 144: head: Default, loss=0.00614925, RMSE_E_per_atom=    1.87 meV, RMSE_F=   12.34 meV / A
+2026-12-27 06:22:23.749 INFO: Epoch 145: head: Default, loss=0.00561248, RMSE_E_per_atom=    2.44 meV, RMSE_F=   12.05 meV / A
+2026-12-27 06:24:56.230 INFO: Epoch 146: head: Default, loss=0.00683642, RMSE_E_per_atom=    1.91 meV, RMSE_F=   12.73 meV / A
+2026-12-27 06:27:28.176 INFO: Epoch 147: head: Default, loss=0.00618480, RMSE_E_per_atom=    1.77 meV, RMSE_F=   12.42 meV / A
+2026-12-27 06:29:59.884 INFO: Epoch 148: head: Default, loss=0.00560301, RMSE_E_per_atom=    1.66 meV, RMSE_F=   11.91 meV / A
+2026-12-27 06:32:32.495 INFO: Epoch 149: head: Default, loss=0.00548004, RMSE_E_per_atom=    1.87 meV, RMSE_F=   11.85 meV / A
+2026-12-27 06:33:15.043 INFO: train_resp.py: step 26000: response loss, clusters 0.00179, cells 0.00278
+2026-12-27 06:35:04.874 INFO: Epoch 150: head: Default, loss=0.00592193, RMSE_E_per_atom=    1.90 meV, RMSE_F=   12.87 meV / A
+2026-12-27 06:37:36.977 INFO: Epoch 151: head: Default, loss=0.00596891, RMSE_E_per_atom=    1.72 meV, RMSE_F=   12.31 meV / A
+2026-12-27 06:40:08.532 INFO: Epoch 152: head: Default, loss=0.00582085, RMSE_E_per_atom=    1.91 meV, RMSE_F=   12.00 meV / A
+2026-12-27 06:42:40.896 INFO: Epoch 153: head: Default, loss=0.00561634, RMSE_E_per_atom=    1.58 meV, RMSE_F=   11.88 meV / A
+2026-12-27 06:45:12.235 INFO: Epoch 154: head: Default, loss=0.00526034, RMSE_E_per_atom=    2.50 meV, RMSE_F=   11.67 meV / A
+2026-12-27 06:47:44.104 INFO: Epoch 155: head: Default, loss=0.00536226, RMSE_E_per_atom=    1.83 meV, RMSE_F=   11.85 meV / A
+2026-12-27 06:47:53.907 INFO: train_resp.py: step 27000: response loss, clusters 0.00152, cells 0.00254
+2026-12-27 06:50:16.020 INFO: Epoch 156: head: Default, loss=0.00565921, RMSE_E_per_atom=    1.81 meV, RMSE_F=   11.72 meV / A
+2026-12-27 06:52:47.851 INFO: Epoch 157: head: Default, loss=0.00513543, RMSE_E_per_atom=    1.92 meV, RMSE_F=   11.66 meV / A
+2026-12-27 06:55:19.728 INFO: Epoch 158: head: Default, loss=0.00534127, RMSE_E_per_atom=    1.83 meV, RMSE_F=   11.74 meV / A
+2026-12-27 06:57:51.277 INFO: Epoch 159: head: Default, loss=0.00617307, RMSE_E_per_atom=    1.79 meV, RMSE_F=   12.15 meV / A
+2026-12-27 07:00:21.371 INFO: Epoch 160: head: Default, loss=0.00532122, RMSE_E_per_atom=    1.62 meV, RMSE_F=   11.62 meV / A
+2026-12-27 07:02:25.706 INFO: train_resp.py: step 28000: response loss, clusters 0.00140, cells 0.00251
+2026-12-27 07:02:52.923 INFO: Epoch 161: head: Default, loss=0.00518738, RMSE_E_per_atom=    1.41 meV, RMSE_F=   11.82 meV / A
+2026-12-27 07:05:23.990 INFO: Epoch 162: head: Default, loss=0.00566716, RMSE_E_per_atom=    1.49 meV, RMSE_F=   11.80 meV / A
+2026-12-27 07:07:56.374 INFO: Epoch 163: head: Default, loss=0.00619959, RMSE_E_per_atom=    1.49 meV, RMSE_F=   11.93 meV / A
+2026-12-27 07:10:27.721 INFO: Epoch 164: head: Default, loss=0.00564432, RMSE_E_per_atom=    1.65 meV, RMSE_F=   11.81 meV / A
+2026-12-27 07:13:00.091 INFO: Epoch 165: head: Default, loss=0.00749408, RMSE_E_per_atom=    1.79 meV, RMSE_F=   13.42 meV / A
+2026-12-27 07:15:31.995 INFO: Epoch 166: head: Default, loss=0.00568108, RMSE_E_per_atom=    1.98 meV, RMSE_F=   11.95 meV / A
+2026-12-27 07:17:04.865 INFO: train_resp.py: step 29000: response loss, clusters 0.00137, cells 0.00246
+2026-12-27 07:18:04.811 INFO: Epoch 167: head: Default, loss=0.00481870, RMSE_E_per_atom=    1.26 meV, RMSE_F=   11.34 meV / A
+2026-12-27 07:20:36.596 INFO: Epoch 168: head: Default, loss=0.00483222, RMSE_E_per_atom=    1.35 meV, RMSE_F=   11.25 meV / A
+2026-12-27 07:23:08.814 INFO: Epoch 169: head: Default, loss=0.00480725, RMSE_E_per_atom=    1.95 meV, RMSE_F=   11.31 meV / A
+2026-12-27 07:25:41.098 INFO: Epoch 170: head: Default, loss=0.00461056, RMSE_E_per_atom=    1.47 meV, RMSE_F=   11.10 meV / A
+2026-12-27 07:28:13.395 INFO: Epoch 171: head: Default, loss=0.00503668, RMSE_E_per_atom=    1.77 meV, RMSE_F=   11.49 meV / A
+2026-12-27 07:30:45.260 INFO: Epoch 172: head: Default, loss=0.00472422, RMSE_E_per_atom=    1.69 meV, RMSE_F=   11.32 meV / A
+2026-12-27 07:31:42.876 INFO: train_resp.py: step 30000: response loss, clusters 0.00135, cells 0.00237
+2026-12-27 07:33:17.631 INFO: Epoch 173: head: Default, loss=0.00498052, RMSE_E_per_atom=    2.05 meV, RMSE_F=   11.23 meV / A
+2026-12-27 07:35:49.627 INFO: Epoch 174: head: Default, loss=0.00536040, RMSE_E_per_atom=    1.82 meV, RMSE_F=   11.40 meV / A
+2026-12-27 07:38:21.966 INFO: Epoch 175: head: Default, loss=0.00490798, RMSE_E_per_atom=    1.45 meV, RMSE_F=   11.36 meV / A
+2026-12-27 07:40:53.010 INFO: Epoch 176: head: Default, loss=0.00489203, RMSE_E_per_atom=    1.63 meV, RMSE_F=   11.17 meV / A
+2026-12-27 07:43:24.736 INFO: Epoch 177: head: Default, loss=0.00502506, RMSE_E_per_atom=    1.48 meV, RMSE_F=   11.30 meV / A
+2026-12-27 07:45:56.296 INFO: Epoch 178: head: Default, loss=0.00468494, RMSE_E_per_atom=    1.69 meV, RMSE_F=   11.15 meV / A
+2026-12-27 07:46:23.905 INFO: train_resp.py: step 31000: response loss, clusters 0.00122, cells 0.00244
+2026-12-27 07:48:28.384 INFO: Epoch 179: head: Default, loss=0.00519365, RMSE_E_per_atom=    1.72 meV, RMSE_F=   11.29 meV / A
+2026-12-27 07:51:00.227 INFO: Epoch 180: head: Default, loss=0.00544047, RMSE_E_per_atom=    2.18 meV, RMSE_F=   11.46 meV / A
+2026-12-27 07:53:32.313 INFO: Epoch 181: head: Default, loss=0.00572686, RMSE_E_per_atom=    1.78 meV, RMSE_F=   11.38 meV / A
+2026-12-27 07:56:03.650 INFO: Epoch 182: head: Default, loss=0.00628236, RMSE_E_per_atom=    1.95 meV, RMSE_F=   12.04 meV / A
+2026-12-27 07:58:36.301 INFO: Epoch 183: head: Default, loss=0.00509074, RMSE_E_per_atom=    1.59 meV, RMSE_F=   11.56 meV / A
+2026-12-27 08:00:58.882 INFO: train_resp.py: step 32000: response loss, clusters 0.00138, cells 0.00242
+2026-12-27 08:01:08.608 INFO: Epoch 184: head: Default, loss=0.00487380, RMSE_E_per_atom=    1.41 meV, RMSE_F=   11.26 meV / A
+2026-12-27 08:03:41.165 INFO: Epoch 185: head: Default, loss=0.00500225, RMSE_E_per_atom=    1.34 meV, RMSE_F=   11.20 meV / A
+2026-12-27 08:06:13.572 INFO: Epoch 186: head: Default, loss=0.00497346, RMSE_E_per_atom=    1.64 meV, RMSE_F=   11.16 meV / A
+2026-12-27 08:08:45.506 INFO: Epoch 187: head: Default, loss=0.00439729, RMSE_E_per_atom=    1.42 meV, RMSE_F=   10.82 meV / A
+2026-12-27 08:11:17.896 INFO: Epoch 188: head: Default, loss=0.00467293, RMSE_E_per_atom=    1.56 meV, RMSE_F=   11.00 meV / A
+2026-12-27 08:13:50.401 INFO: Epoch 189: head: Default, loss=0.00490672, RMSE_E_per_atom=    1.72 meV, RMSE_F=   11.10 meV / A
+2026-12-27 08:15:38.573 INFO: train_resp.py: step 33000: response loss, clusters 0.00125, cells 0.00236
+2026-12-27 08:16:22.090 INFO: Epoch 190: head: Default, loss=0.00485221, RMSE_E_per_atom=    1.44 meV, RMSE_F=   10.91 meV / A
+2026-12-27 08:18:53.640 INFO: Epoch 191: head: Default, loss=0.00454221, RMSE_E_per_atom=    1.41 meV, RMSE_F=   10.81 meV / A
+2026-12-27 08:21:23.628 INFO: Epoch 192: head: Default, loss=0.00428916, RMSE_E_per_atom=    1.44 meV, RMSE_F=   10.65 meV / A
+2026-12-27 08:23:54.979 INFO: Epoch 193: head: Default, loss=0.00447800, RMSE_E_per_atom=    1.33 meV, RMSE_F=   10.83 meV / A
+2026-12-27 08:26:24.948 INFO: Epoch 194: head: Default, loss=0.00445048, RMSE_E_per_atom=    1.54 meV, RMSE_F=   10.77 meV / A
+2026-12-27 08:28:56.172 INFO: Epoch 195: head: Default, loss=0.00465028, RMSE_E_per_atom=    1.53 meV, RMSE_F=   10.86 meV / A
+2026-12-27 08:30:14.721 INFO: train_resp.py: step 34000: response loss, clusters 0.00093, cells 0.00207
+2026-12-27 08:31:26.012 INFO: Epoch 196: head: Default, loss=0.00467262, RMSE_E_per_atom=    1.67 meV, RMSE_F=   10.86 meV / A
+2026-12-27 08:33:56.362 INFO: Epoch 197: head: Default, loss=0.00458287, RMSE_E_per_atom=    1.56 meV, RMSE_F=   10.85 meV / A
+2026-12-27 08:36:26.909 INFO: Epoch 198: head: Default, loss=0.00431329, RMSE_E_per_atom=    1.44 meV, RMSE_F=   10.74 meV / A
+2026-12-27 08:38:57.465 INFO: Epoch 199: head: Default, loss=0.00405372, RMSE_E_per_atom=    1.46 meV, RMSE_F=   10.43 meV / A
+2026-12-27 08:38:57.691 INFO: Changing loss based on Stage Two Weights
+2026-12-27 08:41:26.837 INFO: Epoch 200: head: Default, loss=0.00051537, RMSE_E_per_atom=    1.09 meV, RMSE_F=   10.50 meV / A
+2026-12-27 08:43:58.433 INFO: Epoch 201: head: Default, loss=0.00046816, RMSE_E_per_atom=    0.91 meV, RMSE_F=   10.43 meV / A
+2026-12-27 08:44:41.372 INFO: train_resp.py: step 35000: response loss, clusters 0.00077, cells 0.00194
+2026-12-27 08:46:29.163 INFO: Epoch 202: head: Default, loss=0.00044962, RMSE_E_per_atom=    0.81 meV, RMSE_F=   10.40 meV / A
+2026-12-27 08:49:00.245 INFO: Epoch 203: head: Default, loss=0.00043832, RMSE_E_per_atom=    0.71 meV, RMSE_F=   10.38 meV / A
+2026-12-27 08:51:30.575 INFO: Epoch 204: head: Default, loss=0.00042837, RMSE_E_per_atom=    0.68 meV, RMSE_F=   10.36 meV / A
+2026-12-27 08:54:01.016 INFO: Epoch 205: head: Default, loss=0.00042582, RMSE_E_per_atom=    0.67 meV, RMSE_F=   10.35 meV / A
+2026-12-27 08:56:32.080 INFO: Epoch 206: head: Default, loss=0.00042794, RMSE_E_per_atom=    0.72 meV, RMSE_F=   10.34 meV / A
+2026-12-27 08:59:03.510 INFO: Epoch 207: head: Default, loss=0.00041459, RMSE_E_per_atom=    0.54 meV, RMSE_F=   10.33 meV / A
+2026-12-27 08:59:16.422 INFO: train_resp.py: step 36000: response loss, clusters 0.00057, cells 0.00185
+2026-12-27 09:01:34.327 INFO: Epoch 208: head: Default, loss=0.00041238, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.34 meV / A
+2026-12-27 09:04:05.507 INFO: Epoch 209: head: Default, loss=0.00041012, RMSE_E_per_atom=    0.48 meV, RMSE_F=   10.32 meV / A
+2026-12-27 09:06:36.633 INFO: Epoch 210: head: Default, loss=0.00040849, RMSE_E_per_atom=    0.46 meV, RMSE_F=   10.32 meV / A
+2026-12-27 09:09:07.540 INFO: Epoch 211: head: Default, loss=0.00040994, RMSE_E_per_atom=    0.49 meV, RMSE_F=   10.31 meV / A
+2026-12-27 09:11:38.713 INFO: Epoch 212: head: Default, loss=0.00040691, RMSE_E_per_atom=    0.48 meV, RMSE_F=   10.31 meV / A
+2026-12-27 09:13:47.404 INFO: train_resp.py: step 37000: response loss, clusters 0.00054, cells 0.00186
+2026-12-27 09:14:10.076 INFO: Epoch 213: head: Default, loss=0.00040560, RMSE_E_per_atom=    0.47 meV, RMSE_F=   10.30 meV / A
+2026-12-27 09:16:41.454 INFO: Epoch 214: head: Default, loss=0.00040350, RMSE_E_per_atom=    0.41 meV, RMSE_F=   10.30 meV / A
+2026-12-27 09:19:13.180 INFO: Epoch 215: head: Default, loss=0.00040363, RMSE_E_per_atom=    0.42 meV, RMSE_F=   10.30 meV / A
+2026-12-27 09:21:43.956 INFO: Epoch 216: head: Default, loss=0.00040215, RMSE_E_per_atom=    0.39 meV, RMSE_F=   10.30 meV / A
+2026-12-27 09:24:15.303 INFO: Epoch 217: head: Default, loss=0.00040154, RMSE_E_per_atom=    0.36 meV, RMSE_F=   10.30 meV / A
+2026-12-27 09:26:45.733 INFO: Epoch 218: head: Default, loss=0.00040168, RMSE_E_per_atom=    0.35 meV, RMSE_F=   10.30 meV / A
+2026-12-27 09:28:21.064 INFO: train_resp.py: step 38000: response loss, clusters 0.00055, cells 0.00185
+2026-12-27 09:29:16.236 INFO: Epoch 219: head: Default, loss=0.00040047, RMSE_E_per_atom=    0.34 meV, RMSE_F=   10.30 meV / A
+2026-12-27 09:31:46.712 INFO: Epoch 220: head: Default, loss=0.00039976, RMSE_E_per_atom=    0.34 meV, RMSE_F=   10.29 meV / A
+2026-12-27 09:34:17.526 INFO: Epoch 221: head: Default, loss=0.00039961, RMSE_E_per_atom=    0.34 meV, RMSE_F=   10.29 meV / A
+2026-12-27 09:36:48.065 INFO: Epoch 222: head: Default, loss=0.00039889, RMSE_E_per_atom=    0.33 meV, RMSE_F=   10.29 meV / A
+2026-12-27 09:39:19.176 INFO: Epoch 223: head: Default, loss=0.00039779, RMSE_E_per_atom=    0.32 meV, RMSE_F=   10.28 meV / A
+2026-12-27 09:41:49.192 INFO: Epoch 224: head: Default, loss=0.00039779, RMSE_E_per_atom=    0.32 meV, RMSE_F=   10.28 meV / A
+2026-12-27 09:42:52.504 INFO: train_resp.py: step 39000: response loss, clusters 0.00054, cells 0.00186
+2026-12-27 09:44:19.980 INFO: Epoch 225: head: Default, loss=0.00039721, RMSE_E_per_atom=    0.31 meV, RMSE_F=   10.28 meV / A
+2026-12-27 09:46:50.449 INFO: Epoch 226: head: Default, loss=0.00039783, RMSE_E_per_atom=    0.30 meV, RMSE_F=   10.28 meV / A
+2026-12-27 09:49:21.089 INFO: Epoch 227: head: Default, loss=0.00039710, RMSE_E_per_atom=    0.30 meV, RMSE_F=   10.27 meV / A
+2026-12-27 09:51:51.999 INFO: Epoch 228: head: Default, loss=0.00039741, RMSE_E_per_atom=    0.30 meV, RMSE_F=   10.27 meV / A
+2026-12-27 09:54:23.032 INFO: Epoch 229: head: Default, loss=0.00039769, RMSE_E_per_atom=    0.29 meV, RMSE_F=   10.28 meV / A
+2026-12-27 09:56:53.311 INFO: Epoch 230: head: Default, loss=0.00039693, RMSE_E_per_atom=    0.29 meV, RMSE_F=   10.27 meV / A
+2026-12-27 09:57:24.653 INFO: train_resp.py: step 40000: response loss, clusters 0.00053, cells 0.00181
+2026-12-27 09:59:24.420 INFO: Epoch 231: head: Default, loss=0.00039674, RMSE_E_per_atom=    0.29 meV, RMSE_F=   10.27 meV / A
+2026-12-27 10:01:54.604 INFO: Epoch 232: head: Default, loss=0.00039696, RMSE_E_per_atom=    0.28 meV, RMSE_F=   10.27 meV / A
+2026-12-27 10:04:25.015 INFO: Epoch 233: head: Default, loss=0.00039588, RMSE_E_per_atom=    0.28 meV, RMSE_F=   10.26 meV / A
+2026-12-27 10:06:55.548 INFO: Epoch 234: head: Default, loss=0.00039668, RMSE_E_per_atom=    0.28 meV, RMSE_F=   10.27 meV / A
+2026-12-27 10:09:25.593 INFO: Epoch 235: head: Default, loss=0.00039608, RMSE_E_per_atom=    0.28 meV, RMSE_F=   10.26 meV / A
+2026-12-27 10:11:50.188 INFO: train_resp.py: step 41000: response loss, clusters 0.00052, cells 0.00189
+2026-12-27 10:11:55.784 INFO: Epoch 236: head: Default, loss=0.00039695, RMSE_E_per_atom=    0.28 meV, RMSE_F=   10.27 meV / A
+2026-12-27 10:14:26.518 INFO: Epoch 237: head: Default, loss=0.00039669, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.27 meV / A
+2026-12-27 10:16:56.753 INFO: Epoch 238: head: Default, loss=0.00039570, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.26 meV / A
+2026-12-27 10:19:28.231 INFO: Epoch 239: head: Default, loss=0.00039633, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.26 meV / A
+2026-12-27 10:21:58.762 INFO: Epoch 240: head: Default, loss=0.00039533, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.25 meV / A
+2026-12-27 10:24:29.609 INFO: Epoch 241: head: Default, loss=0.00039531, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.25 meV / A
+2026-12-27 10:26:22.478 INFO: train_resp.py: step 42000: response loss, clusters 0.00052, cells 0.00174
+2026-12-27 10:27:00.211 INFO: Epoch 242: head: Default, loss=0.00039490, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.25 meV / A
+2026-12-27 10:29:31.168 INFO: Epoch 243: head: Default, loss=0.00039460, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.25 meV / A
+2026-12-27 10:32:01.090 INFO: Epoch 244: head: Default, loss=0.00039617, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.26 meV / A
+2026-12-27 10:34:31.642 INFO: Epoch 245: head: Default, loss=0.00039446, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.24 meV / A
+2026-12-27 10:37:01.709 INFO: Epoch 246: head: Default, loss=0.00039431, RMSE_E_per_atom=    0.27 meV, RMSE_F=   10.24 meV / A
+2026-12-27 10:39:32.089 INFO: Epoch 247: head: Default, loss=0.00039384, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.24 meV / A
+2026-12-27 10:40:53.848 INFO: train_resp.py: step 43000: response loss, clusters 0.00051, cells 0.00176
+2026-12-27 10:42:02.307 INFO: Epoch 248: head: Default, loss=0.00039432, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.24 meV / A
+2026-12-27 10:44:32.759 INFO: Epoch 249: head: Default, loss=0.00039446, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.24 meV / A
+2026-12-27 10:47:01.902 INFO: Epoch 250: head: Default, loss=0.00039528, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.24 meV / A
+2026-12-27 10:49:32.882 INFO: Epoch 251: head: Default, loss=0.00039426, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.24 meV / A
+2026-12-27 10:52:03.243 INFO: Epoch 252: head: Default, loss=0.00039420, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.23 meV / A
+2026-12-27 10:54:33.395 INFO: Epoch 253: head: Default, loss=0.00039413, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.23 meV / A
+2026-12-27 10:55:22.131 INFO: train_resp.py: step 44000: response loss, clusters 0.00051, cells 0.00180
+2026-12-27 10:57:03.153 INFO: Epoch 254: head: Default, loss=0.00039350, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 10:59:33.386 INFO: Epoch 255: head: Default, loss=0.00039310, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 11:02:03.189 INFO: Epoch 256: head: Default, loss=0.00039260, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 11:04:33.851 INFO: Epoch 257: head: Default, loss=0.00039222, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 11:07:04.200 INFO: Epoch 258: head: Default, loss=0.00039246, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 11:09:35.007 INFO: Epoch 259: head: Default, loss=0.00039259, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 11:09:51.100 INFO: train_resp.py: step 45000: response loss, clusters 0.00051, cells 0.00180
+2026-12-27 11:12:05.638 INFO: Epoch 260: head: Default, loss=0.00039323, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 11:14:35.983 INFO: Epoch 261: head: Default, loss=0.00039256, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.22 meV / A
+2026-12-27 11:17:05.958 INFO: Epoch 262: head: Default, loss=0.00039139, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.21 meV / A
+2026-12-27 11:19:37.182 INFO: Epoch 263: head: Default, loss=0.00039186, RMSE_E_per_atom=    0.26 meV, RMSE_F=   10.21 meV / A
+2026-12-27 11:22:07.369 INFO: Epoch 264: head: Default, loss=0.00039235, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.21 meV / A
+2026-12-27 11:24:18.207 INFO: train_resp.py: step 46000: response loss, clusters 0.00051, cells 0.00181
+2026-12-27 11:24:37.544 INFO: Epoch 265: head: Default, loss=0.00039206, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.21 meV / A
+2026-12-27 11:27:07.669 INFO: Epoch 266: head: Default, loss=0.00039198, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.21 meV / A
+2026-12-27 11:29:37.370 INFO: Epoch 267: head: Default, loss=0.00039188, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.21 meV / A
+2026-12-27 11:32:07.677 INFO: Epoch 268: head: Default, loss=0.00039293, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.21 meV / A
+2026-12-27 11:34:37.885 INFO: Epoch 269: head: Default, loss=0.00039192, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.20 meV / A
+2026-12-27 11:37:06.592 INFO: Epoch 270: head: Default, loss=0.00039154, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.20 meV / A
+2026-12-27 11:38:44.817 INFO: train_resp.py: step 47000: response loss, clusters 0.00050, cells 0.00175
+2026-12-27 11:39:36.126 INFO: Epoch 271: head: Default, loss=0.00039180, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.20 meV / A
+2026-12-27 11:42:06.156 INFO: Epoch 272: head: Default, loss=0.00039151, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.20 meV / A
+2026-12-27 11:44:37.108 INFO: Epoch 273: head: Default, loss=0.00039132, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.20 meV / A
+2026-12-27 11:47:08.268 INFO: Epoch 274: head: Default, loss=0.00039180, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.20 meV / A
+2026-12-27 11:49:39.614 INFO: Epoch 275: head: Default, loss=0.00039101, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.19 meV / A
+2026-12-27 11:52:10.169 INFO: Epoch 276: head: Default, loss=0.00039146, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.20 meV / A
+2026-12-27 11:53:16.913 INFO: train_resp.py: step 48000: response loss, clusters 0.00050, cells 0.00179
+2026-12-27 11:54:41.751 INFO: Epoch 277: head: Default, loss=0.00039007, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.19 meV / A
+2026-12-27 11:57:10.844 INFO: Epoch 278: head: Default, loss=0.00039105, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.19 meV / A
+2026-12-27 11:59:40.033 INFO: Epoch 279: head: Default, loss=0.00039138, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.19 meV / A
+2026-12-27 12:02:08.899 INFO: Epoch 280: head: Default, loss=0.00039053, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.19 meV / A
+2026-12-27 12:04:38.285 INFO: Epoch 281: head: Default, loss=0.00038974, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.18 meV / A
+2026-12-27 12:07:08.501 INFO: Epoch 282: head: Default, loss=0.00038997, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.18 meV / A
+2026-12-27 12:07:42.669 INFO: train_resp.py: step 49000: response loss, clusters 0.00051, cells 0.00177
+2026-12-27 12:09:39.938 INFO: Epoch 283: head: Default, loss=0.00039015, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.18 meV / A
+2026-12-27 12:12:10.733 INFO: Epoch 284: head: Default, loss=0.00039044, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.18 meV / A
+2026-12-27 12:14:42.243 INFO: Epoch 285: head: Default, loss=0.00039046, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.19 meV / A
+2026-12-27 12:17:13.528 INFO: Epoch 286: head: Default, loss=0.00039015, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.18 meV / A
+2026-12-27 12:19:44.562 INFO: Epoch 287: head: Default, loss=0.00038986, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.18 meV / A
+2026-12-27 12:22:15.792 INFO: Epoch 288: head: Default, loss=0.00038935, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.17 meV / A
+2026-12-27 12:22:18.481 INFO: train_resp.py: step 50000: response loss, clusters 0.00051, cells 0.00180
+2026-12-27 12:24:47.810 INFO: Epoch 289: head: Default, loss=0.00038937, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.17 meV / A
+2026-12-27 12:27:19.397 INFO: Epoch 290: head: Default, loss=0.00038852, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.17 meV / A
+2026-12-27 12:29:50.450 INFO: Epoch 291: head: Default, loss=0.00038960, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.17 meV / A
+2026-12-27 12:32:21.591 INFO: Epoch 292: head: Default, loss=0.00038858, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.17 meV / A
+2026-12-27 12:34:52.320 INFO: Epoch 293: head: Default, loss=0.00038876, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.17 meV / A
+2026-12-27 12:36:45.869 INFO: train_resp.py: step 51000: response loss, clusters 0.00051, cells 0.00179
+2026-12-27 12:37:22.351 INFO: Epoch 294: head: Default, loss=0.00038884, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.17 meV / A
+2026-12-27 12:39:53.484 INFO: Epoch 295: head: Default, loss=0.00038889, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.16 meV / A
+2026-12-27 12:42:24.640 INFO: Epoch 296: head: Default, loss=0.00038856, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.16 meV / A
+2026-12-27 12:44:55.654 INFO: Epoch 297: head: Default, loss=0.00038864, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.16 meV / A
+2026-12-27 12:47:26.662 INFO: Epoch 298: head: Default, loss=0.00038874, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.16 meV / A
+2026-12-27 12:49:58.181 INFO: Epoch 299: head: Default, loss=0.00038825, RMSE_E_per_atom=    0.25 meV, RMSE_F=   10.16 meV / A
+2026-12-27 12:49:58.408 INFO: Training complete
+2026-12-27 12:49:58.408 INFO: 
+2026-12-27 12:49:58.408 INFO: ===========RESULTS===========
+2026-12-27 12:49:58.410 INFO: Loading checkpoint: results/fs/runs/fs_both_uiunr10_s0/checkpoints/fs_both_uiunr10_s0_run-0_epoch-199.pt
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/tools/checkpoint.py:195: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(f=checkpoint_info.path, map_location=device),
+2026-12-27 12:49:58.459 INFO: Loaded Stage one model from epoch 199 for evaluation
+2026-12-27 12:49:58.459 INFO: Saving model to results/fs/runs/fs_both_uiunr10_s0/checkpoints/fs_both_uiunr10_s0_run-0.model
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/cli/run_train.py:88: FutureWarning: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+  run(args)
+2026-12-27 12:49:59.021 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-27 12:49:59.021 INFO: Compiling model, saving metadata to results/fs/runs/fs_both_uiunr10_s0/fs_both_uiunr10_s0_compiled.model
+2026-12-27 12:49:59.951 WARNING: Compiling the model failed, so fs_both_uiunr10_s0_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-27 12:49:59.953 INFO: Computing metrics for training, validation, and test sets
+2026-12-27 12:49:59.954 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-27 12:49:59.954 INFO: Evaluating train_Default ...
+2026-12-27 12:50:44.569 INFO: Evaluating valid_Default ...
+2026-12-27 12:50:50.281 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            1.5      |          9.4     |          0.38     |
+| valid_Default |            1.5      |         10.4     |          0.42     |
++---------------+---------------------+------------------+-------------------+
+2026-12-27 12:51:43.977 INFO: Loading checkpoint: results/fs/runs/fs_both_uiunr10_s0/checkpoints/fs_both_uiunr10_s0_run-0_epoch-299_swa.pt
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/tools/checkpoint.py:195: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(f=checkpoint_info.path, map_location=device),
+2026-12-27 12:51:44.023 INFO: Loaded Stage two model from epoch 299 for evaluation
+2026-12-27 12:51:44.023 INFO: Saving model to results/fs/runs/fs_both_uiunr10_s0/checkpoints/fs_both_uiunr10_s0_run-0_stagetwo.model
+2026-12-27 12:51:44.575 INFO: Compiling model, saving metadata results/fs/runs/fs_both_uiunr10_s0/fs_both_uiunr10_s0_stagetwo_compiled.model
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/torch/jit/_check.py:178: UserWarning: The TorchScript type system doesn't support instance-level annotations on empty non-base types in `__init__`. Instead, either 1) use a type annotation in the class body, or 2) wrap the type in `torch.jit.Attribute`.
+  warnings.warn(
+2026-12-27 12:51:45.481 WARNING: Compiling the model failed, so fs_both_uiunr10_s0_stagetwo_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-27 12:51:45.483 INFO: Computing metrics for training, validation, and test sets
+2026-12-27 12:51:45.483 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-27 12:51:45.484 INFO: Evaluating train_Default ...
+2026-12-27 12:52:30.202 INFO: Evaluating valid_Default ...
+2026-12-27 12:52:35.813 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.2      |          9.1     |          0.36     |
+| valid_Default |            0.2      |         10.2     |          0.41     |
++---------------+---------------------+------------------+-------------------+
+2026-12-27 12:53:29.693 INFO: Done
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/e3nn/o3/_wigner.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/calculators/mace.py:274: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(f=model_path, map_location=device)
+fs_both_uiunr10_s0_stagetwo: results/fs/runs/fs_both_uiunr10_s0/fs_both_uiunr10_s0_stagetwo.model (MACELES) on cuda
+  88 test structures  [14 s]
+  40 polarisabilities  [15 s]
+  T0 and 30 cells  [21 s]
+  MACE-LES: 10 cells' latent Born charges  [32 s]
+written results/fs/mace/fs_both_uiunr10_s0_stagetwo.npz  [32 s]
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/e3nn/o3/_wigner.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/calculators/mace.py:274: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(f=model_path, map_location=device)
+written results/fs/slabs/fs_both_uiunr10_s0_stagetwo.npz  [29 s]
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/e3nn/o3/_wigner.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/mace/calculators/mace.py:274: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(f=model_path, map_location=device)
+written results/fs/resp/fs_both_uiunr10_s0_stagetwo.npz: held_loss 0.0043, held_dipole 0.0346, held_alpha 0.0145, held_clusters 8.0000, held_Z 0.0517, held_chi -0.0101, held_cells 5.0000, valid_F 0.0102  [31 s]
+/home/energy/s234633/anaconda3/envs/mace-polar/lib/python3.11/site-packages/e3nn/o3/_wigner.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+weight kept: 100
+== done: Sun Dec 27 12:55:29 PM CET 2026, exit 0
