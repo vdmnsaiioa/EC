@@ -1,0 +1,25 @@
+A3's slabs 0-7 with no field applied (notes/interface-comparison.md): errors against DFT, means of the seeds
+net force kcal/mol/A and torque kcal/mol a molecule, on the slabs and in the bulk cells they were cut from;
+the field inside in units of 4 pi M / (A t); the energy of making the surfaces, mJ/m^2 (DFT's own 194 to 340)
+
+                       n     net   bulk   torque   bulk    field   surface   by seed
+clusters_uiu           3   0.287  0.304    0.213  0.214   +0.018      -8.2   -9.9, -6.7, -8.0
+clusters_uiun          3   0.344  0.373    0.219  0.231   +0.024      -9.7   -8.9, -8.9, -11.2
+fs_both_mace           2   0.739  0.192    1.136  0.147   -1.091     -29.7   -30.1, -29.3
+fs_both_maceles        1   0.267  0.168    0.379  0.130   +0.325      +4.6   +4.6
+fs_both_oursc          3   0.292  0.304    0.206  0.213   -0.024      +1.5   +3.0, +0.4, +1.1
+fs_both_uiu45          3   0.362  0.361    0.302  0.274   +0.002     -13.0   -13.4, -13.0, -12.5
+fs_both_uiu            3   0.221  0.207    0.176  0.140   +0.070     -10.3   -9.9, -8.6, -12.2
+fs_both_uiun           3   0.240  0.252    0.155  0.152   +0.026     -15.2   -14.3, -15.2, -16.0
+fs_both_uiunr100       1   0.316  0.261    0.831  0.179   -0.722     -33.8   -33.8
+fs_both_uiunr10        1   0.285  0.255    0.726  0.168   -0.621     -31.5   -31.5
+fs_bulk_mace           1   0.853  0.159    1.301  0.126   -1.240     -38.0   -38.0
+fs_bulk_oursc          3   0.299  0.285    0.211  0.205   -0.034      -4.2   -4.5, -2.5, -5.6
+fs_bulk_uiu            3   0.258  0.188    0.256  0.126   -0.082     -12.4   -14.0, -9.8, -13.2
+fs_bulk_uiun           3   0.250  0.229    0.193  0.143   -0.054     -15.5   -16.0, -15.3, -15.1
+fs_clusters_oursc      3   0.334  0.383    0.241  0.266   -0.021      -7.7   -10.0, -6.2, -6.9
+mace                   3   0.740  0.190    1.151  0.144   -1.107     -16.8   -14.4, -16.5, -19.7
+maceles                3   0.311  0.173    0.392  0.131   +0.319     +16.2   +18.0, +14.0, +16.6
+maceles_uiu_r45        1   0.370  0.363    0.315  0.271   -0.003      -1.9   -1.9
+maceles_uiu_r6         1   0.249  0.225    0.210  0.151   +0.119      +1.4   +1.4
+maceles_uiun_r6        1   0.260  0.263    0.167  0.158   +0.042      -2.8   -2.8

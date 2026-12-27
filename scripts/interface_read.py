@@ -7,6 +7,7 @@ field (26 Dec 2026; notes/interface-comparison.md).  Login node, env ec:
     python scripts/interface_read.py slabs      # results/fs/read/slabs.txt, slabs.json: the comparison and its rule
     python scripts/interface_read.py control    # results/fs/read/control.txt, control.json: section 7, neutral uiu
                                                 # trained on our response labels, and its rule; after slabs
+    python scripts/interface_read.py zero       # results/fs/read/zero.txt, zero.json: the slabs with no field applied
 
 THE SLABS' TRUTH.  dM_z/dx of every atom (e): minus VASP's force difference per unit EFIELD (0 and 0.1 V/A; its EFIELD
 > 0 pushes O along +z).  A slab is read only if DFT passes its own check: the mean dipole from the energies at the two
@@ -21,7 +22,9 @@ given. A LATENT-CHARGE MODEL is read twice from the derivative dP of a slab's la
 THE CONTROL's latent quantities are physical ones (eps_e = 1): no scale, no sign to choose, no eps_inf given.  A slab is
 read with the field inside handed to it, dP / (1 + its own chi); and with the field in the vacuum alone, as ours: dP of
 the slab by itself in vacuum, its induced dipoles' one step the only screening.  Its Born charges are the exact
-derivative's (resp_read.py), the quantity it was trained on."""
+derivative's (resp_read.py), the quantity it was trained on.
+AT ZERO FIELD (zero): every molecule's net force and torque on slabs 0-7 and in the bulk cells they were cut from, the
+error of the field inside the slabs, and the energy of making the surfaces, each slab by itself in vacuum (alone)."""
 import argparse
 import glob
 import json
@@ -48,6 +51,8 @@ RULE_ARMS = tuple(f"fs_{s}_{x}" for s in ("both", "bulk") for x in ("uiu", "uiun
 CONTROL = "uiunr"                                        # its arms: uiunr<the response labels' weight>
 TRANSFER = "results/transfer"
 K_MONOMER, K_EXX = 8000.0, 27.3                          # fix_cell_energies.py's
+FOUR_PI_K = 4 * np.pi * 14.3996454784255                 # 4 pi e^2 / (4 pi eps_0), eV A
+MJ_M2 = 16021.766                                        # eV/A^2 in mJ/m^2
 
 
 # ------------------------------------------------------------------------------------------------ the slabs
@@ -191,6 +196,105 @@ def run_slabs(a):
     write("slabs", L, res)
 
 
+# ------------------------------------------------------------------------------------------------ at zero field
+def alone(z, V, pos, wide_V):
+    """(F (8, n, 3) eV/A, E (8,) eV) of slabs 0-7 of a slab_read.py file, each by itself in vacuum.  In a periodic box
+    of volume V = 1/x a slab with the dipole M along z also feels its images' field, 4 pi k x M.  For latent charges
+    alone that is the usual dipole term, E + 2 pi k x M^2.  Induced dipoles that answer once feel it too, but not each
+    other's: with M_V the latent dipole in the box, M_p its permanent part and a the latent polarisability along z,
+        M_V = M(alone) + 4 pi k x a M_p,    E(alone) - E_V = 2 pi k x M_p (2 M_V - M_p) - a (4 pi k x M_p)^2 / 2,
+    and two boxes (slab_dP's and wide_dP's) give M_p and its derivative, a's own change with the positions left out.
+    pos: the slabs' positions, wide_V their volumes in the wide box."""
+    F, E = np.array(z["slab_F"][:8], float), np.array(z["slab_E"][:8], float)
+    if "slab_dP" not in z.files:
+        return F, E                                                      # MACE's own: no long-range part to correct
+    M = lambda q, u, p: float((q - q.mean()) @ p[:, 2] + u[:, 2].sum())                # noqa: E731
+    for i in range(8):
+        e, d = FOUR_PI_K / V[i], np.asarray(z["slab_dP"][i], float)
+        MV = M(z["slab_q"][i], z["slab_u"][i], pos[i])
+        if not bool(z["les_induced"]):
+            E[i] += e * MV ** 2 / 2
+            F[i] -= e * MV * d
+            continue
+        a, two = float(z["slab_alpha"][i][2, 2]), FOUR_PI_K * (1 / V[i] - 1 / wide_V[i])
+        Mp = (MV - M(z["wide_q"][i], z["wide_u"][i], pos[i])) / two / a
+        g = (d - z["wide_dP"][i]) / two                                  # the derivative of a M_p
+        E[i] += e * Mp * (2 * MV - Mp) / 2 - a * (e * Mp) ** 2 / 2
+        F[i] -= e * ((MV - Mp) * g / a + Mp * d) - e ** 2 * Mp * g
+    return F, E
+
+
+def bodies(F, X):
+    """(every molecule's net force (n, 3), its torque about its centre of mass (n, 3))."""
+    F = np.asarray(F, float).reshape(-1, 3, 3)
+    r = X - (PR.MASS[None, :, None] * X).sum(1, keepdims=True) / PR.MASS.sum()
+    return F.sum(1), np.cross(r, F).sum(1)
+
+
+def slabs_truth():
+    """slabs 0-7 and the ten bulk cells, at zero field, eV and A: DFT with D3's two-body term, the energies' finite-size
+    exchange taken out as in the training labels (truths)."""
+    s, b = np.load(OC.SLABS, allow_pickle=False), np.load(OC.BULK64, allow_pickle=False)
+    ix = [int(np.flatnonzero(b["frame"] == k)[0]) for k in range(10)]
+    V, Vb = np.array([abs(np.linalg.det(c)) for c in s["cell"][:8]]), abs(np.linalg.det(b["cell"]))
+    n, H, FH = s["positions"].shape[1] // 3, PR.EV_PER_HARTREE, PR.EV_A_PER_HARTREE_BOHR
+    exx = lambda v: n * K_EXX * (1 / v - 1 / K_MONOMER)                                # noqa: E731
+    return {"pos": np.asarray(s["positions"][:8], float), "V": V, "Lz": s["cell"][:8, 2, 2], "gap": s["gap"][:8],
+            "X": [PR.whole(p, c) for p, c in zip(s["positions"][:8], s["cell"])], "frame": s["frame"][:8],
+            "bulk_X": [PR.whole(b["positions"][i], b["cell"]) for i in ix], "volume": Vb,
+            "area": float(s["cell"][0, 0, 0] * s["cell"][0, 1, 1]),
+            "F": (s["forces_f0"] + s["d3zero_forces"])[:8] * FH, "bulk_F": (b["forces"] + b["d3zero_forces"])[ix] * FH,
+            "E": (s["energy_f0"] + s["d3zero_energy"])[:8] * H + exx(V),
+            "bulk_E": (b["energy"] + b["d3zero_energy"])[ix] * H + exx(Vb),
+            "M": np.array([float(unit(u)["f0_dipole_eA"][2]) for u in range(8)]),
+            "dM": np.stack([-(unit(u)["f1_forces_eV_A"] - unit(u)["f0_forces_eV_A"]) / FIELD for u in range(8)])}
+
+
+def zero_reading(name, z, D):
+    """a run's slab_read.py file against slabs_truth's D: rms errors of the net force (kcal/mol/A) and the torque
+    (kcal/mol), the error of the field inside over 4 pi M / (A t), read off the torques' errors along DFT's response to
+    a field, and the energy of making the two surfaces less DFT's, mJ/m^2."""
+    F, E = alone(z, D["V"], D["pos"], D["V"] / D["Lz"] * (D["Lz"] - D["gap"] + float(z["wide_gap"]))
+                 if "wide_gap" in z.files else None)
+    BF, BE = np.asarray(z["bulk_F"], float), np.asarray(z["bulk_E"], float)
+    side, arm = (name.split("_") + ["", ""])[1:3]
+    if arm in OC.ARMS:
+        l = np.load(os.path.join(OC.lr_dir(side, arm), "slabs.npz"), allow_pickle=False)
+        F, E = F + l["slab_F"][:8] * PR.EV_A_PER_HARTREE_BOHR, E + l["slab_E"][:8] * PR.EV_PER_HARTREE
+        BF, BE = BF + l["bulk_F"] * PR.EV_A_PER_HARTREE_BOHR, BE + l["bulk_E"] * PR.EV_PER_HARTREE
+    d, r = ([bodies(f, x) for f, x in zip(y, D["X"])] for y in (F - D["F"], D["dM"]))
+    b = [bodies(f, x) for f, x in zip(BF - D["bulk_F"], D["bulk_X"])]
+    rms = lambda x: float(np.sqrt(np.mean(np.concatenate(x) ** 2))) * PR.KCAL_PER_EV   # noqa: E731
+    e = np.array([np.sum(x[1] * y[1]) / np.sum(y[1] ** 2) for x, y in zip(d, r)])      # V/A along z
+    f = FOUR_PI_K * D["M"] / D["volume"]                                               # the bulk box is A x t
+    g = (E - BE[D["frame"]]) - (D["E"] - D["bulk_E"][D["frame"]])
+    g = g / (2 * D["area"]) * MJ_M2
+    return {"net": rms([x[0] for x in d]), "torque": rms([x[1] for x in d]), "bulk_net": rms([x[0] for x in b]),
+            "bulk_torque": rms([x[1] for x in b]), "field": float(np.sum(e * f) / np.sum(f ** 2)),
+            "surface": float(g.mean()), "surface_by_slab": g.tolist()}
+
+
+def run_zero(a):
+    D, by = slabs_truth(), {}
+    for f in sorted(glob.glob(os.path.join(a.slab_dir, "*.npz"))):
+        name = os.path.basename(f)[:-len("_stagetwo.npz")]
+        by.setdefault(re.sub(r"_s\d+$", "", name), []).append(
+            {"run": name, **zero_reading(name, np.load(f, allow_pickle=False), D)})
+    g = (D["E"] - D["bulk_E"][D["frame"]]) / (2 * D["area"]) * MJ_M2
+    keys = ("net", "bulk_net", "torque", "bulk_torque", "field", "surface")
+    res = {k: {**{q: float(np.mean([x[q] for x in v])) for q in keys}, "seeds": v} for k, v in by.items()}
+    L = ["A3's slabs 0-7 with no field applied (notes/interface-comparison.md): errors against DFT, means of the seeds",
+         "net force kcal/mol/A and torque kcal/mol a molecule, on the slabs and in the bulk cells they were cut from;",
+         "the field inside in units of 4 pi M / (A t); the energy of making the surfaces, mJ/m^2 "
+         f"(DFT's own {g.min():.0f} to {g.max():.0f})", "",
+         f"{'':22s}{'n':>2s}{'net':>8s}{'bulk':>7s}{'torque':>9s}{'bulk':>7s}{'field':>9s}{'surface':>10s}   by seed"]
+    for k, m in res.items():
+        L.append(f"{k:22s}{len(m['seeds']):2d}{m['net']:8.3f}{m['bulk_net']:7.3f}{m['torque']:9.3f}"
+                 f"{m['bulk_torque']:7.3f}{m['field']:+9.3f}{m['surface']:+10.1f}   "
+                 + ", ".join(f"{x['surface']:+.1f}" for x in m["seeds"]))
+    write("zero", L, {"dft_surface": g.tolist(), "arms": res})
+
+
 def run_rerun(a):
     """the slabs run again with ALGO = All (run_t4_all.sh), parsed as A3 parsed them; run_slabs takes them over the old
     ones."""
@@ -268,8 +372,8 @@ def run_b2a(a):
         _, side, arm, seed = os.path.basename(f)[:-len("_stagetwo.npz")].split("_")
         t = T["both" if side == "both" else "one"]
         z = np.load(f, allow_pickle=False)
-        if arm == "oursc":
-            q = TR.quantities(z, "ours", t, PR.ours_quantities(os.path.join(OC.OUT, "lr", side)))
+        if arm in OC.ARMS:
+            q = TR.quantities(z, "ours", t, PR.ours_quantities(OC.lr_dir(side, arm)))
         else:
             q = quantities(f"fs_{side}_{arm}_{seed}", z, T)
         r = PR.read_arm(q, t, items, cells)
@@ -366,10 +470,11 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("rerun")
     sub.add_parser("b2a")
-    sub.add_parser("slabs").add_argument("--slab_dir", default=os.path.join(OC.OUT, "slabs"))
+    for name in ("slabs", "zero"):
+        sub.add_parser(name).add_argument("--slab_dir", default=os.path.join(OC.OUT, "slabs"))
     sub.add_parser("control")
     a = ap.parse_args()
-    {"rerun": run_rerun, "b2a": run_b2a, "slabs": run_slabs, "control": run_control}[a.cmd](a)
+    {"rerun": run_rerun, "b2a": run_b2a, "slabs": run_slabs, "control": run_control, "zero": run_zero}[a.cmd](a)
 
 
 if __name__ == "__main__":

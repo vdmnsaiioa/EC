@@ -143,3 +143,71 @@ def test_control(tmp_path, monkeypatch, capsys):
     assert r["outcome"] == "shape only" and "shape only" in capsys.readouterr().out
     IR.run_b2a(None)
     assert "uiunr10" in open(out / "read" / "b2a.txt").read()
+
+
+def test_a_slab_alone():
+    """fixed charges and atoms that answer once, the box's field of the slab's dipole included, in two boxes: alone
+    gives back the energy and forces without the box; and the usual dipole term for charges alone."""
+    rng, n = np.random.default_rng(3), 6
+    q = rng.normal(size=(8, n))
+    q -= q.mean(1, keepdims=True)
+    pos, c, E0 = rng.normal(size=(8, n, 3)) * 3, rng.normal(size=(8, n, 3)), rng.normal(size=(8, n)) * 0.1
+    al, V, W = rng.uniform(0.05, 0.1, size=(8, n)), np.full(8, 4000.0), np.full(8, 8000.0)      # e A^2 / V an atom
+    zh, z = np.array([0, 0, 1.0]), {"les_induced": np.array(True)}
+
+    def box(vol, induced=True):
+        """(E, F, u, dP): the model's in a box; its energy alone is -c . x."""
+        e, a = IR.FOUR_PI_K / vol, al.sum(1) * induced
+        Mp = np.einsum("in,in->i", q, pos[..., 2])
+        u = al * induced * (E0 + (e * Mp)[:, None])
+        MV = Mp + u.sum(1)
+        E = -np.einsum("ink,ink->i", c, pos) - e * Mp * (2 * MV - Mp) / 2 + a * (e * Mp) ** 2 / 2
+        along = lambda s: s[:, None, None] * q[..., None] * zh                         # noqa: E731
+        return E, c + along(e * MV), u[..., None] * zh, along(1 + a * e)
+    E, F, u, d = box(V)
+    _, _, wu, wd = box(W)
+    z.update(slab_E=E, slab_F=F, slab_q=q, slab_u=u, slab_dP=d, wide_q=q, wide_u=wu, wide_dP=wd,
+             slab_alpha=al.sum(1)[:, None, None] * np.eye(3))
+    z = type("npz", (dict,), {"files": property(lambda s: list(s))})(z)
+    f, e = IR.alone(z, V, pos, W)
+    assert np.allclose(e, -np.einsum("ink,ink->i", c, pos), atol=1e-9) and np.allclose(f, c, atol=1e-9)
+    E, F, u, d = box(V, False)
+    z.update(slab_E=E, slab_F=F, slab_u=u, slab_dP=d, les_induced=np.array(False))
+    f, e = IR.alone(z, V, pos, None)
+    assert np.allclose(e, -np.einsum("ink,ink->i", c, pos), atol=1e-9) and np.allclose(f, c, atol=1e-9)
+
+
+def test_zero(tmp_path, monkeypatch, capsys):
+    """DFT's own forces and energies read zero; a wrong field inside and a wrong surface energy come back as put in; an
+    arm on our electrostatics gets its own arm's added."""
+    monkeypatch.chdir(REPO)
+    out = tmp_path / "fs"
+    monkeypatch.setattr(OC, "OUT", str(out))
+    monkeypatch.setattr(IR, "OUT", str(out / "read"))
+    os.makedirs(out / "slabs")
+    D = IR.slabs_truth()
+    pad = lambda x: np.concatenate([x, np.zeros((4,) + x.shape[1:])])                  # noqa: E731
+    f = IR.FOUR_PI_K * D["M"] / D["volume"]
+    F, up = D["F"] + 0.3 * f[:, None, None] * D["dM"], 5.0 * 2 * D["area"] / IR.MJ_M2
+    H, FH = PR.EV_PER_HARTREE, PR.EV_A_PER_HARTREE_BOHR
+
+    def save(name, k, F, E):
+        np.savez(out / "slabs" / f"{name}_stagetwo.npz", slab_F=pad(k * F), slab_E=pad(k * E), bulk_F=k * D["bulk_F"],
+                 bulk_E=k * D["bulk_E"])
+    save("fs_both_mace_s0", 1, D["F"], D["E"])
+    save("fs_both_mace_s1", 1, F, D["E"] + up)
+    for arm, share in (("oursc", 0.25), ("oursd", 0.5)):                       # share: the electrostatics', by arm
+        save(f"fs_both_{arm}_s0", 1 - share, D["F"], D["E"])
+        os.makedirs(OC.lr_dir("both", arm))
+        np.savez(os.path.join(OC.lr_dir("both", arm), "slabs.npz"), slab_F=pad(share * D["F"] / FH),
+                 slab_E=pad(share * D["E"] / H), bulk_F=share * D["bulk_F"] / FH, bulk_E=share * D["bulk_E"] / H)
+    IR.run_zero(argparse.Namespace(slab_dir=str(out / "slabs")))
+    r = json.load(open(out / "read" / "zero.json"))["arms"]
+    keys = ("net", "torque", "bulk_net", "bulk_torque", "field", "surface")
+    a, b = r["fs_both_mace"]["seeds"]
+    assert max(abs(a[k]) for k in keys) < 1e-6 and r["fs_both_mace"]["surface"] == pytest.approx(2.5, abs=1e-6)
+    assert b["field"] == pytest.approx(0.3, abs=1e-6) and b["surface"] == pytest.approx(5.0, abs=1e-6)
+    assert b["torque"] > 0.1 and b["bulk_net"] < 1e-9
+    for arm in OC.ARMS:
+        assert max(abs(r[f"fs_both_{arm}"][k]) for k in keys) < 1e-6
+    assert "fs_both_oursd" in capsys.readouterr().out

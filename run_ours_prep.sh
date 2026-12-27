@@ -18,6 +18,9 @@
 # (run_gpu_queue.sh), seed 0 first.  By run_transfer_prep.sh's times: about 4 h, 2 h and 3 h.  A step already done is
 # skipped, so a task sent again continues.
 #   sbatch run_ours_prep.sh
+# The hand-over moved to 3-4.5 A (27 Dec; the note's section 11), seed 0 alone, on the calibration that is there: labels
+# about 40 min, then its training goes into the queue, then its reading files, about 50 min:
+#   OURS_ARM=oursd OURS_SEEDS=0 sbatch --array=0 --time=04:00:00 run_ours_prep.sh
 
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-$HOME/EC}"
@@ -27,17 +30,21 @@ export PYTHONNOUSERSITE=1
 export JAX_PLATFORMS=cpu
 SIDES=(both bulk clusters)
 SIDE=${SIDES[${SLURM_ARRAY_TASK_ID:?an array task, 0-2}]}
-echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  $SIDE"
+ARM=${OURS_ARM:-oursc}
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  $SIDE $ARM"
 python -u scripts/ours_c.py fit --side "$SIDE" || exit $?
-python -u scripts/ours_c.py labels --side "$SIDE" || exit $?
+python -u scripts/ours_c.py labels --side "$SIDE" --arm "$ARM" || exit $?
 mkdir -p queue/todo queue/new
-for s in 0 1 2; do
+for s in ${OURS_SEEDS:-0 1 2}; do
     t=03_ours_s${s}_$SIDE.sh
+    [ "$ARM" = oursc ] || t=03_${ARM}_s${s}_$SIDE.sh
     if [ -z "$(ls queue/*/"$t" 2>/dev/null)" ]; then
-        echo "bash run_ours.sh $SIDE $s" > "queue/new/$t" && mv "queue/new/$t" queue/todo/
+        echo "bash run_ours.sh $SIDE $s $ARM" > "queue/new/$t" && mv "queue/new/$t" queue/todo/
     fi
 done
 ls queue/todo
-python -u scripts/ours_c.py predict --side "$SIDE" || exit $?
-python -u scripts/ours_c.py drops --side "$SIDE" || exit $?
+python -u scripts/ours_c.py predict --side "$SIDE" --arm "$ARM" || exit $?
+if [ "$ARM" = oursc ]; then                                  # the drops' polarisabilities are the same in every arm
+    python -u scripts/ours_c.py drops --side "$SIDE" || exit $?
+fi
 echo "== done: $(date), exit 0"

@@ -129,3 +129,182 @@ from one polarisability. A one-step model has to be told which case it is in.
 - The cells' forces are within 10 % of neutral uiu's (80 %).
 - Drops of 512: its polarisability a molecule is 5–25 % above a lone molecule's (70 %). Ours is 0–4 % below (90 %; it is
   2 % below at 256 with a calibration on structures already seen).
+
+## 8. Read, 26 Dec: a tie
+
+`scripts/interface_read.py slabs`, on slabs 2, 3, 5 and 6 (3a0253b). Three seeds an arm.
+
+| error on ∂M_z/∂x, all atoms | by its recipe | one number fitted to the answer |
+|---|---|---|
+| ours, calibrated on clusters and bulk | **0.064** (nothing given) | — |
+| ours, calibrated on 72 clusters alone | 0.076 (nothing given) | — |
+| the rule's five arms | 0.114–0.148 | 0.059–0.097 |
+| uiu and neutral uiu trained on clusters alone (not in the rule) | 0.118, 0.133 | 0.054, 0.052 |
+
+Ours over the best arm: 0.56 by the recipe, 1.09 at the best scale. **Tie.** The learned charges have the right pattern.
+What they lack is one number.
+
+**Beside it, not registered.** MACE on the labels less our electrostatics, trained on clusters (one seed), has larger
+force errors in the liquid than the learned charges: 0.60 kcal/mol/Å against 0.44 (uiu) and 0.47 (neutral uiu). On its
+own validation set it is no better than plain MACE is on its own.
+
+## 9. Why the learned polarisability is half the real one, and what that predicts for the control
+
+*27 Dec 2026. Found on arms already read, so exploratory. The predictions were written before any result of the
+control (§7) or of our arm on clusters and bulk. §§1–7 are unchanged.*
+
+**What the models get right.** A slab with a dipole has a field inside, with nothing applied. The energy of that field
+in each model's own electrostatics, over DFT's: 0.97–1.04 in all 15 models trained on clusters or on clusters and bulk.
+None of them saw a slab. Their forces on the slabs have the right field inside to within 4 % on average.
+
+**What they get wrong.** Their susceptibility is 0.29–0.36, DFT's 0.72. Their clusters' polarisabilities are 28–57 % too
+low.
+
+**Why both.** The induced dipoles answer once and do not see each other. One step screens a far field by 1 − χ. The
+liquid screens it by 1/(1 + χ). With the real χ one step would leave 0.28 of the energy where DFT leaves 0.58.
+Training on energies and forces can only match the energy, so it settles on a χ that is about half.
+
+**It is not the labels.** A one-step model can have the right polarisability or the right screening, not both.
+
+**Predicted for the control,** which is asked for the real polarisability in one step. The error of the field inside the
+slabs at zero applied field is in units of 4πM/(At), where DFT's field is 1.72. Plain MACE has −1.09, neutral uiu +0.03.
+
+- Its field inside is too weak by more than 0.15 (80 %), most likely by 0.3–0.8 (65 %).
+- The error of its torques on the slabs at zero field is at least 0.20 kcal/mol (75 %). Neutral uiu's is 0.155.
+- If neither happens, its polarisability has stayed at least 15 % low: T2 or T3a fails (70 %, given neither).
+
+**Predicted for our arm on clusters and bulk,** at zero field on the slabs: field inside right to ±0.06 (85 %),
+torques no more than 1.15 times as wrong as in the bulk (75 %).
+
+**How the field inside is read.** The torque errors on the slabs are projected on DFT's response to a field. A periodic
+box adds a field of its own. It is taken out with the one-step model's exact energy in the box, not with the usual
+dipole term, which is wrong for these models by up to 0.2 kcal/mol/Å. With it, forces at 9, 15 and 24 Å of vacuum
+agree to 0.05–0.07 kcal/mol/Å.
+
+## 10. Read, 27 Dec: the control at seed 0
+
+*Files of 895776d. One seed at each weight; seeds 1 and 2 at weight 100 are training, so the rule's outcome is not
+final.*
+
+| | neutral uiu (3 seeds) | the same with our labels, weight 10 / 100 | ours (3 seeds) |
+|---|---|---|---|
+| clusters' polarisability | 45–56 % too low | +0–4 % / +0–3 % | within 0.3 % |
+| the liquid's ε∞ − 1 | 54–61 % too low | −0.6 % / −0.2 % | +0.1 % |
+| T5b, atomic forces under a field in the liquid | 0.108–0.119 | 0.046 / 0.044 | 0.088 |
+| T1, worst gap | 0.026 | 0.067 / 0.079 | 0.028 |
+| slabs, response to a field, field inside handed to it | 0.145 | 0.104 / 0.105 | 0.064, nothing handed |
+| slabs, response with the field in the vacuum alone | 0.13 | 0.42 / 0.45 | 0.064 |
+| **slabs at zero field: error of the field inside** (DFT's is 1.72) | +0.03 | **−0.62 / −0.72** | −0.02 |
+| **slabs at zero field: torque error,** kcal/mol (in the bulk) | 0.155 (0.152) | **0.73 (0.17) / 0.83 (0.18)** | 0.206 (0.213) |
+| forces in the liquid, kcal/mol/Å | 0.266 | 0.294 / 0.311 | 0.394 |
+
+**By §7's rule: "physics", on one seed.** The control passes T1, T2, T3a, T5a and T5b, the first learned model
+here to do so. Its slab error with the field inside handed to it is 1.6 times ours.
+
+**§9's predictions, written before these files, all came true:**
+
+- The control's field inside is too weak by more than 0.15 (80 %), by 0.3–0.8 (65 %): it is 0.62 and 0.72.
+- Its torque error on the slabs is at least 0.20 (75 %): 0.73 and 0.83.
+- Our arm's field inside is right to ±0.06 (85 %): −0.02. Its torques are no more than 1.15 times as wrong as in the
+  bulk (75 %): 0.97 times.
+
+**§7's predictions.** Right: T1, T2 at 6 and 16 molecules, 1–8 % too large at 32 (3.1 % and 3.8 %), T3a, the slabs
+with the field in the vacuum alone, the drops (12 % above lone molecules at 512; ours 2 % below). Wrong: T5b is better
+than I said (0.06–0.09). The slabs with the field inside handed to it are slightly worse (0.06–0.10). The liquid's
+forces are 11 % and 17 % above neutral uiu's, not within 10 %.
+
+**What it says.** The labels mend everything a bulk or cluster test can see, and break the surface. One step of
+induction can have the right polarisability or the right screening, not both.
+
+**Against our own arm.**
+
+- With the same labels, learned charges get the liquid's response to a field twice as well as our fixed ones.
+- MACE on the labels less our electrostatics has larger force errors in the liquid than plain MACE: 0.394 against 0.280.
+  Of the squared error, 72 % is common to all three seeds (plain MACE 48 %), so averaging seeds will not mend it. §11
+  finds part of the cause.
+- §5 predicted its forces within 10 % of uiu's (60 %). They are 56 % above.
+- The transfer test's rule (`transfer-registration.md` §5), on the corrected files and three seeds an arm, gives
+  "electrostatics only". Trained on bulk and read on clusters, ours wins the forces (0.80 of the better uiu arm) and
+  loses the energies (1.28). Trained on clusters and read in the liquid, it loses both (3.6 and 1.36).
+
+**What this does not show.** The slabs were cut from the liquid and not relaxed. Their dipoles are 1–5 e Å; at 300 K a
+slab of this size has about 0.5. The field inside, and so the control's error at zero field, is several times smaller
+in a relaxed slab. Under an applied field it is not.
+
+**Found afterwards, not registered: the energy of making the surface** (`interface_read.py zero`, with the other
+readings at zero field). A slab's energy less that of the bulk cell it was cut from, error against DFT, over eight slabs.
+DFT's own is 194–340 mJ/m² (cut, not relaxed).
+
+| trained on clusters and bulk | error, mJ/m², by seed |
+|---|---|
+| ours | +3.0, +0.4, +1.1 |
+| uiu | −9.9, −8.6, −12.2 |
+| neutral uiu | −14.3, −15.2, −16.0 |
+| uiu, published backbone | −13.4, −13.0, −12.5 |
+| neutral uiu with our labels, weight 10 / 100 | −31.5 / −33.8 |
+| MACE-LES | +4.6 (one seed) |
+| plain MACE | −30.1, −29.3 |
+
+The sign is the same on every slab for every uiu model. DFT's energies carry the finite-size exchange correction (−0.18
+kcal/mol a molecule on this difference, or −26 mJ/m²), as the training labels do. A 5 % error in it would move every
+row by 1.3 mJ/m².
+
+**So on slabs, after training on clusters and bulk:** ours is ahead on the response to a field and on the surface's
+energy. Neutral uiu is ahead on ordinary forces (net 0.24 against 0.29 kcal/mol/Å, torque 0.155 against 0.206 kcal/mol).
+
+## 11. Why our forces are worse, and the hand-over moved
+
+*27 Dec 2026, evening. The diagnosis is exploratory, on files already read. The arm `oursd`, its predictions and its rule
+were written before it was trained. Vadic's yes, 27 Dec. Code: `scripts/handover.py`; `scripts/ours_c.py`'s ARMS;
+`scripts/interface_read.py zero`.*
+
+**The aim.** What counts is the tests outside the training data, and whether our architecture beats the others there
+(Vadic, 27 Dec). A uiu with self-consistent dipoles is not built for now: it would say why we win, not whether. On the
+slabs we lead on the response to a field and on the surface's energy, and trail on plain forces (§10).
+
+**The flaw.** MACE learns the labels less our electrostatics. What the induction answers to near molecules is left to
+MACE, up to a hand-over at 5–6 Å (job 20's, made for our own short-range network). MACE reaches 6 Å, and its weight for
+a neighbour fades: 0.77 at 3 Å, 0.24 at 4.5, 0.10 at 5, 0.02 at 5.5. So the hand-over puts a force (0.3 kcal/mol/Å,
+rms) into the labels where MACE hardly sees.
+
+**The evidence** (`results/fs/read/handover_oursc.txt`). If MACE learns another taper than ours, its error is a sum of
+the forces that small changes of the taper make. There are 14 such numbers. They are fitted to the seeds' common error
+on four fifths of the 30 cells and read on the rest. On the slabs they are the liquid's, unchanged. Errors before and
+after taking them off:
+
+| | liquid, common error, kcal/mol/Å | slabs, net force | slabs, torque, kcal/mol |
+|---|---|---|---|
+| ours | 0.355 → 0.310 | 0.292 → 0.250 | 0.206 → 0.184 |
+| uiu | 0.219 → 0.218 | 0.221 → 0.222 | 0.176 → 0.176 |
+| neutral uiu | 0.234 → 0.234 | 0.240 → 0.241 | 0.155 → 0.155 |
+| plain MACE | 0.231 → 0.231 | 0.739 → 0.738 | 1.136 → 1.136 |
+
+- MACE follows the taper up to 4.8 Å and misses it from 5.1 Å on.
+- **Two thirds of the gap to uiu in the liquid is still open,** in squares: each seed's error falls from 0.394 to 0.354,
+  and uiu's is 0.253. The electrostatics' own numbers (charges, polarisabilities, flux, C) are not the cause. Letting
+  them vary too leaves 0.307.
+
+**The arm `oursd`:** the hand-over at 3–4.5 Å. All else is `oursc`'s: calibration, files, backbone, schedule. What MACE
+has to learn stays the same size (5.65 against 5.68 kcal/mol/Å, rms on ten cells). Taking all of the induction off
+instead would make it 9.6. The response to a field, the polarisability and χ are `oursc`'s by construction.
+
+**Predicted for seed 0:**
+
+- liquid, atomic forces: 0.30–0.36 (70 %), below 0.30 (15 %);
+- slabs, net force 0.23–0.26 (65 %), torque 0.16–0.19 (65 %);
+- slabs' net force within 10 % of uiu's (45 %);
+- surface energy within 5 mJ/m² (75 %), field inside right to ±0.06 (85 %).
+
+**The rule,** on seed 0. `oursd` takes `oursc`'s place in the final test if all four hold: atomic forces at most 0.365 in
+the liquid and 0.31 on the 32-molecule clusters (`oursc` 0.394 and 0.299), net force at most 0.27 on the slabs, surface
+energy within 5 mJ/m². My odds: 60 %. Seeds 1 and 2 are then trained. If it fails, `oursc` stays, and no third hand-over
+is tried before the final test.
+
+```bash
+# 1. the labels (a CPU node, about 40 min); it puts the training into the GPU queue, then writes the reading files
+OURS_ARM=oursd OURS_SEEDS=0 sbatch --array=0 --time=04:00:00 run_ours_prep.sh
+# 2. if no worker of run_gpu_queue.sh is running by then: one GPU for the training (about 6 h)
+QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=10:00:00 run_gpu_queue.sh
+# 3. once both have finished, the login node, env ec
+python scripts/interface_read.py b2a && python scripts/interface_read.py zero && python scripts/handover.py --arm oursd
+```

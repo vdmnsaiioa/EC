@@ -11,6 +11,7 @@ CPUs (env ec), run_ours.sh trains:
                                                     # control trained on them (baselines/mace/train_resp.py)
     python scripts/ours_c.py drops --side both      # results/fs/lr/both/drops.npz: drops of the liquid (drops()), their
                                                     # polarisabilities
+    python scripts/ours_c.py labels --side both --arm oursd        # and predict: the same with the hand-over at 3-4.5 A
 
 THE ELECTROSTATICS.  Every molecule's charges and polarisability are its DFT surfaces' at its geometry (PySCF, one
 molecule).  The induced dipoles are solved self-consistently, coupled through a dipole tensor smeared at WIDTH_A.
@@ -19,6 +20,12 @@ Fitted:
     its DFT polarisability whatever they are;
   - the hydrogen-bond charge flux's two numbers, gamma and c0, fed by neighbours within REACH_A.
 WIDTH_A, REACH_A and RIDGE were chosen on B2a's and A3's structures and clusters, which are validation sets.
+
+THE HAND-OVER, at zero field alone.  What the induction answers to near molecules is left to MACE: the energy of the
+dipoles that the molecules within the hand-over's distances induce comes off the electrostatics again (Rung.bf_near_on,
+_off).  ARMS: oursc has it at the base run's 5-6 A, where MACE's sight, 6 A, has all but faded; oursd at 3-4.5 A
+(27 Dec 2026, notes/interface-comparison.md section 11).  No applied field enters it: polarisabilities, Born charges
+and chi are the same in every arm.
 
 SIDES, the labels a calibration sees (training structures only), and the trainings that go with it:
   - both:     the training clusters that have a polarisability (compact, 3-6 and 16 molecules; dipoles and
@@ -50,6 +57,7 @@ SIDES = tuple(FILES)
 SLABS, BULK64 = "results/e4_a3/a3_t4.npz", "results/e4_a3/a3_t3b64.npz"
 BOHR = PR.BOHR
 WIDTH_A, REACH_A = 1.225, (2.5, 3.5)
+ARMS = {"oursc": None, "oursd": (3.0, 4.5)}               # MACE's arms: their hand-over, A; None: the base run's, 5-6 A
 START, RIDGE, STEPS = (3.4, 0.7), 0.03, 4                 # gamma and c0 at the start; on C's numbers alone; the fit's
 W_ALPHA = W_CHI = 3.0
 N_CELLS, B_FIT = 6, 3.2                                   # B_FIT: the k-sums' reach in the cells' Jacobians
@@ -310,18 +318,26 @@ def run_response(a):
 
 
 # ------------------------------------------------------------------------- the same electrostatics in the full model
-def electrostatics(f, b):
-    """the calibration f in sseft's own model, as phaseb_read's parts take it (transfer.model's dict)."""
+def lr_dir(side, arm="oursc"):
+    """where predict writes an arm's electrostatics."""
+    return os.path.join(OUT, "lr", side if arm == "oursc" else f"{side}_{arm}")
+
+
+def electrostatics(f, b, arm="oursc"):
+    """the calibration f in sseft's own model, as phaseb_read's parts take it (transfer.model's dict), with the arm's
+    hand-over."""
     from dataclasses import replace
     import lean_response as LR
     import transfer as TR
     from sseft import flexible as FX
     _, S0, params, setup, K, om, in_cell = b
-    w, phi = f["width_A"] / BOHR, np.asarray(f["phi"], float)
-    m = TR.model("bulk", S0, params, {**setup, "rung_open": replace(setup["rung_open"], bf_l_mutual=w)}, K, om,
-                 lambda cb: replace(in_cell(cb), bf_l_mutual=w))
+    phi, own = np.asarray(f["phi"], float), {"bf_l_mutual": f["width_A"] / BOHR}
+    if ARMS[arm]:
+        own.update(bf_near_on=ARMS[arm][0] / BOHR, bf_near_off=ARMS[arm][1] / BOHR)
+    m = TR.model("bulk", S0, params, {**setup, "rung_open": replace(setup["rung_open"], **own)}, K, om,
+                 lambda cb: replace(in_cell(cb), **own))
     ro = LR.to_readout(m["params"], phi[:-2], LR.settings(m["rung_open"])["nr"])
-    return {**m, "arm": f"ours_c_{f['side']}", "params": {**m["params"], "readout": ro},
+    return {**m, "arm": f"{arm}_{f['side']}", "params": {**m["params"], "readout": ro},
             "S": FX.with_charge_flux(m["S"], [phi[-2]], *f["reach_A"], c0=phi[-1])}
 
 
@@ -364,7 +380,7 @@ def part_slabs(m, f, S0):
 def run_predict(a):
     import transfer as TR
     f, b = load_fit(a.side), TR.base()
-    m, d = electrostatics(f, b), os.path.join(OUT, "lr", a.side)
+    m, d = electrostatics(f, b, a.arm), lr_dir(a.side, a.arm)
     os.makedirs(d, exist_ok=True)
     dest = os.path.join(d, "slabs.npz")
     if not os.path.exists(dest):
@@ -384,7 +400,7 @@ def run_drops(a):
         own.append(np.asarray(S0.alpha(x.reshape(-1, 3, 3) / BOHR)).sum(0) * BOHR ** 3)
         print(f"  {n} molecules: {np.trace(al[-1]) / 3 / n:.4f} A^3 a molecule, alone {np.trace(own[-1]) / 3 / n:.4f}  "
               f"[{time.time() - t0:.0f} s]", flush=True)
-    dest = os.path.join(OUT, "lr", a.side, "drops.npz")
+    dest = os.path.join(lr_dir(a.side), "drops.npz")
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     np.savez(dest + ".tmp.npz", n=np.array([n for n, _ in D]), alpha=np.stack(al), own=np.stack(own))
     os.replace(dest + ".tmp.npz", dest)
@@ -433,13 +449,13 @@ def run_labels(a):
     import transfer as TR
     m = None
     for which in ("valid", "train"):
-        src, dst = f"{FILES[a.side]}_{which}.extxyz", os.path.join(DATA, f"{a.side}_oursc_{which}.extxyz")
+        src, dst = f"{FILES[a.side]}_{which}.extxyz", os.path.join(DATA, f"{a.side}_{a.arm}_{which}.extxyz")
         if os.path.exists(dst):
             print(f"{dst}: written before, skipped")
             continue
         t0 = time.time()
         fr = read_xyz(src)
-        m = m or electrostatics(load_fit(a.side), TR.base())
+        m = m or electrostatics(load_fit(a.side), TR.base(), a.arm)
         new = less(m, fr)
         os.makedirs(DATA, exist_ok=True)
         write_xyz(dst, new)
@@ -457,6 +473,8 @@ def main():
         p.add_argument("--side", choices=SIDES, required=True)
         if name in ("fit", "response"):
             p.add_argument("--eps_dir", default=PR.EPS_TRAIN)
+        if name in ("predict", "labels"):
+            p.add_argument("--arm", choices=tuple(ARMS), default="oursc")
     a = ap.parse_args()
     import e4_job17 as J17
     J17.no_gpu_autotune()

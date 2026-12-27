@@ -139,6 +139,30 @@ def test_labels_add_up(tmp_path):
     assert E[1] == 0 and np.all(F[1] == 0) and abs(E[3]) > 1e-4
 
 
+def test_the_hand_over(monkeypatch):
+    """an arm's hand-over: the energy gives up the answer to the molecules within its distances and nothing else.  Its
+    response to a field is the same, and two clusters farther apart than it interact the same."""
+    f, b = made()
+    monkeypatch.setitem(OC.ARMS, "none", (0.0, 0.0))
+    monkeypatch.setitem(OC.ARMS, "near", (3.0, 5.0))
+    a, d = OC.electrostatics(f, b, "none"), OC.electrostatics(f, b, "near")
+    assert OC.electrostatics(f, b)["rung_open"].bf_near_off == b[3]["rung_open"].bf_near_off        # the base run's
+    rung = d["rung_open"]
+    assert (rung.bf_near_on, rung.bf_near_off) == pytest.approx((3.0 / BOHR, 5.0 / BOHR))
+    assert d["in_cell"](np.eye(3) * BOX / BOHR).bf_near_off == rung.bf_near_off and d["arm"] == "near_both"
+    P = flexed(4, 92)
+    lone = lambda m, p: TR.lr_labels(m, [(np.asarray(p), None, None, None, None)])                        # noqa: E731
+    assert abs(lone(a, P)[0][0] - lone(d, P)[0][0]) > 1e-5                                 # the near answer is there
+    x, y = (PR.part_response(m, [{"positions": P, "alpha": True}])["alpha"][0] for m in (a, d))
+    assert np.abs(x - y).max() < 1e-6 * np.abs(x).max()
+    Q = flexed(3, 41)
+    Q = Q - Q.mean(0) + P.mean(0) + np.array([12.0, 0, 0])
+    far = [lone(m, np.concatenate([P, Q]))[0][0] - lone(m, P)[0][0] - lone(m, Q)[0][0] for m in (a, d)]
+    assert far[0] == pytest.approx(far[1], abs=1e-9) and abs(far[0]) > 1e-7
+    assert OC.lr_dir("both") == os.path.join(OC.OUT, "lr", "both")
+    assert OC.lr_dir("both", "oursd") == os.path.join(OC.OUT, "lr", "both_oursd")
+
+
 def test_slabs_part(tmp_path, monkeypatch):
     """predict's slab part: the forces at zero field are minus the energy's derivative, with the slab's own boundary."""
     f, b = made()
