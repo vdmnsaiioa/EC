@@ -12,6 +12,8 @@ CPUs (env ec), run_ours.sh trains:
     python scripts/ours_c.py drops --side both      # results/fs/lr/both/drops.npz: drops of the liquid (drops()), their
                                                     # polarisabilities
     python scripts/ours_c.py labels --side both --arm oursd        # and predict: the same with the hand-over at 3-4.5 A
+    python scripts/ours_c.py b3 --side both --arm oursd            # results/fs/lr/both_oursd/b3.npz: the blind test's
+                                                    # slabs and films (scripts/b3_read.py), positions only
 
 THE ELECTROSTATICS.  Every molecule's charges and polarisability are its DFT surfaces' at its geometry (PySCF, one
 molecule).  The induced dipoles are solved self-consistently, coupled through a dipole tensor smeared at WIDTH_A.
@@ -124,6 +126,19 @@ def slab_fn(S0, st, cb):
             return m[2], a[2, 2]
         return jax.grad(Mz, has_aux=True)(x)
     return f
+
+
+def along_fn(S0, st, cb):
+    """phi, x -> (dM_j / dx (3, 3n, 3) e, alpha (3, 3) bohr^3) of a slab in the box cb (bohr) under tin-foil.  Along the
+    surface the slab is uniform and the field continuous, so the rows x and y are the slab's own response to a field
+    along it; z's are not the slab's."""
+    import jax
+    import jax.numpy as jnp
+    import lean_response as LR
+    kE, kT = (jnp.asarray(LR.k_half(cb, st[k])) for k in ("l_field", "l_mutual"))
+    cj = jnp.asarray(cb)
+    return lambda phi, x: jax.jacrev(lambda y: LR.dipole(y, surfaces_at(S0, phi), phi[:-2], st, cj, kE, kT),
+                                     has_aux=True)(x)
 
 
 # -------------------------------------------------------------------------------------------- the calibration
@@ -390,6 +405,49 @@ def run_predict(a):
     PR.predict_parts(m, PR.test_items(), PR.test_cells(), list(PR.PARTS), d)
 
 
+def b3_part(m, f, S0, P, cell):
+    """the electrostatics on slabs or films of one box, P (U, 3n, 3) and cell in A: at zero field E (U,) hartree and F
+    (U, 3n, 3) hartree/bohr, each under its own boundary condition along z; Mz (U, 3n, 3) e, the response to a field
+    across it in the vacuum, and alpha_zz (U,) A^3; Mxy (U, 2, 3n, 3) e and alpha_xy (U, 2) A^3 to a field along it."""
+    from dataclasses import replace
+    import jax
+    import flex_train as FT
+    phi, cb = np.asarray(f["phi"], float), np.asarray(cell, float) / BOHR
+    rung = replace(m["in_cell"](cb), slab_dipole_correction=True)
+    across, along = jax.jit(slab_fn(S0, f["settings"], cb)), jax.jit(along_fn(S0, f["settings"], cb))
+    out = {k: [] for k in ("E", "F", "Mz", "alpha_zz", "Mxy", "alpha_xy")}
+    for p in P:
+        x = PR.whole(p, cell).reshape(-1, 3)
+        E, F = FT.predict_flexible(m["params"], rung, m["pin"]([x], cell), m["S"], 1)
+        (Mz, zz), (Z, a) = across(phi, x / BOHR), along(phi, x / BOHR)
+        for k, v in (("E", E[0]), ("F", F[0]), ("Mz", Mz), ("alpha_zz", float(zz) * BOHR ** 3), ("Mxy", Z[:2]),
+                     ("alpha_xy", np.diagonal(a)[:2] * BOHR ** 3)):
+            out[k].append(np.asarray(v))
+    return {k: np.array(v) for k, v in out.items()}
+
+
+def run_b3(a):
+    """every set of the blind test that has been cut (phaseb_interface.py cut), positions only."""
+    import phaseb_interface as B3
+    import transfer as TR
+    f, b, t0, out = load_fit(a.side), TR.base(), time.time(), {}
+    m = electrostatics(f, b, a.arm)
+    for film in (None, *B3.FILMS):
+        path = B3.slabs_file(film)
+        if os.path.exists(path):
+            d = np.load(path, allow_pickle=False)
+            r = b3_part(m, f, b[1], d["positions"], d["cell"])
+            out.update({f"{B3.set_name(film)}_{k}": v for k, v in r.items()})
+            print(f"{path}: {len(d['positions'])} units  [{time.time() - t0:.0f} s]", flush=True)
+    if not out:
+        raise SystemExit("no slab or film has been cut yet (run_b3_sample.sh)")
+    dest = os.path.join(lr_dir(a.side, a.arm), "b3.npz")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    np.savez(dest + ".tmp.npz", **out)
+    os.replace(dest + ".tmp.npz", dest)
+    print(dest)
+
+
 def run_drops(a):
     import jax
     import transfer as TR
@@ -468,18 +526,18 @@ def run_labels(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("fit", "predict", "labels", "response", "drops"):
+    for name in ("fit", "predict", "labels", "response", "drops", "b3"):
         p = sub.add_parser(name)
         p.add_argument("--side", choices=SIDES, required=True)
         if name in ("fit", "response"):
             p.add_argument("--eps_dir", default=PR.EPS_TRAIN)
-        if name in ("predict", "labels"):
+        if name in ("predict", "labels", "b3"):
             p.add_argument("--arm", choices=tuple(ARMS), default="oursc")
     a = ap.parse_args()
     import e4_job17 as J17
     J17.no_gpu_autotune()
     {"fit": run_fit, "predict": run_predict, "labels": run_labels, "response": run_response,
-     "drops": run_drops}[a.cmd](a)
+     "drops": run_drops, "b3": run_b3}[a.cmd](a)
 
 
 if __name__ == "__main__":

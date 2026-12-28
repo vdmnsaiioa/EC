@@ -298,7 +298,7 @@ instead would make it 9.6. The response to a field, the polarisability and χ ar
 **The rule,** on seed 0. `oursd` takes `oursc`'s place in the final test if all four hold: atomic forces at most 0.365 in
 the liquid and 0.31 on the 32-molecule clusters (`oursc` 0.394 and 0.299), net force at most 0.27 on the slabs, surface
 energy within 5 mJ/m². My odds: 60 %. Seeds 1 and 2 are then trained. If it fails, `oursc` stays, and no third hand-over
-is tried before the final test.
+is tried before the final test. That test is B3 (`notes/phaseb-b3-registration.md`), whose rule has replaced §4's.
 
 ```bash
 # 1. the labels (a CPU node, about 40 min); it puts the training into the GPU queue, then writes the reading files

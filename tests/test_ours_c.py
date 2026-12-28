@@ -184,6 +184,26 @@ def test_slabs_part(tmp_path, monkeypatch):
     assert json.dumps(f)                                                   # a calibration is a plain file
 
 
+def test_the_blind_tests_part():
+    """b3_part on toy slabs: part_slabs' numbers across, and along the surface the rows x and y of the cell's own
+    response under tin-foil."""
+    f, b = made()
+    m, (x, cell) = OC.electrostatics(f, b), slab(4)
+    phi, st, cb = np.asarray(f["phi"]), f["settings"], np.asarray(cell) / BOHR
+    r = OC.b3_part(m, f, SURF, np.stack([x, x + 0.4]), cell)
+    assert r["F"].shape == r["Mz"].shape == (2, 12, 3) and r["Mxy"].shape == (2, 2, 12, 3)
+    assert np.allclose(r["E"][0], r["E"][1], atol=1e-9)                                                 # moved whole
+    assert np.allclose(r["Mxy"][0], r["Mxy"][1], atol=1e-7)
+    X = jnp.asarray(PR.whole(x, cell).reshape(-1, 3) / BOHR)
+    Mz, zz = OC.slab_fn(SURF, st, cb)(phi, X)
+    assert np.allclose(r["Mz"][0], np.asarray(Mz)) and r["alpha_zz"][0] == pytest.approx(float(zz) * BOHR ** 3)
+    Z, chi = OC.cell_fn(SURF, st, cb)(phi, X)
+    assert np.allclose(r["Mxy"][0], np.asarray(Z)[:2], atol=1e-10)
+    a = np.asarray(OC.along_fn(SURF, st, cb)(phi, X)[1])
+    assert 4 * np.pi * np.trace(a) / 3 / np.prod(np.diag(cb)) == pytest.approx(float(chi))
+    assert np.allclose(r["alpha_xy"][0], np.diagonal(a)[:2] * BOHR ** 3) and np.all(r["alpha_xy"] > r["alpha_zz"][0])
+
+
 def test_response_labels(tmp_path, monkeypatch):
     """the file's positions, dipoles, polarisabilities, Born charges and chi are the calibration's, in A and e: the
     light response at the file's own positions gives them back."""

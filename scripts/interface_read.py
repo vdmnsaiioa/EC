@@ -198,18 +198,18 @@ def run_slabs(a):
 
 # ------------------------------------------------------------------------------------------------ at zero field
 def alone(z, V, pos, wide_V):
-    """(F (8, n, 3) eV/A, E (8,) eV) of slabs 0-7 of a slab_read.py file, each by itself in vacuum.  In a periodic box
+    """(F (U, n, 3) eV/A, E (U,) eV) of the first U slabs of a slab_read.py file, each by itself in vacuum.  In a box
     of volume V = 1/x a slab with the dipole M along z also feels its images' field, 4 pi k x M.  For latent charges
     alone that is the usual dipole term, E + 2 pi k x M^2.  Induced dipoles that answer once feel it too, but not each
     other's: with M_V the latent dipole in the box, M_p its permanent part and a the latent polarisability along z,
         M_V = M(alone) + 4 pi k x a M_p,    E(alone) - E_V = 2 pi k x M_p (2 M_V - M_p) - a (4 pi k x M_p)^2 / 2,
     and two boxes (slab_dP's and wide_dP's) give M_p and its derivative, a's own change with the positions left out.
-    pos: the slabs' positions, wide_V their volumes in the wide box."""
-    F, E = np.array(z["slab_F"][:8], float), np.array(z["slab_E"][:8], float)
+    pos: the U slabs' positions, wide_V their volumes in the wide box."""
+    F, E = (np.array(z[k][:len(pos)], float) for k in ("slab_F", "slab_E"))
     if "slab_dP" not in z.files:
         return F, E                                                      # MACE's own: no long-range part to correct
     M = lambda q, u, p: float((q - q.mean()) @ p[:, 2] + u[:, 2].sum())                # noqa: E731
-    for i in range(8):
+    for i in range(len(pos)):
         e, d = FOUR_PI_K / V[i], np.asarray(z["slab_dP"][i], float)
         MV = M(z["slab_q"][i], z["slab_u"][i], pos[i])
         if not bool(z["les_induced"]):

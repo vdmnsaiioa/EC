@@ -6,6 +6,8 @@ phaseb_interface.py -- Phase B, B3: flexible water's liquid-vapour interface aga
     python scripts/phaseb_interface.py effect-sizes            # from Phase A's rigid test slabs (A3's t4, read in A3)
     python scripts/phaseb_interface.py sample --seed 200       # (env omm) RPMD q-TIP4P/F slab, a B3 seed: positions only
     python scripts/phaseb_interface.py cut                     # data/e4/flex/b3_slabs.npz (positions only)
+    python scripts/phaseb_interface.py d3                      # (env d3) results/phaseb_b3/d3.npz: the two-body D3(0)
+                                                               # of every cut structure, from positions alone
     python scripts/phaseb_interface.py inputs SET K [--dry]    # results/phaseb_b3/vasp/<set>/unit_K/ (guarded)
     python scripts/phaseb_interface.py parse SET K [--dry]     # results/phaseb_b3/<set>/unit_K.npz (guarded)
     python scripts/phaseb_interface.py status
@@ -102,6 +104,11 @@ def slabs_file(film=None):
 
 def sampled_file(seed, film=None):
     return os.path.join(FD.DATA, f"film{film}_s{seed}.npz" if film else f"slab_n{N_MOL}_s{seed}.npz")
+
+
+def set_name(film=None):
+    """a set's name in the models' files and the scores (b3_read.py): slab, film1, film2, film3."""
+    return f"film{film}" if film else "slab"
 
 
 def tag_of(which, dry=False, film=None):
@@ -350,7 +357,7 @@ def slab_ok(W, Ls, S):
 def run_cut(a):
     """data/e4/flex/b3_slabs.npz, or b3_film<n>.npz (positions only, as B2a's cut-test): each seed's first
     UNITS_PER_SEED kept frames, one drawn bead each, centred; the first INPLANE_PER_SEED of each seed marked for the
-    in-plane set (a film: FILM_UNITS, FILM_INPLANE).  The rule is the note's (section 3); no label exists until the
+    in-plane set (a film: FILM_UNITS, FILM_INPLANE).  The rule is the note's (section 2); no label exists until the
     registration."""
     film, S = a.film, FD.surfaces()
     units, inplane_n = (FILM_UNITS, FILM_INPLANE) if film else (UNITS_PER_SEED, INPLANE_PER_SEED)
@@ -387,6 +394,24 @@ def run_cut(a):
              seed=np.array(seeds), frame=np.array(frames), bead=np.array(beads), time_ps=np.array(times),
              skipped=np.array(skipped if skipped else [""]))
     print(f"{out}: {len(P)} slabs ({sum(inplane)} in-plane); skipped {len(skipped)}")
+
+
+def run_d3(a):
+    """results/phaseb_b3/d3.npz: the intermolecular two-body D3(0) of every slab and film that has been cut, added to
+    VASP's energies (hartree) and forces (hartree/bohr) as flex_data.py d3 does for the cells: <set>_energy (U,),
+    <set>_forces (U, 3n, 3), <set> as set_name."""
+    out = {}
+    for film in (None, *FILMS):
+        if os.path.exists(slabs_file(film)):
+            d = np.load(slabs_file(film), allow_pickle=False)
+            r = [FD.d3_inter(p, d["cell"], "zero") for p in d["positions"]]
+            out[f"{set_name(film)}_energy"] = np.array([x[0] for x in r])
+            out[f"{set_name(film)}_forces"] = np.stack([-x[1] for x in r])
+    if not out:
+        raise SystemExit("nothing cut yet")
+    os.makedirs(OUT, exist_ok=True)
+    np.savez(os.path.join(OUT, "d3.npz"), **out)
+    print(f"{OUT}/d3.npz: " + ", ".join(f"{k[:-7]} {len(v)}" for k, v in out.items() if k.endswith("_energy")))
 
 
 # ---------------------------------------------------------------------------------------------------- VASP inputs
@@ -591,6 +616,7 @@ def main():
     film = {"type": int, "choices": tuple(FILMS), "default": None, "help": "a film of this many layers, not the slab"}
     s.add_argument("--film", **film)
     sub.add_parser("cut").add_argument("--film", **film)
+    sub.add_parser("d3")
     for name in ("inputs", "parse"):
         p = sub.add_parser(name)
         p.add_argument("set", choices=SETS)
@@ -612,6 +638,8 @@ def main():
         run_sample(a)
     elif a.cmd == "cut":
         run_cut(a)
+    elif a.cmd == "d3":
+        run_d3(a)
     elif a.cmd == "inputs":
         write_inputs(a.set, a.unit, potcars=a.potcars, dry=a.dry, replace=a.replace, film=a.film)
     elif a.cmd == "parse":
