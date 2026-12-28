@@ -1,0 +1,25 @@
+B3's slabs (liquid-vapour, 64 molecules): every arm against DFT (revPBE0 + D3(0) at zero field; revPBE0 at +-0.1 V/A)
+EXPLORATORY (film_dft.py, 28 Dec 2026): no registration; seed means; the slabs whose DFT is done so far.
+
+alpha: the polarisability across a molecule, over the same molecules alone (DFT's on the first line).
+across: dM_z/dx (the field across, in the vacuum), rms error over DFT's rms: all atoms, O, H, and the z part on free and H-bonded O-H's H atoms;
+  raw as the model gives it (latent-charge arms: the structure alone in vacuum), and at the one scale that
+  best matches DFT (best, the scale beside it).  Ours' response is one calibration, shared by oursc and oursd.
+zero field: per-atom force error (meV/A, and over DFT's rms), every molecule's net force (kcal/mol/A) and
+  torque (kcal/mol), rms; energy: rms error of the structures' energies about their mean, meV a molecule.
+
+SLABS (64 molecules, units 0, 1, 2, 3, 4): DFT alpha across 0.719 of the lone molecules' (69.4, 69.8, 67.6, 68.5, 67.3 A^3); DFT's own check 0.0001 e A; free O-H 19, bonded 487
+arm                  n  alpha   err | across raw     O     H  free  bond   best  scale | F meV/A   rel    net torque  E meV
+ours (response)      1  0.721  0.00 |      0.080 0.072 0.091 0.077 0.064  0.080   1.00 |
+both mace            3              |                                                  |      28 0.012   0.37   0.35   1.64
+both maceles         3  0.000  1.00 |      0.477 0.488 0.459 0.899 0.449  0.157   0.69 |      18 0.008   0.25   0.22   0.77
+both oursc           3              |                                                  |      18 0.008   0.39   0.28   0.86
+both oursd           1              |                                                  |      17 0.007   0.36   0.27   0.60
+both uiu             3  0.490  0.32 |      0.145 0.143 0.148 0.222 0.139  0.052   0.88 |      13 0.006   0.26   0.18   0.37
+both uiu45           3  0.563  0.22 |      0.785 0.774 0.802 0.785 0.784  0.077   0.30 |      21 0.009   0.43   0.35   0.43
+both uiun            3  0.507  0.30 |      0.127 0.125 0.130 0.102 0.127  0.040   0.89 |      12 0.005   0.27   0.19   0.28
+both uiunr10         1  1.063  0.48 |      0.380 0.393 0.360 0.128 0.385  0.264   1.40 |      16 0.007   0.30   0.24   0.36
+both uiunr100        3  1.078  0.50 |      0.430 0.446 0.404 0.133 0.435  0.309   1.46 |      17 0.007   0.31   0.26   0.25
+bulk mace            3              |                                                  |      38 0.016   0.39   0.38   1.39
+bulk uiu             3  0.427  0.41 |      0.811 0.806 0.819 0.936 0.806  0.090   0.30 |      30 0.013   0.28   0.23   0.71
+bulk uiun            3  0.343  0.52 |      0.181 0.178 0.185 0.227 0.183  0.060   0.85 |      27 0.011   0.27   0.18   0.54

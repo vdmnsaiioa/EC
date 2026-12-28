@@ -434,6 +434,10 @@ def stages(which, k, algo=HYBRID_ALGO, film=None):
                 ("fp", "gam", "f0", A3.slab_incar(f"{name}_fp", n, FIELD, algo)),
                 ("fm", "gam", "f0", A3.slab_incar(f"{name}_fm", n, -FIELD, algo))]
     if which == "inplane":
+        if film:      # WP5's INCAR with the film's own NBANDS (eps_incar's is the 64-molecule cell's); 28 Dec 2026
+            import e4_a0 as A0
+            return [("eps", "std", None, A0.incar(f"a1_eps_{name}", True, A1.ENCUT, n,
+                                                  extra={"PRECFOCK": "Normal", "ALGO": "Normal", "LCALCEPS": ".TRUE."}))]
         return [("eps", "std", None, A1.eps_incar(name))]
     raise SystemExit(f"no B3 set {which!r} ({', '.join(SETS)})")
 

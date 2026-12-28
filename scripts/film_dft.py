@@ -1,27 +1,31 @@
 #!/usr/bin/env python
-"""film_dft.py -- every arm against DFT on B3's films of confined water (28 Dec 2026; EXPLORATORY: written by the
-Niflheim session at Vadic's request, "i dont care about registration anymore ... just run the comparison";
-notes/phaseb-b3-registration.md is a draft and nothing here is a reading of it).
+"""film_dft.py -- every arm against DFT on B3's films of confined water and its liquid-vapour slabs (28 Dec 2026;
+EXPLORATORY: written by the Niflheim session at Vadic's request, "i dont care about registration anymore ... just run
+the comparison"; notes/phaseb-b3-registration.md is a draft and nothing here is a reading of it).
 
-    python scripts/film_dft.py d3      # (env d3) results/phaseb_b3/film_d3.npz: the films' intermolecular D3(0)
-    python scripts/film_dft.py read    # (env ec, login node, seconds) results/fs/read/films_dft.txt, films_dft.json
+    python scripts/film_dft.py d3 [--set films|slabs]     # (env d3) results/phaseb_b3/{film,slab}_d3.npz
+    python scripts/film_dft.py read [--set films|slabs]   # (env ec, login node, seconds) results/fs/read/<set>_dft.*
 
-THE TRUTH.  results/phaseb_b3/film{1,2,3}_normal/unit_{0-3}.npz (phaseb_interface.py parse, B3_UNREGISTERED): revPBE0
-at A1's settings with the dipole correction, at EFIELD 0, +0.1 and -0.1 V/A (the field in the vacuum).
+THE STRUCTURES.  Films: data/e4/flex/b3_film{1,2,3}.npz, 4 a thickness.  Slabs: data/e4/flex/b3_slabs.npz, 64
+molecules, read on every slab whose DFT is parsed so far.  The arms' predictions: film_read.py's files, results/fs/films
+for the films and results/fs/b3slabs for the slabs (the same readers, the slabs' file in place of a film's; key f0).
+THE TRUTH.  results/phaseb_b3/<set>/unit_K.npz (phaseb_interface.py parse, B3_UNREGISTERED): revPBE0 at A1's settings
+with the dipole correction, at EFIELD 0, +0.1 and -0.1 V/A (the field in the vacuum).
   - across: dM_z/dx of every atom (e), minus the force difference per unit EFIELD, centred: -(F(+) - F(-)) / 0.2
     (interface_read.py's sign: EFIELD > 0 pushes O along +z);
-  - the polarisability across: k (M(+) - M(-)) / 0.2 from VASP's printed dipole (A^3, the film's own response to the
-    field in the vacuum), over the same molecules alone (ours' DFT monomer surfaces at each geometry, film_read.py);
+  - the polarisability across: k (M(+) - M(-)) / 0.2 from VASP's printed dipole (A^3, the structure's own response to
+    the field in the vacuum), over the same molecules alone (ours' DFT monomer surfaces at each geometry, film_read.py);
   - zero field: forces and energy plus the periodic intermolecular D3 (zero damping, flex_data.d3_inter), as the
-    training labels have it.  Energies are read within a thickness only (the mean of its 4 films taken off each side).
-THE ARMS: film_read.py's files (results/fs/films).  Ours: the response is our electrostatics' (ours_both.npz, the
-slab's boundary condition); at zero field oursc and oursd are their MACE's part plus their electrostatics.  fs_bulk_oursc
-and fs_clusters_oursc are left out (their electrostatics was not run on the films).  Latent-charge arms across: the film
-alone in vacuum (film_read.alone), raw and at the one scale that best matches DFT (best scale: no recipe with one scalar
-can do better).  Their zero-field forces and energies have the periodic images' dipole field taken off
-(interface_read.alone with the permanent dipole taken as the whole latent one: the induced part's own share, about
-4 pi alpha / V ~ 10 %, is left in; the films' files have no wide-box charges to separate it).
-Along the film (in-plane) there is no DFT yet."""
+    training labels have it.  Energies are read within a set of structures only (their mean taken off each side).
+  - slabs only: the across error on the z component of free and hydrogen-bonded O-H's H atoms (interface_read.py's
+    hydrogens: B3's free O-H rule).
+THE ARMS.  Ours: the response is our electrostatics' (ours_both.npz, the slab's boundary condition); at zero field
+oursc and oursd are their MACE's part plus their electrostatics.  fs_bulk_oursc and fs_clusters_oursc are left out
+(their electrostatics was not run on these structures).  Latent-charge arms across: the structure alone in vacuum
+(film_read.alone), raw and at the one scale that best matches DFT (best scale: no recipe with one scalar can do better).
+Their zero-field forces and energies have the periodic images' dipole field taken off (interface_read.alone with the
+permanent dipole taken as the whole latent one: the induced part's own share, about 4 pi alpha / V ~ 10 %, is left in;
+the files have no wide-box charges to separate it).  Along the surface (in-plane) is not read here yet."""
 import argparse
 import glob
 import json
@@ -37,33 +41,31 @@ for _p in (REPO, HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-FILMS = (1, 2, 3)
-UNITS = 4
 FIELD = 0.1
-DFT = "results/phaseb_b3/film{}_normal/unit_{}.npz"
-D3 = "results/phaseb_b3/film_d3.npz"
-PRED = "results/fs/films"
+DFT = "results/phaseb_b3/{}/unit_{}.npz"
 OUT = "results/fs/read"
 K_E = 14.3996454784255                                   # e^2 / (4 pi eps_0), eV A
 FOUR_PI_K = 4 * np.pi * K_E
+SETS = {   # name: ([(label, DFT set, sample file, key)], predictions, D3 file, slabs)
+    "films": ([(f"FILM {f}", f"film{f}_normal", f"data/e4/flex/b3_film{f}.npz", f"f{f}") for f in (1, 2, 3)],
+              "results/fs/films", "results/phaseb_b3/film_d3.npz", False),
+    "slabs": ([("SLABS", "normal", "data/e4/flex/b3_slabs.npz", "f0")],
+              "results/fs/b3slabs", "results/phaseb_b3/slab_d3.npz", True)}
 
 
 def run_d3(a):
     import flex_data as FD
+    groups, _, dest, _ = SETS[a.set]
     out = {}
-    for f in FILMS:
-        E, F = [], []
-        for k in range(UNITS):
-            z = np.load(os.path.join(REPO, DFT.format(f, k)), allow_pickle=False)
-            e, g = FD.d3_inter(z["positions"], z["cell"], "zero")
-            E.append(e)
-            F.append(-g)
-        out[f"f{f}_energy_Ha"], out[f"f{f}_forces_Ha_bohr"] = np.array(E), np.stack(F)
-        print(f"film {f}: D3(0) intermolecular {np.round(np.array(E) * 27.211386, 3)} eV", flush=True)
+    for label, _, sample, key in groups:
+        s = np.load(os.path.join(REPO, sample), allow_pickle=False)
+        r = [FD.d3_inter(p, s["cell"], "zero") for p in s["positions"]]
+        out[f"{key}_energy_Ha"], out[f"{key}_forces_Ha_bohr"] = np.array([x[0] for x in r]), np.stack([-x[1] for x in r])
+        print(f"{label}: D3(0) intermolecular {np.round(out[f'{key}_energy_Ha'] * 27.211386, 3)} eV", flush=True)
     import dftd3
-    np.savez(os.path.join(REPO, D3), **out, meta=np.array(json.dumps(
+    np.savez(os.path.join(REPO, dest), **out, meta=np.array(json.dumps(
         {"simple-dftd3": dftd3.__version__, "damping": "zero", "atm": False, "what": "flex_data.d3_inter, periodic"})))
-    print(f"written {D3}")
+    print(f"written {dest}")
 
 
 # ------------------------------------------------------------------------------------------------ reading
@@ -71,11 +73,17 @@ def rel(e, t):
     return float(np.sqrt(np.mean(np.square(e)) / np.mean(np.square(t))))
 
 
-def against(X, T):
-    """{all, O, H}: rms of X - T over T's rms, pooled over units [(n, 3)]."""
+def against(X, T, sets=None):
+    """{all, O, H[, free OH, bonded OH]}: rms of X - T over T's rms, pooled over units [(n, 3)]; the O-H kinds on their
+    H atoms' z components."""
+    out = {}
+    if sets is not None:
+        for name, k in (("free OH", 0), ("bonded OH", 1)):
+            f, t = (np.concatenate([x[s[k], 2] for x, s in zip(y, sets)]) for y in (X, T))
+            out[name] = rel(f - t, t)
     X, T = np.concatenate(X), np.concatenate(T)
     O = np.arange(len(T)) % 3 == 0
-    return {"all": rel(X - T, T), "O": rel(X[O] - T[O], T[O]), "H": rel(X[~O] - T[~O], T[~O])}
+    return {"all": rel(X - T, T), "O": rel(X[O] - T[O], T[O]), "H": rel(X[~O] - T[~O], T[~O]), **out}
 
 
 def best_scale(X, T):
@@ -83,55 +91,63 @@ def best_scale(X, T):
     return [s * x for x in X], s
 
 
-def truth(f, d3):
+def parsed(tag):
+    return sorted(int(re.search(r"unit_(\d+)\.npz$", p).group(1))
+                  for p in glob.glob(os.path.join(REPO, DFT.format(tag, "*"))))
+
+
+def truth(tag, sample, key, units, d3, slabs):
+    import interface_read as IR
     import phaseb_read as PR
-    us = [np.load(os.path.join(REPO, DFT.format(f, k)), allow_pickle=False) for k in range(UNITS)]
-    s = np.load(os.path.join(REPO, f"data/e4/flex/b3_film{f}.npz"), allow_pickle=False)
-    for k, z in enumerate(us):
-        assert np.allclose(z["positions"], s["positions"][k]), f"film {f} unit {k}: positions differ from the sample"
+    us = [np.load(os.path.join(REPO, DFT.format(tag, k)), allow_pickle=False) for k in units]
+    s = np.load(os.path.join(REPO, sample), allow_pickle=False)
+    for k, z in zip(units, us):
+        assert np.allclose(z["positions"], s["positions"][k]), f"{tag} unit {k}: positions differ from the sample"
     cell = np.asarray(us[0]["cell"], float)
     chk = [(float(z["fm_energy_eV"]) - float(z["fp_energy_eV"])) / (2 * FIELD) - float(z["f0_dipole_eA"][2])
            for z in us]
     dF = [(z["fp_forces_eV_A"] - z["fm_forces_eV_A"]) / (2 * FIELD) for z in us]
     O = np.arange(len(dF[0])) % 3 == 0
     signs = [(float(x[O, 2].mean()), float(x[~O, 2].mean())) for x in dF]
-    assert all(o > 0 > h for o, h in signs), f"film {f}: O and H signs under the field are not A3's"
+    assert all(o > 0 > h for o, h in signs), f"{tag}: O and H signs under the field are not A3's"
     return {"cell": cell, "X": [PR.whole(z["positions"], cell) for z in us], "check": chk, "signs": signs,
             "across": [-x for x in dF],
             "alpha": np.array([K_E * float(z["fp_dipole_eA"][2] - z["fm_dipole_eA"][2]) / (2 * FIELD) for z in us]),
-            "F": [z["f0_forces_eV_A"] + d3[f"f{f}_forces_Ha_bohr"][k] * PR.EV_A_PER_HARTREE_BOHR
-                  for k, z in enumerate(us)],
-            "E": np.array([float(z["f0_energy_eV"]) + d3[f"f{f}_energy_Ha"][k] * PR.EV_PER_HARTREE
-                           for k, z in enumerate(us)])}
+            "F": [z["f0_forces_eV_A"] + d3[f"{key}_forces_Ha_bohr"][k] * PR.EV_A_PER_HARTREE_BOHR
+                  for k, z in zip(units, us)],
+            "E": np.array([float(z["f0_energy_eV"]) + d3[f"{key}_energy_Ha"][k] * PR.EV_PER_HARTREE
+                           for k, z in zip(units, us)]),
+            "sets": [IR.hydrogens(z["positions"], cell) for z in us] if slabs else None}
 
 
 def alone_in_vacuum(dP, wide, cell, gap, wide_gap):
-    """film_read.alone: a latent dP of the film by itself in vacuum, linear in 1/V through the two boxes."""
+    """film_read.alone: a latent dP of the structure by itself in vacuum, linear in 1/V through the two boxes."""
     area = cell[0, 0] * cell[1, 1]
     t = cell[2, 2] - gap
     x0, x1 = 1 / (area * (t + gap)), 1 / (area * (t + wide_gap))
     return dP + (wide - dP) * (0.0 - x0) / (x1 - x0)
 
 
-def no_images(z, f, X):
+def no_images(z, key, X, units):
     """(F [(n, 3)], E (units,)) of a latent-charge file at zero field, the periodic images' dipole field taken off
     (interface_read.alone, the permanent dipole taken as the whole latent one)."""
-    cell, F, E = z[f"f{f}_cell"], [np.array(x, float) for x in z[f"f{f}_F"]], np.array(z[f"f{f}_E"], float)
-    if f"f{f}_dP" not in z.files:
+    cell = z[f"{key}_cell"]
+    F, E = [np.array(z[f"{key}_F"][k], float) for k in units], np.array(z[f"{key}_E"][units], float)
+    if f"{key}_dP" not in z.files:
         return F, E
     V, area = abs(np.linalg.det(cell)), cell[0, 0] * cell[1, 1]
     induced = bool(z["les_induced"])
-    for i in range(len(F)):
-        q, u, p = z[f"f{f}_q"][i], z[f"f{f}_u"][i], X[i].reshape(-1, 3)
+    for i, k in enumerate(units):
+        q, u, p = z[f"{key}_q"][k], z[f"{key}_u"][k], X[i].reshape(-1, 3)
         M = float((q - q.mean()) @ p[:, 2] + u[:, 2].sum())
-        e, d = FOUR_PI_K / V, np.asarray(z[f"f{f}_dP"][i][2], float)
+        e, d = FOUR_PI_K / V, np.asarray(z[f"{key}_dP"][k][2], float)
         if not induced:
             E[i] += e * M ** 2 / 2
             F[i] -= e * M * d
             continue
-        a = float(z[f"f{f}_alpha"][i][2, 2])
-        wide_V = area * (cell[2, 2] - float(z[f"f{f}_gap"][i]) + float(z["wide_gap"]))
-        g = (d - z[f"f{f}_wide_dPz"][i]) / (FOUR_PI_K * (1 / V - 1 / wide_V))
+        a = float(z[f"{key}_alpha"][k][2, 2])
+        wide_V = area * (cell[2, 2] - float(z[f"{key}_gap"][k]) + float(z["wide_gap"]))
+        g = (d - z[f"{key}_wide_dPz"][k]) / (FOUR_PI_K * (1 / V - 1 / wide_V))
         E[i] += e * M ** 2 / 2 - a * (e * M) ** 2 / 2
         F[i] -= e * M * d - e ** 2 * M * g
     return F, E
@@ -165,88 +181,108 @@ def mean_of(rs):
 
 
 def run_read(a):
-    o = np.load(os.path.join(REPO, PRED, "ours_both.npz"), allow_pickle=False)
-    d3 = np.load(os.path.join(REPO, D3), allow_pickle=False)
-    files = sorted(glob.glob(os.path.join(REPO, PRED, "fs_*_stagetwo.npz")))
-    L = ["B3's films of confined water: every arm against DFT (revPBE0 + D3(0) at zero field; revPBE0 at +-0.1 V/A)",
-         "EXPLORATORY (film_dft.py, 28 Dec 2026): no registration; seed means; 4 films a thickness, 12 in all.", "",
-         "alpha: the film's polarisability across a molecule, over the same molecules alone (DFT's on the first line).",
-         "across: dM_z/dx (the field across the film, in the vacuum), rms error over DFT's rms: all atoms, O, H; raw",
-         "  as the model gives it (latent-charge arms: the film alone in vacuum), and at the one scale that best matches",
-         "  DFT (best scale, the scale beside it).  Ours' response is one calibration, shared by oursc and oursd.",
+    groups, pred, d3p, slabs = SETS[a.set]
+    o = np.load(os.path.join(REPO, pred, "ours_both.npz"), allow_pickle=False)
+    d3 = np.load(os.path.join(REPO, d3p), allow_pickle=False)
+    files = sorted(glob.glob(os.path.join(REPO, pred, "fs_*_stagetwo.npz")))
+    what = "slabs (liquid-vapour, 64 molecules)" if slabs else "films of confined water"
+    L = [f"B3's {what}: every arm against DFT (revPBE0 + D3(0) at zero field; revPBE0 at +-0.1 V/A)",
+         "EXPLORATORY (film_dft.py, 28 Dec 2026): no registration; seed means; "
+         + ("the slabs whose DFT is done so far." if slabs else "4 films a thickness, 12 in all."), "",
+         "alpha: the polarisability across a molecule, over the same molecules alone (DFT's on the first line).",
+         "across: dM_z/dx (the field across, in the vacuum), rms error over DFT's rms: all atoms, O, H"
+         + (", and the z part on free and H-bonded O-H's H atoms;" if slabs else ";"),
+         "  raw as the model gives it (latent-charge arms: the structure alone in vacuum), and at the one scale that",
+         "  best matches DFT (best, the scale beside it).  Ours' response is one calibration, shared by oursc and oursd.",
          "zero field: per-atom force error (meV/A, and over DFT's rms), every molecule's net force (kcal/mol/A) and",
-         "  torque (kcal/mol), rms; energy: rms error of the 4 films' energies about their mean, meV a molecule."]
+         "  torque (kcal/mol), rms; energy: rms error of the structures' energies about their mean, meV a molecule."]
     res = {}
-    for f in FILMS:
-        D = truth(f, d3)
+    for label, tag, sample, key in groups:
+        units = parsed(tag)
+        if not units:
+            continue
+        D = truth(tag, sample, key, units, d3, slabs)
         n = len(D["F"][0]) // 3
-        own = o[f"f{f}_own"]
-        lone_z = own[:, 2, 2]
+        lone_z = o[f"{key}_own"][units, 2, 2]
         r = {"dft": {"alpha_across": float(np.mean(D["alpha"] / lone_z)), "check_eA": D["check"],
                      "signs_O_H": D["signs"], "alpha_A3": D["alpha"].tolist()}}
-        Zo = [z[2] for z in o[f"f{f}_Z"]]
-        r["ours (response)"] = {"alpha_across": float(np.mean(o[f"f{f}_alpha"][:, 2, 2] / lone_z)),
-                                "alpha_err": float(np.mean(np.abs(o[f"f{f}_alpha"][:, 2, 2] / D["alpha"] - 1))),
-                                "across_raw": against(Zo, D["across"]),
-                                "across_best": against(*[best_scale(Zo, D["across"])[0], D["across"]]),
+        if slabs:
+            r["dft"]["units"] = units
+            r["dft"]["free_OH"], r["dft"]["bonded_OH"] = (sum(len(s[i]) for s in D["sets"]) for i in (0, 1))
+        Zo = [o[f"{key}_Z"][k][2] for k in units]
+        al_o = o[f"{key}_alpha"][units, 2, 2]
+        r["ours (response)"] = {"alpha_across": float(np.mean(al_o / lone_z)),
+                                "alpha_err": float(np.mean(np.abs(al_o / D["alpha"] - 1))),
+                                "across_raw": against(Zo, D["across"], D["sets"]),
+                                "across_best": against(best_scale(Zo, D["across"])[0], D["across"], D["sets"]),
                                 "scale": best_scale(Zo, D["across"])[1], "seeds": 1}
         arms = {}
         for p in files:
             z = np.load(p, allow_pickle=False)
-            if f"f{f}_F" not in z.files:
+            if f"{key}_F" not in z.files:
                 continue
             name, side, arm, seed = arm_of(os.path.basename(p)[:-4])
             x = {}
             if arm in ("oursc", "oursd"):
                 if side != "both":
                     continue
-                F = [np.asarray(m, float) + np.asarray(e, float) for m, e in zip(z[f"f{f}_F"], o[f"f{f}_F_{arm}"])]
-                E = np.asarray(z[f"f{f}_E"], float) + np.asarray(o[f"f{f}_E_{arm}"], float)
+                F = [np.asarray(z[f"{key}_F"][k], float) + np.asarray(o[f"{key}_F_{arm}"][k], float) for k in units]
+                E = np.asarray(z[f"{key}_E"][units], float) + np.asarray(o[f"{key}_E_{arm}"][units], float)
             else:
-                F, E = no_images(z, f, D["X"])
+                F, E = no_images(z, key, D["X"], units)
             x.update(zero_errors(F, E, D, n))
-            if f"f{f}_dP" in z.files:
-                vac = [alone_in_vacuum(d[2], w, z[f"f{f}_cell"], g, float(z["wide_gap"]))
-                       for d, w, g in zip(z[f"f{f}_dP"], z[f"f{f}_wide_dPz"], z[f"f{f}_gap"])]
+            if f"{key}_dP" in z.files:
+                vac = [alone_in_vacuum(z[f"{key}_dP"][k][2], z[f"{key}_wide_dPz"][k], z[f"{key}_cell"],
+                                       z[f"{key}_gap"][k], float(z["wide_gap"])) for k in units]
                 sc, s = best_scale(vac, D["across"])
-                al = np.asarray(z[f"f{f}_alpha"], float)[:, 2, 2] * K_E
+                al = np.asarray(z[f"{key}_alpha"], float)[units, 2, 2] * K_E
                 x.update({"alpha_across": float(np.mean(al / lone_z)),
                           "alpha_err": float(np.mean(np.abs(al / D["alpha"] - 1))),
-                          "across_raw": against(vac, D["across"]), "across_best": against(sc, D["across"]),
-                          "scale": s})
+                          "across_raw": against(vac, D["across"], D["sets"]),
+                          "across_best": against(sc, D["across"], D["sets"]), "scale": s})
             x["run"] = os.path.basename(p)[:-4]
             arms.setdefault(name, []).append(x)
         for name, rs in sorted(arms.items()):
             r[name] = {**mean_of([{k: v for k, v in x.items() if k != "run"} for x in rs]), "seeds": len(rs),
                        "by_seed": rs}
-        res[f"film{f}"] = r
+        res[label.lower().replace(" ", "")] = r
         dft = r["dft"]
-        L += ["", f"FILM {f} ({n} molecules, {f} layer{'s' if f > 1 else ''}): DFT alpha across {dft['alpha_across']:.3f}"
-                  f" of the lone molecules' ({', '.join(f'{v:.1f}' for v in dft['alpha_A3'])} A^3); DFT's own check "
-                  f"{max(abs(c) for c in dft['check_eA']):.4f} e A",
-              f"{'arm':20s}{'n':>2s}{'alpha':>7s}{'err':>6s} |{'across raw':>11s}{'O':>6s}{'H':>6s}{'best':>7s}"
+        head = (f"{label} ({n} molecules{', units ' + ', '.join(map(str, units)) if slabs else ''}): DFT alpha across "
+                f"{dft['alpha_across']:.3f} of the lone molecules' ({', '.join(f'{v:.1f}' for v in dft['alpha_A3'])} "
+                f"A^3); DFT's own check {max(abs(c) for c in dft['check_eA']):.4f} e A")
+        if slabs:
+            head += f"; free O-H {dft['free_OH']}, bonded {dft['bonded_OH']}"
+        oh = f"{'free':>6s}{'bond':>6s}" if slabs else ""
+        L += ["", head,
+              f"{'arm':20s}{'n':>2s}{'alpha':>7s}{'err':>6s} |{'across raw':>11s}{'O':>6s}{'H':>6s}{oh}{'best':>7s}"
               f"{'scale':>7s} |{'F meV/A':>8s}{'rel':>6s}{'net':>7s}{'torque':>7s}{'E meV':>7s}"]
         for name, x in r.items():
             if name == "dft":
                 continue
             s = f"{name:20s}{x['seeds']:2d}"
-            s += (f"{x['alpha_across']:7.3f}{x['alpha_err']:6.2f} |{x['across_raw']['all']:11.3f}"
-                  f"{x['across_raw']['O']:6.3f}{x['across_raw']['H']:6.3f}{x['across_best']['all']:7.3f}"
-                  f"{x['scale']:7.2f} |") if "across_raw" in x else f"{'':13s} |{'':37s} |"
+            if "across_raw" in x:
+                ar = x["across_raw"]
+                s += (f"{x['alpha_across']:7.3f}{x['alpha_err']:6.2f} |{ar['all']:11.3f}{ar['O']:6.3f}{ar['H']:6.3f}"
+                      + (f"{ar['free OH']:6.3f}{ar['bonded OH']:6.3f}" if slabs else "")
+                      + f"{x['across_best']['all']:7.3f}{x['scale']:7.2f} |")
+            else:
+                s += f"{'':13s} |{'':37s}{'':12s} |" if slabs else f"{'':13s} |{'':37s} |"
             if "force_meV_A" in x:
                 s += (f"{x['force_meV_A']:8.0f}{x['force_rel']:6.3f}{x['net_kcal_A']:7.2f}{x['torque_kcal']:7.2f}"
                       f"{x['energy_meV_mol']:7.2f}")
             L.append(s)
     out = os.path.join(REPO, OUT)
     os.makedirs(out, exist_ok=True)
-    open(os.path.join(out, "films_dft.txt"), "w").write("\n".join(L) + "\n")
-    json.dump(res, open(os.path.join(out, "films_dft.json"), "w"), indent=1)
+    name = "slabs_dft" if slabs else "films_dft"
+    open(os.path.join(out, f"{name}.txt"), "w").write("\n".join(L) + "\n")
+    json.dump(res, open(os.path.join(out, f"{name}.json"), "w"), indent=1)
     print("\n".join(L))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("d3", "read"))
+    ap.add_argument("--set", choices=tuple(SETS), default="films")
     a = ap.parse_args()
     {"d3": run_d3, "read": run_read}[a.cmd](a)
 

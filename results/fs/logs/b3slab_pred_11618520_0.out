@@ -1,0 +1,13 @@
+Node: x040.nifl.fysik.dtu.dk  Date: Mon Dec 28 04:38:46 PM CET 2026  Git commit: 41e76b435c684aa92b4cb3aed9dea9489b610765  Task: 0
+  film 0 unit 0: response  [26 s]
+  film 0 unit 1: response  [29 s]
+  film 0 unit 2: response  [32 s]
+  film 0 unit 3: response  [35 s]
+  film 0 unit 4: response  [38 s]
+  film 0 unit 5: response  [41 s]
+  film 0 unit 6: response  [44 s]
+  film 0 unit 7: response  [46 s]
+  film 0: oursc at zero field  [1145 s]
+  film 0: oursd at zero field  [2232 s]
+written results/fs/b3slabs/ours_both.npz  [2232 s]
+== done: Mon Dec 28 05:16:34 PM CET 2026, exit 0

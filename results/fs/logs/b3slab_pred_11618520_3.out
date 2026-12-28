@@ -1,0 +1,24 @@
+Node: x145.nifl.fysik.dtu.dk  Date: Mon Dec 28 04:38:46 PM CET 2026  Git commit: 41e76b435c684aa92b4cb3aed9dea9489b610765  Task: 3
+models: 10
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+  film 0: 8 units  [61 s]
+written results/fs/b3slabs/fs_both_maceles_s2_stagetwo.npz  [61 s]
+  film 0: 8 units  [6 s]
+written results/fs/b3slabs/fs_both_mace_s2_stagetwo.npz  [6 s]
+  film 0: 8 units  [5 s]
+written results/fs/b3slabs/fs_both_oursc_s2_stagetwo.npz  [5 s]
+  film 0: 8 units  [41 s]
+written results/fs/b3slabs/fs_both_uiu45_s1_stagetwo.npz  [41 s]
+  film 0: 8 units  [79 s]
+written results/fs/b3slabs/fs_both_uiunr100_s1_stagetwo.npz  [79 s]
+  film 0: 8 units  [71 s]
+written results/fs/b3slabs/fs_both_uiun_s0_stagetwo.npz  [71 s]
+  film 0: 8 units  [91 s]
+written results/fs/b3slabs/fs_both_uiu_s0_stagetwo.npz  [91 s]
+  film 0: 8 units  [7 s]
+written results/fs/b3slabs/fs_bulk_mace_s0_stagetwo.npz  [7 s]
+  film 0: 8 units  [60 s]
+written results/fs/b3slabs/fs_bulk_uiun_s0_stagetwo.npz  [60 s]
+  film 0: 8 units  [57 s]
+written results/fs/b3slabs/fs_bulk_uiu_s0_stagetwo.npz  [57 s]
+== done: Mon Dec 28 04:47:14 PM CET 2026, exit 0
