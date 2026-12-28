@@ -1,0 +1,539 @@
+2026-12-27 12:55:35.851 INFO: ===========VERIFYING SETTINGS===========
+2026-12-27 12:55:35.851 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-27 12:55:35.851 INFO: MACE version: 0.3.18
+2026-12-27 12:55:36.021 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-27 12:55:36.281 INFO: ===========LOADING INPUT DATA===========
+2026-12-27 12:55:36.281 INFO: Using heads: ['Default']
+2026-12-27 12:55:36.281 INFO: Using the key specifications to parse data:
+2026-12-27 12:55:36.281 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-27 12:55:36.281 INFO: =============    Processing head Default     ===========
+2026-12-27 12:55:37.047 INFO: Training set 1/1 [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 12:55:37.050 INFO: Total Training set [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 12:55:37.147 INFO: Validation set 1/1 [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 12:55:37.148 INFO: Total Validation set [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-27 12:55:37.148 INFO: Total number of configurations: train=2781, valid=309, tests=[],
+2026-12-27 12:55:37.160 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-27 12:55:37.160 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-27 12:55:37.161 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-27 12:55:37.161 INFO: Processing datasets for head 'Default'
+2026-12-27 12:55:40.628 INFO: Combining 1 list datasets for head 'Default'
+2026-12-27 12:55:40.982 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-27 12:55:40.983 INFO: Combined validation datasets for Default
+2026-12-27 12:55:40.983 INFO: Head 'Default' training dataset size: 2781
+2026-12-27 12:55:40.983 INFO: Computing average number of neighbors
+2026-12-27 12:55:42.287 INFO: Average number of neighbors: 48.241683775930355
+2026-12-27 12:55:42.287 INFO: During training the following quantities will be reported: energy, forces
+2026-12-27 12:55:42.288 INFO: ===========MODEL DETAILS===========
+2026-12-27 12:55:43.334 INFO: Building model
+2026-12-27 12:55:43.334 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-27 12:55:43.334 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-27 12:55:43.334 INFO: 8 radial and 5 basis functions
+2026-12-27 12:55:43.334 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-27 12:55:43.334 INFO: Distance transform for radial basis functions: None
+2026-12-27 12:55:43.334 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-27 12:55:45.287 INFO: use_dipoles True
+2026-12-27 12:55:45.287 INFO: use_induced_charges False
+2026-12-27 12:55:45.287 INFO: use_induced_dipoles True
+2026-12-27 12:55:45.344 INFO: Using l=1 readout to predict anisotropic polarizability.
+2026-12-27 12:55:45.523 INFO: Using l=1 readout to predict anisotropic polarizability.
+2026-12-27 12:55:45.647 INFO: train_uiu.py: latent charges neutral per molecule ({'les_class': 'ZeroNetChargeLes', 'zero_net_charge': 'molecule', 'dl': 2.0, 'les_dl': 2.0, 'k_max': 3.141592653589793, 'sigma': 1.0, 'remove_self_interaction': True, 'legacy_ewald': True, 'output_scale': 0.1})
+2026-12-27 12:55:45.662 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-27 12:55:45.662 INFO: Using ADAM as parameter optimizer
+2026-12-27 12:55:45.662 INFO: Batch size: 16
+2026-12-27 12:55:45.662 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-27 12:55:45.662 INFO: Number of gradient updates: 52143
+2026-12-27 12:55:45.662 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-27 12:55:45.662 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-27 12:55:45.663 INFO: train_uiu.py: les_u_readouts in the optimiser (128 parameters)
+2026-12-27 12:55:45.663 INFO: train_uiu.py: les_alpha_readouts in the optimiser (1104 parameters)
+2026-12-27 12:55:45.663 INFO: train_uiu.py: les_alpha_1o_readouts in the optimiser (24704 parameters)
+2026-12-27 12:55:45.664 INFO: === Layer's learning rates ===
+2026-12-27 12:55:45.664 INFO: Param group 0: lr = 0.01
+2026-12-27 12:55:45.664 INFO: Param group 1: lr = 0.01
+2026-12-27 12:55:45.664 INFO: Param group 2: lr = 0.01
+2026-12-27 12:55:45.664 INFO: Param group 3: lr = 0.01
+2026-12-27 12:55:45.664 INFO: Param group 4: lr = 0.01
+2026-12-27 12:55:45.664 INFO: Param group 5: lr = 0.01
+2026-12-27 12:55:45.665 INFO: Param group 6: lr = 0.01
+2026-12-27 12:55:45.665 INFO: Param group 7: lr = 0.01
+2026-12-27 12:55:45.665 INFO: Param group 8: lr = 0.01
+2026-12-27 12:55:45.665 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-27 12:55:45.807 WARNING: Cannot find checkpoint with tag 'fs_both_uiunr100_s1_run-1' in 'results/fs/runs/fs_both_uiunr100_s1/checkpoints'
+2026-12-27 12:55:45.809 INFO: Using gradient clipping with tolerance=10.000
+2026-12-27 12:55:45.809 INFO: 
+2026-12-27 12:55:45.809 INFO: ===========TRAINING===========
+2026-12-27 12:55:45.809 INFO: Started training, reporting errors on validation set
+2026-12-27 12:55:45.809 INFO: Loss metrics on validation set
+2026-12-27 12:55:59.704 INFO: Initial: head: Default, loss=397.27864763, RMSE_E_per_atom=  990.41 meV, RMSE_F= 2449.83 meV / A
+2026-12-27 12:56:02.200 INFO: train_resp.py: 72 clusters and 6 cells of data/e4/fs/response_both.npz in the loss, weight 100.0 every 2 steps
+2026-12-27 12:58:45.135 INFO: Epoch 0: head: Default, loss=0.87052759, RMSE_E_per_atom=   34.34 meV, RMSE_F=  126.32 meV / A
+2026-12-27 13:01:19.511 INFO: Epoch 1: head: Default, loss=0.42371236, RMSE_E_per_atom=    7.25 meV, RMSE_F=   91.24 meV / A
+2026-12-27 13:03:52.428 INFO: Epoch 2: head: Default, loss=0.27831460, RMSE_E_per_atom=   13.00 meV, RMSE_F=   73.86 meV / A
+2026-12-27 13:06:25.129 INFO: Epoch 3: head: Default, loss=0.19008501, RMSE_E_per_atom=    7.36 meV, RMSE_F=   61.66 meV / A
+2026-12-27 13:08:58.698 INFO: Epoch 4: head: Default, loss=0.13315669, RMSE_E_per_atom=    4.97 meV, RMSE_F=   53.45 meV / A
+2026-12-27 13:10:52.758 INFO: train_resp.py: step 1000: response loss, clusters 0.06595, cells 0.05523
+2026-12-27 13:11:31.506 INFO: Epoch 5: head: Default, loss=0.12119062, RMSE_E_per_atom=    3.33 meV, RMSE_F=   51.35 meV / A
+2026-12-27 13:14:03.959 INFO: Epoch 6: head: Default, loss=0.08910373, RMSE_E_per_atom=    4.13 meV, RMSE_F=   45.89 meV / A
+2026-12-27 13:16:36.806 INFO: Epoch 7: head: Default, loss=0.07448410, RMSE_E_per_atom=    4.11 meV, RMSE_F=   42.67 meV / A
+2026-12-27 13:19:08.572 INFO: Epoch 8: head: Default, loss=0.05820165, RMSE_E_per_atom=    5.42 meV, RMSE_F=   38.59 meV / A
+2026-12-27 13:21:41.111 INFO: Epoch 9: head: Default, loss=0.05253979, RMSE_E_per_atom=    4.32 meV, RMSE_F=   36.61 meV / A
+2026-12-27 13:24:13.018 INFO: Epoch 10: head: Default, loss=0.04809660, RMSE_E_per_atom=    6.55 meV, RMSE_F=   35.17 meV / A
+2026-12-27 13:25:35.912 INFO: train_resp.py: step 2000: response loss, clusters 0.00855, cells 0.00843
+2026-12-27 13:26:44.667 INFO: Epoch 11: head: Default, loss=0.04280384, RMSE_E_per_atom=    2.94 meV, RMSE_F=   33.29 meV / A
+2026-12-27 13:29:15.017 INFO: Epoch 12: head: Default, loss=0.03745988, RMSE_E_per_atom=    2.61 meV, RMSE_F=   31.25 meV / A
+2026-12-27 13:31:45.042 INFO: Epoch 13: head: Default, loss=0.03314261, RMSE_E_per_atom=    2.44 meV, RMSE_F=   29.60 meV / A
+2026-12-27 13:34:15.106 INFO: Epoch 14: head: Default, loss=0.03233409, RMSE_E_per_atom=    2.12 meV, RMSE_F=   29.35 meV / A
+2026-12-27 13:36:45.505 INFO: Epoch 15: head: Default, loss=0.03229651, RMSE_E_per_atom=    2.80 meV, RMSE_F=   28.47 meV / A
+2026-12-27 13:39:15.544 INFO: Epoch 16: head: Default, loss=0.03148419, RMSE_E_per_atom=    2.96 meV, RMSE_F=   28.19 meV / A
+2026-12-27 13:40:05.936 INFO: train_resp.py: step 3000: response loss, clusters 0.00424, cells 0.00501
+2026-12-27 13:41:45.730 INFO: Epoch 17: head: Default, loss=0.03014975, RMSE_E_per_atom=    2.66 meV, RMSE_F=   27.53 meV / A
+2026-12-27 13:44:14.144 INFO: Epoch 18: head: Default, loss=0.02848426, RMSE_E_per_atom=    1.75 meV, RMSE_F=   26.59 meV / A
+2026-12-27 13:46:42.713 INFO: Epoch 19: head: Default, loss=0.02842240, RMSE_E_per_atom=    1.89 meV, RMSE_F=   26.28 meV / A
+2026-12-27 13:49:11.173 INFO: Epoch 20: head: Default, loss=0.02556585, RMSE_E_per_atom=   10.38 meV, RMSE_F=   25.19 meV / A
+2026-12-27 13:51:43.697 INFO: Epoch 21: head: Default, loss=0.02372200, RMSE_E_per_atom=    2.24 meV, RMSE_F=   24.73 meV / A
+2026-12-27 13:54:14.085 INFO: Epoch 22: head: Default, loss=0.02583851, RMSE_E_per_atom=    2.26 meV, RMSE_F=   24.48 meV / A
+2026-12-27 13:54:32.734 INFO: train_resp.py: step 4000: response loss, clusters 0.00426, cells 0.00429
+2026-12-27 13:56:45.927 INFO: Epoch 23: head: Default, loss=0.02244962, RMSE_E_per_atom=    1.71 meV, RMSE_F=   23.68 meV / A
+2026-12-27 13:59:16.236 INFO: Epoch 24: head: Default, loss=0.02136204, RMSE_E_per_atom=    4.83 meV, RMSE_F=   23.13 meV / A
+2026-12-27 14:01:47.132 INFO: Epoch 25: head: Default, loss=0.02054249, RMSE_E_per_atom=    3.90 meV, RMSE_F=   22.66 meV / A
+2026-12-27 14:04:16.922 INFO: Epoch 26: head: Default, loss=0.01882144, RMSE_E_per_atom=    1.39 meV, RMSE_F=   21.77 meV / A
+2026-12-27 14:06:47.328 INFO: Epoch 27: head: Default, loss=0.01824779, RMSE_E_per_atom=    2.47 meV, RMSE_F=   21.38 meV / A
+2026-12-27 14:08:58.511 INFO: train_resp.py: step 5000: response loss, clusters 0.00198, cells 0.00310
+2026-12-27 14:09:18.134 INFO: Epoch 28: head: Default, loss=0.01728495, RMSE_E_per_atom=    2.03 meV, RMSE_F=   20.86 meV / A
+2026-12-27 14:11:50.099 INFO: Epoch 29: head: Default, loss=0.01638054, RMSE_E_per_atom=    1.65 meV, RMSE_F=   20.22 meV / A
+2026-12-27 14:14:22.238 INFO: Epoch 30: head: Default, loss=0.01577753, RMSE_E_per_atom=    1.33 meV, RMSE_F=   19.96 meV / A
+2026-12-27 14:16:53.931 INFO: Epoch 31: head: Default, loss=0.01566405, RMSE_E_per_atom=    1.11 meV, RMSE_F=   19.68 meV / A
+2026-12-27 14:19:26.253 INFO: Epoch 32: head: Default, loss=0.01674933, RMSE_E_per_atom=    2.32 meV, RMSE_F=   20.15 meV / A
+2026-12-27 14:21:57.217 INFO: Epoch 33: head: Default, loss=0.01691924, RMSE_E_per_atom=    5.06 meV, RMSE_F=   20.42 meV / A
+2026-12-27 14:23:35.745 INFO: train_resp.py: step 6000: response loss, clusters 0.00269, cells 0.00317
+2026-12-27 14:24:27.891 INFO: Epoch 34: head: Default, loss=0.01659023, RMSE_E_per_atom=    1.44 meV, RMSE_F=   19.96 meV / A
+2026-12-27 14:26:59.095 INFO: Epoch 35: head: Default, loss=0.01671403, RMSE_E_per_atom=    2.91 meV, RMSE_F=   19.90 meV / A
+2026-12-27 14:29:29.291 INFO: Epoch 36: head: Default, loss=0.01567097, RMSE_E_per_atom=    1.64 meV, RMSE_F=   19.40 meV / A
+2026-12-27 14:31:59.619 INFO: Epoch 37: head: Default, loss=0.01418842, RMSE_E_per_atom=    2.25 meV, RMSE_F=   18.58 meV / A
+2026-12-27 14:34:30.614 INFO: Epoch 38: head: Default, loss=0.01307173, RMSE_E_per_atom=    2.53 meV, RMSE_F=   18.09 meV / A
+2026-12-27 14:37:02.510 INFO: Epoch 39: head: Default, loss=0.01278582, RMSE_E_per_atom=    2.20 meV, RMSE_F=   17.87 meV / A
+2026-12-27 14:38:07.854 INFO: train_resp.py: step 7000: response loss, clusters 0.00203, cells 0.00275
+2026-12-27 14:39:35.661 INFO: Epoch 40: head: Default, loss=0.01307690, RMSE_E_per_atom=    2.22 meV, RMSE_F=   17.87 meV / A
+2026-12-27 14:42:07.623 INFO: Epoch 41: head: Default, loss=0.01344982, RMSE_E_per_atom=    3.97 meV, RMSE_F=   18.00 meV / A
+2026-12-27 14:44:39.456 INFO: Epoch 42: head: Default, loss=0.01301408, RMSE_E_per_atom=    3.75 meV, RMSE_F=   17.83 meV / A
+2026-12-27 14:47:10.697 INFO: Epoch 43: head: Default, loss=0.01220888, RMSE_E_per_atom=    1.51 meV, RMSE_F=   17.45 meV / A
+2026-12-27 14:49:41.900 INFO: Epoch 44: head: Default, loss=0.01200672, RMSE_E_per_atom=    2.12 meV, RMSE_F=   17.30 meV / A
+2026-12-27 14:52:14.871 INFO: Epoch 45: head: Default, loss=0.01290700, RMSE_E_per_atom=    3.67 meV, RMSE_F=   17.70 meV / A
+2026-12-27 14:52:49.697 INFO: train_resp.py: step 8000: response loss, clusters 0.00201, cells 0.00261
+2026-12-27 14:54:46.720 INFO: Epoch 46: head: Default, loss=0.01208917, RMSE_E_per_atom=    4.74 meV, RMSE_F=   17.22 meV / A
+2026-12-27 14:57:18.026 INFO: Epoch 47: head: Default, loss=0.01176017, RMSE_E_per_atom=    1.77 meV, RMSE_F=   16.97 meV / A
+2026-12-27 14:59:48.882 INFO: Epoch 48: head: Default, loss=0.01128085, RMSE_E_per_atom=    2.58 meV, RMSE_F=   16.68 meV / A
+2026-12-27 15:02:21.363 INFO: Epoch 49: head: Default, loss=0.01096205, RMSE_E_per_atom=    1.12 meV, RMSE_F=   16.68 meV / A
+2026-12-27 15:04:52.643 INFO: Epoch 50: head: Default, loss=0.01062967, RMSE_E_per_atom=    1.19 meV, RMSE_F=   16.42 meV / A
+2026-12-27 15:07:24.801 INFO: Epoch 51: head: Default, loss=0.01101732, RMSE_E_per_atom=    2.53 meV, RMSE_F=   16.52 meV / A
+2026-12-27 15:07:28.290 INFO: train_resp.py: step 9000: response loss, clusters 0.00132, cells 0.00224
+2026-12-27 15:09:56.461 INFO: Epoch 52: head: Default, loss=0.01067339, RMSE_E_per_atom=    1.38 meV, RMSE_F=   16.34 meV / A
+2026-12-27 15:12:28.669 INFO: Epoch 53: head: Default, loss=0.01034099, RMSE_E_per_atom=    1.30 meV, RMSE_F=   16.03 meV / A
+2026-12-27 15:15:00.255 INFO: Epoch 54: head: Default, loss=0.01001132, RMSE_E_per_atom=    1.58 meV, RMSE_F=   15.88 meV / A
+2026-12-27 15:17:30.713 INFO: Epoch 55: head: Default, loss=0.01022353, RMSE_E_per_atom=    1.15 meV, RMSE_F=   15.77 meV / A
+2026-12-27 15:20:01.538 INFO: Epoch 56: head: Default, loss=0.01015484, RMSE_E_per_atom=    2.09 meV, RMSE_F=   15.75 meV / A
+2026-12-27 15:21:55.995 INFO: train_resp.py: step 10000: response loss, clusters 0.00195, cells 0.00250
+2026-12-27 15:22:32.551 INFO: Epoch 57: head: Default, loss=0.00997850, RMSE_E_per_atom=    2.47 meV, RMSE_F=   15.77 meV / A
+2026-12-27 15:25:03.672 INFO: Epoch 58: head: Default, loss=0.01006484, RMSE_E_per_atom=    1.63 meV, RMSE_F=   15.75 meV / A
+2026-12-27 15:27:34.403 INFO: Epoch 59: head: Default, loss=0.00926440, RMSE_E_per_atom=    2.12 meV, RMSE_F=   15.32 meV / A
+2026-12-27 15:30:06.727 INFO: Epoch 60: head: Default, loss=0.00977757, RMSE_E_per_atom=    2.16 meV, RMSE_F=   15.41 meV / A
+2026-12-27 15:32:38.878 INFO: Epoch 61: head: Default, loss=0.00894294, RMSE_E_per_atom=    1.68 meV, RMSE_F=   14.99 meV / A
+2026-12-27 15:35:11.519 INFO: Epoch 62: head: Default, loss=0.00880097, RMSE_E_per_atom=    1.93 meV, RMSE_F=   14.88 meV / A
+2026-12-27 15:36:39.141 INFO: train_resp.py: step 11000: response loss, clusters 0.00108, cells 0.00200
+2026-12-27 15:37:44.485 INFO: Epoch 63: head: Default, loss=0.00874799, RMSE_E_per_atom=    1.72 meV, RMSE_F=   14.79 meV / A
+2026-12-27 15:40:15.794 INFO: Epoch 64: head: Default, loss=0.00851732, RMSE_E_per_atom=    1.85 meV, RMSE_F=   14.70 meV / A
+2026-12-27 15:42:48.513 INFO: Epoch 65: head: Default, loss=0.00934050, RMSE_E_per_atom=    1.20 meV, RMSE_F=   14.90 meV / A
+2026-12-27 15:45:20.611 INFO: Epoch 66: head: Default, loss=0.00883471, RMSE_E_per_atom=    1.93 meV, RMSE_F=   14.76 meV / A
+2026-12-27 15:47:52.762 INFO: Epoch 67: head: Default, loss=0.00855275, RMSE_E_per_atom=    1.39 meV, RMSE_F=   14.72 meV / A
+2026-12-27 15:50:24.412 INFO: Epoch 68: head: Default, loss=0.00873394, RMSE_E_per_atom=    1.05 meV, RMSE_F=   14.78 meV / A
+2026-12-27 15:51:17.654 INFO: train_resp.py: step 12000: response loss, clusters 0.00123, cells 0.00201
+2026-12-27 15:52:55.701 INFO: Epoch 69: head: Default, loss=0.00929848, RMSE_E_per_atom=    4.80 meV, RMSE_F=   14.93 meV / A
+2026-12-27 15:55:26.352 INFO: Epoch 70: head: Default, loss=0.00844316, RMSE_E_per_atom=    1.48 meV, RMSE_F=   14.60 meV / A
+2026-12-27 15:57:56.659 INFO: Epoch 71: head: Default, loss=0.00854079, RMSE_E_per_atom=    2.18 meV, RMSE_F=   14.81 meV / A
+2026-12-27 16:00:26.819 INFO: Epoch 72: head: Default, loss=0.00852674, RMSE_E_per_atom=    1.15 meV, RMSE_F=   14.55 meV / A
+2026-12-27 16:02:56.612 INFO: Epoch 73: head: Default, loss=0.00852544, RMSE_E_per_atom=    2.27 meV, RMSE_F=   14.76 meV / A
+2026-12-27 16:05:27.956 INFO: Epoch 74: head: Default, loss=0.00851579, RMSE_E_per_atom=    1.09 meV, RMSE_F=   14.77 meV / A
+2026-12-27 16:05:49.519 INFO: train_resp.py: step 13000: response loss, clusters 0.00129, cells 0.00184
+2026-12-27 16:08:00.300 INFO: Epoch 75: head: Default, loss=0.00807102, RMSE_E_per_atom=    1.47 meV, RMSE_F=   14.19 meV / A
+2026-12-27 16:10:32.674 INFO: Epoch 76: head: Default, loss=0.00767374, RMSE_E_per_atom=    1.74 meV, RMSE_F=   13.97 meV / A
+2026-12-27 16:13:04.967 INFO: Epoch 77: head: Default, loss=0.00928707, RMSE_E_per_atom=    1.78 meV, RMSE_F=   14.75 meV / A
+2026-12-27 16:15:37.119 INFO: Epoch 78: head: Default, loss=0.00827558, RMSE_E_per_atom=    1.45 meV, RMSE_F=   14.39 meV / A
+2026-12-27 16:18:07.134 INFO: Epoch 79: head: Default, loss=0.00810174, RMSE_E_per_atom=    1.53 meV, RMSE_F=   14.26 meV / A
+2026-12-27 16:20:23.220 INFO: train_resp.py: step 14000: response loss, clusters 0.00165, cells 0.00204
+2026-12-27 16:20:38.744 INFO: Epoch 80: head: Default, loss=0.00861687, RMSE_E_per_atom=    1.94 meV, RMSE_F=   14.39 meV / A
+2026-12-27 16:23:11.079 INFO: Epoch 81: head: Default, loss=0.00806455, RMSE_E_per_atom=    1.44 meV, RMSE_F=   14.27 meV / A
+2026-12-27 16:25:41.813 INFO: Epoch 82: head: Default, loss=0.00807650, RMSE_E_per_atom=    1.55 meV, RMSE_F=   14.19 meV / A
+2026-12-27 16:28:12.461 INFO: Epoch 83: head: Default, loss=0.00788128, RMSE_E_per_atom=    0.97 meV, RMSE_F=   14.01 meV / A
+2026-12-27 16:30:43.378 INFO: Epoch 84: head: Default, loss=0.00759953, RMSE_E_per_atom=    1.11 meV, RMSE_F=   13.77 meV / A
+2026-12-27 16:33:14.309 INFO: Epoch 85: head: Default, loss=0.00728976, RMSE_E_per_atom=    1.29 meV, RMSE_F=   13.61 meV / A
+2026-12-27 16:34:54.697 INFO: train_resp.py: step 15000: response loss, clusters 0.00065, cells 0.00163
+2026-12-27 16:35:45.157 INFO: Epoch 86: head: Default, loss=0.00722335, RMSE_E_per_atom=    1.35 meV, RMSE_F=   13.64 meV / A
+2026-12-27 16:38:16.552 INFO: Epoch 87: head: Default, loss=0.00736078, RMSE_E_per_atom=    1.12 meV, RMSE_F=   13.63 meV / A
+2026-12-27 16:40:48.025 INFO: Epoch 88: head: Default, loss=0.00741203, RMSE_E_per_atom=    1.40 meV, RMSE_F=   13.71 meV / A
+2026-12-27 16:43:19.568 INFO: Epoch 89: head: Default, loss=0.00766033, RMSE_E_per_atom=    1.13 meV, RMSE_F=   13.69 meV / A
+2026-12-27 16:45:52.376 INFO: Epoch 90: head: Default, loss=0.00768124, RMSE_E_per_atom=    1.80 meV, RMSE_F=   13.72 meV / A
+2026-12-27 16:48:24.518 INFO: Epoch 91: head: Default, loss=0.00713191, RMSE_E_per_atom=    1.16 meV, RMSE_F=   13.53 meV / A
+2026-12-27 16:49:36.400 INFO: train_resp.py: step 16000: response loss, clusters 0.00032, cells 0.00140
+2026-12-27 16:50:55.268 INFO: Epoch 92: head: Default, loss=0.00715318, RMSE_E_per_atom=    1.35 meV, RMSE_F=   13.56 meV / A
+2026-12-27 16:53:26.827 INFO: Epoch 93: head: Default, loss=0.00757686, RMSE_E_per_atom=    1.25 meV, RMSE_F=   13.54 meV / A
+2026-12-27 16:55:57.142 INFO: Epoch 94: head: Default, loss=0.00742740, RMSE_E_per_atom=    1.83 meV, RMSE_F=   13.56 meV / A
+2026-12-27 16:58:28.910 INFO: Epoch 95: head: Default, loss=0.00745907, RMSE_E_per_atom=    1.59 meV, RMSE_F=   13.57 meV / A
+2026-12-27 17:00:59.488 INFO: Epoch 96: head: Default, loss=0.00700374, RMSE_E_per_atom=    1.55 meV, RMSE_F=   13.24 meV / A
+2026-12-27 17:03:32.326 INFO: Epoch 97: head: Default, loss=0.00722090, RMSE_E_per_atom=    2.00 meV, RMSE_F=   13.57 meV / A
+2026-12-27 17:04:09.913 INFO: train_resp.py: step 17000: response loss, clusters 0.00079, cells 0.00165
+2026-12-27 17:06:01.667 INFO: Epoch 98: head: Default, loss=0.00698481, RMSE_E_per_atom=    1.25 meV, RMSE_F=   13.27 meV / A
+2026-12-27 17:08:31.516 INFO: Epoch 99: head: Default, loss=0.00708113, RMSE_E_per_atom=    1.08 meV, RMSE_F=   13.50 meV / A
+2026-12-27 17:10:59.760 INFO: Epoch 100: head: Default, loss=0.00718121, RMSE_E_per_atom=    1.13 meV, RMSE_F=   13.21 meV / A
+2026-12-27 17:13:27.814 INFO: Epoch 101: head: Default, loss=0.00720257, RMSE_E_per_atom=    2.22 meV, RMSE_F=   13.36 meV / A
+2026-12-27 17:15:55.469 INFO: Epoch 102: head: Default, loss=0.00719922, RMSE_E_per_atom=    1.13 meV, RMSE_F=   13.35 meV / A
+2026-12-27 17:18:23.068 INFO: Epoch 103: head: Default, loss=0.00712406, RMSE_E_per_atom=    1.60 meV, RMSE_F=   13.28 meV / A
+2026-12-27 17:18:30.932 INFO: train_resp.py: step 18000: response loss, clusters 0.00068, cells 0.00156
+2026-12-27 17:20:50.741 INFO: Epoch 104: head: Default, loss=0.00718336, RMSE_E_per_atom=    1.49 meV, RMSE_F=   13.28 meV / A
+2026-12-27 17:23:18.700 INFO: Epoch 105: head: Default, loss=0.00696195, RMSE_E_per_atom=    1.21 meV, RMSE_F=   13.16 meV / A
+2026-12-27 17:25:46.883 INFO: Epoch 106: head: Default, loss=0.00703407, RMSE_E_per_atom=    1.03 meV, RMSE_F=   13.09 meV / A
+2026-12-27 17:28:14.721 INFO: Epoch 107: head: Default, loss=0.00758445, RMSE_E_per_atom=    1.07 meV, RMSE_F=   13.37 meV / A
+2026-12-27 17:30:42.739 INFO: Epoch 108: head: Default, loss=0.00671062, RMSE_E_per_atom=    1.29 meV, RMSE_F=   13.00 meV / A
+2026-12-27 17:32:42.175 INFO: train_resp.py: step 19000: response loss, clusters 0.00058, cells 0.00144
+2026-12-27 17:33:11.474 INFO: Epoch 109: head: Default, loss=0.00668271, RMSE_E_per_atom=    1.34 meV, RMSE_F=   12.94 meV / A
+2026-12-27 17:35:43.714 INFO: Epoch 110: head: Default, loss=0.00655281, RMSE_E_per_atom=    1.42 meV, RMSE_F=   12.90 meV / A
+2026-12-27 17:38:14.566 INFO: Epoch 111: head: Default, loss=0.00672144, RMSE_E_per_atom=    1.31 meV, RMSE_F=   12.90 meV / A
+2026-12-27 17:40:47.285 INFO: Epoch 112: head: Default, loss=0.00685321, RMSE_E_per_atom=    1.69 meV, RMSE_F=   12.93 meV / A
+2026-12-27 17:43:19.740 INFO: Epoch 113: head: Default, loss=0.00655249, RMSE_E_per_atom=    1.62 meV, RMSE_F=   12.88 meV / A
+2026-12-27 17:45:51.987 INFO: Epoch 114: head: Default, loss=0.00657575, RMSE_E_per_atom=    1.72 meV, RMSE_F=   12.82 meV / A
+2026-12-27 17:47:22.311 INFO: train_resp.py: step 20000: response loss, clusters 0.00095, cells 0.00165
+2026-12-27 17:48:24.929 INFO: Epoch 115: head: Default, loss=0.00639736, RMSE_E_per_atom=    1.53 meV, RMSE_F=   12.79 meV / A
+2026-12-27 17:50:57.245 INFO: Epoch 116: head: Default, loss=0.00711023, RMSE_E_per_atom=    1.33 meV, RMSE_F=   13.19 meV / A
+2026-12-27 17:53:29.963 INFO: Epoch 117: head: Default, loss=0.00654216, RMSE_E_per_atom=    1.29 meV, RMSE_F=   12.93 meV / A
+2026-12-27 17:56:01.538 INFO: Epoch 118: head: Default, loss=0.00663357, RMSE_E_per_atom=    1.24 meV, RMSE_F=   13.02 meV / A
+2026-12-27 17:58:33.646 INFO: Epoch 119: head: Default, loss=0.00701668, RMSE_E_per_atom=    1.23 meV, RMSE_F=   13.05 meV / A
+2026-12-27 18:01:07.064 INFO: Epoch 120: head: Default, loss=0.00664364, RMSE_E_per_atom=    1.24 meV, RMSE_F=   12.86 meV / A
+2026-12-27 18:02:04.569 INFO: train_resp.py: step 21000: response loss, clusters 0.00087, cells 0.00150
+2026-12-27 18:03:38.284 INFO: Epoch 121: head: Default, loss=0.00646658, RMSE_E_per_atom=    1.38 meV, RMSE_F=   12.75 meV / A
+2026-12-27 18:06:11.761 INFO: Epoch 122: head: Default, loss=0.00624266, RMSE_E_per_atom=    1.01 meV, RMSE_F=   12.66 meV / A
+2026-12-27 18:08:43.682 INFO: Epoch 123: head: Default, loss=0.00655303, RMSE_E_per_atom=    1.87 meV, RMSE_F=   12.80 meV / A
+2026-12-27 18:11:15.303 INFO: Epoch 124: head: Default, loss=0.00715735, RMSE_E_per_atom=    1.38 meV, RMSE_F=   13.01 meV / A
+2026-12-27 18:13:47.523 INFO: Epoch 125: head: Default, loss=0.00663452, RMSE_E_per_atom=    1.11 meV, RMSE_F=   12.84 meV / A
+2026-12-27 18:16:19.032 INFO: Epoch 126: head: Default, loss=0.00730736, RMSE_E_per_atom=    1.47 meV, RMSE_F=   12.88 meV / A
+2026-12-27 18:16:42.854 INFO: train_resp.py: step 22000: response loss, clusters 0.00089, cells 0.00148
+2026-12-27 18:18:51.194 INFO: Epoch 127: head: Default, loss=0.00627305, RMSE_E_per_atom=    1.21 meV, RMSE_F=   12.57 meV / A
+2026-12-27 18:21:21.294 INFO: Epoch 128: head: Default, loss=0.00615040, RMSE_E_per_atom=    1.33 meV, RMSE_F=   12.59 meV / A
+2026-12-27 18:23:52.319 INFO: Epoch 129: head: Default, loss=0.00604882, RMSE_E_per_atom=    1.30 meV, RMSE_F=   12.43 meV / A
+2026-12-27 18:26:22.492 INFO: Epoch 130: head: Default, loss=0.00620613, RMSE_E_per_atom=    1.19 meV, RMSE_F=   12.42 meV / A
+2026-12-27 18:28:52.823 INFO: Epoch 131: head: Default, loss=0.00654393, RMSE_E_per_atom=    1.53 meV, RMSE_F=   12.70 meV / A
+2026-12-27 18:31:08.998 INFO: train_resp.py: step 23000: response loss, clusters 0.00060, cells 0.00137
+2026-12-27 18:31:22.609 INFO: Epoch 132: head: Default, loss=0.00642106, RMSE_E_per_atom=    1.03 meV, RMSE_F=   12.62 meV / A
+2026-12-27 18:33:52.128 INFO: Epoch 133: head: Default, loss=0.00626094, RMSE_E_per_atom=    1.13 meV, RMSE_F=   12.46 meV / A
+2026-12-27 18:36:21.338 INFO: Epoch 134: head: Default, loss=0.00653334, RMSE_E_per_atom=    1.24 meV, RMSE_F=   12.59 meV / A
+2026-12-27 18:38:52.414 INFO: Epoch 135: head: Default, loss=0.00636590, RMSE_E_per_atom=    1.17 meV, RMSE_F=   12.52 meV / A
+2026-12-27 18:41:22.562 INFO: Epoch 136: head: Default, loss=0.00620442, RMSE_E_per_atom=    1.17 meV, RMSE_F=   12.37 meV / A
+2026-12-27 18:43:54.299 INFO: Epoch 137: head: Default, loss=0.00638285, RMSE_E_per_atom=    0.99 meV, RMSE_F=   12.51 meV / A
+2026-12-27 18:45:41.089 INFO: train_resp.py: step 24000: response loss, clusters 0.00060, cells 0.00135
+2026-12-27 18:46:25.749 INFO: Epoch 138: head: Default, loss=0.00632651, RMSE_E_per_atom=    1.87 meV, RMSE_F=   12.47 meV / A
+2026-12-27 18:48:56.275 INFO: Epoch 139: head: Default, loss=0.00608598, RMSE_E_per_atom=    1.83 meV, RMSE_F=   12.42 meV / A
+2026-12-27 18:51:26.821 INFO: Epoch 140: head: Default, loss=0.00591010, RMSE_E_per_atom=    1.00 meV, RMSE_F=   12.29 meV / A
+2026-12-27 18:53:57.667 INFO: Epoch 141: head: Default, loss=0.00631500, RMSE_E_per_atom=    1.52 meV, RMSE_F=   12.42 meV / A
+2026-12-27 18:56:29.290 INFO: Epoch 142: head: Default, loss=0.00613467, RMSE_E_per_atom=    1.10 meV, RMSE_F=   12.37 meV / A
+2026-12-27 18:59:00.803 INFO: Epoch 143: head: Default, loss=0.00616170, RMSE_E_per_atom=    1.48 meV, RMSE_F=   12.43 meV / A
+2026-12-27 19:00:13.513 INFO: train_resp.py: step 25000: response loss, clusters 0.00066, cells 0.00132
+2026-12-27 19:01:31.649 INFO: Epoch 144: head: Default, loss=0.00602331, RMSE_E_per_atom=    1.59 meV, RMSE_F=   12.34 meV / A
+2026-12-27 19:04:03.145 INFO: Epoch 145: head: Default, loss=0.00575375, RMSE_E_per_atom=    1.83 meV, RMSE_F=   12.12 meV / A
+2026-12-27 19:06:33.621 INFO: Epoch 146: head: Default, loss=0.00578215, RMSE_E_per_atom=    2.31 meV, RMSE_F=   12.09 meV / A
+2026-12-27 19:09:04.948 INFO: Epoch 147: head: Default, loss=0.00609222, RMSE_E_per_atom=    1.29 meV, RMSE_F=   12.59 meV / A
+2026-12-27 19:11:35.271 INFO: Epoch 148: head: Default, loss=0.00622713, RMSE_E_per_atom=    1.43 meV, RMSE_F=   12.71 meV / A
+2026-12-27 19:14:05.029 INFO: Epoch 149: head: Default, loss=0.00594478, RMSE_E_per_atom=    1.27 meV, RMSE_F=   12.49 meV / A
+2026-12-27 19:14:48.783 INFO: train_resp.py: step 26000: response loss, clusters 0.00043, cells 0.00126
+2026-12-27 19:16:35.365 INFO: Epoch 150: head: Default, loss=0.00591837, RMSE_E_per_atom=    1.39 meV, RMSE_F=   12.04 meV / A
+2026-12-27 19:19:04.999 INFO: Epoch 151: head: Default, loss=0.00585880, RMSE_E_per_atom=    1.27 meV, RMSE_F=   12.09 meV / A
+2026-12-27 19:21:35.041 INFO: Epoch 152: head: Default, loss=0.00559789, RMSE_E_per_atom=    1.22 meV, RMSE_F=   11.94 meV / A
+2026-12-27 19:24:05.632 INFO: Epoch 153: head: Default, loss=0.00580527, RMSE_E_per_atom=    1.39 meV, RMSE_F=   11.90 meV / A
+2026-12-27 19:26:35.118 INFO: Epoch 154: head: Default, loss=0.00539140, RMSE_E_per_atom=    1.24 meV, RMSE_F=   11.79 meV / A
+2026-12-27 19:29:05.820 INFO: Epoch 155: head: Default, loss=0.00555230, RMSE_E_per_atom=    1.32 meV, RMSE_F=   11.91 meV / A
+2026-12-27 19:29:15.293 INFO: train_resp.py: step 27000: response loss, clusters 0.00052, cells 0.00117
+2026-12-27 19:31:36.013 INFO: Epoch 156: head: Default, loss=0.00609309, RMSE_E_per_atom=    1.01 meV, RMSE_F=   12.11 meV / A
+2026-12-27 19:34:06.498 INFO: Epoch 157: head: Default, loss=0.00555944, RMSE_E_per_atom=    1.04 meV, RMSE_F=   11.88 meV / A
+2026-12-27 19:36:35.996 INFO: Epoch 158: head: Default, loss=0.00550420, RMSE_E_per_atom=    1.43 meV, RMSE_F=   11.90 meV / A
+2026-12-27 19:39:05.394 INFO: Epoch 159: head: Default, loss=0.00554179, RMSE_E_per_atom=    1.04 meV, RMSE_F=   11.93 meV / A
+2026-12-27 19:41:34.137 INFO: Epoch 160: head: Default, loss=0.00592146, RMSE_E_per_atom=    1.09 meV, RMSE_F=   12.08 meV / A
+2026-12-27 19:43:38.544 INFO: train_resp.py: step 28000: response loss, clusters 0.00055, cells 0.00127
+2026-12-27 19:44:05.011 INFO: Epoch 161: head: Default, loss=0.00585942, RMSE_E_per_atom=    1.28 meV, RMSE_F=   12.13 meV / A
+2026-12-27 19:46:35.251 INFO: Epoch 162: head: Default, loss=0.00605222, RMSE_E_per_atom=    0.95 meV, RMSE_F=   12.13 meV / A
+2026-12-27 19:49:04.298 INFO: Epoch 163: head: Default, loss=0.00570720, RMSE_E_per_atom=    1.21 meV, RMSE_F=   11.98 meV / A
+2026-12-27 19:51:33.929 INFO: Epoch 164: head: Default, loss=0.00573207, RMSE_E_per_atom=    1.03 meV, RMSE_F=   12.02 meV / A
+2026-12-27 19:54:06.176 INFO: Epoch 165: head: Default, loss=0.00562980, RMSE_E_per_atom=    1.00 meV, RMSE_F=   11.85 meV / A
+2026-12-27 19:56:35.046 INFO: Epoch 166: head: Default, loss=0.00532351, RMSE_E_per_atom=    0.93 meV, RMSE_F=   11.66 meV / A
+2026-12-27 19:58:05.943 INFO: train_resp.py: step 29000: response loss, clusters 0.00031, cells 0.00110
+2026-12-27 19:59:04.536 INFO: Epoch 167: head: Default, loss=0.00585829, RMSE_E_per_atom=    1.11 meV, RMSE_F=   12.03 meV / A
+2026-12-27 20:01:33.102 INFO: Epoch 168: head: Default, loss=0.00529504, RMSE_E_per_atom=    1.00 meV, RMSE_F=   11.70 meV / A
+2026-12-27 20:04:05.660 INFO: Epoch 169: head: Default, loss=0.00549832, RMSE_E_per_atom=    1.20 meV, RMSE_F=   11.85 meV / A
+2026-12-27 20:06:37.018 INFO: Epoch 170: head: Default, loss=0.00539185, RMSE_E_per_atom=    1.04 meV, RMSE_F=   11.72 meV / A
+2026-12-27 20:09:07.780 INFO: Epoch 171: head: Default, loss=0.00546566, RMSE_E_per_atom=    1.18 meV, RMSE_F=   11.72 meV / A
+2026-12-27 20:11:35.545 INFO: Epoch 172: head: Default, loss=0.00543393, RMSE_E_per_atom=    1.05 meV, RMSE_F=   11.77 meV / A
+2026-12-27 20:12:35.838 INFO: train_resp.py: step 30000: response loss, clusters 0.00081, cells 0.00130
+2026-12-27 20:14:03.477 INFO: Epoch 173: head: Default, loss=0.00558855, RMSE_E_per_atom=    1.03 meV, RMSE_F=   11.90 meV / A
+2026-12-27 20:16:30.915 INFO: Epoch 174: head: Default, loss=0.00568014, RMSE_E_per_atom=    1.01 meV, RMSE_F=   11.77 meV / A
+2026-12-27 20:18:58.370 INFO: Epoch 175: head: Default, loss=0.00541734, RMSE_E_per_atom=    1.86 meV, RMSE_F=   11.78 meV / A
+2026-12-27 20:21:25.508 INFO: Epoch 176: head: Default, loss=0.00546265, RMSE_E_per_atom=    1.19 meV, RMSE_F=   11.73 meV / A
+2026-12-27 20:23:52.799 INFO: Epoch 177: head: Default, loss=0.00559025, RMSE_E_per_atom=    1.17 meV, RMSE_F=   11.75 meV / A
+2026-12-27 20:26:19.809 INFO: Epoch 178: head: Default, loss=0.00565004, RMSE_E_per_atom=    1.03 meV, RMSE_F=   11.80 meV / A
+2026-12-27 20:26:46.371 INFO: train_resp.py: step 31000: response loss, clusters 0.00059, cells 0.00120
+2026-12-27 20:28:47.529 INFO: Epoch 179: head: Default, loss=0.00542011, RMSE_E_per_atom=    1.46 meV, RMSE_F=   11.63 meV / A
+2026-12-27 20:31:14.509 INFO: Epoch 180: head: Default, loss=0.00534049, RMSE_E_per_atom=    1.06 meV, RMSE_F=   11.63 meV / A
+2026-12-27 20:33:41.849 INFO: Epoch 181: head: Default, loss=0.00525603, RMSE_E_per_atom=    0.95 meV, RMSE_F=   11.61 meV / A
+2026-12-27 20:36:09.220 INFO: Epoch 182: head: Default, loss=0.00527661, RMSE_E_per_atom=    1.43 meV, RMSE_F=   11.53 meV / A
+2026-12-27 20:38:36.426 INFO: Epoch 183: head: Default, loss=0.00519423, RMSE_E_per_atom=    1.01 meV, RMSE_F=   11.49 meV / A
+2026-12-27 20:40:54.120 INFO: train_resp.py: step 32000: response loss, clusters 0.00016, cells 0.00103
+2026-12-27 20:41:02.666 INFO: Epoch 184: head: Default, loss=0.00515148, RMSE_E_per_atom=    0.88 meV, RMSE_F=   11.48 meV / A
+2026-12-27 20:43:29.610 INFO: Epoch 185: head: Default, loss=0.00541097, RMSE_E_per_atom=    1.01 meV, RMSE_F=   11.59 meV / A
+2026-12-27 20:45:56.066 INFO: Epoch 186: head: Default, loss=0.00552712, RMSE_E_per_atom=    1.45 meV, RMSE_F=   11.77 meV / A
+2026-12-27 20:48:23.282 INFO: Epoch 187: head: Default, loss=0.00556004, RMSE_E_per_atom=    1.57 meV, RMSE_F=   11.80 meV / A
+2026-12-27 20:50:49.846 INFO: Epoch 188: head: Default, loss=0.00540975, RMSE_E_per_atom=    1.18 meV, RMSE_F=   11.67 meV / A
+2026-12-27 20:53:17.356 INFO: Epoch 189: head: Default, loss=0.00546009, RMSE_E_per_atom=    1.01 meV, RMSE_F=   11.74 meV / A
+2026-12-27 20:55:04.232 INFO: train_resp.py: step 33000: response loss, clusters 0.00068, cells 0.00124
+2026-12-27 20:55:44.238 INFO: Epoch 190: head: Default, loss=0.00513968, RMSE_E_per_atom=    1.02 meV, RMSE_F=   11.52 meV / A
+2026-12-27 20:58:12.142 INFO: Epoch 191: head: Default, loss=0.00523879, RMSE_E_per_atom=    0.94 meV, RMSE_F=   11.50 meV / A
+2026-12-27 21:00:39.531 INFO: Epoch 192: head: Default, loss=0.00519060, RMSE_E_per_atom=    1.84 meV, RMSE_F=   11.49 meV / A
+2026-12-27 21:03:06.172 INFO: Epoch 193: head: Default, loss=0.00540374, RMSE_E_per_atom=    1.13 meV, RMSE_F=   11.60 meV / A
+2026-12-27 21:05:32.530 INFO: Epoch 194: head: Default, loss=0.00490580, RMSE_E_per_atom=    1.54 meV, RMSE_F=   11.28 meV / A
+2026-12-27 21:07:59.475 INFO: Epoch 195: head: Default, loss=0.00491036, RMSE_E_per_atom=    1.56 meV, RMSE_F=   11.27 meV / A
+2026-12-27 21:09:15.097 INFO: train_resp.py: step 34000: response loss, clusters 0.00060, cells 0.00115
+2026-12-27 21:10:26.630 INFO: Epoch 196: head: Default, loss=0.00509904, RMSE_E_per_atom=    1.08 meV, RMSE_F=   11.42 meV / A
+2026-12-27 21:12:54.195 INFO: Epoch 197: head: Default, loss=0.00518573, RMSE_E_per_atom=    1.04 meV, RMSE_F=   11.51 meV / A
+2026-12-27 21:15:21.984 INFO: Epoch 198: head: Default, loss=0.00515302, RMSE_E_per_atom=    1.01 meV, RMSE_F=   11.43 meV / A
+2026-12-27 21:17:49.759 INFO: Epoch 199: head: Default, loss=0.00499043, RMSE_E_per_atom=    1.01 meV, RMSE_F=   11.36 meV / A
+2026-12-27 21:17:49.761 INFO: Changing loss based on Stage Two Weights
+2026-12-27 21:20:16.912 INFO: Epoch 200: head: Default, loss=0.00055900, RMSE_E_per_atom=    0.58 meV, RMSE_F=   11.68 meV / A
+2026-12-27 21:22:48.468 INFO: Epoch 201: head: Default, loss=0.00053787, RMSE_E_per_atom=    0.39 meV, RMSE_F=   11.57 meV / A
+2026-12-27 21:23:33.001 INFO: train_resp.py: step 35000: response loss, clusters 0.00035, cells 0.00101
+2026-12-27 21:25:20.118 INFO: Epoch 202: head: Default, loss=0.00052500, RMSE_E_per_atom=    0.36 meV, RMSE_F=   11.47 meV / A
+2026-12-27 21:27:49.455 INFO: Epoch 203: head: Default, loss=0.00051477, RMSE_E_per_atom=    0.34 meV, RMSE_F=   11.39 meV / A
+2026-12-27 21:30:18.761 INFO: Epoch 204: head: Default, loss=0.00050914, RMSE_E_per_atom=    0.33 meV, RMSE_F=   11.35 meV / A
+2026-12-27 21:32:48.309 INFO: Epoch 205: head: Default, loss=0.00050483, RMSE_E_per_atom=    0.32 meV, RMSE_F=   11.31 meV / A
+2026-12-27 21:35:18.102 INFO: Epoch 206: head: Default, loss=0.00050158, RMSE_E_per_atom=    0.31 meV, RMSE_F=   11.28 meV / A
+2026-12-27 21:37:48.299 INFO: Epoch 207: head: Default, loss=0.00049768, RMSE_E_per_atom=    0.30 meV, RMSE_F=   11.26 meV / A
+2026-12-27 21:38:01.303 INFO: train_resp.py: step 36000: response loss, clusters 0.00004, cells 0.00084
+2026-12-27 21:40:17.447 INFO: Epoch 208: head: Default, loss=0.00049642, RMSE_E_per_atom=    0.30 meV, RMSE_F=   11.24 meV / A
+2026-12-27 21:42:46.746 INFO: Epoch 209: head: Default, loss=0.00049398, RMSE_E_per_atom=    0.30 meV, RMSE_F=   11.23 meV / A
+2026-12-27 21:45:16.642 INFO: Epoch 210: head: Default, loss=0.00049260, RMSE_E_per_atom=    0.29 meV, RMSE_F=   11.21 meV / A
+2026-12-27 21:47:46.926 INFO: Epoch 211: head: Default, loss=0.00049057, RMSE_E_per_atom=    0.29 meV, RMSE_F=   11.20 meV / A
+2026-12-27 21:50:16.481 INFO: Epoch 212: head: Default, loss=0.00048930, RMSE_E_per_atom=    0.28 meV, RMSE_F=   11.19 meV / A
+2026-12-27 21:52:23.881 INFO: train_resp.py: step 37000: response loss, clusters 0.00004, cells 0.00079
+2026-12-27 21:52:46.633 INFO: Epoch 213: head: Default, loss=0.00048847, RMSE_E_per_atom=    0.28 meV, RMSE_F=   11.18 meV / A
+2026-12-27 21:55:15.760 INFO: Epoch 214: head: Default, loss=0.00048763, RMSE_E_per_atom=    0.27 meV, RMSE_F=   11.17 meV / A
+2026-12-27 21:57:45.588 INFO: Epoch 215: head: Default, loss=0.00048691, RMSE_E_per_atom=    0.27 meV, RMSE_F=   11.17 meV / A
+2026-12-27 22:00:15.446 INFO: Epoch 216: head: Default, loss=0.00048582, RMSE_E_per_atom=    0.27 meV, RMSE_F=   11.16 meV / A
+2026-12-27 22:02:45.795 INFO: Epoch 217: head: Default, loss=0.00048502, RMSE_E_per_atom=    0.27 meV, RMSE_F=   11.16 meV / A
+2026-12-27 22:05:15.876 INFO: Epoch 218: head: Default, loss=0.00048410, RMSE_E_per_atom=    0.26 meV, RMSE_F=   11.16 meV / A
+2026-12-27 22:06:49.472 INFO: train_resp.py: step 38000: response loss, clusters 0.00004, cells 0.00078
+2026-12-27 22:07:46.014 INFO: Epoch 219: head: Default, loss=0.00048350, RMSE_E_per_atom=    0.26 meV, RMSE_F=   11.14 meV / A
+2026-12-27 22:10:15.201 INFO: Epoch 220: head: Default, loss=0.00048277, RMSE_E_per_atom=    0.26 meV, RMSE_F=   11.14 meV / A
+2026-12-27 22:12:45.423 INFO: Epoch 221: head: Default, loss=0.00048198, RMSE_E_per_atom=    0.26 meV, RMSE_F=   11.13 meV / A
+2026-12-27 22:15:15.126 INFO: Epoch 222: head: Default, loss=0.00048190, RMSE_E_per_atom=    0.26 meV, RMSE_F=   11.13 meV / A
+2026-12-27 22:17:45.703 INFO: Epoch 223: head: Default, loss=0.00048190, RMSE_E_per_atom=    0.26 meV, RMSE_F=   11.13 meV / A
+2026-12-27 22:20:15.326 INFO: Epoch 224: head: Default, loss=0.00048089, RMSE_E_per_atom=    0.26 meV, RMSE_F=   11.12 meV / A
+2026-12-27 22:21:19.254 INFO: train_resp.py: step 39000: response loss, clusters 0.00004, cells 0.00083
+2026-12-27 22:22:44.539 INFO: Epoch 225: head: Default, loss=0.00048043, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.12 meV / A
+2026-12-27 22:25:13.633 INFO: Epoch 226: head: Default, loss=0.00048008, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.11 meV / A
+2026-12-27 22:27:43.271 INFO: Epoch 227: head: Default, loss=0.00047926, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.11 meV / A
+2026-12-27 22:30:12.499 INFO: Epoch 228: head: Default, loss=0.00047852, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.10 meV / A
+2026-12-27 22:32:41.638 INFO: Epoch 229: head: Default, loss=0.00047834, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.10 meV / A
+2026-12-27 22:35:10.992 INFO: Epoch 230: head: Default, loss=0.00047783, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.10 meV / A
+2026-12-27 22:35:44.794 INFO: train_resp.py: step 40000: response loss, clusters 0.00004, cells 0.00084
+2026-12-27 22:37:40.173 INFO: Epoch 231: head: Default, loss=0.00047721, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.09 meV / A
+2026-12-27 22:40:08.909 INFO: Epoch 232: head: Default, loss=0.00047666, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.09 meV / A
+2026-12-27 22:42:38.016 INFO: Epoch 233: head: Default, loss=0.00047646, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.09 meV / A
+2026-12-27 22:45:06.428 INFO: Epoch 234: head: Default, loss=0.00047655, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.08 meV / A
+2026-12-27 22:47:35.314 INFO: Epoch 235: head: Default, loss=0.00047625, RMSE_E_per_atom=    0.25 meV, RMSE_F=   11.08 meV / A
+2026-12-27 22:49:58.527 INFO: train_resp.py: step 41000: response loss, clusters 0.00004, cells 0.00087
+2026-12-27 22:50:04.069 INFO: Epoch 236: head: Default, loss=0.00047570, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.08 meV / A
+2026-12-27 22:52:32.101 INFO: Epoch 237: head: Default, loss=0.00047510, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.07 meV / A
+2026-12-27 22:55:00.479 INFO: Epoch 238: head: Default, loss=0.00047459, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.06 meV / A
+2026-12-27 22:57:30.350 INFO: Epoch 239: head: Default, loss=0.00047430, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.06 meV / A
+2026-12-27 23:00:00.642 INFO: Epoch 240: head: Default, loss=0.00047392, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.06 meV / A
+2026-12-27 23:02:32.328 INFO: Epoch 241: head: Default, loss=0.00047458, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.06 meV / A
+2026-12-27 23:04:24.668 INFO: train_resp.py: step 42000: response loss, clusters 0.00004, cells 0.00082
+2026-12-27 23:05:02.536 INFO: Epoch 242: head: Default, loss=0.00047420, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.06 meV / A
+2026-12-27 23:07:33.717 INFO: Epoch 243: head: Default, loss=0.00047350, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.06 meV / A
+2026-12-27 23:10:04.940 INFO: Epoch 244: head: Default, loss=0.00047307, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.05 meV / A
+2026-12-27 23:12:36.304 INFO: Epoch 245: head: Default, loss=0.00047273, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.04 meV / A
+2026-12-27 23:15:05.716 INFO: Epoch 246: head: Default, loss=0.00047189, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.04 meV / A
+2026-12-27 23:17:34.121 INFO: Epoch 247: head: Default, loss=0.00047207, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.04 meV / A
+2026-12-27 23:18:54.382 INFO: train_resp.py: step 43000: response loss, clusters 0.00004, cells 0.00083
+2026-12-27 23:20:02.574 INFO: Epoch 248: head: Default, loss=0.00047125, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.03 meV / A
+2026-12-27 23:22:32.513 INFO: Epoch 249: head: Default, loss=0.00047103, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.04 meV / A
+2026-12-27 23:25:01.097 INFO: Epoch 250: head: Default, loss=0.00047098, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.03 meV / A
+2026-12-27 23:27:30.436 INFO: Epoch 251: head: Default, loss=0.00047084, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.03 meV / A
+2026-12-27 23:29:59.391 INFO: Epoch 252: head: Default, loss=0.00047009, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.02 meV / A
+2026-12-27 23:32:28.088 INFO: Epoch 253: head: Default, loss=0.00046987, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.02 meV / A
+2026-12-27 23:33:18.017 INFO: train_resp.py: step 44000: response loss, clusters 0.00004, cells 0.00082
+2026-12-27 23:34:57.372 INFO: Epoch 254: head: Default, loss=0.00046997, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.02 meV / A
+2026-12-27 23:37:26.044 INFO: Epoch 255: head: Default, loss=0.00046945, RMSE_E_per_atom=    0.24 meV, RMSE_F=   11.01 meV / A
+2026-12-27 23:39:54.836 INFO: Epoch 256: head: Default, loss=0.00046950, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.02 meV / A
+2026-12-27 23:42:23.294 INFO: Epoch 257: head: Default, loss=0.00046923, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.01 meV / A
+2026-12-27 23:44:51.098 INFO: Epoch 258: head: Default, loss=0.00046848, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.01 meV / A
+2026-12-27 23:47:19.590 INFO: Epoch 259: head: Default, loss=0.00046806, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.00 meV / A
+2026-12-27 23:47:37.046 INFO: train_resp.py: step 45000: response loss, clusters 0.00004, cells 0.00084
+2026-12-27 23:49:47.459 INFO: Epoch 260: head: Default, loss=0.00046800, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.00 meV / A
+2026-12-27 23:52:16.312 INFO: Epoch 261: head: Default, loss=0.00046756, RMSE_E_per_atom=    0.23 meV, RMSE_F=   11.00 meV / A
+2026-12-27 23:54:43.865 INFO: Epoch 262: head: Default, loss=0.00046674, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.99 meV / A
+2026-12-27 23:57:11.765 INFO: Epoch 263: head: Default, loss=0.00046671, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.99 meV / A
+2026-12-27 23:59:39.792 INFO: Epoch 264: head: Default, loss=0.00046617, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.99 meV / A
+2026-12-28 00:01:47.586 INFO: train_resp.py: step 46000: response loss, clusters 0.00003, cells 0.00084
+2026-12-28 00:02:08.230 INFO: Epoch 265: head: Default, loss=0.00046603, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.98 meV / A
+2026-12-28 00:04:36.390 INFO: Epoch 266: head: Default, loss=0.00046562, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.98 meV / A
+2026-12-28 00:07:04.960 INFO: Epoch 267: head: Default, loss=0.00046507, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.98 meV / A
+2026-12-28 00:09:33.433 INFO: Epoch 268: head: Default, loss=0.00046523, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.98 meV / A
+2026-12-28 00:12:01.396 INFO: Epoch 269: head: Default, loss=0.00046507, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.97 meV / A
+2026-12-28 00:14:28.848 INFO: Epoch 270: head: Default, loss=0.00046449, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.97 meV / A
+2026-12-28 00:16:06.173 INFO: train_resp.py: step 47000: response loss, clusters 0.00003, cells 0.00081
+2026-12-28 00:16:57.206 INFO: Epoch 271: head: Default, loss=0.00046464, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.97 meV / A
+2026-12-28 00:19:25.222 INFO: Epoch 272: head: Default, loss=0.00046425, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.97 meV / A
+2026-12-28 00:21:53.535 INFO: Epoch 273: head: Default, loss=0.00046436, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.97 meV / A
+2026-12-28 00:24:21.118 INFO: Epoch 274: head: Default, loss=0.00046410, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.96 meV / A
+2026-12-28 00:26:48.959 INFO: Epoch 275: head: Default, loss=0.00046391, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.96 meV / A
+2026-12-28 00:29:16.522 INFO: Epoch 276: head: Default, loss=0.00046379, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.96 meV / A
+2026-12-28 00:30:21.905 INFO: train_resp.py: step 48000: response loss, clusters 0.00003, cells 0.00085
+2026-12-28 00:31:44.046 INFO: Epoch 277: head: Default, loss=0.00046339, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.95 meV / A
+2026-12-28 00:34:11.500 INFO: Epoch 278: head: Default, loss=0.00046286, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.95 meV / A
+2026-12-28 00:36:39.725 INFO: Epoch 279: head: Default, loss=0.00046283, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.95 meV / A
+2026-12-28 00:39:07.301 INFO: Epoch 280: head: Default, loss=0.00046244, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.95 meV / A
+2026-12-28 00:41:35.427 INFO: Epoch 281: head: Default, loss=0.00046234, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.95 meV / A
+2026-12-28 00:44:02.491 INFO: Epoch 282: head: Default, loss=0.00046256, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.95 meV / A
+2026-12-28 00:44:35.563 INFO: train_resp.py: step 49000: response loss, clusters 0.00003, cells 0.00081
+2026-12-28 00:46:30.181 INFO: Epoch 283: head: Default, loss=0.00046218, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.95 meV / A
+2026-12-28 00:48:57.369 INFO: Epoch 284: head: Default, loss=0.00046197, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.94 meV / A
+2026-12-28 00:51:24.770 INFO: Epoch 285: head: Default, loss=0.00046155, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.94 meV / A
+2026-12-28 00:53:52.172 INFO: Epoch 286: head: Default, loss=0.00046089, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.93 meV / A
+2026-12-28 00:56:20.076 INFO: Epoch 287: head: Default, loss=0.00046048, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.93 meV / A
+2026-12-28 00:58:47.584 INFO: Epoch 288: head: Default, loss=0.00046025, RMSE_E_per_atom=    0.23 meV, RMSE_F=   10.93 meV / A
+2026-12-28 00:58:50.165 INFO: train_resp.py: step 50000: response loss, clusters 0.00003, cells 0.00079
+2026-12-28 01:01:15.935 INFO: Epoch 289: head: Default, loss=0.00046005, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:03:42.821 INFO: Epoch 290: head: Default, loss=0.00045991, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:06:09.073 INFO: Epoch 291: head: Default, loss=0.00046016, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:08:34.324 INFO: Epoch 292: head: Default, loss=0.00045945, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:11:00.312 INFO: Epoch 293: head: Default, loss=0.00045944, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:12:52.149 INFO: train_resp.py: step 51000: response loss, clusters 0.00003, cells 0.00085
+2026-12-28 01:13:25.390 INFO: Epoch 294: head: Default, loss=0.00045942, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:15:51.178 INFO: Epoch 295: head: Default, loss=0.00045968, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:18:16.635 INFO: Epoch 296: head: Default, loss=0.00045969, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:20:42.152 INFO: Epoch 297: head: Default, loss=0.00045878, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:29:23.088 INFO: ===========VERIFYING SETTINGS===========
+2026-12-28 01:29:23.088 INFO: Stage Two is activated as start_stage_two was defined
+2026-12-28 01:29:23.088 INFO: MACE version: 0.3.18
+2026-12-28 01:29:23.281 INFO: CUDA version: 12.1, CUDA device: 0
+2026-12-28 01:29:23.361 INFO: ===========LOADING INPUT DATA===========
+2026-12-28 01:29:23.361 INFO: Using heads: ['Default']
+2026-12-28 01:29:23.361 INFO: Using the key specifications to parse data:
+2026-12-28 01:29:23.361 INFO: Default: KeySpecification(info_keys={'energy': 'REF_energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head', 'elec_temp': 'elec_temp', 'total_charge': 'total_charge', 'polarizability': 'polarizability', 'total_spin': 'total_spin'}, arrays_keys={'forces': 'REF_forces', 'charges': 'REF_charges', 'magmom': 'REF_magmom', 'magforces': 'REF_magforces'})
+2026-12-28 01:29:23.361 INFO: =============    Processing head Default     ===========
+2026-12-28 01:29:24.080 INFO: Training set 1/1 [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-28 01:29:24.082 INFO: Total Training set [energy: 2781, stress: 0, virials: 0, dipole components: 0, head: 2781, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 2781, charges: 0, magmom: 0, magforces: 0]
+2026-12-28 01:29:24.173 INFO: Validation set 1/1 [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-28 01:29:24.174 INFO: Total Validation set [energy: 309, stress: 0, virials: 0, dipole components: 0, head: 309, elec_temp: 0, total_charge: 0, polarizability: 0, total_spin: 0, forces: 309, charges: 0, magmom: 0, magforces: 0]
+2026-12-28 01:29:24.174 INFO: Total number of configurations: train=2781, valid=309, tests=[],
+2026-12-28 01:29:24.185 INFO: Atomic Numbers used: [np.int64(1), np.int64(8)]
+2026-12-28 01:29:24.185 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2026-12-28 01:29:24.186 INFO: Atomic Energies used (z: eV) for head Default: {1: 0.0, 8: 0.0}
+2026-12-28 01:29:24.186 INFO: Processing datasets for head 'Default'
+2026-12-28 01:29:27.357 INFO: Combining 1 list datasets for head 'Default'
+2026-12-28 01:29:27.685 INFO: Combining 1 list datasets for head 'Default_valid'
+2026-12-28 01:29:27.685 INFO: Combined validation datasets for Default
+2026-12-28 01:29:27.685 INFO: Head 'Default' training dataset size: 2781
+2026-12-28 01:29:27.686 INFO: Computing average number of neighbors
+2026-12-28 01:29:28.942 INFO: Average number of neighbors: 48.241683775930355
+2026-12-28 01:29:28.943 INFO: During training the following quantities will be reported: energy, forces
+2026-12-28 01:29:28.943 INFO: ===========MODEL DETAILS===========
+2026-12-28 01:29:29.863 INFO: Building model
+2026-12-28 01:29:29.863 INFO: Message passing with 64 channels and max_L=1 (64x0e+64x1o)
+2026-12-28 01:29:29.863 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2026-12-28 01:29:29.863 INFO: 8 radial and 5 basis functions
+2026-12-28 01:29:29.863 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2026-12-28 01:29:29.863 INFO: Distance transform for radial basis functions: None
+2026-12-28 01:29:29.863 INFO: Hidden irreps: 64x0e+64x1o
+2026-12-28 01:29:31.624 INFO: use_dipoles True
+2026-12-28 01:29:31.624 INFO: use_induced_charges False
+2026-12-28 01:29:31.624 INFO: use_induced_dipoles True
+2026-12-28 01:29:31.677 INFO: Using l=1 readout to predict anisotropic polarizability.
+2026-12-28 01:29:31.842 INFO: Using l=1 readout to predict anisotropic polarizability.
+2026-12-28 01:29:31.957 INFO: train_uiu.py: latent charges neutral per molecule ({'les_class': 'ZeroNetChargeLes', 'zero_net_charge': 'molecule', 'dl': 2.0, 'les_dl': 2.0, 'k_max': 3.141592653589793, 'sigma': 1.0, 'remove_self_interaction': True, 'legacy_ewald': True, 'output_scale': 0.1})
+2026-12-28 01:29:31.970 INFO: ===========OPTIMIZER INFORMATION===========
+2026-12-28 01:29:31.970 INFO: Using ADAM as parameter optimizer
+2026-12-28 01:29:31.970 INFO: Batch size: 16
+2026-12-28 01:29:31.970 INFO: Using Exponential Moving Average with decay: 0.99
+2026-12-28 01:29:31.970 INFO: Number of gradient updates: 52143
+2026-12-28 01:29:31.970 INFO: Learning rate: 0.01, weight decay: 5e-07
+2026-12-28 01:29:31.971 INFO: WeightedEnergyForcesLoss(energy_weight=10.000, forces_weight=1000.000)
+2026-12-28 01:29:31.971 INFO: train_uiu.py: les_u_readouts in the optimiser (128 parameters)
+2026-12-28 01:29:31.971 INFO: train_uiu.py: les_alpha_readouts in the optimiser (1104 parameters)
+2026-12-28 01:29:31.971 INFO: train_uiu.py: les_alpha_1o_readouts in the optimiser (24704 parameters)
+2026-12-28 01:29:31.972 INFO: === Layer's learning rates ===
+2026-12-28 01:29:31.973 INFO: Param group 0: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 1: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 2: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 3: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 4: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 5: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 6: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 7: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Param group 8: lr = 0.01
+2026-12-28 01:29:31.973 INFO: Stage Two (after 200 epochs) with loss function: WeightedEnergyForcesLoss(energy_weight=1000.000, forces_weight=100.000), with energy weight : 1000.0, forces weight : 100.0 and learning rate : 0.001
+2026-12-28 01:29:32.102 INFO: Loading checkpoint: results/fs/runs/fs_both_uiunr100_s1/checkpoints/fs_both_uiunr100_s1_run-1_epoch-297_swa.pt
+2026-12-28 01:29:32.300 INFO: Using gradient clipping with tolerance=10.000
+2026-12-28 01:29:32.300 INFO: 
+2026-12-28 01:29:32.300 INFO: ===========TRAINING===========
+2026-12-28 01:29:32.300 INFO: Started training, reporting errors on validation set
+2026-12-28 01:29:32.300 INFO: Loss metrics on validation set
+2026-12-28 01:29:45.476 INFO: Initial: head: Default, loss=0.00455573, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.92 meV / A
+2026-12-28 01:29:45.477 INFO: Changing loss based on Stage Two Weights
+2026-12-28 01:29:47.820 INFO: train_resp.py: 72 clusters and 6 cells of data/e4/fs/response_both.npz in the loss, weight 100.0 every 2 steps
+2026-12-28 01:32:22.219 INFO: Epoch 297: head: Default, loss=0.00045872, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.91 meV / A
+2026-12-28 01:34:50.250 INFO: Epoch 298: head: Default, loss=0.00045874, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.91 meV / A
+2026-12-28 01:37:17.389 INFO: Epoch 299: head: Default, loss=0.00045827, RMSE_E_per_atom=    0.22 meV, RMSE_F=   10.91 meV / A
+2026-12-28 01:37:17.614 INFO: Training complete
+2026-12-28 01:37:17.614 INFO: 
+2026-12-28 01:37:17.614 INFO: ===========RESULTS===========
+2026-12-28 01:37:17.615 INFO: Loading checkpoint: results/fs/runs/fs_both_uiunr100_s1/checkpoints/fs_both_uiunr100_s1_run-1_epoch-194.pt
+2026-12-28 01:37:18.440 INFO: Loaded Stage one model from epoch 194 for evaluation
+2026-12-28 01:37:18.441 INFO: Saving model to results/fs/runs/fs_both_uiunr100_s1/checkpoints/fs_both_uiunr100_s1_run-1.model
+2026-12-28 01:37:19.030 WARNING: MACE v1.0 removes the _compiled.model / _stagetwo_compiled.model side artifacts: a deliberate, recorded removal: v1 checkpoints are neutral-format only and deployment artifacts come solely from the v1 export command. See the MACE v1.0 migration guide.
+2026-12-28 01:37:19.030 INFO: Compiling model, saving metadata to results/fs/runs/fs_both_uiunr100_s1/fs_both_uiunr100_s1_compiled.model
+2026-12-28 01:37:19.901 WARNING: Compiling the model failed, so fs_both_uiunr100_s1_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-28 01:37:19.903 INFO: Computing metrics for training, validation, and test sets
+2026-12-28 01:37:19.904 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-28 01:37:19.904 INFO: Evaluating train_Default ...
+2026-12-28 01:38:03.011 INFO: Evaluating valid_Default ...
+2026-12-28 01:38:08.505 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            1.5      |          9.9     |          0.40     |
+| valid_Default |            1.5      |         11.3     |          0.46     |
++---------------+---------------------+------------------+-------------------+
+2026-12-28 01:39:00.630 INFO: Loading checkpoint: results/fs/runs/fs_both_uiunr100_s1/checkpoints/fs_both_uiunr100_s1_run-1_epoch-299_swa.pt
+2026-12-28 01:39:00.676 INFO: Loaded Stage two model from epoch 299 for evaluation
+2026-12-28 01:39:00.677 INFO: Saving model to results/fs/runs/fs_both_uiunr100_s1/checkpoints/fs_both_uiunr100_s1_run-1_stagetwo.model
+2026-12-28 01:39:01.216 INFO: Compiling model, saving metadata results/fs/runs/fs_both_uiunr100_s1/fs_both_uiunr100_s1_stagetwo_compiled.model
+2026-12-28 01:39:02.084 WARNING: Compiling the model failed, so fs_both_uiunr100_s1_stagetwo_compiled.model was not written: Compiled functions can't take variable number of arguments or use keyword-only arguments with defaults:
+  File "/home/energy/s234633/EC/baselines/mace/les_patch.py", line 87
+    def forward(self, *args, **kwargs):
+                              ~~~~~~~ <--- HERE
+        q = kwargs.get("latent_charges")
+        if args or q is None:
+
+2026-12-28 01:39:02.086 INFO: Computing metrics for training, validation, and test sets
+2026-12-28 01:39:02.087 INFO: Skipping evaluation for heads: ['pt_head']
+2026-12-28 01:39:02.087 INFO: Evaluating train_Default ...
+2026-12-28 01:39:45.231 INFO: Evaluating valid_Default ...
+2026-12-28 01:39:50.751 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.2      |          9.3     |          0.37     |
+| valid_Default |            0.2      |         10.9     |          0.44     |
++---------------+---------------------+------------------+-------------------+
+2026-12-28 01:40:42.957 INFO: Done

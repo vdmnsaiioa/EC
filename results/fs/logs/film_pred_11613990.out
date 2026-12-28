@@ -1,0 +1,197 @@
+Node: x175.nifl.fysik.dtu.dk  Date: Mon Dec 28 04:38:54 AM CET 2026  Git commit: f5cf87a464fcb95a44c261eaffbee0f219facbc2
+-rw-r--r-- 1 s234633 ecsstud  7576 Dec 28 04:13 data/e4/flex/b3_film1.npz
+-rw-r--r-- 1 s234633 ecsstud 12184 Dec 28 04:13 data/e4/flex/b3_film2.npz
+-rw-r--r-- 1 s234633 ecsstud 16792 Dec 28 04:13 data/e4/flex/b3_film3.npz
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+  film 1: 4 units  [64 s]
+  film 2: 4 units  [148 s]
+  film 3: 4 units  [246 s]
+written results/fs/films/fs_both_maceles_s0_stagetwo.npz  [246 s]
+  film 1: 4 units  [67 s]
+  film 2: 4 units  [128 s]
+  film 3: 4 units  [214 s]
+written results/fs/films/fs_both_maceles_s1_stagetwo.npz  [214 s]
+  film 1: 4 units  [67 s]
+  film 2: 4 units  [99 s]
+  film 3: 4 units  [200 s]
+written results/fs/films/fs_both_maceles_s2_stagetwo.npz  [200 s]
+  film 1: 4 units  [8 s]
+  film 2: 4 units  [17 s]
+  film 3: 4 units  [29 s]
+written results/fs/films/fs_both_mace_s0_stagetwo.npz  [29 s]
+  film 1: 4 units  [8 s]
+  film 2: 4 units  [17 s]
+  film 3: 4 units  [26 s]
+written results/fs/films/fs_both_mace_s1_stagetwo.npz  [26 s]
+  film 1: 4 units  [1 s]
+  film 2: 4 units  [2 s]
+  film 3: 4 units  [13 s]
+written results/fs/films/fs_both_mace_s2_stagetwo.npz  [13 s]
+  film 1: 4 units  [7 s]
+  film 2: 4 units  [16 s]
+  film 3: 4 units  [27 s]
+written results/fs/films/fs_both_oursc_s0_stagetwo.npz  [27 s]
+  film 1: 4 units  [7 s]
+  film 2: 4 units  [15 s]
+  film 3: 4 units  [22 s]
+written results/fs/films/fs_both_oursc_s1_stagetwo.npz  [22 s]
+  film 1: 4 units  [7 s]
+  film 2: 4 units  [17 s]
+  film 3: 4 units  [23 s]
+written results/fs/films/fs_both_oursc_s2_stagetwo.npz  [23 s]
+  film 1: 4 units  [38 s]
+  film 2: 4 units  [50 s]
+  film 3: 4 units  [111 s]
+written results/fs/films/fs_both_uiu45_s0_stagetwo.npz  [111 s]
+  film 1: 4 units  [38 s]
+  film 2: 4 units  [56 s]
+  film 3: 4 units  [111 s]
+written results/fs/films/fs_both_uiu45_s1_stagetwo.npz  [111 s]
+  film 1: 4 units  [40 s]
+  film 2: 4 units  [67 s]
+  film 3: 4 units  [135 s]
+written results/fs/films/fs_both_uiu45_s2_stagetwo.npz  [135 s]
+  film 1: 4 units  [74 s]
+  film 2: 4 units  [130 s]
+  film 3: 4 units  [263 s]
+written results/fs/films/fs_both_uiunr100_s0_stagetwo.npz  [263 s]
+  film 1: 4 units  [68 s]
+  film 2: 4 units  [123 s]
+  film 3: 4 units  [237 s]
+written results/fs/films/fs_both_uiunr100_s1_stagetwo.npz  [237 s]
+  film 1: 4 units  [76 s]
+  film 2: 4 units  [93 s]
+  film 3: 4 units  [210 s]
+written results/fs/films/fs_both_uiunr100_s2_stagetwo.npz  [210 s]
+  film 1: 4 units  [82 s]
+  film 2: 4 units  [111 s]
+  film 3: 4 units  [220 s]
+written results/fs/films/fs_both_uiunr10_s0_stagetwo.npz  [220 s]
+  film 1: 4 units  [72 s]
+  film 2: 4 units  [102 s]
+  film 3: 4 units  [226 s]
+written results/fs/films/fs_both_uiun_s0_stagetwo.npz  [226 s]
+  film 1: 4 units  [83 s]
+  film 2: 4 units  [128 s]
+  film 3: 4 units  [248 s]
+written results/fs/films/fs_both_uiun_s1_stagetwo.npz  [248 s]
+  film 1: 4 units  [85 s]
+  film 2: 4 units  [124 s]
+  film 3: 4 units  [197 s]
+written results/fs/films/fs_both_uiun_s2_stagetwo.npz  [197 s]
+  film 1: 4 units  [69 s]
+  film 2: 4 units  [112 s]
+  film 3: 4 units  [216 s]
+written results/fs/films/fs_both_uiu_s0_stagetwo.npz  [216 s]
+  film 1: 4 units  [67 s]
+  film 2: 4 units  [97 s]
+  film 3: 4 units  [212 s]
+written results/fs/films/fs_both_uiu_s1_stagetwo.npz  [212 s]
+  film 1: 4 units  [76 s]
+  film 2: 4 units  [110 s]
+  film 3: 4 units  [234 s]
+written results/fs/films/fs_both_uiu_s2_stagetwo.npz  [234 s]
+  film 1: 4 units  [6 s]
+  film 2: 4 units  [14 s]
+  film 3: 4 units  [23 s]
+written results/fs/films/fs_bulk_mace_s0_stagetwo.npz  [23 s]
+  film 1: 4 units  [7 s]
+  film 2: 4 units  [12 s]
+  film 3: 4 units  [20 s]
+written results/fs/films/fs_bulk_mace_s1_stagetwo.npz  [20 s]
+  film 1: 4 units  [2 s]
+  film 2: 4 units  [10 s]
+  film 3: 4 units  [17 s]
+written results/fs/films/fs_bulk_mace_s2_stagetwo.npz  [17 s]
+  film 1: 4 units  [1 s]
+  film 2: 4 units  [6 s]
+  film 3: 4 units  [15 s]
+written results/fs/films/fs_bulk_oursc_s0_stagetwo.npz  [15 s]
+  film 1: 4 units  [1 s]
+  film 2: 4 units  [10 s]
+  film 3: 4 units  [19 s]
+written results/fs/films/fs_bulk_oursc_s1_stagetwo.npz  [19 s]
+  film 1: 4 units  [4 s]
+  film 2: 4 units  [11 s]
+  film 3: 4 units  [22 s]
+written results/fs/films/fs_bulk_oursc_s2_stagetwo.npz  [22 s]
+  film 1: 4 units  [75 s]
+  film 2: 4 units  [118 s]
+  film 3: 4 units  [222 s]
+written results/fs/films/fs_bulk_uiun_s0_stagetwo.npz  [222 s]
+  film 1: 4 units  [80 s]
+  film 2: 4 units  [120 s]
+  film 3: 4 units  [224 s]
+written results/fs/films/fs_bulk_uiun_s1_stagetwo.npz  [224 s]
+  film 1: 4 units  [81 s]
+  film 2: 4 units  [122 s]
+  film 3: 4 units  [235 s]
+written results/fs/films/fs_bulk_uiun_s2_stagetwo.npz  [235 s]
+  film 1: 4 units  [77 s]
+  film 2: 4 units  [144 s]
+  film 3: 4 units  [261 s]
+written results/fs/films/fs_bulk_uiu_s0_stagetwo.npz  [261 s]
+  film 1: 4 units  [71 s]
+  film 2: 4 units  [113 s]
+  film 3: 4 units  [234 s]
+written results/fs/films/fs_bulk_uiu_s1_stagetwo.npz  [234 s]
+  film 1: 4 units  [68 s]
+  film 2: 4 units  [148 s]
+  film 3: 4 units  [274 s]
+written results/fs/films/fs_bulk_uiu_s2_stagetwo.npz  [274 s]
+  film 1: 4 units  [7 s]
+  film 2: 4 units  [14 s]
+  film 3: 4 units  [23 s]
+written results/fs/films/fs_clusters_oursc_s0_stagetwo.npz  [23 s]
+  film 1: 4 units  [1 s]
+  film 2: 4 units  [10 s]
+  film 3: 4 units  [18 s]
+written results/fs/films/fs_clusters_oursc_s1_stagetwo.npz  [18 s]
+  film 1: 4 units  [8 s]
+  film 2: 4 units  [16 s]
+  film 3: 4 units  [26 s]
+written results/fs/films/fs_clusters_oursc_s2_stagetwo.npz  [26 s]
+B3's films of confined water: the arms against ours, model against model (film_read.py; EXPLORATORY: no DFT
+label is read or exists yet; the registration is a draft).  Seed means; 4 films a thickness.
+
+alpha: the polarisability a molecule across (zz) and along (xx, yy) over the same molecules alone (ours: our
+DFT monomer surfaces at each geometry); a model that adds up its molecules gives the same both ways.
+across / along: dM_z/dx and dM_x,y/dx against ours, rms difference over ours' rms (all atoms; O; H).
+Latent-charge arms across: the film alone in vacuum, raw and at the one scale that best matches ours (shape).
+
+FILM 1 (16 molecules, 1 layer)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.704  1.248 |
+both maceles               3        0.000  0.000 |           0.319 0.314 0.328      0.185   0.79 |          0.306      0.171
+both uiu                   3        0.456  0.507 |           0.103 0.098 0.111      0.082   0.94 |          0.114      0.083
+both uiu45                 3        0.489  0.579 |           0.754 0.750 0.762      0.088   0.32 |          0.717      0.089
+both uiun                  3        0.473  0.506 |           0.114 0.107 0.124      0.084   0.93 |          0.103      0.093
+both uiunr10               1        0.886  1.203 |           0.247 0.248 0.246      0.100   1.29 |          0.085      0.085
+both uiunr100              3        0.893  1.182 |           0.252 0.252 0.251      0.112   1.29 |          0.083      0.083
+bulk uiu                   3        0.405  0.428 |           0.743 0.740 0.750      0.079   0.32 |          0.725      0.087
+bulk uiun                  3        0.333  0.340 |           0.134 0.129 0.142      0.083   0.90 |          0.143      0.089
+
+FILM 2 (32 molecules, 2 layers)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.682  1.237 |
+both maceles               3        0.000  0.000 |           0.416 0.412 0.423      0.125   0.71 |          0.330      0.142
+both uiu                   3        0.485  0.499 |           0.131 0.125 0.141      0.082   0.91 |          0.123      0.090
+both uiu45                 3        0.561  0.585 |           0.763 0.751 0.779      0.100   0.32 |          0.719      0.094
+both uiun                  3        0.502  0.513 |           0.135 0.124 0.151      0.091   0.91 |          0.101      0.091
+both uiunr10               1        0.844  1.197 |           0.235 0.231 0.241      0.124   1.25 |          0.085      0.084
+both uiunr100              3        0.937  1.141 |           0.347 0.348 0.344      0.154   1.46 |          0.086      0.086
+bulk uiu                   3        0.423  0.432 |           0.798 0.788 0.813      0.096   0.30 |          0.727      0.093
+bulk uiun                  3        0.342  0.345 |           0.198 0.188 0.212      0.097   0.85 |          0.150      0.093
+
+FILM 3 (48 molecules, 3 layers)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.684  1.228 |
+both maceles               3        0.000  0.000 |           0.507 0.508 0.504      0.135   0.67 |          0.319      0.130
+both uiu                   3        0.481  0.496 |           0.162 0.157 0.168      0.088   0.88 |          0.113      0.085
+both uiu45                 3        0.548  0.580 |           0.792 0.781 0.808      0.114   0.31 |          0.724      0.099
+both uiun                  3        0.502  0.514 |           0.149 0.143 0.159      0.092   0.90 |          0.099      0.093
+both uiunr10               1        0.948  1.208 |           0.354 0.358 0.347      0.207   1.41 |          0.085      0.083
+both uiunr100              3        1.011  1.168 |           0.451 0.461 0.434      0.273   1.60 |          0.083      0.082
+bulk uiu                   3        0.422  0.432 |           0.819 0.813 0.829      0.104   0.29 |          0.724      0.089
+bulk uiun                  3        0.340  0.343 |           0.211 0.205 0.221      0.097   0.84 |          0.146      0.093
+== done: Mon Dec 28 06:03:33 AM CET 2026, exit 0

@@ -1,0 +1,54 @@
+Node: x175.nifl.fysik.dtu.dk  Date: Mon Dec 28 04:13:22 AM CET 2026  Git commit: f5cf87a464fcb95a44c261eaffbee0f219facbc2
+-rw-r--r-- 1 s234633 ecsstud  7576 Dec 28 04:13 data/e4/flex/b3_film1.npz
+-rw-r--r-- 1 s234633 ecsstud 12184 Dec 28 04:13 data/e4/flex/b3_film2.npz
+-rw-r--r-- 1 s234633 ecsstud 16792 Dec 28 04:13 data/e4/flex/b3_film3.npz
+  film 1 unit 0: response  [24 s]
+  film 1 unit 1: response  [24 s]
+  film 1 unit 2: response  [25 s]
+  film 1 unit 3: response  [25 s]
+  film 1: oursc at zero field  [109 s]
+  film 1: oursd at zero field  [197 s]
+  film 2 unit 0: response  [222 s]
+  film 2 unit 1: response  [223 s]
+  film 2 unit 2: response  [224 s]
+  film 2 unit 3: response  [226 s]
+  film 2: oursc at zero field  [404 s]
+  film 2: oursd at zero field  [582 s]
+  film 3 unit 0: response  [619 s]
+  film 3 unit 1: response  [622 s]
+  film 3 unit 2: response  [625 s]
+  film 3 unit 3: response  [630 s]
+  film 3: oursc at zero field  [976 s]
+  film 3: oursd at zero field  [1327 s]
+written results/fs/films/ours_both.npz  [1327 s]
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+  film 1: 4 units  [37 s]
+Traceback (most recent call last):
+  File "/home/energy/s234633/EC/baselines/mace/film_read.py", line 134, in <module>
+    main()
+  File "/home/energy/s234633/EC/baselines/mace/film_read.py", line 130, in main
+    read(path, dest, device, a.films, a.films_path)
+  File "/home/energy/s234633/EC/baselines/mace/film_read.py", line 86, in read
+    s = np.load(os.path.join(REPO, films.format(f)), allow_pickle=False)
+                                   ^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'format'
+B3's films of confined water: the arms against ours, model against model (film_read.py; EXPLORATORY: no DFT
+label is read or exists yet; the registration is a draft).  Seed means; 4 films a thickness.
+
+alpha: the polarisability a molecule across (zz) and along (xx, yy) over the same molecules alone (ours: our
+DFT monomer surfaces at each geometry); a model that adds up its molecules gives the same both ways.
+across / along: dM_z/dx and dM_x,y/dx against ours, rms difference over ours' rms (all atoms; O; H).
+Latent-charge arms across: the film alone in vacuum, raw and at the one scale that best matches ours (shape).
+
+FILM 1 (16 molecules, 1 layer)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.704  1.248 |
+
+FILM 2 (32 molecules, 2 layers)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.682  1.237 |
+
+FILM 3 (48 molecules, 3 layers)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.684  1.228 |
+== done: Mon Dec 28 04:37:06 AM CET 2026, exit 0

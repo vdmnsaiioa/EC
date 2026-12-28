@@ -1,0 +1,43 @@
+B3's films of confined water: the arms against ours, model against model (film_read.py; EXPLORATORY: no DFT
+label is read or exists yet; the registration is a draft).  Seed means; 4 films a thickness.
+
+alpha: the polarisability a molecule across (zz) and along (xx, yy) over the same molecules alone (ours: our
+DFT monomer surfaces at each geometry); a model that adds up its molecules gives the same both ways.
+across / along: dM_z/dx and dM_x,y/dx against ours, rms difference over ours' rms (all atoms; O; H).
+Latent-charge arms across: the film alone in vacuum, raw and at the one scale that best matches ours (shape).
+
+FILM 1 (16 molecules, 1 layer)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.704  1.248 |
+both maceles               3        0.000  0.000 |           0.319 0.314 0.328      0.185   0.79 |          0.306      0.171
+both uiu                   3        0.456  0.507 |           0.103 0.098 0.111      0.082   0.94 |          0.114      0.083
+both uiu45                 3        0.489  0.579 |           0.754 0.750 0.762      0.088   0.32 |          0.717      0.089
+both uiun                  3        0.473  0.506 |           0.114 0.107 0.124      0.084   0.93 |          0.103      0.093
+both uiunr10               1        0.886  1.203 |           0.247 0.248 0.246      0.100   1.29 |          0.085      0.085
+both uiunr100              3        0.893  1.182 |           0.252 0.252 0.251      0.112   1.29 |          0.083      0.083
+bulk uiu                   3        0.405  0.428 |           0.743 0.740 0.750      0.079   0.32 |          0.725      0.087
+bulk uiun                  3        0.333  0.340 |           0.134 0.129 0.142      0.083   0.90 |          0.143      0.089
+
+FILM 2 (32 molecules, 2 layers)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.682  1.237 |
+both maceles               3        0.000  0.000 |           0.416 0.412 0.423      0.125   0.71 |          0.330      0.142
+both uiu                   3        0.485  0.499 |           0.131 0.125 0.141      0.082   0.91 |          0.123      0.090
+both uiu45                 3        0.561  0.585 |           0.763 0.751 0.779      0.100   0.32 |          0.719      0.094
+both uiun                  3        0.502  0.513 |           0.135 0.124 0.151      0.091   0.91 |          0.101      0.091
+both uiunr10               1        0.844  1.197 |           0.235 0.231 0.241      0.124   1.25 |          0.085      0.084
+both uiunr100              3        0.937  1.141 |           0.347 0.348 0.344      0.154   1.46 |          0.086      0.086
+bulk uiu                   3        0.423  0.432 |           0.798 0.788 0.813      0.096   0.30 |          0.727      0.093
+bulk uiun                  3        0.342  0.345 |           0.198 0.188 0.212      0.097   0.85 |          0.150      0.093
+
+FILM 3 (48 molecules, 3 layers)
+arm                    seeds alpha across  along | across raw: all     O     H shape: all  scale | along raw: all shape: all
+ours (reference)                    0.684  1.228 |
+both maceles               3        0.000  0.000 |           0.507 0.508 0.504      0.135   0.67 |          0.319      0.130
+both uiu                   3        0.481  0.496 |           0.162 0.157 0.168      0.088   0.88 |          0.113      0.085
+both uiu45                 3        0.548  0.580 |           0.792 0.781 0.808      0.114   0.31 |          0.724      0.099
+both uiun                  3        0.502  0.514 |           0.149 0.143 0.159      0.092   0.90 |          0.099      0.093
+both uiunr10               1        0.948  1.208 |           0.354 0.358 0.347      0.207   1.41 |          0.085      0.083
+both uiunr100              3        1.011  1.168 |           0.451 0.461 0.434      0.273   1.60 |          0.083      0.082
+bulk uiu                   3        0.422  0.432 |           0.819 0.813 0.829      0.104   0.29 |          0.724      0.089
+bulk uiun                  3        0.340  0.343 |           0.211 0.205 0.221      0.097   0.84 |          0.146      0.093

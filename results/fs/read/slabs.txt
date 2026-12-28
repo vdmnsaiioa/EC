@@ -17,6 +17,10 @@ fs_both_uiu (3), recipe                        0.135    0.281   0.134
 fs_both_uiu (3), best scale                    0.062    0.137   0.048
 fs_both_uiun (3), recipe                       0.145    0.254   0.149
 fs_both_uiun (3), best scale                   0.059    0.122   0.050
+fs_both_uiunr100 (3), inside                   0.108    0.280   0.101
+fs_both_uiunr100 (3), vacuum                   0.463    0.226   0.480
+fs_both_uiunr10 (1), inside                    0.104    0.270   0.100
+fs_both_uiunr10 (1), vacuum                    0.420    0.215   0.436
 fs_bulk_uiu (3), recipe                        0.133    0.256   0.121
 fs_bulk_uiu (3), best scale                    0.097    0.162   0.065
 fs_bulk_uiun (3), recipe                       0.114    0.234   0.114

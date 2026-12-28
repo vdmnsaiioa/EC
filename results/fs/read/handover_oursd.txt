@@ -1,0 +1,19 @@
+Can MACE follow the hand-over at 3-4.5 A (oursd)?  notes/interface-comparison.md section 11
+
+B2a's 30 cells, atomic forces, kcal/mol/A: the seeds' common error, and what the taper's 14 numbers leave of
+it (fitted on the other cells)
+  oursd    seeds 1   0.359 -> 0.351   each seed 0.359 -> 0.351
+  mace     seeds 3   0.231 -> 0.232   each seed 0.288 -> 0.288, 0.279 -> 0.279, 0.272 -> 0.273
+  uiu      seeds 3   0.219 -> 0.219   each seed 0.262 -> 0.261, 0.243 -> 0.243, 0.253 -> 0.253
+  uiun     seeds 3   0.234 -> 0.235   each seed 0.265 -> 0.265, 0.261 -> 0.261, 0.270 -> 0.271
+
+the taper oursd's error asks for, less ours, at these distances (A)
+      2.10    2.70    3.15    3.45    3.75    4.05    4.35
+     -0.00   -0.00   -0.00   -0.00   +0.03   +0.06   +0.02   the molecules' weights
+     -0.00   -0.04   -0.09   -0.09   -0.07   -0.03   +0.09   the pairs of dipoles
+
+A3's slabs at zero field, the same numbers taken off as they are: net force kcal/mol/A, torque kcal/mol
+  oursd    seeds 1   0.244 -> 0.240   0.193 -> 0.192
+  mace     seeds 2   0.739 -> 0.739   1.136 -> 1.136
+  uiu      seeds 3   0.221 -> 0.222   0.176 -> 0.176
+  uiun     seeds 3   0.240 -> 0.241   0.155 -> 0.156

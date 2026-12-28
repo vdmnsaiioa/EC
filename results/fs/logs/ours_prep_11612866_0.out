@@ -1,0 +1,24 @@
+Node: x080.nifl.fysik.dtu.dk  Date: Sun Dec 27 08:55:28 PM CET 2026  Git commit: 2625c2a9cc0455c2ab449b1a338a159ac9c09a14  both oursd
+results/fs/fit_both.json: written before, skipped
+data/e4/fs/both_oursd_valid.extxyz: 309 frames of data/e4/fs/flex_valid.extxyz; the forces' rms 2.458 -> 2.499 eV/A  [487 s]
+data/e4/fs/both_oursd_train.extxyz: 2781 frames of data/e4/fs/flex_train.extxyz; the forces' rms 2.495 -> 2.528 eV/A  [2313 s]
+03_oursd_s0_both.sh
+  slab 0  [132 s]
+  slab 1  [247 s]
+  slab 2  [362 s]
+  slab 3  [477 s]
+  slab 4  [591 s]
+  slab 5  [704 s]
+  slab 6  [818 s]
+  slab 7  [932 s]
+  slab 8  [1015 s]
+  slab 9  [1249 s]
+  slab 10  [1320 s]
+  slab 11  [1542 s]
+results/fs/lr/both_oursd/slabs.npz
+results/fs/lr/both_oursd/t0.npz  [103 s]
+results/fs/lr/both_oursd/clusters.npz  [112 s]
+results/fs/lr/both_oursd/response.npz  [49 s]
+results/fs/lr/both_oursd/cells.npz  [551 s]
+results/fs/lr/both_oursd/field.npz  [583 s]
+== done: Sun Dec 27 10:34:05 PM CET 2026, exit 0
