@@ -118,6 +118,17 @@ def registration(repo=REPO, note=REGISTRATION):
 def require_registration(what, repo=REPO):
     rec = registration(repo)
     if not rec["registered"]:
+        if what.startswith("inputs ") and os.environ.get("B3_LABEL_BLIND"):
+            # Vadic, 28 Dec 2026: the labels run before the registration, blind; parse stays guarded unless
+            # B3_UNREGISTERED is set (below).
+            print(f"{what}: NOT registered; inputs written blind (B3_LABEL_BLIND), parse waits for the registration",
+                  flush=True)
+            return {**rec, "blind": "B3_LABEL_BLIND, Vadic 28 Dec 2026: labels computed before the registration"}
+        if os.environ.get("B3_UNREGISTERED"):
+            # Vadic, 28 Dec 2026: "i dont care about registration anymore ... just run the comparison".  Everything
+            # read this way is exploratory.
+            print(f"{what}: NOT registered; EXPLORATORY (B3_UNREGISTERED, Vadic 28 Dec 2026)", flush=True)
+            return {**rec, "exploratory": "B3_UNREGISTERED, Vadic 28 Dec 2026: no registration"}
         raise SystemExit(f"{what}: B3's labels wait for {REGISTRATION}'s registration ({rec['why']})")
     return rec
 

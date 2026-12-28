@@ -1,0 +1,57 @@
+B3's films of confined water: every arm against DFT (revPBE0 + D3(0) at zero field; revPBE0 at +-0.1 V/A)
+EXPLORATORY (film_dft.py, 28 Dec 2026): no registration; seed means; 4 films a thickness, 12 in all.
+
+alpha: the film's polarisability across a molecule, over the same molecules alone (DFT's on the first line).
+across: dM_z/dx (the field across the film, in the vacuum), rms error over DFT's rms: all atoms, O, H; raw
+  as the model gives it (latent-charge arms: the film alone in vacuum), and at the one scale that best matches
+  DFT (best scale, the scale beside it).  Ours' response is one calibration, shared by oursc and oursd.
+zero field: per-atom force error (meV/A, and over DFT's rms), every molecule's net force (kcal/mol/A) and
+  torque (kcal/mol), rms; energy: rms error of the 4 films' energies about their mean, meV a molecule.
+
+FILM 1 (16 molecules, 1 layer): DFT alpha across 0.699 of the lone molecules' (16.5, 16.3, 16.3, 16.0 A^3); DFT's own check 0.0000 e A
+arm                  n  alpha   err | across raw     O     H   best  scale | F meV/A   rel    net torque  E meV
+ours (response)      1  0.704  0.01 |      0.081 0.070 0.097  0.081   1.00 |
+both mace            3              |                                      |      27 0.013   0.34   0.25   0.97
+both maceles         3  0.000  1.00 |      0.325 0.318 0.336  0.192   0.79 |      20 0.010   0.32   0.18   0.64
+both oursc           3              |                                      |      21 0.010   0.33   0.19   0.95
+both oursd           1              |                                      |      21 0.010   0.25   0.19   1.63
+both uiu             3  0.456  0.35 |      0.071 0.067 0.077  0.040   0.95 |      19 0.009   0.22   0.16   0.74
+both uiu45           3  0.489  0.30 |      0.743 0.736 0.754  0.068   0.32 |      25 0.012   0.42   0.29   1.18
+both uiun            3  0.473  0.32 |      0.084 0.080 0.090  0.042   0.93 |      18 0.008   0.25   0.17   0.70
+both uiunr10         1  0.886  0.27 |      0.246 0.245 0.250  0.096   1.30 |      20 0.009   0.30   0.16   0.65
+both uiunr100        3  0.893  0.28 |      0.248 0.247 0.248  0.098   1.30 |      20 0.009   0.26   0.18   0.64
+bulk mace            3              |                                      |      31 0.015   0.33   0.30   0.51
+bulk uiu             3  0.405  0.42 |      0.739 0.733 0.749  0.072   0.32 |      28 0.013   0.22   0.18   0.66
+bulk uiun            3  0.333  0.52 |      0.124 0.119 0.132  0.068   0.91 |      28 0.013   0.25   0.19   0.64
+
+FILM 2 (32 molecules, 2 layers): DFT alpha across 0.676 of the lone molecules' (31.1, 33.0, 32.2, 31.8 A^3); DFT's own check 0.0000 e A
+arm                  n  alpha   err | across raw     O     H   best  scale | F meV/A   rel    net torque  E meV
+ours (response)      1  0.682  0.01 |      0.083 0.070 0.100  0.082   0.99 |
+both mace            3              |                                      |      25 0.010   0.33   0.29   0.76
+both maceles         3  0.000  1.00 |      0.416 0.409 0.428  0.105   0.71 |      17 0.007   0.25   0.19   0.80
+both oursc           3              |                                      |      20 0.008   0.36   0.27   0.80
+both oursd           1              |                                      |      20 0.008   0.35   0.28   0.93
+both uiu             3  0.485  0.28 |      0.115 0.108 0.125  0.046   0.91 |      15 0.006   0.24   0.17   0.75
+both uiu45           3  0.561  0.17 |      0.753 0.737 0.774  0.075   0.32 |      21 0.008   0.43   0.37   1.60
+both uiun            3  0.502  0.26 |      0.112 0.104 0.125  0.048   0.91 |      15 0.006   0.26   0.18   0.67
+both uiunr10         1  0.844  0.25 |      0.225 0.221 0.230  0.107   1.25 |      17 0.006   0.29   0.23   0.91
+both uiunr100        3  0.937  0.39 |      0.340 0.343 0.336  0.144   1.45 |      18 0.007   0.30   0.22   1.09
+bulk mace            3              |                                      |      34 0.013   0.35   0.29   1.77
+bulk uiu             3  0.423  0.37 |      0.791 0.780 0.808  0.066   0.30 |      30 0.011   0.24   0.20   1.41
+bulk uiun            3  0.342  0.49 |      0.187 0.177 0.202  0.062   0.85 |      29 0.011   0.27   0.19   1.61
+
+FILM 3 (48 molecules, 3 layers): DFT alpha across 0.678 of the lone molecules' (47.3, 47.0, 47.5, 47.2 A^3); DFT's own check 0.0000 e A
+arm                  n  alpha   err | across raw     O     H   best  scale | F meV/A   rel    net torque  E meV
+ours (response)      1  0.684  0.01 |      0.081 0.074 0.092  0.081   1.00 |
+both mace            3              |                                      |      47 0.017   0.32   0.28   0.49
+both maceles         3  0.000  1.00 |      0.496 0.496 0.497  0.123   0.67 |      33 0.012   0.24   0.20   0.26
+both oursc           3              |                                      |      40 0.014   0.35   0.28   0.85
+both oursd           1              |                                      |      33 0.012   0.34   0.26   0.33
+both uiu             3  0.481  0.29 |      0.138 0.133 0.145  0.052   0.89 |      24 0.008   0.24   0.18   0.46
+both uiu45           3  0.548  0.19 |      0.772 0.759 0.791  0.083   0.31 |      58 0.020   0.41   0.35   1.24
+both uiun            3  0.502  0.26 |      0.122 0.116 0.131  0.053   0.90 |      20 0.007   0.26   0.19   0.52
+both uiunr10         1  0.948  0.40 |      0.352 0.357 0.344  0.197   1.42 |      28 0.010   0.27   0.22   0.54
+both uiunr100        3  1.011  0.49 |      0.451 0.461 0.434  0.268   1.60 |      29 0.010   0.30   0.25   0.62
+bulk mace            3              |                                      |      71 0.025   0.33   0.31   0.62
+bulk uiu             3  0.422  0.38 |      0.803 0.796 0.814  0.075   0.30 |      60 0.021   0.26   0.22   0.56
+bulk uiun            3  0.340  0.50 |      0.190 0.183 0.201  0.061   0.85 |      50 0.018   0.27   0.19   0.36
