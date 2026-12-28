@@ -1,8 +1,9 @@
 #!/bin/bash
 # MACE on the labels less our electrostatics (26 Dec 2026; notes/interface-comparison.md section 2), a task of
 # run_gpu_queue.sh; run_ours_prep.sh first:
-#   bash run_ours.sh <both|bulk|clusters> <seed> [oursc|oursd]
-# oursd: the hand-over at 3-4.5 A (scripts/ours_c.py's ARMS; the note's section 11).
+#   bash run_ours.sh <both|bulk|clusters> <seed> [oursc|oursd|ourse]
+# oursd: the hand-over at 3-4.5 A (scripts/ours_c.py's ARMS; the note's section 11).  ourse: and the near part of the
+# Coulomb energy left to MACE (COULOMB_A; section 13).
 # The backbone and the schedules are run_fs.sh's (both, bulk) and run_transfer.sh's (clusters).  Continues from its
 # checkpoint when run again.
 set -uo pipefail
@@ -26,7 +27,14 @@ echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  $NAME
 env MODEL=MACE NAME="$NAME" OUT="$OUT" N0=0 SEED="$SEED" EPOCHS="$EPOCHS" SWA="$SWA" BATCH="$BATCH" \
     TRAIN="${FILES}_train.extxyz" VALID="${FILES}_valid.extxyz" bash baselines/mace/train.sh || exit $?
 python -u baselines/mace/phaseb_read.py "$OUT/${NAME}_stagetwo.model" --out_dir results/fs/mace || exit $?
-python -u baselines/mace/slab_read.py "$OUT/${NAME}_stagetwo.model"
-STATUS=$?
+python -u baselines/mace/slab_read.py "$OUT/${NAME}_stagetwo.model" || exit $?
+STATUS=0
+if [ -f data/e4/flex/b3_film1.npz ]; then                                          # the films of confined water, 28 Dec
+    python -u baselines/mace/film_read.py "$OUT/${NAME}_stagetwo.model" || STATUS=$?
+fi
+if [ -f data/e4/flex/b3_slabs.npz ]; then                                          # and the fresh slabs
+    python -u baselines/mace/film_read.py "$OUT/${NAME}_stagetwo.model" --films 0 \
+        --films_path data/e4/flex/b3_slabs.npz --out_dir results/fs/b3slabs || STATUS=$?
+fi
 echo "== done: $(date), exit $STATUS"
 exit $STATUS

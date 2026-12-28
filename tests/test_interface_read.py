@@ -196,7 +196,7 @@ def test_zero(tmp_path, monkeypatch, capsys):
                  bulk_E=k * D["bulk_E"])
     save("fs_both_mace_s0", 1, D["F"], D["E"])
     save("fs_both_mace_s1", 1, F, D["E"] + up)
-    for arm, share in (("oursc", 0.25), ("oursd", 0.5)):                       # share: the electrostatics', by arm
+    for arm, share in zip(OC.ARMS, (0.25, 0.5, 0.75)):                         # share: the electrostatics', by arm
         save(f"fs_both_{arm}_s0", 1 - share, D["F"], D["E"])
         os.makedirs(OC.lr_dir("both", arm))
         np.savez(os.path.join(OC.lr_dir("both", arm), "slabs.npz"), slab_F=pad(share * D["F"] / FH),

@@ -5,7 +5,10 @@ env ec:
 
     python scripts/b3_read.py check                # DFT's own check of every labelled unit, before any model is read
     python scripts/b3_read.py read --ours oursd    # results/phaseb_b3/read.txt, read.json: the scores and the rule
-    python scripts/b3_read.py rehearse --ours oursc   # the same on Phase A's slabs, read before: rehearsal.txt, .json
+    python scripts/b3_read.py now --ours oursd     # the same from film_read.py's files, on the units whose DFT is there,
+                                                   # now_oursd.txt, now_oursd.json; with --zero maceles the energies
+                                                   # and zero-field forces of MACE-LES's runs and our response
+    python scripts/b3_read.py rehearse --ours oursc   # the same on Phase A's slabs, read before: rehearsal_oursc.txt
 
 SETS.  slab: the fresh slabs.  film1, film2, film3: one, two and three layers.  "films" is their mean.
 READINGS, all errors against DFT, over the units that pass its own check:
@@ -18,8 +21,8 @@ READINGS, all errors against DFT, over the units that pass its own check:
 HOW AN ARM ANSWERS A FIELD.  Ours gets the field in the vacuum and nothing else.  A latent-charge model gets its
 authors' recipe, sqrt(eps_e) Z E with eps_e = eps_inf / (1 + its own chi in the liquid), and the field E inside handed
 to it: the vacuum's over eps_inf across, the applied one along; eps_inf is VASP's of the training cells.  Beside it,
-"best scale": its latent answer as it comes in the unit's box times the one number that fits DFT's best.  MACE has no
-answer: error 1.
+"best scale": its latent answer as it comes in the unit's box times the one number that fits DFT's best; and "vacuum":
+its latent answer alone in vacuum, as it comes.  MACE has no answer: error 1.
 The control (neutral uiu trained on our response labels) takes eps_e = 1 and is read with the field inside handed
 to it, over its own 1 + chi, and with the vacuum's alone.
 THE RULE takes the rivals one by one.  On a reading ours is better than a rival if its error is at most 0.8 of the
@@ -87,6 +90,19 @@ def exchange(V):
     return IR.K_EXX * (1 / V - 1 / IR.K_MONOMER)
 
 
+def d3_of(film=None):
+    """{name_energy, name_forces}, hartree and bohr: a set's D3(0), phaseb_interface.py d3's or else film_dft.py d3's
+    (the same function on the same positions)."""
+    name, mine = B3.set_name(film), os.path.join(B3.OUT, "d3.npz")
+    if os.path.exists(mine) and f"{name}_energy" in np.load(mine, allow_pickle=False).files:
+        return np.load(mine, allow_pickle=False)
+    theirs = os.path.join(B3.OUT, "film_d3.npz" if film else "slab_d3.npz")
+    if not os.path.exists(theirs):
+        raise SystemExit(f"no D3 of {name}: phaseb_interface.py d3 (env d3)")
+    z, k = np.load(theirs, allow_pickle=False), FILES[name][1]
+    return {f"{name}_energy": z[f"{k}_energy_Ha"], f"{name}_forces": z[f"{k}_forces_Ha_bohr"]}
+
+
 def truth(film=None):
     """a set's structures and DFT labels (eV, A, e), None if it has none yet.  ok: the units that pass DFT's own check;
     every reading but along is over them; inplane: the units with a field along the surface."""
@@ -95,7 +111,7 @@ def truth(film=None):
                key=lambda p: int(re.findall(r"\d+", os.path.basename(p))[0]))
     if not f:
         return None
-    d, d3 = (np.load(p, allow_pickle=False) for p in (B3.slabs_file(film), os.path.join(B3.OUT, "d3.npz")))
+    d, d3 = np.load(B3.slabs_file(film), allow_pickle=False), d3_of(film)
     P, cell, n = np.asarray(d["positions"], float), np.asarray(d["cell"], float), B3.n_mol(film)
     V, U, chk = abs(np.linalg.det(cell)), len(P), {}
     out = {"P": P, "X": [PR.whole(p, cell) for p in P], "V": V, "Lz": float(cell[2, 2]), "area": V / float(cell[2, 2]),
@@ -136,7 +152,7 @@ def latent_answer(z, s, t, chi, eps_inf, control):
                 "along": {"inside": np.asarray(z[f"{s}_exact"], float)}}
     eps_e = eps_inf / (1 + chi)
     sign = -1.0 if own[:, ox, 2].mean() > 0 else 1.0                       # the latent charges' sign: O's negative
-    out = {"across": {"recipe": sign * np.sqrt(eps_e) / eps_inf * own, "raw": dP}, "along": {}}
+    out = {"across": {"recipe": sign * np.sqrt(eps_e) / eps_inf * own, "raw": dP, "vacuum": sign * lone}, "along": {}}
     if f"{s}_Z" in z.files:
         Z = np.moveaxis(np.asarray(z[f"{s}_Z"], float), 2, 1)                  # (U, 3, 3n, 3), the polarisation's first
         Z = Z - Z.mean(2, keepdims=True)
@@ -144,14 +160,18 @@ def latent_answer(z, s, t, chi, eps_inf, control):
     return out
 
 
-def rival(name, z, sets, mace, eps_inf):
-    """a run of a MACE-family model: {set: {E a molecule less the liquid's, F, across, along}}, eV, A, e."""
-    out, control = {}, IR.CONTROL in name
-    bulk = float(np.mean(mace["cell_E"])) / (np.shape(mace["cell_F"])[1] // 3)
-    chi = 0.0
+def liquid(mace):
+    """(the energy a molecule, eV; the latent polarisabilities' susceptibility, 0 without) of a run in the liquid."""
+    bulk, chi = float(np.mean(mace["cell_E"])) / (np.shape(mace["cell_F"])[1] // 3), 0.0
     if "les_alpha_cell" in mace.files:
         a = np.asarray(mace["les_alpha_cell"], float)
         chi = float(np.trace(a, axis1=1, axis2=2).mean()) / 3 / float(mace["cell_volume"]) / PR.EPS0_E_V_A
+    return bulk, chi
+
+
+def rival(name, z, sets, mace, eps_inf):
+    """a run of a MACE-family model: {set: {E a molecule less the liquid's, F, across, along}}, eV, A, e."""
+    out, control, (bulk, chi) = {}, IR.CONTROL in name, liquid(mace)
     for s, t in sets.items():
         U, les = len(t["P"]), f"{s}_dP" in z.files
         v = View({f"slab_{k}": z[f"{s}_{k}"] for k in ("E", "F", "dP", "q", "u", "alpha") if f"{s}_{k}" in z.files})
@@ -177,6 +197,38 @@ def ours(z, lr, cells, sets, mace):
         out[s] = {"E": (np.asarray(z[f"{s}_E"]) + np.asarray(lr[f"{s}_E"]) * H) / (F.shape[1] // 3) - bulk, "F": F,
                   "across": {"vacuum": np.asarray(lr[f"{s}_Mz"])}, "alpha": np.asarray(lr[f"{s}_alpha_zz"]),
                   "along": {"applied": np.asarray(lr[f"{s}_Mxy"])} if f"{s}_Mxy" in lr.files else {}}
+    return out
+
+
+FILES = {"slab": ("b3slabs", "f0"), **{f"film{f}": ("films", f"f{f}") for f in B3.FILMS}}   # film_read.py's folder, key
+
+
+def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None):
+    """a run as the Niflheim session wrote it on 28 Dec 2026 (film_read.py), in rival()'s and ours()'s form: files
+    {set: baselines/mace's file}, own {set: our electrostatics'}; arm: ours.  The files have no latent charges in the
+    wide box, so the images' field is taken off by film_dft.no_images."""
+    import film_dft as FT
+    out, (bulk, chi), control = {}, liquid(mace), IR.CONTROL in name
+    if arm:
+        bulk += float(np.mean(cells["E"])) * PR.EV_PER_HARTREE / (np.shape(mace["cell_F"])[1] // 3)
+    for s, t in sets.items():
+        z, o, k = files[s], own[s], FILES[s][1]
+        F, E = FT.no_images(z, k, t["X"], list(range(len(t["P"]))))
+        F, x = np.stack(F), {"across": {}, "along": {}}
+        if arm:
+            F, E = F + o[f"{k}_F_{arm}"], E + o[f"{k}_E_{arm}"]
+            x.update(across={"vacuum": o[f"{k}_Z"][:, 2]}, along={"applied": o[f"{k}_Z"][:, :2]},
+                     alpha=o[f"{k}_alpha"][:, 2, 2])
+        elif f"{k}_dP" in z.files:
+            one = []                                       # its wide box has wide_gap beyond the unit's own atoms
+            for u, gap in enumerate(z[f"{k}_gap"]):
+                v = View({f"{s}_dP": z[f"{k}_dP"][[u], 2], f"{s}_wide_dP": z[f"{k}_wide_dPz"][[u]],
+                          f"{s}_Z": z[f"{k}_Z"][[u]], f"{s}_exact": z[f"{k}_dP"][[u], :2]},
+                         wide_gap=float(z["wide_gap"]) + t["gap"] - float(gap))
+                one.append(latent_answer(v, s, t, chi, eps_inf, control))
+            x.update({r: {q: np.concatenate([y[r][q] for y in one]) for q in one[0][r]} for r in ("across", "along")},
+                     alpha=np.asarray(z[f"{k}_alpha"], float)[:, 2, 2] * IR.FOUR_PI_K / (4 * np.pi))
+        out[s] = {"E": E / (F.shape[1] // 3) - bulk, "F": F, **x}
     return out
 
 
@@ -355,7 +407,6 @@ def truths():
 
 
 def run_check(a):
-    B3.require_registration("the labels' check")
     T = truths()
     for s, t in T.items():
         for k, c in t["check"].items():
@@ -365,11 +416,34 @@ def run_check(a):
 
 
 def run_read(a):
-    B3.require_registration("the reading")
-    sets = truths()
-    L, res = report(f"The blind test (notes/phaseb-b3-registration.md), our arm {a.ours}", sets,
-                    load_runs(a.ours, sets, os.path.join(OC.OUT, "b3")), a.ours)
+    sets, said = truths(), "" if B3.registration()["registered"] else ", not registered"
+    L, res = report(f"The test on fresh surfaces and films (notes/phaseb-b3-registration.md){said}; our arm {a.ours}",
+                    sets, load_runs(a.ours, sets, os.path.join(OC.OUT, "b3")), a.ours)
     write("read", L, res)
+
+
+def run_now(a):
+    """the units whose DFT is there, from the files film_read.py wrote (FILES), without b3_predict.py's."""
+    sets, eps, runs, where = truths(), PR.load_truth()["eps_train"], {}, lambda s: os.path.join(OC.OUT, FILES[s][0])
+    own = {s: np.load(os.path.join(where(s), "ours_both.npz"), allow_pickle=False) for s in sets}
+    sets = {s: t for s, t in sets.items() if f"{FILES[s][1]}_E_{a.ours}" in own[s].files}
+    cells = np.load(os.path.join(OC.lr_dir("both", a.ours), "cells.npz"), allow_pickle=False)
+    for f in sorted(os.path.basename(p) for p in glob.glob(os.path.join(OC.OUT, "mace", "fs_both_*_stagetwo.npz"))):
+        name, p = name_of(f), {s: os.path.join(where(s), f) for s in sets}
+        short, arm = name.split("_")[2], re.sub(r"_s\d+$", "", name)
+        if (short in OC.ARMS and short != a.ours) or not all(os.path.exists(x) for x in p.values()):
+            continue
+        mine = short if short == a.ours else None
+        files = {s: np.load(x, allow_pickle=False) for s, x in p.items()}
+        bulk = np.load(os.path.join(OC.OUT, "mace", f), allow_pickle=False)
+        runs.setdefault(mine or arm, []).append(file_run(name, files, own, cells, sets, bulk, eps, mine))
+    if a.zero:                                      # E(x) of a rival, -M(x).E - E.alpha(x).E / 2 of our electrostatics
+        mine = {s: {k: runs[a.ours][0][s][k] for k in ("across", "along", "alpha")} for s in sets}
+        runs[a.ours] = [{s: {**p[s], **mine[s]} for s in sets} for p in runs[f"fs_both_{a.zero}"]]
+    n = ", ".join(f"{len(t['ok'])} {s}{'s' if s == 'slab' else ''}" for s, t in sets.items())
+    L, res = report(f"Fresh surfaces and films of confined water, not registered: {n}; our arm {a.ours}"
+                    + (f", its zero field from {a.zero}" if a.zero else ""), sets, runs, a.ours)
+    write(f"now_{a.ours}" + (f"_zero_{a.zero}" if a.zero else ""), L, res)
 
 
 def run_rehearse(a):
@@ -406,18 +480,21 @@ def run_rehearse(a):
             runs.setdefault(re.sub(r"_s\d+$", "", name), []).append(rival(name, v, sets, bulk, IR.EPS_INF))
     L, res = report(f"A rehearsal on Phase A's slabs of rigid water, our arm {a.ours} (validation, not the test)", sets,
                     runs, a.ours)
-    write("rehearsal", L, res)
+    write(f"rehearsal_{a.ours}", L, res)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
-    for name in ("read", "rehearse"):
-        sub.add_parser(name).add_argument("--ours", choices=tuple(OC.ARMS), required=True)
+    for name in ("read", "now", "rehearse"):
+        p = sub.add_parser(name)
+        p.add_argument("--ours", choices=tuple(OC.ARMS), required=True)
+        if name == "now":
+            p.add_argument("--zero", choices=tuple(x.removeprefix("fs_both_") for x in RIVALS), default=None)
     a = ap.parse_args()
     os.chdir(REPO)
-    {"check": run_check, "read": run_read, "rehearse": run_rehearse}[a.cmd](a)
+    {"check": run_check, "read": run_read, "now": run_now, "rehearse": run_rehearse}[a.cmd](a)
 
 
 if __name__ == "__main__":

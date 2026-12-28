@@ -163,6 +163,48 @@ def test_the_hand_over(monkeypatch):
     assert OC.lr_dir("both", "oursd") == os.path.join(OC.OUT, "lr", "both_oursd")
 
 
+def coulomb(f, x, cell, w):
+    """hartree: the Coulomb energy between the molecules' permanent charges (the flux in them) at x (3n, 3) A, smeared at
+    w (bohr), a plain sum over the images next to each other; right up to what does not depend on w."""
+    p = x.reshape(-1, 3, 3) / BOHR
+    S, cb = OC.surfaces_at(SURF, jnp.asarray(f["phi"])), None if cell is None else jnp.asarray(cell) / BOHR
+    q, X = LR.charges(S, p, cb).reshape(-1), S.sites(p).reshape(-1, 3)
+    mol = jnp.repeat(jnp.arange(p.shape[0]), 4)
+    g = [np.zeros(3)] if cell is None else np.stack(np.meshgrid(*[[-1, 0, 1]] * 3, indexing="ij"), -1).reshape(-1, 3)
+    E = 0.0
+    for n in g:
+        d = X[:, None] - X[None] + (0.0 if cell is None else jnp.asarray(n, float) @ cb)
+        on = (mol[:, None] != mol[None]) | bool(np.any(n))
+        r = jnp.sqrt(jnp.sum(jnp.where(on[..., None], d, 1.0) ** 2, -1))
+        E = E + 0.5 * jnp.sum(jnp.where(on, q[:, None] * q[None] * jax.scipy.special.erf(r / w) / r, 0.0))
+    return E
+
+
+def test_the_coulomb_width(monkeypatch):
+    """ourse against oursd: the energy and the forces differ by the permanent charges' Coulomb energy at the two widths,
+    open and in a cell, and the response to a field not at all."""
+    f, b = made()
+    assert OC.ARMS["ourse"] == OC.ARMS["oursd"]
+    for arm in ("oursd", "ourse"):                                         # a hand-over that the toy cell has room for
+        monkeypatch.setitem(OC.ARMS, arm, (2.0, 3.0))
+    d, e = OC.electrostatics(f, b, "oursd"), OC.electrostatics(f, b, "ourse")
+    base, w = b[3]["rung_open"], OC.COULOMB_A["ourse"] / BOHR
+    assert w * BOHR == pytest.approx(np.sqrt(2)) and d["rung_open"].l1 == base.l1 != pytest.approx(w)
+    assert e["rung_open"].l1 == pytest.approx(w) == e["in_cell"](np.eye(3) * BOX / BOHR).l1
+    assert LR.settings(e["rung_open"]) == LR.settings(d["rung_open"])                       # the response's own widths
+    assert e["rung_open"].bf_near_off == d["rung_open"].bf_near_off == pytest.approx(3.0 / BOHR)
+    for x, cell in ((flexed(4, 92), None), (flexed(8, 97, box=BOX, cell=True), np.eye(3) * BOX)):
+        x = PR.whole(x, cell).reshape(-1, 3)
+        (E0, F0), (E1, F1) = (TR.lr_labels(m, [(x, None, None, cell, None)]) for m in (d, e))
+        g = jax.value_and_grad(lambda y: coulomb(f, y, cell, w) - coulomb(f, y, cell, base.l1))
+        dE, dF = g(jnp.asarray(x))
+        assert E1[0] - E0[0] == pytest.approx(float(dE), abs=1e-7) and abs(float(dE)) > 1e-4
+        assert np.abs(F1[0] - F0[0] + np.asarray(dF) * BOHR).max() < 1e-6
+    P = flexed(4, 92)
+    u, v = (PR.part_response(m, [{"positions": P, "alpha": True}])["alpha"][0] for m in (d, e))
+    assert np.abs(u - v).max() < 1e-6 * np.abs(u).max()
+
+
 def test_slabs_part(tmp_path, monkeypatch):
     """predict's slab part: the forces at zero field are minus the energy's derivative, with the slab's own boundary."""
     f, b = made()

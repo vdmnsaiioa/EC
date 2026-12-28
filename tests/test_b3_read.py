@@ -28,7 +28,7 @@ def test_the_rehearsal_is_the_reading_before(tmp_path, monkeypatch):
     monkeypatch.setattr(B3, "OUT", str(tmp_path))
     monkeypatch.setattr(R, "DRAWS", 50)
     R.run_rehearse(argparse.Namespace(ours="oursc"))
-    r, old = json.load(open(tmp_path / "rehearsal.json")), json.load(open("results/fs/read/slabs.json"))
+    r, old = json.load(open(tmp_path / "rehearsal_oursc.json")), json.load(open("results/fs/read/slabs.json"))
     assert r["readings"]["oursc"]["slabs"]["across"] == pytest.approx(old["ours"]["both"]["all"], abs=1e-9)
     for a in ("fs_both_uiu", "fs_both_uiun", "fs_both_uiu45"):
         for k in ("recipe", "best scale"):
@@ -39,6 +39,50 @@ def test_the_rehearsal_is_the_reading_before(tmp_path, monkeypatch):
             assert r["beside"][a][f"slab across {k}"] == pytest.approx(c[k]["all"], abs=1e-9)
     assert abs(r["alpha"]["oursc"]["slab"]) < 0.02 and r["readings"]["fs_both_mace"]["slabs"]["across"] == 1
     assert r["against"]["fs_both_uiu"]["slabs"]["across"]["verdict"] == "better" and r["outcome"] == "incomplete"
+
+
+@pytest.mark.skipif(not (LABELS and here("results/fs/read/slabs_dft.json")), reason="no fresh surfaces read here")
+def test_now_is_the_niflheim_reading(tmp_path, monkeypatch):
+    """now: the scores of film_read.py's files are film_dft.py's numbers where both have them, slabs and films."""
+    monkeypatch.chdir(REPO)
+    real, got = PR.test_cells(), {}
+    monkeypatch.setattr(PR, "test_cells", lambda path=None: real)
+    monkeypatch.setattr(B3.FD, "DATA", str(tmp_path))                           # the cut structures, from the labels
+    monkeypatch.setattr(B3, "SLABS", str(tmp_path / "b3_slabs.npz"))
+    for f, n in ((None, 8), *((f, 4) for f in B3.FILMS)):
+        u = {k: np.load(p) for k in range(n)
+             for p in (os.path.join(B3.OUT, B3.tag_of("normal", film=f), f"unit_{k}.npz"),) if os.path.exists(p)}
+        P = np.stack([u.get(k, u[0])["positions"] for k in range(n)])
+        np.savez(B3.slabs_file(f), positions=P, cell=u[0]["cell"])
+    monkeypatch.setattr(R, "DRAWS", 20)
+    monkeypatch.setattr(R, "write", lambda name, L, res: got.update(res, name=name))
+    R.run_now(argparse.Namespace(ours="oursd", zero="maceles"))
+    mix = {**got}
+    assert mix["name"] == "now_oursd_zero_maceles" and mix["outcome"] == "clear win"
+    R.run_now(argparse.Namespace(ours="oursd", zero=None))
+    me, x = mix["readings"]["oursd"], got["readings"]
+    for g in ("slabs", "films"):
+        assert me[g]["across"] == pytest.approx(x["oursd"][g]["across"])
+        assert all(me[g][k] == pytest.approx(x["fs_both_maceles"][g][k]) for k in ("surface", "net", "torque"))
+    old = {**json.load(open("results/fs/read/films_dft.json")), **json.load(open("results/fs/read/slabs_dft.json"))}
+    assert got["name"] == "now_oursd" and got["outcome"] == "no win"
+    for arm, x in got["readings"].items():
+        for g, sets, theirs in (("slabs", ["slab"], ["slabs"]), ("films", *[[f"film{f}" for f in B3.FILMS]] * 2)):
+            them = [old[s]["both " + arm.removeprefix("fs_both_")] for s in theirs]
+            for k, q in (("net", "net_kcal_A"), ("torque", "torque_kcal")):
+                assert x[g][k] == pytest.approx(np.mean([y[q] for y in them]), rel=1e-6)
+            me = [old[s]["ours (response)"] for s in theirs] if arm == "oursd" else them
+            if "across_raw" in me[0]:
+                v = [got["beside"][arm][f"{s} across vacuum"] for s in sets]
+                assert v == pytest.approx([y["across_raw"]["all"] for y in me], rel=1e-6) and max(v) < 0.6
+    assert all(abs(v) < 0.02 for v in got["alpha"]["oursd"].values())
+    assert 0.5 < got["readings"]["oursd"]["films"]["surface"] < 3
+
+
+def test_the_charges_sign():
+    import film_read as FR
+    x = np.array([[0, 0, -0.9], [0, 0, 0.4], [0, 0, 0.5]])
+    assert FR.charge_sign([x, x]) == 1 and FR.charge_sign([-x]) == -1
 
 
 def unit_file(path, k, P, T, F0, M0=0.4, alpha=4.6, E0=-1000.0, E=0.1, wrong=0.0):
@@ -103,7 +147,6 @@ def test_made_up_labels_end_to_end(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(B3, "SLABS", str(tmp_path / "b3_slabs.npz"))
     monkeypatch.setattr(OC, "OUT", str(fs))
     monkeypatch.setattr(R, "DRAWS", 100)
-    monkeypatch.setattr(B3, "require_registration", lambda what: None)
     for d in (out / "normal", out / "inplane", out / "film1_normal", out / "film1_inplane", fs / "b3", fs / "mace"):
         os.makedirs(d)
     os.makedirs(OC.lr_dir("both", "oursd"))

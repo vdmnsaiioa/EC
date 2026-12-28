@@ -21,7 +21,7 @@ with the dipole correction, at EFIELD 0, +0.1 and -0.1 V/A (the field in the vac
   - slabs only: the across error on the z component of free and hydrogen-bonded O-H's H atoms (interface_read.py's
     hydrogens: B3's free O-H rule).
 THE ARMS.  Ours: the response is our electrostatics' (ours_both.npz, the slab's boundary condition); at zero field
-oursc and oursd are their MACE's part plus their electrostatics.  fs_bulk_oursc and fs_clusters_oursc are left out
+each arm is its MACE's part plus its electrostatics.  fs_bulk_oursc and fs_clusters_oursc are left out
 (their electrostatics was not run on these structures).  Latent-charge arms across: the structure alone in vacuum
 (film_read.alone), raw and at the one scale that best matches DFT (best scale: no recipe with one scalar can do better).
 Their zero-field forces and energies have the periodic images' dipole field taken off (interface_read.alone with the
@@ -192,6 +192,8 @@ def mean_of(rs):
 
 
 def run_read(a):
+    import film_read as FR
+    import ours_c as OC
     groups, pred, d3p, slabs = SETS[a.set]
     o = np.load(os.path.join(REPO, pred, "ours_both.npz"), allow_pickle=False)
     d3 = np.load(os.path.join(REPO, d3p), allow_pickle=False)
@@ -204,7 +206,8 @@ def run_read(a):
          "across: dM_z/dx (the field across, in the vacuum), rms error over DFT's rms: all atoms, O, H"
          + (", and the z part on free and H-bonded O-H's H atoms;" if slabs else ";"),
          "  raw as the model gives it (latent-charge arms: the structure alone in vacuum), and at the one scale that",
-         "  best matches DFT (best, the scale beside it).  Ours' response is one calibration, shared by oursc and oursd.",
+         "  best matches DFT (best, the scale beside it).  Ours' response is one calibration, every arm's.  A model with",
+         "  latent charges is read with O negative (film_read.charge_sign: the other sign gives the same energy).",
          "zero field: per-atom force error (meV/A, and over DFT's rms), every molecule's net force (kcal/mol/A) and",
          "  torque (kcal/mol), rms; energy: rms error of the structures' energies about their mean, meV a molecule."]
     res = {}
@@ -234,8 +237,8 @@ def run_read(a):
                 continue
             name, side, arm, seed = arm_of(os.path.basename(p)[:-4])
             x = {}
-            if arm in ("oursc", "oursd"):
-                if side != "both":
+            if arm in OC.ARMS:
+                if side != "both" or f"{key}_E_{arm}" not in o.files:
                     continue
                 F = [np.asarray(z[f"{key}_F"][k], float) + np.asarray(o[f"{key}_F_{arm}"][k], float) for k in units]
                 E = np.asarray(z[f"{key}_E"][units], float) + np.asarray(o[f"{key}_E_{arm}"][units], float)
@@ -245,6 +248,7 @@ def run_read(a):
             if f"{key}_dP" in z.files:
                 vac = [alone_in_vacuum(z[f"{key}_dP"][k][2], z[f"{key}_wide_dPz"][k], z[f"{key}_cell"],
                                        z[f"{key}_gap"][k], float(z["wide_gap"])) for k in units]
+                vac = [FR.charge_sign(vac) * v for v in vac]
                 sc, s = best_scale(vac, D["across"])
                 al = np.asarray(z[f"{key}_alpha"], float)[units, 2, 2] * K_E
                 x.update({"alpha_across": float(np.mean(al / lone_z)),

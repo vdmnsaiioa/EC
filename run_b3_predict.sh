@@ -26,7 +26,7 @@ source ~/anaconda3/etc/profile.d/conda.sh
 conda activate "${A3_ENV:-ec}"
 export PYTHONNOUSERSITE=1
 echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)"
-for A in oursc oursd; do
+for A in oursc oursd ourse; do
     D=results/fs/lr/both; [ "$A" = oursc ] || D=${D}_$A
     [ -f "$D/cells.npz" ] || { echo "$A: no $D/cells.npz (run_ours_prep.sh), left out"; continue; }
     [ -f "$D/b3.npz" ] && { echo "$D/b3.npz: written already"; continue; }

@@ -1,0 +1,48 @@
+A rehearsal on Phase A's slabs of rigid water, our arm oursd (validation, not the test)
+
+errors
+                       n     slabs across   slabs surface       slabs net    slabs torque
+oursd                  1            0.064           2.356           0.259           0.200
+fs_both_uiu            3            0.135           9.674           0.234           0.192
+fs_both_uiun           3            0.145          15.502           0.247           0.162
+fs_both_uiu45          3            0.148          13.270           0.384           0.319
+fs_both_maceles        1            0.241          10.027           0.314           0.457
+fs_both_mace           2            1.000          52.608           0.935           1.442
+fs_both_uiunr100       3            0.108          48.272           0.359           1.096
+fs_both_uiunr10        1            0.104          41.983           0.314           0.921
+
+ours over each rival (the middle 90 % over the choice of units): + better, - worse
+fs_both_uiu                         0.47+           0.24+           1.11            1.04    better on 2, worse on 0
+                               0.45-0.51       0.17-0.31       1.07-1.14       0.93-1.18
+fs_both_uiun                        0.44+           0.15+           1.05            1.24    better on 2, worse on 0
+                               0.42-0.47       0.11-0.18       0.99-1.11       1.10-1.38
+fs_both_uiu45                       0.43+           0.18+           0.67+           0.63+   better on 4, worse on 0
+                               0.41-0.46       0.13-0.23       0.66-0.69       0.56-0.71
+fs_both_maceles                     0.27+           0.24+           0.83            0.44+   better on 3, worse on 0
+                               0.26-0.27       0.18-0.30       0.77-0.89       0.39-0.51
+fs_both_mace                        0.06+           0.04+           0.28+           0.14+   better on 4, worse on 0
+                               0.06-0.06       0.03-0.06       0.26-0.30       0.13-0.15
+fs_both_uiunr100                    0.59+           0.05+           0.72+           0.18+   better on 4, worse on 0
+                               0.56-0.66       0.03-0.06       0.70-0.75       0.17-0.20
+fs_both_uiunr10                     0.62+           0.06+           0.83            0.22+   better on 3, worse on 0
+                               0.58-0.70       0.04-0.07       0.80-0.84       0.20-0.23
+
+the rule: incomplete
+
+every way of answering a field:
+  fs_both_maceles       slab across recipe 0.241  slab across best scale 0.163  slab across vacuum 0.563
+  oursd                 slab across vacuum 0.064
+  fs_both_uiu45         slab across recipe 0.148  slab across best scale 0.069  slab across vacuum 0.126
+  fs_both_uiu           slab across recipe 0.135  slab across best scale 0.062  slab across vacuum 0.149
+  fs_both_uiun          slab across recipe 0.145  slab across best scale 0.059  slab across vacuum 0.134
+  fs_both_uiunr100      slab across inside 0.108  slab across vacuum 0.463
+  fs_both_uiunr10       slab across inside 0.104  slab across vacuum 0.420
+
+the unit's polarisability across, mean error (a latent-charge model's: its atoms' summed):
+  fs_both_maceles       slab -100.0 %
+  oursd                 slab +0.7 %
+  fs_both_uiu45         slab -25.6 %
+  fs_both_uiu           slab -33.2 %
+  fs_both_uiun          slab -30.8 %
+  fs_both_uiunr100      slab +49.7 %
+  fs_both_uiunr10       slab +47.0 %

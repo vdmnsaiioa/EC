@@ -65,8 +65,11 @@ def run_ours(a):
     import transfer as TR
     f, b = OC.load_fit("both"), TR.base()
     S0, phi = b[1], np.asarray(f["phi"], float)
-    ms = {arm: OC.electrostatics(f, b, arm) for arm in OC.ARMS}
-    out, t0 = {"arms": np.array(list(OC.ARMS))}, time.time()
+    dest = a.out or OURS
+    old = dict(np.load(dest, allow_pickle=False)) if os.path.exists(dest) else {}    # what is there is kept
+    new = [arm for arm in OC.ARMS if any(f"f{fi}_E_{arm}" not in old for fi in a.films)]
+    ms = {arm: OC.electrostatics(f, b, arm) for arm in new}
+    out, t0 = {**old, "arms": np.array(list(OC.ARMS))}, time.time()
     for fi in a.films:
         P, cell, s = films(fi, a.films_path)
         cb = cell / BOHR
@@ -76,22 +79,22 @@ def run_ours(a):
         Zf = jax.jit(lambda ph, x: LR.born(x, OC.surfaces_at(S0, ph), ph[:-2], st, cj, kE, kT, True))
         Af = jax.jit(lambda ph, x: LR.dipole(x, OC.surfaces_at(S0, ph), ph[:-2], st, cj, kE, kT, True)[1])
         Z, A, own = [], [], []
-        for u, x in enumerate(P):
+        for u, x in enumerate(P if f"f{fi}_Z" not in old else []):          # the response is every arm's
             xb = x / BOHR
             Z.append(np.asarray(Zf(phi, xb)))
             A.append(np.asarray(Af(phi, xb)) * BOHR ** 3)
             own.append(np.asarray(S0.alpha(xb.reshape(-1, 3, 3))).sum(0) * BOHR ** 3)
             print(f"  film {fi} unit {u}: response  [{time.time() - t0:.0f} s]", flush=True)
-        out.update({f"f{fi}_Z": np.stack(Z), f"f{fi}_alpha": np.stack(A), f"f{fi}_own": np.stack(own),
-                    f"f{fi}_cell": cell, f"f{fi}_source": s["source"]})
+        if Z:
+            out.update({f"f{fi}_Z": np.stack(Z), f"f{fi}_alpha": np.stack(A), f"f{fi}_own": np.stack(own),
+                        f"f{fi}_cell": cell, f"f{fi}_source": s["source"]})
         for arm, m in ms.items():
             rung = replace(m["in_cell"](cb), slab_dipole_correction=True)
             E, F = FT.predict_flexible(m["params"], rung, m["pin"](P, cell), m["S"], 1)
             out[f"f{fi}_E_{arm}"], out[f"f{fi}_F_{arm}"] = np.asarray(E) * EV_HA, np.asarray(F) * EVA_HAB
             print(f"  film {fi}: {arm} at zero field  [{time.time() - t0:.0f} s]", flush=True)
-    dest = a.out or OURS
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    np.savez(dest + ".tmp.npz", seconds=np.array(time.time() - t0), **out)
+    np.savez(dest + ".tmp.npz", **{**out, "seconds": np.array(time.time() - t0)})
     os.replace(dest + ".tmp.npz", dest)
     print(f"written {dest}  [{time.time() - t0:.0f} s]", flush=True)
 
@@ -121,6 +124,12 @@ def alone(dP, wide, cell, gap, wide_gap):
     return dP + (wide - dP) * (0.0 - x0) / (x1 - x0)
 
 
+def charge_sign(dP):
+    """+1 or -1: what makes O negative in a model whose dM_z/dx is dP [(n, 3)] by unit.  The energy does not change when
+    all latent charges change sign, so a training picks either; seed 0 of two arms picked the other one."""
+    return -1.0 if np.mean([d[::3, 2].mean() for d in dP]) > 0 else 1.0
+
+
 def arm_of(tag):
     m = re.match(r"fs_(both|bulk|clusters)_([a-z0-9]+)_s(\d)_stagetwo$", tag)
     return (f"{m.group(1)} {m.group(2)}", int(m.group(3))) if m else (tag, 0)
@@ -134,7 +143,8 @@ def run_table(a):
          "alpha: the polarisability a molecule across (zz) and along (xx, yy) over the same molecules alone (ours: our",
          "DFT monomer surfaces at each geometry); a model that adds up its molecules gives the same both ways.",
          "across / along: dM_z/dx and dM_x,y/dx against ours, rms difference over ours' rms (all atoms; O; H).",
-         "Latent-charge arms across: the film alone in vacuum, raw and at the one scale that best matches ours (shape)."]
+         "Latent-charge arms across: the film alone in vacuum, raw and at the one scale that best matches ours (shape).",
+         "All latent charges of a model may carry the other sign (the same energy); they are read with O negative."]
     res = {}
     for fi in a.films:
         own = o[f"f{fi}_own"]
@@ -154,12 +164,15 @@ def run_table(a):
             cell, gaps = z[f"f{fi}_cell"], z[f"f{fi}_gap"]
             vac = [alone(d[2], w, cell, g, float(z["wide_gap"])) for d, w, g in zip(z[f"f{fi}_dP"], z[f"f{fi}_wide_dPz"],
                                                                                      gaps)]
+            g = charge_sign(vac)
+            vac = [g * v for v in vac]
             sc, s = shape(vac, T[2])
             al = z[f"f{fi}_alpha"] * K_E
             if neutral:
                 along = [[d[ax] for d in z[f"f{fi}_dP"]] for ax in (0, 1)]
             else:
                 along = [[Zb[:, ax, :] for Zb in z[f"f{fi}_Z"]] for ax in (0, 1)]
+            along = [[g * v for v in x] for x in along]
             alo = {k: np.mean([against(along[i], T[i])[k] for i in (0, 1)]) for k in ("all", "O", "H")}
             sh = [shape(along[i], T[i]) for i in (0, 1)]
             alo_s = {k: np.mean([against(sh[i][0], T[i])[k] for i in (0, 1)]) for k in ("all", "O", "H")}

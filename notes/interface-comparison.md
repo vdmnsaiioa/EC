@@ -308,3 +308,92 @@ QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=10:00:00 run_gpu_queue.sh
 # 3. once both have finished, the login node, env ec
 python scripts/interface_read.py b2a && python scripts/interface_read.py zero && python scripts/handover.py --arm oursd
 ```
+
+## 12. Read, 28 Dec: the new hand-over, the control's three seeds, fresh slabs and films
+
+*GitHub f0e9b4a, 41e76b4 and ec0cc71. The slabs and films were labelled and read without a registration (Vadic, 28 Dec):
+`notes/phaseb-b3-registration.md` §12.*
+
+**`oursd` passes §11's rule at seed 0:**
+
+| | `oursc`, 3 seeds | `oursd`, seed 0 | the rule | predicted |
+|---|---|---|---|---|
+| liquid, atomic forces, kcal/mol/Å | 0.394 | 0.359 | ≤ 0.365 | 0.30–0.36, right |
+| clusters of 32, atomic forces | 0.299 | 0.306 | ≤ 0.31 | |
+| slabs, net force | 0.292 | 0.244 | ≤ 0.27 | 0.23–0.26, right |
+| slabs, torque, kcal/mol | 0.206 | 0.193 | | 0.16–0.19, just wrong |
+| surface energy, mJ/m² | +1.5 | +1.7 | within 5 | right |
+
+The taper's 14 numbers now take 0.359 to 0.351 only, so the hand-over is no longer a cause.
+
+**On Phase A's slabs `oursd` loses to nobody** (`b3_read.py rehearse --ours oursd`: the four slabs that pass DFT's check,
+used as validation, one seed). Ours over the rival:
+
+| | response across | surface energy | net force | torque |
+|---|---|---|---|---|
+| uiu | 0.47 | 0.24 | 1.11 | 1.04 |
+| neutral uiu | 0.44 | 0.15 | 1.05 | 1.24 |
+
+By the yardstick of B3's note (§6) that is better on two and level on two, the last only just. Against each of the
+others it is better on three or four and worse on none.
+
+**The control at three seeds: "physics" by §7's rule.** It passes T1, T2, T3a, T5a and T5b, and its slab error with the
+field in the vacuum alone is 0.46 against our 0.064. On fresh slabs and films its polarisability is 28–50 % too large.
+
+**The five fresh slabs and twelve films, in one line:** against uiu ours has the right polarisability (within 1 %) and
+3–5 times smaller errors in the energy of making a surface, and its plain forces are 1.4–1.5 times as wrong. That is no
+win. These structures differ from Phase A's slabs in two ways. Their molecules are flexible, and they are hardly polar.
+
+## 13. Why our plain forces lag: what it is not
+
+*28 Dec 2026, on files already read, so exploratory. B2a's 30 liquid cells, atomic forces, kcal/mol/Å.*
+
+| what was tried | `oursd`'s error, 0.359, becomes |
+|---|---|
+| our charges' error (77 small local dipoles) in the field of molecules beyond 5–6 Å | 0.358 |
+| any pair force between atoms, 1.25–9 Å (42 numbers) | 0.359 |
+| the size of our Coulomb and induction beyond 5–6 Å | 0.358 |
+| the hand-over's taper (14 numbers) | 0.351 |
+| C's 66 numbers | 0.356 |
+| the taper of the charge flux (7 numbers) | 0.358 |
+
+- Each set of numbers was fitted on four fifths of the cells and read on the rest (the third on all of them).
+- **The excess is everywhere.** Whatever the distant field, the coordination, the O–H length or the angle, our error is
+  1.3–1.6 times uiu's, in the net force, the torque and inside the molecule alike. In open clusters the excess in
+  squares is the same as in the liquid at the same coordination, from four neighbours up.
+- **So no single number is wrong.** MACE fits DFT less our electrostatics worse than it fits DFT: 10.7 against 9.4 meV/Å
+  on the training set, 14.5 against 10.4 on the validation set.
+- **The gap is wider for flexible water.** Our net force and torque are 1.14 and 1.32 times as wrong as uiu's in A3's
+  rigid cells, 1.35 and 1.55 times in the flexible ones. A likely reason: our charges change with the molecule's shape,
+  through the lone molecule's surfaces and the flux, and these changes sit in the strong fields of the neighbours. MACE
+  has to undo that.
+- **The less freedom the electrostatics has, the worse the forces in the liquid:** MACE-LES 0.250, uiu 0.253, neutral
+  uiu 0.265, the control 0.294 (weight 10) and 0.311 (weight 100), ours 0.359. Plain MACE has 0.280.
+
+**What follows.** What we win on comes from solving the dipoles together, and what we lose on goes with charges that are
+fixed before MACE is trained. The two do not exclude each other: MACE-LES's energies and forces with our response, all
+already trained, beat every rival on the fresh slabs and films (`notes/phaseb-b3-registration.md` §12, with its
+cautions). One model that does both needs learned charges inside our dipoles. That is the combined model set aside on 27
+Dec. It is proposed again on this evidence, and Vadic decides.
+
+**A last cheap try with fixed charges: the arm `ourse`** (`scripts/ours_c.py`, COULOMB_A). It is `oursd` with less for
+MACE to undo. Of the Coulomb energy between the permanent charges it keeps erf(r / √2 Å) / r, the width of MACE-LES's and
+uiu's own sums, where ours had 0.75 Å. The rest goes to MACE. The net force on a molecule in MACE's labels falls from
+10.7 to about 7 kcal/mol/Å (DFT's own is 7.5), and the atoms' stays at 5–6. The response to a field, the polarisability
+and χ are unchanged by construction.
+
+- **Against it:** a small MACE trained for 20 minutes on 24 cells learned such a label (width 1.5 Å) no better than
+  `oursd`'s (1.05 and 1.04 kcal/mol/Å). That is far from the accuracy in question, so it decides little.
+- **Predicted for seed 0:** liquid 0.30–0.35 (60 %), below 0.30 (10 %). Net force and torque within 25 % of uiu's on both
+  the slabs and the films: 30 %.
+- **It takes `oursd`'s place** if the liquid is at most 0.33, the clusters of 32 at most 0.31, Phase A's slabs' net force
+  at most 0.25 and their surface energy within 5 mJ/m². Seeds 1 and 2 then go to the arm that stays.
+
+```bash
+# 1. labels on a CPU node (about 40 min), which puts the training into the GPU queue, then the reading files (an hour)
+OURS_ARM=ourse OURS_SEEDS=0 sbatch --array=0 --time=04:00:00 run_ours_prep.sh
+# 2. if no worker of run_gpu_queue.sh is running by then: one GPU for about 6 h
+QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=10:00:00 run_gpu_queue.sh
+# 3. when both have finished, the login node, env ec
+python scripts/interface_read.py b2a && python scripts/interface_read.py zero && python scripts/b3_read.py now --ours ourse
+```

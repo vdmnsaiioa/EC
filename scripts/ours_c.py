@@ -26,8 +26,10 @@ WIDTH_A, REACH_A and RIDGE were chosen on B2a's and A3's structures and clusters
 THE HAND-OVER, at zero field alone.  What the induction answers to near molecules is left to MACE: the energy of the
 dipoles that the molecules within the hand-over's distances induce comes off the electrostatics again (Rung.bf_near_on,
 _off).  ARMS: oursc has it at the base run's 5-6 A, where MACE's sight, 6 A, has all but faded; oursd at 3-4.5 A
-(27 Dec 2026, notes/interface-comparison.md section 11).  No applied field enters it: polarisabilities, Born charges
-and chi are the same in every arm.
+(27 Dec 2026, notes/interface-comparison.md section 11).  ourse (28 Dec, section 13) also leaves MACE the near part of
+the Coulomb energy between the molecules' permanent charges: the electrostatics keeps erf(r / w) / r with w = sqrt(2) A
+(COULOMB_A), the width of MACE-LES's and uiu's own long-range sums, where the other arms have 0.75 A.  No applied field
+enters either: polarisabilities, Born charges and chi are the same in every arm.
 
 SIDES, the labels a calibration sees (training structures only), and the trainings that go with it:
   - both:     the training clusters that have a polarisability (compact, 3-6 and 16 molecules; dipoles and
@@ -59,7 +61,9 @@ SIDES = tuple(FILES)
 SLABS, BULK64 = "results/e4_a3/a3_t4.npz", "results/e4_a3/a3_t3b64.npz"
 BOHR = PR.BOHR
 WIDTH_A, REACH_A = 1.225, (2.5, 3.5)
-ARMS = {"oursc": None, "oursd": (3.0, 4.5)}               # MACE's arms: their hand-over, A; None: the base run's, 5-6 A
+ARMS = {"oursc": None, "oursd": (3.0, 4.5), "ourse": (3.0, 4.5)}   # MACE's arms: their hand-over, A; None: the base
+#                                                                   run's, 5-6 A
+COULOMB_A = {"ourse": 2 ** 0.5}                           # A: the permanent charges' Coulomb width where not the base run's
 START, RIDGE, STEPS = (3.4, 0.7), 0.03, 4                 # gamma and c0 at the start; on C's numbers alone; the fit's
 W_ALPHA = W_CHI = 3.0
 N_CELLS, B_FIT = 6, 3.2                                   # B_FIT: the k-sums' reach in the cells' Jacobians
@@ -340,7 +344,7 @@ def lr_dir(side, arm="oursc"):
 
 def electrostatics(f, b, arm="oursc"):
     """the calibration f in sseft's own model, as phaseb_read's parts take it (transfer.model's dict), with the arm's
-    hand-over."""
+    hand-over and Coulomb width."""
     from dataclasses import replace
     import lean_response as LR
     import transfer as TR
@@ -349,6 +353,8 @@ def electrostatics(f, b, arm="oursc"):
     phi, own = np.asarray(f["phi"], float), {"bf_l_mutual": f["width_A"] / BOHR}
     if ARMS[arm]:
         own.update(bf_near_on=ARMS[arm][0] / BOHR, bf_near_off=ARMS[arm][1] / BOHR)
+    if arm in COULOMB_A:                                 # the Coulomb energy's width alone; the response keeps the base's
+        own.update(l1=COULOMB_A[arm] / BOHR, bf_l=LR.settings(setup["rung_open"])["l_field"])
     m = TR.model("bulk", S0, params, {**setup, "rung_open": replace(setup["rung_open"], **own)}, K, om,
                  lambda cb: replace(in_cell(cb), **own))
     ro = LR.to_readout(m["params"], phi[:-2], LR.settings(m["rung_open"])["nr"])

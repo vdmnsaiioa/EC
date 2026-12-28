@@ -21,6 +21,8 @@
 # The hand-over moved to 3-4.5 A (27 Dec; the note's section 11), seed 0 alone, on the calibration that is there: labels
 # about 40 min, then its training goes into the queue, then its reading files, about 50 min:
 #   OURS_ARM=oursd OURS_SEEDS=0 sbatch --array=0 --time=04:00:00 run_ours_prep.sh
+# The same for ourse (28 Dec; section 13).  Its electrostatics on the films of confined water and the fresh slabs come
+# last, about 20 min.
 
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-$HOME/EC}"
@@ -46,5 +48,12 @@ ls queue/todo
 python -u scripts/ours_c.py predict --side "$SIDE" --arm "$ARM" || exit $?
 if [ "$ARM" = oursc ]; then                                  # the drops' polarisabilities are the same in every arm
     python -u scripts/ours_c.py drops --side "$SIDE" || exit $?
+fi
+if [ "$SIDE" = both ] && [ -f data/e4/flex/b3_film1.npz ]; then              # adds the arms that are not in the file yet
+    python -u scripts/film_read.py ours || exit $?
+fi
+if [ "$SIDE" = both ] && [ -f data/e4/flex/b3_slabs.npz ]; then
+    python -u scripts/film_read.py ours --films 0 --films_path data/e4/flex/b3_slabs.npz \
+        --out results/fs/b3slabs/ours_both.npz || exit $?
 fi
 echo "== done: $(date), exit 0"
