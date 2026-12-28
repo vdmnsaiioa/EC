@@ -5,6 +5,7 @@ the comparison"; notes/phaseb-b3-registration.md is a draft and nothing here is 
 
     python scripts/film_dft.py d3 [--set films|slabs]     # (env d3) results/phaseb_b3/{film,slab}_d3.npz
     python scripts/film_dft.py read [--set films|slabs]   # (env ec, login node, seconds) results/fs/read/<set>_dft.*
+    python scripts/film_dft.py inplane [--set films|slabs]  # (env ec, login node) results/fs/read/<set>_inplane_dft.*
 
 THE STRUCTURES.  Films: data/e4/flex/b3_film{1,2,3}.npz, 4 a thickness.  Slabs: data/e4/flex/b3_slabs.npz, 64
 molecules, read on every slab whose DFT is parsed so far.  The arms' predictions: film_read.py's files, results/fs/films
@@ -25,7 +26,17 @@ oursc and oursd are their MACE's part plus their electrostatics.  fs_bulk_oursc 
 (film_read.alone), raw and at the one scale that best matches DFT (best scale: no recipe with one scalar can do better).
 Their zero-field forces and energies have the periodic images' dipole field taken off (interface_read.alone with the
 permanent dipole taken as the whole latent one: the induced part's own share, about 4 pi alpha / V ~ 10 %, is left in;
-the files have no wide-box charges to separate it).  Along the surface (in-plane) is not read here yet."""
+the files have no wide-box charges to separate it).
+ALONG THE SURFACE (inplane; added 28 Dec 2026, also exploratory): results/phaseb_b3/<film..._>inplane/unit_K.npz, VASP's
+LCALCEPS in the 3D-periodic box with no dipole correction (tangential field continuous, so the box's in-plane response is
+the structure's; the models are read in the same box).  Only the in-plane parts are read, as the B3 draft's B3d has it:
+  - chi = (eps_xx + eps_yy)/2 - 1 of the cell, err = mean |chi_m/chi_t - 1|; the models' chi = 4 pi alpha_par / V
+    (alpha_par = (xx + yy)/2 of their polarisability, A^3); also alpha_par over the lone molecules' (DFT's on its line);
+  - along: dM_x/dx and dM_y/dx of every atom (DFT: the Born charges' rows for a field along x and y) pooled, rms error
+    over DFT's rms, all atoms, O, H; raw and at the one best scale.  Ours: ours_both.npz's response; neutral latent arms
+    the derivative of their latent dipole, the others the published code's Born charges (film_read.py's choice).
+  - DFT's Born charges break the acoustic sum rule a little (in-plane ~0.02 e an atom on the films, ~0.005 in bulk); the
+    header gives the sum per atom over DFT's rms.  It is not corrected."""
 import argparse
 import glob
 import json
@@ -279,12 +290,110 @@ def run_read(a):
     print("\n".join(L))
 
 
+# ------------------------------------------------------------------------------------------------ in-plane
+def inplane_tag(tag):
+    return tag.replace("normal", "inplane")
+
+
+def truth_inplane(tag, sample, units):
+    us = [np.load(os.path.join(REPO, DFT.format(tag, k)), allow_pickle=False) for k in units]
+    s = np.load(os.path.join(REPO, sample), allow_pickle=False)
+    for k, z in zip(units, us):
+        assert np.allclose(z["positions"], s["positions"][k]), f"{tag} unit {k}: positions differ from the sample"
+    V = np.array([abs(np.linalg.det(np.asarray(z["cell"], float))) for z in us])
+    chi = np.array([(z["eps_inf"][0, 0] + z["eps_inf"][1, 1]) / 2 - 1 for z in us])
+    along = [np.asarray(z["born"], float)[:, ax, :] for ax in (0, 1) for z in us]    # rows: x for every unit, then y
+    asr = rel(np.stack([x.mean(0) for x in along]), np.concatenate(along))
+    ground = []          # the ground state's SCF steps and last |dE| (eV): parse's EDIFF test passes on the response loops
+    for k in units:      # alone, so a ground state stopped at NELM (150) is shown here
+        p = os.path.join(REPO, "results/phaseb_b3/vasp", tag, f"unit_{k}", "OSZICAR.eps")
+        dav = [ln.split() for ln in open(p)] if os.path.exists(p) else []
+        dav = [x for x in dav if x and x[0] == "DAV:"]
+        ground.append((len(dav), abs(float(dav[-1][3])) if dav else float("nan")))
+    return {"V": V, "chi": chi, "alpha": chi * V / (4 * np.pi), "along": along, "asr": asr, "ground": ground,
+            "eps": [np.asarray(z["eps_inf"], float).tolist() for z in us]}
+
+
+def run_inplane(a):
+    groups, pred, _, slabs = SETS[a.set]
+    o = np.load(os.path.join(REPO, pred, "ours_both.npz"), allow_pickle=False)
+    files = sorted(glob.glob(os.path.join(REPO, pred, "fs_*_stagetwo.npz")))
+    what = "slabs (liquid-vapour, 64 molecules)" if slabs else "films of confined water"
+    L = [f"B3's {what} along the surface: every arm with a field route against DFT (revPBE0, LCALCEPS, 3D box)",
+         "EXPLORATORY (film_dft.py inplane, 28 Dec 2026): no registration; seed means; the units parsed so far.", "",
+         "chi: (eps_xx + eps_yy)/2 - 1 of the cell (models: 4 pi alpha_par / V); err: mean |chi_m/chi_t - 1|.",
+         "alpha: alpha_par over the same molecules alone (DFT's on the first line).",
+         "along: dM_x/dx, dM_y/dx of every atom (DFT: the Born charges' x and y rows), rms error over DFT's rms: all, O,",
+         "  H; raw as the model gives it, and at the one scale that best matches DFT (best, the scale beside it)."]
+    res = {}
+    for label, tag, sample, key in groups:
+        tag = inplane_tag(tag)
+        units = parsed(tag)
+        if not units:
+            continue
+        D = truth_inplane(tag, sample, units)
+        n = len(D["along"][0]) // 3
+        own = o[f"{key}_own"][units]
+        lone = (own[:, 0, 0] + own[:, 1, 1]) / 2
+
+        def reading(al, along):
+            al = np.asarray(al, float)
+            chi = 4 * np.pi * (al[:, 0, 0] + al[:, 1, 1]) / 2 / D["V"]
+            sc, s = best_scale(along, D["along"])
+            return {"chi": float(np.mean(chi)), "chi_err": float(np.mean(np.abs(chi / D["chi"] - 1))),
+                    "alpha_along": float(np.mean((al[:, 0, 0] + al[:, 1, 1]) / 2 / lone)),
+                    "along_raw": against(along, D["along"]), "along_best": against(sc, D["along"]), "scale": s}
+
+        r = {"dft": {"units": units, "chi": float(np.mean(D["chi"])), "chi_units": D["chi"].tolist(),
+                     "alpha_along": float(np.mean(D["alpha"] / lone)), "asr_rel": D["asr"], "eps_inf": D["eps"],
+                     "ground_steps_dE": D["ground"]}}
+        Zo = o[f"{key}_Z"]
+        r["ours (response)"] = {**reading(o[f"{key}_alpha"][units], [Zo[k][ax] for ax in (0, 1) for k in units]),
+                                "seeds": 1}
+        arms = {}
+        for p in files:
+            z = np.load(p, allow_pickle=False)
+            if f"{key}_dP" not in z.files:
+                continue
+            name, side, arm, seed = arm_of(os.path.basename(p)[:-4])
+            if arm in ("oursc", "oursd"):
+                continue
+            neutral = str(z["les_neutral"]) not in ("none", "")
+            along = ([z[f"{key}_dP"][k][ax] for ax in (0, 1) for k in units] if neutral
+                     else [z[f"{key}_Z"][k][:, ax, :] for ax in (0, 1) for k in units])
+            x = reading(z[f"{key}_alpha"][units] * K_E, along)
+            arms.setdefault(name, []).append({**x, "run": os.path.basename(p)[:-4], "neutral": neutral})
+        for name, rs in sorted(arms.items()):
+            r[name] = {**mean_of([{k: v for k, v in x.items() if k not in ("run", "neutral")} for x in rs]),
+                       "seeds": len(rs), "neutral": rs[0]["neutral"], "by_seed": rs}
+        res[label.lower().replace(" ", "")] = r
+        dft = r["dft"]
+        L += ["", f"{label} ({n} molecules, units {', '.join(map(str, units))}): DFT chi {dft['chi']:.4f} "
+                  f"({', '.join(f'{c:.4f}' for c in dft['chi_units'])}), alpha along {dft['alpha_along']:.3f} of the "
+                  f"lone molecules'; sum rule broken by {dft['asr_rel']:.3f} of DFT's rms; ground state "
+                  + ", ".join(f"{s} steps |dE| {e:.1e} eV" for s, e in dft["ground_steps_dE"]) + " (NELM 150)",
+              f"{'arm':20s}{'n':>2s}{'chi':>8s}{'err':>6s}{'alpha':>7s} |{'along raw':>10s}{'O':>6s}{'H':>6s}"
+              f"{'best':>7s}{'scale':>7s}"]
+        for name, x in r.items():
+            if name == "dft":
+                continue
+            ar = x["along_raw"]
+            L.append(f"{name:20s}{x['seeds']:2d}{x['chi']:8.4f}{x['chi_err']:6.3f}{x['alpha_along']:7.3f} |"
+                     f"{ar['all']:10.3f}{ar['O']:6.3f}{ar['H']:6.3f}{x['along_best']['all']:7.3f}{x['scale']:7.2f}")
+    out = os.path.join(REPO, OUT)
+    os.makedirs(out, exist_ok=True)
+    name = ("slabs" if slabs else "films") + "_inplane_dft"
+    open(os.path.join(out, f"{name}.txt"), "w").write("\n".join(L) + "\n")
+    json.dump(res, open(os.path.join(out, f"{name}.json"), "w"), indent=1)
+    print("\n".join(L))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("d3", "read"))
+    ap.add_argument("cmd", choices=("d3", "read", "inplane"))
     ap.add_argument("--set", choices=tuple(SETS), default="films")
     a = ap.parse_args()
-    {"d3": run_d3, "read": run_read}[a.cmd](a)
+    {"d3": run_d3, "read": run_read, "inplane": run_inplane}[a.cmd](a)
 
 
 if __name__ == "__main__":
