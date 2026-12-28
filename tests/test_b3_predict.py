@@ -14,6 +14,7 @@ pytest.importorskip("mace")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from test_les_patch import BASE, les_args                                              # noqa: E402
+from test_les_sc import model as together                                              # noqa: E402
 from test_les_uiu import BACKBONES, build                                              # noqa: E402
 from test_train_resp import neutral                                                    # noqa: E402
 
@@ -40,22 +41,25 @@ def test_files(tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(sys, "argv", ["b3_predict.py", "x.model"])
         BP.main()
     cut(1)
-    paths = {k: str(tmp_path / f"fs_both_{k}_s0_stagetwo.model") for k in ("uiun", "uiu")}
+    paths = {k: str(tmp_path / f"fs_both_{k}_s0_stagetwo.model") for k in ("uiun", "uiu", "uiunsc")}
     torch.save(neutral(), paths["uiun"])
+    torch.save(together(scale=8.0), paths["uiunsc"])
     torch.save(build(les_args("les_uiu.yaml"), *BACKBONES["r6"]), paths["uiu"])
     argv = ["b3_predict.py", *paths.values(), "--out_dir", str(tmp_path / "o"), "--device", "cpu"]
     monkeypatch.setattr(sys, "argv", argv)
     BP.main()
-    z, u = (np.load(tmp_path / "o" / f"fs_both_{k}_s0_stagetwo.npz") for k in paths)
+    z, u, w = (np.load(tmp_path / "o" / f"fs_both_{k}_s0_stagetwo.npz") for k in paths)
+    assert not z["isolated"] and not u["isolated"] and w["isolated"] and w["film1_exact"].shape == (2, 2, 12, 3)
+    assert np.abs(w["film1_dP"] - w["film1_wide_dP"]).max() < 2e-3 * np.abs(w["film1_dP"]).max()       # alone in both
     for x in (z, u):
         assert x["film1_E"].shape == (2,) and x["film1_F"].shape == x["film1_dP"].shape == (2, 12, 3)
         assert x["film1_wide_dP"].shape == (2, 12, 3) and x["film1_Z"].shape == (2, 12, 3, 3) and bool(x["les_induced"])
         assert x["film1_alpha"].shape == (2, 3, 3) and float(x["wide_gap"]) == 40.0
     assert z["film1_exact"].shape == (2, 2, 12, 3) and "film1_exact" not in u.files
-    assert np.abs(z["film1_exact"].sum(2)).max() < 1e-9                                # neutral molecules: no net charge
+    assert np.abs(z["film1_exact"].sum(2)).max() < 1e-9                               # neutral molecules: no net charge
     capsys.readouterr()
     BP.main()
-    assert capsys.readouterr().out.count("written already") == 2
+    assert capsys.readouterr().out.count("written already") == 3
     P = cut(2)
     BP.main()                                                                          # a set cut later: read again
     y = np.load(tmp_path / "o" / "fs_both_uiun_s0_stagetwo.npz")

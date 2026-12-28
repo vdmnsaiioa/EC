@@ -1,5 +1,6 @@
 """baselines/mace/slab_read.py on a tiny untrained uiu model and toy slabs: what it writes, and that a slab's latent
-Born charges along the normal are linear in 1/V, which scripts/interface_read.py uses to take the box's own field out.
+Born charges along the normal are linear in 1/V, which scripts/interface_read.py uses to take the box's own field out;
+with the dipoles solved together (les_sc.py), that a slab reads the same in every box.
 Runs where torch, les and mace-torch are installed (the mace-les / mace-polar envs); skipped elsewhere."""
 import importlib.util
 import os
@@ -27,8 +28,11 @@ def SR():
     return m
 
 
-def test_slab_read(SR, tmp_path, monkeypatch):
-    L = 6.2
+L = 6.2
+
+
+def toy_slabs(SR, tmp_path, monkeypatch):
+    """A3's files with toy slabs and cells in them, slab_read.py turned to them."""
     bulk = np.stack([waters(8, spacing=3.1, seed=s, jitter=0.1) + 0.8 for s in range(8)])
     gap = np.array([15.0] * 8 + [9.0, 24.0, 9.0, 24.0])
     frame = np.array([*range(8), 3, 3, 2, 2])
@@ -39,6 +43,11 @@ def test_slab_read(SR, tmp_path, monkeypatch):
     monkeypatch.setattr(SR, "SLABS", str(tmp_path / "slabs.npz"))
     monkeypatch.setattr(SR, "BULK", str(tmp_path / "bulk.npz"))
     monkeypatch.setattr(SR, "N_BULK", 2)
+    return bulk
+
+
+def test_slab_read(SR, tmp_path, monkeypatch):
+    bulk = toy_slabs(SR, tmp_path, monkeypatch)
     p = str(tmp_path / "toy_s0_stagetwo.model")
     torch.save(build(les_args("les_uiu.yaml"), *BACKBONES["r6"]), p)
     SR.read(p, str(tmp_path / "out" / "toy.npz"), "cpu")
@@ -47,6 +56,7 @@ def test_slab_read(SR, tmp_path, monkeypatch):
     assert z["slab_Z"].shape == (12, 24, 3, 3) and z["wide_dP"].shape == (8, 24, 3)
     assert z["bulk_alpha"].shape == (2, 3, 3) and z["bulk_Z"].shape == (2, 24, 3, 3)
     assert bool(z["les_induced"]) and str(z["les_neutral"]) == "none" and z["slab_u"].shape == (12, 24, 3)
+    assert not bool(z["isolated"])
     assert z["bulk_volume"] == pytest.approx(L ** 3)
     # along z the box's own field: linear in 1/V.  Frame 3's Born charges at 24 A from those at 15 and 40 A
     v = lambda g: 1 / (L * L * (L + g))                                                               # noqa: E731
@@ -72,3 +82,19 @@ def test_slab_read(SR, tmp_path, monkeypatch):
     SR.main.__globals__["sys"].argv = ["slab_read.py", p, "--out_dir", str(tmp_path / "again"), "--device", "cpu"]
     SR.main()
     assert os.path.exists(tmp_path / "again" / "toy_s0_stagetwo.npz")
+
+
+def test_dipoles_solved_together(SR, tmp_path, monkeypatch):
+    from test_les_sc import model
+    toy_slabs(SR, tmp_path, monkeypatch)
+    p = str(tmp_path / "toy.model")
+    torch.save(model(seed=2, scale=8.0), p)
+    SR.read(p, str(tmp_path / "toy.npz"), "cpu")
+    z = np.load(tmp_path / "toy.npz")
+    assert bool(z["isolated"]) and str(z["les_neutral"]) == "molecule"
+    for a, b in ((3, 8), (3, 9), (2, 10), (2, 11)):                                  # a frame at 15 A and at 9 or 24 A
+        assert z["slab_E"][a] == pytest.approx(z["slab_E"][b], abs=3e-4)               # LES's k grid is another one
+        for k in ("slab_F", "slab_dP", "slab_alpha"):
+            x, y = (z[k][i][2, 2] if k == "slab_alpha" else z[k][i] for i in (a, b))
+            assert np.abs(x - y).max() < 2e-3 * np.abs(z[k]).max(), k
+    assert np.abs(z["slab_dP"][:8] - z["wide_dP"]).max() < 2e-3 * np.abs(z["slab_dP"]).max()

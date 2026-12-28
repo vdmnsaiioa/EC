@@ -374,9 +374,10 @@ win. These structures differ from Phase A's slabs in two ways. Their molecules a
 fixed before MACE is trained. The two do not exclude each other: MACE-LES's energies and forces with our response, all
 already trained, beat every rival on the fresh slabs and films (`notes/phaseb-b3-registration.md` §12, with its
 cautions). One model that does both needs learned charges inside our dipoles. That is the combined model set aside on 27
-Dec. It is proposed again on this evidence, and Vadic decides.
+Dec. It was proposed again on this evidence. Vadic said yes on 28 Dec, as an ablation: §14.
 
-**A last cheap try with fixed charges: the arm `ourse`** (`scripts/ours_c.py`, COULOMB_A). It is `oursd` with less for
+**A last cheap try with fixed charges: the arm `ourse`** (`scripts/ours_c.py`, COULOMB_A). *Not to be run for now: §14
+comes first.* It is `oursd` with less for
 MACE to undo. Of the Coulomb energy between the permanent charges it keeps erf(r / √2 Å) / r, the width of MACE-LES's and
 uiu's own sums, where ours had 0.75 Å. The rest goes to MACE. The net force on a molecule in MACE's labels falls from
 10.7 to about 7 kcal/mol/Å (DFT's own is 7.5), and the atoms' stays at 5–6. The response to a field, the polarisability
@@ -396,4 +397,86 @@ OURS_ARM=ourse OURS_SEEDS=0 sbatch --array=0 --time=04:00:00 run_ours_prep.sh
 QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=10:00:00 run_gpu_queue.sh
 # 3. when both have finished, the login node, env ec
 python scripts/interface_read.py b2a && python scripts/interface_read.py zero && python scripts/b3_read.py now --ours ourse
+```
+
+## 14. Is it solving the dipoles together? The ablation `uiunsc`
+
+*28 Dec 2026, evening. Vadic's yes, 28 Dec: "let's do 3 and 4 in one experiment". Written before the training. It stands
+beside our arm, not in its place. Code: `baselines/mace/les_sc.py`, `run_fs.sh uiunsc`, `scripts/sc_read.py`.*
+
+**Why.** Ours is the only model under 5 mJ/m² on all three kinds of surface, and its polarisability is right. It differs
+from neutral uiu in three things at once: its dipoles are solved together, its electrostatics is calibrated on response
+labels, and that electrostatics is fixed before MACE is trained. No run separates the three.
+
+**The arm** is neutral uiu with one change. uiu takes every induced dipole as α_i E_i, with E_i the field of the
+permanent charges and dipoles alone. Here u_i = α_i (E_i + Σ_j T_ij u_j) is solved exactly, with LES's own smeared
+dipole field and over the same pairs. The read-outs, files, backbone, schedule and seed are `uiun`'s. It sees energies
+and forces only, none of our response labels.
+
+**A guard comes with it.** One step has an answer for any α. The coupled equations are safe only while every atom's α
+stays between about −0.8 and 3.8 Å³, and early in a training the read-out goes far outside, to −5 Å³ in a small trial,
+in the one-step arm too. So only the safe part of α is coupled, between −0.71 and 3.01 Å³. What is left of it answers
+in one step, as in uiu. For an atom of water nothing is left (about 0.02 Å³ at most). The guard would be a second
+change only if the trained one-step arms had atoms that it touches. Step 2 below checks that.
+
+**How it is read.** Like ours: its latent quantities are physical ones and nothing is handed to it. Slabs and films are
+read by themselves in vacuum, the box's own dipole field taken off inside the coupled equations.
+
+**Checked** (`tests/test_les_sc.py`): the energy is LES's own energy of all dipoles plus what inducing them costs; to
+first order in α it is the one-step energy; forces, and their derivatives by the parameters, agree with differences; a
+slab's numbers do not depend on its box; ∂M_z/∂x is the forces' answer to a field.
+
+**A trial on the CPU** (16 channels instead of 64; 56 clusters and 6 cells of B2a's test structures, energies and forces;
+one run each, thrown away). Both train steadily. From the 28th epoch on the force errors are 4–12 % apart, the one-step
+arm ahead. What each had learned of the polarisability, over DFT's:
+
+| | clusters of 6 / 16 / 32 | liquid, χ |
+|---|---|---|
+| one step, epochs 31 and 40 | −52 / −53 / −54 %, −47 / −49 / −50 % | −66 %, −62 % |
+| together, epochs 32, 40 and 45 | −45 / −48 / −49 %, −32 / −34 / −36 %, −28 / −31 / −32 % | −56 %, −44 %, −41 % |
+
+Together's was still rising when it was stopped, at force errors nine times those of a real training. The guard touched
+0.2 % of its atoms by then. A first guard, which could fold back, gave −9 to −17 % in the same trial by pulling α towards
+its own middle. That number means nothing, and that guard is gone.
+
+**How much polarisability to expect.** Trained on energies and forces, a model learns how much of a far field the liquid
+lets through, not the polarisability itself (§9). DFT leaves 0.57. Our one-step arms leave 0.66–0.70, and uiu's three
+released bulk models, with one, two and three calls of the same step, 0.68, 0.67 and 0.64
+(`claude/uiu-self-consistency-check.md` in the project). If the coupled arm settles at 0.64–0.68 too, its χ is 0.47–0.56:
+25–37 % too low, not 58 %.
+
+**Predicted for seed 0:**
+
+| | one step, 3 seeds | "yes" needs | my odds of "yes" |
+|---|---|---|---|
+| surface energy, rms error on the fresh slabs / films, mJ/m² | 17.1 / 10.9 | ≤ 6 / ≤ 4 | 40 %, at least partly 60 % |
+| polarisability, error on clusters / liquid / fresh slabs / films | −50 / −58 / −30 / −28 % | all within 15 % | 15 %, at least partly 35 % |
+| forces, liquid / net on the fresh slabs / on the films, kcal/mol/Å | 0.266 / 0.271 / 0.258 | at most 1.1 times | 75 % |
+
+"Partly" (the first two rows) is at most half the one-step error everywhere. `scripts/sc_read.py` applies this rule. The
+one-step arm's three seeds lie within 16.9–17.3 and 10.6–11.1 mJ/m², so one seed can answer the first question.
+
+**What follows from each answer:**
+
+| surface energy | polarisability | then |
+|---|---|---|
+| yes | yes | Solving together is what carries over to surfaces, and energies and forces alone teach the polarisability. Neither needs our labels. If the forces survive too, this arm is level with ours where ours wins and ahead where ours trails, and Vadic decides which of the two the paper is about. |
+| no | yes | It gives the polarisability but not the surface energy. Ours has that from something else, and the paper must not credit the dipoles with it. |
+| yes | no | Solving together is what the surfaces need. Energies and forces do not teach the polarisability, so that still takes labels. The next arm is this one with a few of ours (`train_resp.py` takes it as it is). |
+| no | no | Solving the dipoles together is not why we win. The calibration on response labels is what is left. |
+
+If the forces do not survive, our larger plain forces are not the fixed charges' fault alone. "Partly" counts as no for
+what the paper may say. Seeds 1 and 2 follow if either of the first two answers is yes or partly.
+
+```bash
+# 1. the training goes into the GPU queue (Niflheim, ~/EC)
+mkdir -p queue/new queue/todo
+echo "bash run_fs.sh uiunsc 0 both" > queue/new/05_fs_both_uiunsc_s0.sh
+mv queue/new/05_fs_both_uiunsc_s0.sh queue/todo/
+#    if no worker of run_gpu_queue.sh is running: one GPU, about 11 h
+QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=16:00:00 run_gpu_queue.sh
+# 2. meanwhile, login node, env mace-polar, minutes: the one-step arms' own alphas
+python baselines/mace/les_sc.py results/fs/runs/fs_both_uiun_s?/fs_both_uiun_s?_stagetwo.model
+# 3. when it has finished, env ec
+python scripts/sc_read.py && python scripts/b3_read.py now --ours oursd && python scripts/interface_read.py b2a
 ```

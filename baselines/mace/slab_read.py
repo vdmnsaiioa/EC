@@ -19,8 +19,12 @@ L), which damps a charge that moves over part of the box (sin(2 pi dz / L) L / 2
 normal needs no phase: slab_dP is what slab_Z tends to in a wide box.
 slab_dP still depends on the box: a moved charge leaves a field in the slab, 4 pi dM (1/V - 1/(A t)), that acts on the
 latent polarisabilities.  It is linear in 1/V, so the two gaps give it at any box, the slab's own (V = A t, no field
-left inside) among them."""
+left inside) among them.
+A uiu whose induced dipoles are solved together (les_sc.py, 28 Dec) is not linear in 1/V.  Its slabs are read with
+their own boundary instead (les_sc.isolated; the file's isolated is True): energies, forces, slab_dP, wide_dP and
+slab_alpha are then the slab's by itself in vacuum, in whatever box."""
 import argparse
+import contextlib
 import os
 import sys
 import time
@@ -85,6 +89,7 @@ def read(path, dest, device):
     from mace.tools import torch_tools
     from a3_periodic import atoms_cell
     from separability import atoms_of
+    import les_sc
     calc = MACECalculator(model_paths=path, device=device, default_dtype="float64", compute_stress=False)
     model = calc.models[0]
     les = type(model).__name__ == "MACELES"
@@ -93,6 +98,11 @@ def read(path, dest, device):
         with torch_tools.default_dtype("float64"):
             out = model(calc._atoms_to_batch(atoms).to_dict(), compute_force=True, compute_stress=False)
         return float(out["energy"].detach().cpu().sum()), out["forces"].detach().cpu().numpy()
+
+    def on(name, f, structures):
+        """f of each structure, a slab with its own boundary where the model has one."""
+        with les_sc.isolated(model) if name != "bulk" else contextlib.nullcontext():
+            return [f(a) for a in structures]
     t0 = time.time()
     s, b = np.load(SLABS, allow_pickle=False), np.load(BULK, allow_pickle=False)
     frames = [int(np.flatnonzero(b["frame"] == f)[0]) for f in range(N_BULK)]
@@ -103,20 +113,21 @@ def read(path, dest, device):
            "frame": s["frame"], "gap": s["gap"], "bulk_frame": np.arange(N_BULK),
            "mono_E": np.array(ef(atoms_of(np.asarray(b["positions"][frames[0]][:3])))[0])}
     for name, atoms in (("slab", slabs), ("bulk", bulk)):
-        r = [ef(a) for a in atoms]
+        r = on(name, ef, atoms)
         out[f"{name}_E"], out[f"{name}_F"] = np.array([x[0] for x in r]), np.stack([x[1] for x in r])
     if les:
         wide = [atoms_cell(*widened(s["positions"][u], s["cell"][u], s["gap"][u], WIDE)) for u in range(8)]
         for name, atoms in (("slab", slabs), ("wide", wide)):
-            r = [slab_derivative(model, calc, a) for a in atoms]
+            r = on(name, lambda a: slab_derivative(model, calc, a), atoms)
             out.update({f"{name}_{k}": np.stack([x[i] for x in r]) for i, k in enumerate(("dP", "q", "u"))})
         for name, atoms in (("slab", slabs), ("bulk", bulk)):
-            r = [latent(model, calc, a) for a in atoms]
+            r = on(name, lambda a: latent(model, calc, a), atoms)
             out[f"{name}_Z"], out[f"{name}_alpha"] = np.stack([x[0] for x in r]), np.stack([x[1] for x in r])
         out.update(wide_gap=np.array(WIDE), slab_volume=np.array([abs(np.linalg.det(c)) for c in s["cell"]]),
                    bulk_volume=np.array(abs(np.linalg.det(bcell))),
                    les_induced=np.array(bool(getattr(model, "use_induced_dipoles", False))),
-                   les_neutral=np.array(str(getattr(model.les, "neutral_per", "none"))))
+                   les_neutral=np.array(str(getattr(model.les, "neutral_per", "none"))),
+                   isolated=np.array(les_sc.is_self_consistent(model)))
     os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
     np.savez(dest + ".tmp.npz", seconds=np.array(time.time() - t0), **out)
     os.replace(dest + ".tmp.npz", dest)

@@ -40,6 +40,7 @@ for _p in (REPO, HERE):
         sys.path.insert(0, _p)
 import ours_c as OC                                                                    # noqa: E402
 import phaseb_read as PR                                                               # noqa: E402
+from interface_read import charge_sign                                                 # noqa: E402
 
 FILMS = "data/e4/flex/b3_film{}.npz"
 DIR = os.path.join(OC.OUT, "films")
@@ -122,12 +123,6 @@ def alone(dP, wide, cell, gap, wide_gap):
     t = cell[2, 2] - gap
     x0, x1 = 1 / (area * (t + gap)), 1 / (area * (t + wide_gap))
     return dP + (wide - dP) * (0.0 - x0) / (x1 - x0)
-
-
-def charge_sign(dP):
-    """+1 or -1: what makes O negative in a model whose dM_z/dx is dP [(n, 3)] by unit.  The energy does not change when
-    all latent charges change sign, so a training picks either; seed 0 of two arms picked the other one."""
-    return -1.0 if np.mean([d[::3, 2].mean() for d in dP]) > 0 else 1.0
 
 
 def arm_of(tag):

@@ -1,6 +1,7 @@
 """baselines/mace/train_resp.py (the control of notes/interface-comparison.md section 7: neutral uiu trained on response
 labels too) on tiny models and toy labels: the labels' own model has no loss on them, a cell's Born charges are the
 polarisation's derivative, the training step is mace-torch's plus the term, and a short training learns the labels.
+The first two also for dipoles solved together (les_sc.py).
 Runs where torch, les and mace-torch are installed; skipped elsewhere."""
 import os
 import subprocess
@@ -16,6 +17,7 @@ pytest.importorskip("mace")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from test_les_patch import BASE, R_MAX, _env, _toy_labels, _train_sh, atoms, les_args, waters    # noqa: E402
+from test_les_sc import model as together                                                        # noqa: E402
 from test_les_uiu import BACKBONES, build                                                        # noqa: E402
 
 sys.path.insert(0, BASE)
@@ -53,15 +55,19 @@ def labels(path, model=None, scale=1.0):
     return d
 
 
-def test_the_labels_own_model(tmp_path):
-    m, p = neutral(), str(tmp_path / "r.npz")
+KINDS = {"one step": neutral, "together": together}               # LES's own induced dipoles, and les_sc.py's
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_labels_own_model(kind, tmp_path):
+    m, p = KINDS[kind](), str(tmp_path / "r.npz")
     labels(p, m)
     r = TR.Response(p, m, "cpu")
     assert float(r.cluster_loss(m, [0, 2, 3])) < 1e-20 and float(r.cell_loss(m, 1, 2)) < 1e-20
     e = r.errors(m, True)
     assert e["clusters"] == 1 and e["cells"] == 1 and max(e["dipole"], e["alpha"], e["Z"], abs(e["chi"])) < 1e-9
     assert e["loss"] < 1e-18
-    other = neutral(seed=3)
+    other = KINDS[kind](seed=3)
     q = TR.Response(p, other, "cpu")
     a, c = q.cluster_loss(other, [0, 1]), q.cell_loss(other, 0, 0)
     assert float(a) > 1e-4 and float(c) > 1e-4
@@ -72,9 +78,10 @@ def test_the_labels_own_model(tmp_path):
     assert {"les_readouts", "les_u_readouts", "les_alpha_readouts", "interactions"} <= g
 
 
-def test_born_charges_are_the_derivative(tmp_path):
+@pytest.mark.parametrize("kind", KINDS)
+def test_born_charges_are_the_derivative(kind, tmp_path):
     """in a cell, the molecules whole: P = sum q r + sum u, and dP_j / dx against differences."""
-    m, p = neutral(seed=1), str(tmp_path / "r.npz")
+    m, p = KINDS[kind](seed=1), str(tmp_path / "r.npz")
     d = labels(p)
     r = TR.Response(p, m, "cpu")
     Z = torch.stack(r.cell_values(m, 0, [0, 1, 2], False)[0]).detach().numpy()

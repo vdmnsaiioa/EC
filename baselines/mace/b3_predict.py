@@ -11,7 +11,8 @@ b3_film<n>.npz (phaseb_interface.py cut), never a label.  A model whose file has
     of the latent dipole along the normal, in the set's box and at WIDE A of vacuum; s_alpha, the latent
     polarisabilities' sum; s_Z, the published code's Born charges in the set's box, whose rows x and y are the response
     along the surface;
-  - neutral molecules: s_exact, those two rows as the exact derivative of the latent dipole (resp_read.py says why)."""
+  - neutral molecules: s_exact, those two rows as the exact derivative of the latent dipole (resp_read.py says why).
+A uiu whose induced dipoles are solved together is read with the unit's own boundary along z (slab_read.py says why)."""
 import argparse
 import os
 import sys
@@ -42,6 +43,7 @@ def read(path, dest, device, S):
     from mace.calculators import MACECalculator
     from mace.tools import torch_tools
     from a3_periodic import atoms_cell
+    import les_sc
     t0 = time.time()
     calc = MACECalculator(model_paths=path, device=device, default_dtype="float64", compute_stress=False)
     model = calc.models[0]
@@ -55,22 +57,24 @@ def read(path, dest, device, S):
         with torch_tools.default_dtype("float64"):
             r = model(calc._atoms_to_batch(atoms).to_dict(), compute_force=True, compute_stress=False)
         return float(r["energy"].detach().cpu().sum()), r["forces"].detach().cpu().numpy()
-    for s, (P, cell) in S.items():
-        A = [atoms_cell(p, cell) for p in P]
-        r = [ef(a) for a in A]
-        out[f"{s}_E"], out[f"{s}_F"] = np.array([x[0] for x in r]), np.stack([x[1] for x in r])
-        if les:
-            for name, B in (("", A), ("wide_", [atoms_cell(*SR.widened(p, cell, B3.GAP, SR.WIDE)) for p in P])):
-                r = [SR.slab_derivative(model, calc, a) for a in B]
-                out.update({f"{s}_{name}{k}": np.stack([x[i] for x in r]) for i, k in enumerate(("dP", "q", "u"))})
-            r = [SR.latent(model, calc, a) for a in A]
-            out[f"{s}_Z"], out[f"{s}_alpha"] = np.stack([x[0] for x in r]), np.stack([x[1] for x in r])
-        if neutral == "molecule":
-            import train_resp as TR
-            b = TR.Batches([(p, cell) for p in P], model)
-            out[f"{s}_exact"] = np.stack([np.stack([z.detach().cpu().numpy() for z in TR.born(
-                model, b([i], device).to_dict(), (0, 1), False)[0]]) for i in range(len(P))])
-        print(f"  {s}: {len(P)} units  [{time.time() - t0:.0f} s]", flush=True)
+    with les_sc.isolated(model) as isolated:
+        for s, (P, cell) in S.items():
+            A = [atoms_cell(p, cell) for p in P]
+            r = [ef(a) for a in A]
+            out[f"{s}_E"], out[f"{s}_F"] = np.array([x[0] for x in r]), np.stack([x[1] for x in r])
+            if les:
+                for name, B in (("", A), ("wide_", [atoms_cell(*SR.widened(p, cell, B3.GAP, SR.WIDE)) for p in P])):
+                    r = [SR.slab_derivative(model, calc, a) for a in B]
+                    out.update({f"{s}_{name}{k}": np.stack([x[i] for x in r]) for i, k in enumerate(("dP", "q", "u"))})
+                r = [SR.latent(model, calc, a) for a in A]
+                out[f"{s}_Z"], out[f"{s}_alpha"] = np.stack([x[0] for x in r]), np.stack([x[1] for x in r])
+            if neutral == "molecule":
+                import train_resp as TR
+                b = TR.Batches([(p, cell) for p in P], model)
+                out[f"{s}_exact"] = np.stack([np.stack([z.detach().cpu().numpy() for z in TR.born(
+                    model, b([i], device).to_dict(), (0, 1), False)[0]]) for i in range(len(P))])
+            print(f"  {s}: {len(P)} units  [{time.time() - t0:.0f} s]", flush=True)
+    out["isolated"] = np.array(isolated)
     os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
     np.savez(dest + ".tmp.npz", seconds=np.array(time.time() - t0), **out)
     os.replace(dest + ".tmp.npz", dest)

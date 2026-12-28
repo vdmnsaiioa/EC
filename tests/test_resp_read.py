@@ -1,6 +1,7 @@
 """baselines/mace/resp_read.py (notes/interface-comparison.md section 7) on tiny models: the exact Born charges are the
 published formula's in a wide box and not in a small one, what a file holds, and which weight is kept.  Runs where
 torch, les and mace-torch are installed; skipped elsewhere."""
+import copy
 import importlib.util
 import json
 import os
@@ -74,6 +75,14 @@ def test_file(tmp_path, monkeypatch):
     assert z["exact_Z"].shape == (2, 24, 3, 3) and z["drop_alpha"].shape == (4, 3, 3) and float(z["valid_F"]) > 0
     assert float(z["held_loss"]) < 1e-18 and float(z["fit_Z"]) < 1e-9 and int(z["fit_clusters"]) == 4
     assert "drop_alpha" in u.files and "exact_Z" not in u.files and str(u["les_neutral"]) == "none"
+    turned = copy.deepcopy(m)                                   # every charge and dipole the other way: the same energy
+    turned.les_output_scale *= -1
+    r = TR.Response(lab, turned, "cpu")
+    assert r.errors(turned, False)["loss"] > 1
+    r.sign = -1.0
+    assert r.errors(turned, False)["loss"] < 1e-18
+    O = lambda y: np.trace(y[:, 0::3], axis1=2, axis2=3).mean()                                       # noqa: E731, E741
+    assert float(z["charge_sign"]) == (-1 if O(z["exact_Z"]) > 0 else 1) == 1
     one = TR.latents(m(TR.Batches([(D[0][1], None)], m)([0], "cpu").to_dict(), compute_force=False), 12)[2]
     assert np.allclose(z["drop_alpha"][0], one.detach().numpy().sum(0) * TR.K_E)
 

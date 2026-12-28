@@ -24,11 +24,12 @@ to it: the vacuum's over eps_inf across, the applied one along; eps_inf is VASP'
 "best scale": its latent answer as it comes in the unit's box times the one number that fits DFT's best; and "vacuum":
 its latent answer alone in vacuum, as it comes.  MACE has no answer: error 1.
 The control (neutral uiu trained on our response labels) takes eps_e = 1 and is read with the field inside handed
-to it, over its own 1 + chi, and with the vacuum's alone.
+to it, over its own 1 + chi, and with the vacuum's alone.  Neutral uiu with its induced dipoles solved together
+(baselines/mace/les_sc.py, an ablation) takes eps_e = 1 too and gets the field in the vacuum and nothing else, as ours.
 THE RULE takes the rivals one by one.  On a reading ours is better than a rival if its error is at most 0.8 of the
 rival's, worse if at least 1.25, and level between, the errors being means of the seeds.  A difference that the choice
-of units could have made is level.  compare() and outcome() say it exactly.  The control is compared too, and does not
-count: nobody has published such a model."""
+of units could have made is level.  compare() and outcome() say it exactly.  The control and the ablation are compared
+too, and do not count: nobody has published such a model."""
 import argparse
 import glob
 import json
@@ -140,14 +141,25 @@ def truth(film=None):
 
 
 # --------------------------------------------------------------------------------------------------- the arms' answers
-def latent_answer(z, s, t, chi, eps_inf, control):
+def kind_of(name):
+    """how a run answers a field: "control" and "together", whose latent quantities are physical; "", by its recipe."""
+    return "control" if IR.CONTROL in name else "together" if IR.TOGETHER in name else ""
+
+
+def latent_answer(z, s, t, chi, eps_inf, kind):
     """{across: {reading: (U, 3n, 3)}, along: {...}} of a latent-charge model's file z on the set s with the truth t:
-    chi its latent polarisabilities' susceptibility in the liquid."""
+    chi its latent polarisabilities' susceptibility in the liquid, kind kind_of's."""
+    if kind == "together":
+        if not IR.isolated(z):
+            raise SystemExit("dipoles solved together, read with the periodic images of the surface")
+        d, e = (np.asarray(z[f"{s}_{k}"], float) for k in ("dP", "exact"))
+        sign = IR.charge_sign(d)
+        return {"across": {"vacuum": sign * d}, "along": {"applied": sign * e}}
     A, wide = t["area"], t["Lz"] - t["gap"] + float(z["wide_gap"])
     dP, w = (np.asarray(z[f"{s}_{k}"], float) for k in ("dP", "wide_dP"))
     own, lone = (IR.no_field_inside(dP, w, A, t["thick"], t["gap"], wide - t["thick"], at) for at in (None, 0.0))
     ox = np.arange(dP.shape[1]) % 3 == 0
-    if control:
+    if kind == "control":
         return {"across": {"inside": own / (1 + chi), "vacuum": lone},
                 "along": {"inside": np.asarray(z[f"{s}_exact"], float)}}
     eps_e = eps_inf / (1 + chi)
@@ -171,17 +183,18 @@ def liquid(mace):
 
 def rival(name, z, sets, mace, eps_inf):
     """a run of a MACE-family model: {set: {E a molecule less the liquid's, F, across, along}}, eV, A, e."""
-    out, control, (bulk, chi) = {}, IR.CONTROL in name, liquid(mace)
+    out, kind, (bulk, chi) = {}, kind_of(name), liquid(mace)
     for s, t in sets.items():
         U, les = len(t["P"]), f"{s}_dP" in z.files
         v = View({f"slab_{k}": z[f"{s}_{k}"] for k in ("E", "F", "dP", "q", "u", "alpha") if f"{s}_{k}" in z.files})
         if les:
-            v.update({f"wide_{k}": z[f"{s}_wide_{k}"] for k in ("dP", "q", "u")}, les_induced=z["les_induced"])
+            v.update({f"wide_{k}": z[f"{s}_wide_{k}"] for k in ("dP", "q", "u")},
+                     **{k: z[k] for k in ("les_induced", "isolated") if k in z.files})
         wide = t["V"] / t["Lz"] * (t["Lz"] - t["gap"] + float(z["wide_gap"])) if les else 0.0
         F, E = IR.alone(v, np.full(U, t["V"]), t["P"], np.full(U, wide))
         out[s] = {"E": E / (F.shape[1] // 3) - bulk, "F": F, "across": {}, "along": {}}
         if les:
-            out[s].update(latent_answer(z, s, t, chi, eps_inf, control))
+            out[s].update(latent_answer(z, s, t, chi, eps_inf, kind))
             if f"{s}_alpha" in z.files:
                 out[s]["alpha"] = np.asarray(z[f"{s}_alpha"], float)[:, 2, 2] * IR.FOUR_PI_K / (4 * np.pi)
     return out
@@ -208,7 +221,7 @@ def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None):
     {set: baselines/mace's file}, own {set: our electrostatics'}; arm: ours.  The files have no latent charges in the
     wide box, so the images' field is taken off by film_dft.no_images."""
     import film_dft as FT
-    out, (bulk, chi), control = {}, liquid(mace), IR.CONTROL in name
+    out, (bulk, chi), kind = {}, liquid(mace), kind_of(name)
     if arm:
         bulk += float(np.mean(cells["E"])) * PR.EV_PER_HARTREE / (np.shape(mace["cell_F"])[1] // 3)
     for s, t in sets.items():
@@ -224,8 +237,8 @@ def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None):
             for u, gap in enumerate(z[f"{k}_gap"]):
                 v = View({f"{s}_dP": z[f"{k}_dP"][[u], 2], f"{s}_wide_dP": z[f"{k}_wide_dPz"][[u]],
                           f"{s}_Z": z[f"{k}_Z"][[u]], f"{s}_exact": z[f"{k}_dP"][[u], :2]},
-                         wide_gap=float(z["wide_gap"]) + t["gap"] - float(gap))
-                one.append(latent_answer(v, s, t, chi, eps_inf, control))
+                         wide_gap=float(z["wide_gap"]) + t["gap"] - float(gap), isolated=IR.isolated(z))
+                one.append(latent_answer(v, s, t, chi, eps_inf, kind))
             x.update({r: {q: np.concatenate([y[r][q] for y in one]) for q in one[0][r]} for r in ("across", "along")},
                      alpha=np.asarray(z[f"{k}_alpha"], float)[:, 2, 2] * IR.FOUR_PI_K / (4 * np.pi))
         out[s] = {"E": E / (F.shape[1] // 3) - bulk, "F": F, **x}
@@ -264,9 +277,11 @@ ANSWER = {"across": "recipe", "along": "recipe"}          # the rule's reading o
 
 def answers(arm, p):
     """(across, along): the names of the answers the rule reads."""
-    if arm in OC.ARMS:
-        return "vacuum", "applied" if p["along"] else None
-    pick = ("inside", "inside") if "inside" in p["across"] else (ANSWER["across"], ANSWER["along"])
+    pick = ANSWER["across"], ANSWER["along"]
+    if "inside" in p["across"]:
+        pick = "inside", "inside"
+    elif list(p["across"]) == ["vacuum"]:                      # ours, and dipoles solved together: told nothing more
+        pick = "vacuum", "applied"
     return tuple(k if k in p[r] else None for k, r in zip(pick, ("across", "along")))
 
 
@@ -354,7 +369,7 @@ def load_runs(me, sets, folder):
 def report(title, sets, runs, me):
     """(lines, results): the readings of every arm, ours against the best rival, and what is read beside."""
     S = score(sets, runs)
-    rivals = [a for a in RIVALS if a in S] + [a for a in S if IR.CONTROL in a]
+    rivals = [a for a in RIVALS if a in S] + [a for a in S if kind_of(a)]
     c = compare(S, me, rivals, sets)
     G, cols = groups(sets), [(g, r) for g, x in c[rivals[0]].items() for r in x]
     L = [title, "", "errors", f"{'':22s}{'n':>2s} " + "".join(f"{f'{g} {r}':>16s}" for g, r in cols)]
@@ -422,21 +437,27 @@ def run_read(a):
     write("read", L, res)
 
 
-def run_now(a):
-    """the units whose DFT is there, from the files film_read.py wrote (FILES), without b3_predict.py's."""
+def now_runs(me):
+    """(sets, {arm: [a run's answers by seed]}) of the units whose DFT is there, from the files film_read.py wrote
+    (FILES), without b3_predict.py's; me: our arm."""
     sets, eps, runs, where = truths(), PR.load_truth()["eps_train"], {}, lambda s: os.path.join(OC.OUT, FILES[s][0])
     own = {s: np.load(os.path.join(where(s), "ours_both.npz"), allow_pickle=False) for s in sets}
-    sets = {s: t for s, t in sets.items() if f"{FILES[s][1]}_E_{a.ours}" in own[s].files}
-    cells = np.load(os.path.join(OC.lr_dir("both", a.ours), "cells.npz"), allow_pickle=False)
+    sets = {s: t for s, t in sets.items() if f"{FILES[s][1]}_E_{me}" in own[s].files}
+    cells = np.load(os.path.join(OC.lr_dir("both", me), "cells.npz"), allow_pickle=False)
     for f in sorted(os.path.basename(p) for p in glob.glob(os.path.join(OC.OUT, "mace", "fs_both_*_stagetwo.npz"))):
         name, p = name_of(f), {s: os.path.join(where(s), f) for s in sets}
         short, arm = name.split("_")[2], re.sub(r"_s\d+$", "", name)
-        if (short in OC.ARMS and short != a.ours) or not all(os.path.exists(x) for x in p.values()):
+        if (short in OC.ARMS and short != me) or not all(os.path.exists(x) for x in p.values()):
             continue
-        mine = short if short == a.ours else None
+        mine = short if short == me else None
         files = {s: np.load(x, allow_pickle=False) for s, x in p.items()}
         bulk = np.load(os.path.join(OC.OUT, "mace", f), allow_pickle=False)
         runs.setdefault(mine or arm, []).append(file_run(name, files, own, cells, sets, bulk, eps, mine))
+    return sets, runs
+
+
+def run_now(a):
+    sets, runs = now_runs(a.ours)
     if a.zero:                                      # E(x) of a rival, -M(x).E - E.alpha(x).E / 2 of our electrostatics
         mine = {s: {k: runs[a.ours][0][s][k] for k in ("across", "along", "alpha")} for s in sets}
         runs[a.ours] = [{s: {**p[s], **mine[s]} for s in sets} for p in runs[f"fs_both_{a.zero}"]]
@@ -446,10 +467,10 @@ def run_now(a):
     write(f"now_{a.ours}" + (f"_zero_{a.zero}" if a.zero else ""), L, res)
 
 
-def run_rehearse(a):
-    """Phase A's eight slabs of rigid water in the fresh slabs' place: one field, +0.1 V/A, the answers of slab_read.py
-    and ours_c.py predict, the liquid's energy that of the ten cells the slabs were cut from.  Nothing along the surface
-    and no films, so the rule cannot say win here; the numbers must be interface_read.py's."""
+def phase_a_runs(me):
+    """now_runs() on Phase A's eight slabs of rigid water in the fresh slabs' place: one field, +0.1 V/A, the answers of
+    slab_read.py and ours_c.py predict, the liquid's energy that of the ten cells the slabs were cut from.  Nothing
+    along the surface and no films."""
     D, s = IR.slabs_truth(), np.load(OC.SLABS, allow_pickle=False)
     n = D["pos"].shape[1] // 3
     dmu = np.array([float(IR.unit(u)["f1_dipole_eA"][2] - IR.unit(u)["f0_dipole_eA"][2]) for u in range(8)])
@@ -460,26 +481,31 @@ def run_rehearse(a):
     names = {"slab_E": "slab_E", "slab_F": "slab_F", "slab_dP": "slab_dP", "slab_q": "slab_q", "slab_u": "slab_u",
              "slab_alpha": "slab_alpha", "slab_wide_dP": "wide_dP", "slab_wide_q": "wide_q", "slab_wide_u": "wide_u"}
     runs, sets = {}, {"slab": t}
-    l = np.load(os.path.join(OC.lr_dir("both", a.ours), "slabs.npz"), allow_pickle=False)
+    l = np.load(os.path.join(OC.lr_dir("both", me), "slabs.npz"), allow_pickle=False)
     lr = View({k: l[k][:8] for k in ("slab_E", "slab_F", "slab_Mz", "slab_alpha_zz")})
     for f in sorted(glob.glob(os.path.join(OC.OUT, "slabs", "fs_both_*_stagetwo.npz"))):
         z, name = np.load(f, allow_pickle=False), name_of(f)
         short = name.split("_")[2]
-        if short in OC.ARMS and short != a.ours:
+        if short in OC.ARMS and short != me:
             continue
         v = View({k: z[q][:8] for k, q in names.items() if q in z.files})
-        v.update({k: z[k] for k in ("wide_gap", "les_induced") if k in z.files})
+        v.update({k: z[k] for k in ("wide_gap", "les_induced", "isolated") if k in z.files})
         bulk = View(cell_E=z["bulk_E"], cell_F=z["bulk_F"])
         if "bulk_alpha" in z.files:
             bulk.update(les_alpha_cell=z["bulk_alpha"], cell_volume=z["bulk_volume"])
-        if short == a.ours:
-            runs.setdefault(a.ours, []).append(ours(v, lr, {"E": l["bulk_E"]}, sets, bulk))
+        if short == me:
+            runs.setdefault(me, []).append(ours(v, lr, {"E": l["bulk_E"]}, sets, bulk))
         else:
-            if IR.CONTROL in name:
+            if kind_of(name):
                 v["slab_exact"] = np.zeros((8, 2) + D["pos"].shape[1:])
             runs.setdefault(re.sub(r"_s\d+$", "", name), []).append(rival(name, v, sets, bulk, IR.EPS_INF))
-    L, res = report(f"A rehearsal on Phase A's slabs of rigid water, our arm {a.ours} (validation, not the test)", sets,
-                    runs, a.ours)
+    return sets, runs
+
+
+def run_rehearse(a):
+    """the rule cannot say win here, without films; the numbers must be interface_read.py's."""
+    L, res = report(f"A rehearsal on Phase A's slabs of rigid water, our arm {a.ours} (validation, not the test)",
+                    *phase_a_runs(a.ours), a.ours)
     write(f"rehearsal_{a.ours}", L, res)
 
 

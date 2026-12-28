@@ -1,8 +1,11 @@
 #!/bin/bash
 # One training on the cells' corrected energies (scripts/fix_cell_energies.py), a task of run_gpu_queue.sh:
-#   bash run_fs.sh <mace|maceles|uiu|uiun|uiu45> <seed> <both|bulk>
+#   bash run_fs.sh <mace|maceles|uiu|uiun|uiunsc|uiu45> <seed> <both|bulk>
 # both: clusters and cells (run_flex_mace.sh's schedule); bulk: the cells alone (run_transfer.sh's).  2 layers, 6 A, 64
 # channels; uiu45: the published uiu's backbone, as run_flex_uiu.sh's task 0.
+# uiunsc (28 Dec 2026; notes/interface-comparison.md section 14): uiun with its induced dipoles solved together
+# (baselines/mace/les_sc.py); everything scripts/sc_read.py needs is read after the training.  About 11 h.
+# Continues from its checkpoint when run again.
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-$HOME/EC}"
 source ~/anaconda3/etc/profile.d/conda.sh
@@ -15,6 +18,7 @@ case "$ARM" in
     maceles) EXTRA=(MODEL=MACELES) ;;
     uiu)     EXTRA=(MODEL=MACELES_UIU LES=baselines/mace/les_uiu.yaml) ;;
     uiun)    EXTRA=(MODEL=MACELES_UIU LES=baselines/mace/les_uiu_neutral.yaml) ;;
+    uiunsc)  EXTRA=(MODEL=MACELES_UIU LES=baselines/mace/les_uiu_neutral_sc.yaml) ;;
     uiu45)   EXTRA=(MODEL=MACELES_UIU LES=baselines/mace/les_uiu.yaml RMAX=4.5 LAYERS=1 CHANNELS=128 MAXL=2); B=4 ;;
     *) echo "arm $ARM?"; exit 1 ;;
 esac
@@ -28,4 +32,15 @@ NAME=fs_${SIDE}_${ARM}_s${SEED}; OUT=results/fs/runs/$NAME
 echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD)  $NAME"
 env "${EXTRA[@]}" NAME="$NAME" OUT="$OUT" N0=0 SEED="$SEED" EPOCHS="$EPOCHS" SWA="$SWA" BATCH="$BATCH" \
     TRAIN="${FILES}_train.extxyz" VALID="${FILES}_valid.extxyz" bash baselines/mace/train.sh || exit $?
-python -u baselines/mace/phaseb_read.py "$OUT/${NAME}_stagetwo.model" --out_dir results/fs/mace
+M=$OUT/${NAME}_stagetwo.model
+python -u baselines/mace/phaseb_read.py "$M" --out_dir results/fs/mace || exit $?
+[ "$ARM" = uiunsc ] || exit 0
+STATUS=0
+python -u baselines/mace/slab_read.py "$M" || STATUS=$?
+python -u baselines/mace/resp_read.py "$M" || STATUS=$?
+python -u baselines/mace/film_read.py "$M" || STATUS=$?                                 # the films of confined water
+python -u baselines/mace/film_read.py "$M" --films 0 --films_path data/e4/flex/b3_slabs.npz \
+    --out_dir results/fs/b3slabs || STATUS=$?                                           # the fresh slabs
+python -u baselines/mace/les_sc.py "$M" || STATUS=$?                                    # its own alphas, atom by atom
+echo "== done: $(date), exit $STATUS"
+exit $STATUS

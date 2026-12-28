@@ -94,6 +94,7 @@ class Response:
         self.cells = Batches([(p, z["cell"]) for p in z["cell_pos"]], model)
         self.V = float(abs(np.linalg.det(z["cell"])))
         self.mu, self.al = float(z["mu_rms"]), float(z["alpha_mean"])
+        self.sign = 1.0                                     # resp_read.py: -1 where the charges came out the other way
         self.rms = torch.sqrt((self.Z ** 2).mean((1, 2, 3)))
 
     def cluster_values(self, model, ix, training=True):
@@ -103,7 +104,7 @@ class Response:
         q, u, a = latents(model(d, training=training, compute_force=False, compute_stress=False), len(d["batch"]))
         M = torch.zeros((len(ix), 3), dtype=q.dtype, device=self.device)
         A = torch.zeros((len(ix), 3, 3), dtype=q.dtype, device=self.device)
-        return (M.index_add(0, d["batch"], q[:, None] * d["positions"] + u),
+        return (M.index_add(0, d["batch"], self.sign * (q[:, None] * d["positions"] + u)),
                 A.index_add(0, d["batch"], a) * K_E)
 
     def cluster_loss(self, model, ix):
@@ -115,7 +116,7 @@ class Response:
     def cell_values(self, model, i, js, training=True):
         """([dP_j / dx (3n, 3) e for j in js], chi) of cell i."""
         Z, a = born(model, self.cells([i], self.device).to_dict(), js, training)
-        return Z, susceptibility(a, self.V)
+        return [self.sign * z for z in Z], susceptibility(a, self.V)
 
     def cell_loss(self, model, i, j):
         (Z,), chi = self.cell_values(model, i, [j])

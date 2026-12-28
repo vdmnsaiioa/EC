@@ -10,7 +10,8 @@ Runs in the mace-polar env, on a GPU if there is one; a model whose file exists 
     first: d (sum q r + sum u) / d x with the molecules whole (train_resp.born), the latent quantities as they come;
   - neutral molecules only: held_* and fit_*, the errors on the response labels (train_resp.Response.errors), those held
     out and those in the loss of the models trained on them, the latent quantities taken as physical ones;
-  - neutral molecules only: valid_F, the rms force error on the validation file, eV/A.
+  - neutral molecules only: charge_sign, -1 if the model's latent charges make O positive (held_*, fit_* are read with
+    it, exact_Z is as it comes); valid_F, the rms force error on the validation file, eV/A.
 
 WHY exact_Z beside phaseb_read.py's les_Z.  The published code (les.module.bec) takes the charges' part of a cell's
 polarisation from their phases: a charge that changes at dz from the moved atom counts with (L / 2 pi) sin(2 pi dz / L)
@@ -79,8 +80,12 @@ def read_model(path, dest, device, labels, valid):
            "drop_n": np.array([n for n, _ in D]), "drop_alpha": drop_alphas(model, D, device)}
     if neutral == "molecule":
         out["exact_Z"] = exact_born(model, cells, device)
+        # trained without labels the charges may come out with either sign, for the same energy: read with O negative
+        sign = -1.0 if np.trace(out["exact_Z"][:, 0::3], axis1=-2, axis2=-1).mean() > 0 else 1.0
+        out["charge_sign"] = np.array(sign)
         if os.path.exists(labels):
             r = TR.Response(labels, model, device)
+            r.sign = sign
             for name, held in (("held", True), ("fit", False)):
                 out.update({f"{name}_{k}": np.array(v) for k, v in r.errors(model, held).items()})
         if os.path.exists(valid):

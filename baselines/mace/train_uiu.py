@@ -15,7 +15,8 @@ interfacial_water uiu, two training sets) are bit-identical. So our arm trains w
 
 A LES yaml with zero_net_charge (les_uiu_neutral.yaml) also gets les_patch.py's constraint, applied where the model is
 built, fresh or restarted. Such a model pickles its les as les_patch.ZeroNetChargeLes: loading it needs baselines/mace
-on sys.path, as every script here has.
+on sys.path, as every script here has.  With self_consistent besides (les_uiu_neutral_sc.yaml) its induced dipoles are
+solved together, by les_sc.py.
 """
 import logging
 import sys
@@ -29,13 +30,17 @@ _configure_model = run_train.configure_model
 
 
 def configure_model(args, *a, **kw):
-    """mace-torch's, and les_patch.py's neutral charges where the LES yaml asks for them."""
+    """mace-torch's, with les_patch.py's neutral charges and les_sc.py's dipoles where the LES yaml asks for them."""
     model, output_args = _configure_model(args, *a, **kw)
-    mode = (args.les_arguments or {}).get("zero_net_charge")
+    mode, together = ((args.les_arguments or {}).get(k) for k in ("zero_net_charge", "self_consistent"))
     if mode is not None:
         import les_patch                                             # by this name: the saved model pickles its class
         les_patch.patch_model(model, mode)
         logging.info(f"train_uiu.py: latent charges neutral per {mode} ({les_patch.les_settings(model)})")
+    if together:
+        import les_sc
+        les_sc.patch_model(model)
+        logging.info(f"train_uiu.py: induced dipoles solved together ({les_patch.les_settings(model)})")
     return model, output_args
 
 

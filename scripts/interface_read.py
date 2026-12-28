@@ -24,7 +24,10 @@ read with the field inside handed to it, dP / (1 + its own chi); and with the fi
 the slab by itself in vacuum, its induced dipoles' one step the only screening.  Its Born charges are the exact
 derivative's (resp_read.py), the quantity it was trained on.
 AT ZERO FIELD (zero): every molecule's net force and torque on slabs 0-7 and in the bulk cells they were cut from, the
-error of the field inside the slabs, and the energy of making the surfaces, each slab by itself in vacuum (alone)."""
+error of the field inside the slabs, and the energy of making the surfaces, each slab by itself in vacuum (alone).
+NEUTRAL UIU WITH ITS DIPOLES SOLVED TOGETHER (TOGETHER; baselines/mace/les_sc.py; the note's section 14) takes eps_e =
+1 like the control.  Its slabs were read by themselves in vacuum already, so its answer to a field is slab_dP as it is,
+with the field in the vacuum and nothing else given, as ours."""
 import argparse
 import glob
 import json
@@ -49,6 +52,7 @@ EPS_INF = 1.7168                                         # VASP on the 20 rigid 
 WIN, LOSS, WIN_SCALED = 0.8, 1.25, 0.9                   # notes/interface-comparison.md section 4
 RULE_ARMS = tuple(f"fs_{s}_{x}" for s in ("both", "bulk") for x in ("uiu", "uiun", "uiu45"))      # and its arms
 CONTROL = "uiunr"                                        # its arms: uiunr<the response labels' weight>
+TOGETHER = "uiunsc"                                      # neutral uiu, its induced dipoles solved together
 TRANSFER = "results/transfer"
 K_MONOMER, K_EXX = 8000.0, 27.3                          # fix_cell_energies.py's
 FOUR_PI_K = 4 * np.pi * 14.3996454784255                 # 4 pi e^2 / (4 pi eps_0), eV A
@@ -108,6 +112,17 @@ def no_field_inside(dP, wide_dP, area, t, gap, wide, at=None):
     return dP + (wide_dP - dP) * ((1 / (area * t) if at is None else at) - x[0]) / (x[1] - x[0])
 
 
+def charge_sign(dM):
+    """+1 or -1: what makes O negative in a model whose dM_z/dx is dM [(n, 3)] by slab or film.  The energy does not
+    change when all latent charges change sign, so a training picks either; seed 0 of two arms picked the other one."""
+    return -1.0 if np.mean([d[::3, 2].mean() for d in dM]) > 0 else 1.0
+
+
+def isolated(z):
+    """whether a file's slabs are by themselves in vacuum already (les_sc.isolated), not in the box they were read in"""
+    return "isolated" in z.files and bool(z["isolated"])
+
+
 def two_boxes(z, units):
     """[(slab_dP, wide_dP, area, t, gap, wide gap)] of the slabs in a slab_read.py file, and the chi of its latent
     polarisabilities in the bulk cells."""
@@ -122,6 +137,14 @@ def control_readings(z, units):
     """{inside, vacuum}: [(n, 3)] dM_z/dx by slab of the control's slab_read.py file."""
     x, chi = two_boxes(z, units)
     return {"inside": [no_field_inside(*b) / (1 + chi) for b in x], "vacuum": [no_field_inside(*b, 0.0) for b in x]}
+
+
+def together_readings(z, units):
+    """{vacuum: [(n, 3)]} dM_z/dx by slab of TOGETHER's slab_read.py file, O negative."""
+    if not isolated(z):
+        raise SystemExit("a slab file of dipoles solved together that was read with the slab's periodic images")
+    d = [np.asarray(z["slab_dP"][int(np.flatnonzero(z["unit"] == u)[0])], float) for u in units]
+    return {"vacuum": [charge_sign(d) * x for x in d]}
 
 
 def latent_readings(z, units, T):
@@ -157,7 +180,7 @@ def run_slabs(a):
 
     def line(name, e, more=""):
         L.append(f"{name:44s}{e['all']:8.3f}{e['free OH']:9.3f}{e['bonded OH']:8.3f}{more}")
-    res = {"check": chk, "units": units, "ours": {}, "arms": {}, "control": {}}
+    res = {"check": chk, "units": units, "ours": {}, "arms": {}, "control": {}, "together": {}}
     for side in OC.SIDES:
         p = os.path.join(OC.OUT, "lr", side, "slabs.npz")
         if os.path.exists(p):
@@ -174,8 +197,9 @@ def run_slabs(a):
         if "slab_dP" not in z.files or not bool(z["les_induced"]):
             continue
         name = os.path.basename(f)[:-len("_stagetwo.npz")]
-        if CONTROL in name:
-            F, more = control_readings(z, units), {"chi": two_boxes(z, units)[1]}
+        if CONTROL in name or TOGETHER in name:
+            F = control_readings(z, units) if CONTROL in name else together_readings(z, units)
+            more = {"chi": two_boxes(z, units)[1]}
         else:
             F, sc, eps_e = latent_readings(z, units, T)
             more = {"scale": sc, "eps_e": eps_e}
@@ -184,7 +208,7 @@ def run_slabs(a):
     for arm, r in by.items():
         kinds = [k for k in r[0] if isinstance(r[0][k], dict)]
         m = {k: {q: float(np.mean([x[k][q] for x in r])) for q in r[0][k]} for k in kinds}
-        res["control" if CONTROL in arm else "arms"][arm] = {**m, "seeds": r}
+        res["control" if CONTROL in arm else "together" if TOGETHER in arm else "arms"][arm] = {**m, "seeds": r}
         for k in kinds:
             line(f"{arm} ({len(r)}), {k}", m[k])
     of = {k: v for k, v in res["arms"].items() if k in RULE_ARMS}
@@ -206,8 +230,8 @@ def alone(z, V, pos, wide_V):
     and two boxes (slab_dP's and wide_dP's) give M_p and its derivative, a's own change with the positions left out.
     pos: the U slabs' positions, wide_V their volumes in the wide box."""
     F, E = (np.array(z[k][:len(pos)], float) for k in ("slab_F", "slab_E"))
-    if "slab_dP" not in z.files:
-        return F, E                                                      # MACE's own: no long-range part to correct
+    if "slab_dP" not in z.files or isolated(z):
+        return F, E                                          # no long-range part to correct, or in vacuum already
     M = lambda q, u, p: float((q - q.mean()) @ p[:, 2] + u[:, 2].sum())                # noqa: E731
     for i in range(len(pos)):
         e, d = FOUR_PI_K / V[i], np.asarray(z["slab_dP"][i], float)
@@ -344,17 +368,19 @@ def field_forces(Z):
 
 
 def quantities(name, z, T, exact=False):
-    """a MACE arm's phaseb_read.py file in the tests' units.  The control's (CONTROL) latent quantities are physical
-    ones and its Born charges resp_read.py's; exact: a neutral arm's too, scaled by its recipe."""
+    """a MACE arm's phaseb_read.py file in the tests' units.  The control's and TOGETHER's latent quantities are
+    physical ones and their Born charges resp_read.py's; exact: a neutral arm's too, scaled by its recipe."""
     side, arm, _ = name.removeprefix("fs_").split("_")
-    control, t = arm.startswith(CONTROL), T["both" if side == "both" else "one"]
+    control, t = arm.startswith((CONTROL, TOGETHER)), T["both" if side == "both" else "one"]
     q, x = PR.mace_quantities(z, ARM["uiun" if control else arm], t), resp_file(name) if control or exact else None
     if control:
         q = {k: v for k, v in q.items() if k not in ("dF", "eps_e")}
         chi = np.trace(z["les_alpha_cell"], axis1=1, axis2=2) / 3 / float(z["cell_volume"]) / PR.EPS0_E_V_A
         q["eps"] = (1 + chi)[:, None, None] * np.eye(3)
         if x is not None:
-            q["dF"], q["dF_field"] = field_forces(x["exact_Z"]), PR.FIELD_V_A
+            Z = np.asarray(x["exact_Z"], float)
+            Z = -Z if np.trace(Z[:, 0::3], axis1=-2, axis2=-1).mean() > 0 else Z       # O negative (charge_sign)
+            q["dF"], q["dF_field"] = field_forces(Z), PR.FIELD_V_A
     elif exact:
         q["dF"] = field_forces(PR.les_born({**{k: z[k] for k in z.files}, "les_Z": x["exact_Z"]}, t["eps_train"])[0])
     return q

@@ -47,6 +47,7 @@ import sys
 
 import torch
 from les import Les
+from les.module.ewald import Ewald
 
 MODES = ("structure", "molecule")
 
@@ -132,7 +133,7 @@ def les_settings(model) -> dict:
     return dict(les_class=type(les).__name__, zero_net_charge=les.neutral_per if is_patched(model) else None,
                 dl=float(les.ewald.dl), les_dl=float(les.dl), k_max=float(les.ewald.k_sq_max) ** 0.5,
                 sigma=float(les.ewald.sigma), remove_self_interaction=bool(les.ewald.remove_self_interaction),
-                legacy_ewald=type(les.ewald).__name__ == "Ewald",
+                legacy_ewald=isinstance(les.ewald, Ewald),
                 output_scale=float(getattr(model, "les_output_scale", float("nan"))))
 
 

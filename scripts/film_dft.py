@@ -132,7 +132,8 @@ def truth(tag, sample, key, units, d3, slabs):
 
 
 def alone_in_vacuum(dP, wide, cell, gap, wide_gap):
-    """film_read.alone: a latent dP of the structure by itself in vacuum, linear in 1/V through the two boxes."""
+    """film_read.alone: a latent dP of the structure by itself in vacuum, linear in 1/V through the two boxes (where
+    the dipoles are solved together both boxes were read as if alone, and have the same)."""
     area = cell[0, 0] * cell[1, 1]
     t = cell[2, 2] - gap
     x0, x1 = 1 / (area * (t + gap)), 1 / (area * (t + wide_gap))
@@ -144,7 +145,7 @@ def no_images(z, key, X, units):
     (interface_read.alone, the permanent dipole taken as the whole latent one)."""
     cell = z[f"{key}_cell"]
     F, E = [np.array(z[f"{key}_F"][k], float) for k in units], np.array(z[f"{key}_E"][units], float)
-    if f"{key}_dP" not in z.files:
+    if f"{key}_dP" not in z.files or ("isolated" in z.files and bool(z["isolated"])):          # les_sc.isolated
         return F, E
     V, area = abs(np.linalg.det(cell)), cell[0, 0] * cell[1, 1]
     induced = bool(z["les_induced"])

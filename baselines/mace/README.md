@@ -139,3 +139,7 @@ rule of `notes/phaseb-uiu-registration.md`.
   charges, the held-out response labels and drops of the liquid. `scripts/interface_read.py` scores both.
 - `train_resp.py` (`train.sh`'s `MODEL=MACELES_RESP`, `run_resp.sh`): neutral uiu trained on the response labels of our
   calibration too, the control of that note's section 7.
+- `les_sc.py` with `les_uiu_neutral_sc.yaml` (28 Dec, that note's section 14; `run_fs.sh uiunsc`): neutral uiu with its
+  induced dipoles solved together instead of in one step, an ablation. `train_uiu.py` applies it. Its latent quantities
+  are physical ones, and the readers above read its slabs and films by themselves in vacuum. `python
+  baselines/mace/les_sc.py <models>` prints every atom's own latent polarisability. `scripts/sc_read.py` scores it.

@@ -12,7 +12,9 @@ thickness f (1, 2, 3) and per unit (axis 0):
     sum (q - mean q) r + sum u, the molecules whole (along x and y it is defined only when every molecule keeps its
     charge: the neutral arms); f{f}_wide_dPz, the same along z at WIDE A of vacuum (slab_read.py's two boxes, to take
     out the field a moved charge leaves in the film); f{f}_q, f{f}_u; f{f}_Z (units, n, 3, 3), the published code's Born
-    charges, the polarisation's index first; f{f}_alpha (units, 3, 3), the latent polarisabilities' sum (A^3)."""
+    charges, the polarisation's index first; f{f}_alpha (units, 3, 3), the latent polarisabilities' sum (A^3).
+A uiu whose induced dipoles are solved together (les_sc.py) is read with the film's own boundary along z, not with its
+periodic images (isolated is True in its file; slab_read.py says why)."""
 import argparse
 import os
 import sys
@@ -72,6 +74,7 @@ def read(path, dest, device, which=(1, 2, 3), films=FILMS):
     from mace.tools import torch_tools
     from a3_periodic import atoms_cell
     from slab_read import latent
+    import les_sc
     calc = MACECalculator(model_paths=path, device=device, default_dtype="float64", compute_stress=False)
     model = calc.models[0]
     les = type(model).__name__ == "MACELES"
@@ -82,26 +85,27 @@ def read(path, dest, device, which=(1, 2, 3), films=FILMS):
         return float(out["energy"].detach().cpu().sum()), out["forces"].detach().cpu().numpy()
     t0 = time.time()
     out = {"model": np.array(os.path.abspath(path)), "kind": np.array(type(model).__name__), "wide_gap": np.array(WIDE)}
-    for f in which:
-        s = np.load(os.path.join(REPO, films.format(f)), allow_pickle=False)
-        cell = np.asarray(s["cell"], float)
-        P = [whole(p, cell) for p in s["positions"]]
-        atl = [atoms_cell(p, cell) for p in P]
-        r = [ef(a) for a in atl]
-        out[f"f{f}_E"], out[f"f{f}_F"] = np.array([x[0] for x in r]), np.stack([x[1] for x in r])
-        out[f"f{f}_gap"] = np.array([film_gap(p, cell) for p in P])
-        out[f"f{f}_cell"] = cell
-        if les:
-            r = [derivative(model, calc, a) for a in atl]
-            out.update({f"f{f}_{k}": np.stack([x[i] for x in r]) for i, k in enumerate(("dP", "q", "u"))})
-            out[f"f{f}_wide_dPz"] = np.stack([derivative(model, calc, atoms_cell(*widened(p, cell, WIDE)), (2,))[0][0]
-                                              for p in P])
-            r = [latent(model, calc, a) for a in atl]
-            out[f"f{f}_Z"], out[f"f{f}_alpha"] = np.stack([x[0] for x in r]), np.stack([x[1] for x in r])
-        print(f"  film {f}: {len(P)} units  [{time.time() - t0:.0f} s]", flush=True)
+    with les_sc.isolated(model) as isolated:
+        for f in which:
+            s = np.load(os.path.join(REPO, films.format(f)), allow_pickle=False)
+            cell = np.asarray(s["cell"], float)
+            P = [whole(p, cell) for p in s["positions"]]
+            atl = [atoms_cell(p, cell) for p in P]
+            r = [ef(a) for a in atl]
+            out[f"f{f}_E"], out[f"f{f}_F"] = np.array([x[0] for x in r]), np.stack([x[1] for x in r])
+            out[f"f{f}_gap"] = np.array([film_gap(p, cell) for p in P])
+            out[f"f{f}_cell"] = cell
+            if les:
+                r = [derivative(model, calc, a) for a in atl]
+                out.update({f"f{f}_{k}": np.stack([x[i] for x in r]) for i, k in enumerate(("dP", "q", "u"))})
+                wide = [atoms_cell(*widened(p, cell, WIDE)) for p in P]
+                out[f"f{f}_wide_dPz"] = np.stack([derivative(model, calc, a, (2,))[0][0] for a in wide])
+                r = [latent(model, calc, a) for a in atl]
+                out[f"f{f}_Z"], out[f"f{f}_alpha"] = np.stack([x[0] for x in r]), np.stack([x[1] for x in r])
+            print(f"  film {f}: {len(P)} units  [{time.time() - t0:.0f} s]", flush=True)
     if les:
         out.update(les_induced=np.array(bool(getattr(model, "use_induced_dipoles", False))),
-                   les_neutral=np.array(str(getattr(model.les, "neutral_per", "none"))))
+                   les_neutral=np.array(str(getattr(model.les, "neutral_per", "none"))), isolated=np.array(isolated))
     os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
     np.savez(dest + ".tmp.npz", seconds=np.array(time.time() - t0), **out)
     os.replace(dest + ".tmp.npz", dest)

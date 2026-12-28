@@ -7,8 +7,8 @@ latent_response). On CPU, tiny models with untrained weights, toy waters:
     differences on an open cluster; in a cell, scaled, MACECalculator's own Born-charge forces under a field);
   - a model without induced dipoles gives alpha 0 and still gives Born charges;
   - train.sh's command: unchanged without the overrides, the published backbone with run_flex_uiu.sh's;
-  - train_uiu.py trains every multipole read-out, and applies zero_net_charge where the yaml has it: only those models'
-    molecules are neutral;
+  - train_uiu.py trains every multipole read-out, and applies zero_net_charge and self_consistent where the yaml has
+    them: only those models' molecules are neutral, only those dipoles solved together;
   - the leak check (uiu_leak.py): it moves the latent charges and nothing else, and clusters made neutral do not
     interact at 1000 A.
 Runs where torch, les and mace-torch are installed (the mace-les / mace-polar envs); skipped elsewhere.
@@ -150,7 +150,8 @@ def test_train_sh_backbone(tmp_path):
     assert r.returncode == 1 and r.stdout == ""                                   # it would train the unpatched model
 
 
-@pytest.mark.parametrize("arm, les", [("r45", "les_uiu.yaml"), ("r6", "les_uiu.yaml"), ("r6", "les_uiu_neutral.yaml")])
+@pytest.mark.parametrize("arm, les", [("r45", "les_uiu.yaml"), ("r6", "les_uiu.yaml"), ("r6", "les_uiu_neutral.yaml"),
+                                      ("r6", "les_uiu_neutral_sc.yaml")])
 def test_training_moves_every_readout(arm, les, tmp_path):
     """train_uiu.py, 3 epochs (stage two from 2) of a tiny model on toy clusters and a cell: every read-out's weights
     move from where a run at learning rate 0 leaves them, and the saved model loads without the wrapper."""
@@ -189,6 +190,7 @@ def test_training_moves_every_readout(arm, les, tmp_path):
     q = m(b.to_dict(), compute_force=False)["latent_charges"].detach().numpy().reshape(3, 3).sum(1)
     assert (np.abs(q).max() < 1e-14) == ("neutral" in les) and str(getattr(m.les, "neutral_per", "none")) == (
         "molecule" if "neutral" in les else "none")
+    assert (type(m.les).__name__ == "SelfConsistentLes") == ("_sc" in les)               # les_sc.py's, trained as such
 
 
 def test_leak_check(tmp_path):
