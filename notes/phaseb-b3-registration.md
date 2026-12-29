@@ -250,6 +250,7 @@ where the models were trained, on the four films with a field along them, and on
 | the same, told the field inside | −46 % | −45 % | −48 % | −48 % |
 | neutral uiu as uiu's authors scale it | −44 % | −45 % | −6 % | −6 % |
 | the same, told the field inside | −44 % | −45 % | −46 % | −47 % |
+| no model: a sheet of dielectric, by hand | given | −3 % | +2 % | −4 % |
 
 - **Along a film every model repeats its error in the liquid.** That direction is home. Across is the test.
 - **Told the applied field and nothing else, every model that answers in one step moves by 21 to 48 points across,** seed
@@ -259,6 +260,10 @@ where the models were trained, on the four films with a field along them, and on
   size, which its authors put in as ε∞. So the claim is not that uiu's polarisability fails to carry over. It is that a
   one-step model has to be told the field inside, and that ours finds it. For a flat film that field can be written
   down. For most shapes it cannot.
+- **The total is no feat by itself** (added in the evening). A sheet of dielectric with the liquid's ε∞ and its volume a
+  molecule gets it to 4 % everywhere, with no model at all. So these numbers check that a model's atoms hang together.
+  One-step models fail that and ours does not. What a sheet cannot give is the atoms' forces, an energy, or a shape that
+  is not a sheet. Those have to carry the claim.
 - **That tells whether a model's dipoles see each other, however polarisable it is.** Coupled dipoles that are too weak
   are too weak in both directions. At 60 % of the right molecule the errors would still be within 14 points.
 - The control has our labels. So the labels alone do not carry the polarisability to a new shape. Ours has two things that

@@ -7,6 +7,7 @@ notes/phaseb-b3-registration.md, section 12).  Login node, env ec, a minute; aga
 HOME AND AWAY.  Every arm's errors in the liquid, where it was trained (sc_read.py's numbers), beside those along and
 across the films and across the fresh slabs.  Polarisability: the liquid's eps_inf - 1; a film's or slab's.  Forces in a
 field: b3_read.py's answers, the field inside handed to the learned charges.  Net force and torque at zero field.
+By hand: no model, a sheet of dielectric with the liquid's eps_inf and its volume a molecule.
 DIRECTIONS.  The polarisability of a film or slab for a field along it and for one across it, against DFT, how far apart
 the two errors are, in points, and the first polarisability over the second: head to tail, dipoles help each other; side
 by side, they hold each other down.  Over the units with a field along them.  A latent-charge model's is taken two ways:
@@ -104,6 +105,19 @@ def home_and_away(S, runs, home):
     return out
 
 
+def by_hand(S, eps_inf):
+    """{where: the error of its polarisability} of a sheet of dielectric in place of every film and slab."""
+    c = PR.test_cells()
+    v = abs(np.linalg.det(c["cell"])) / (c["positions"].shape[1] // 3) / (4 * np.pi)            # per molecule
+    n = {s: len(S[s]["X"][0]) for s in S}
+    across = {s: float(np.mean(n[s] * v * (1 - 1 / eps_inf) / t["alpha"][t["ok"]])) - 1 for s, t in S.items()}
+    along = [float(np.mean(n[s] * v * (eps_inf - 1) / t["alpha_xy"].mean(1))) - 1 for s, t in S.items()
+             if t["along"] is not None]
+    flat = [across[s] for s, t in S.items() if t["along"] is not None]
+    return {"liquid": 0.0, "films along": float(np.mean(along)), "films across": float(np.mean(flat)),
+            "slabs across": across["slab"], "each across": across}
+
+
 def label_along(t, runs):
     """(the miss, {arm: {where the miss goes: error along}})."""
     T, n = t["along"], t["along"].shape[-2]
@@ -165,6 +179,7 @@ def report(fresh, first, home, me):
     """(lines, results): fresh, first: (sets, runs) of b3_read.now_runs and phase_a_runs; home: sc_read.at_home's."""
     L, res = ["Beside the rule (scripts/b3_side.py says what is what)", "", "home (the liquid) and away"], {}
     res["home and away"] = H = home_and_away(*fresh, home)
+    H["polarisability"]["by hand"] = by_hand(fresh[0], PR.load_truth()["eps_train"])
     for k, arms in H.items():
         cols = list(arms[me])
         L.append(f"  {k + (', %' if k == 'polarisability' else ''):22s}" + "".join(f"{c:>14s}" for c in cols))

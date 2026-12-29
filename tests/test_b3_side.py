@@ -68,6 +68,20 @@ def test_home_and_away(fresh):
             assert H["polarisability"][arm]["slabs across"] == pytest.approx(now["alpha"][arm]["slab"])
 
 
+def test_a_sheet_by_hand(fresh):
+    """with polarisabilities put in that are a sheet's, no error is left; and DFT's own are within 5 % of a sheet's."""
+    sets, _ = fresh
+    e = PR.load_truth()["eps_train"]
+    h = BS.by_hand(sets, e)
+    assert all(abs(h[k]) < 0.05 for k in ("films along", "films across", "slabs across"))
+    v = 30.012 / (4 * np.pi)
+    fake = {s: {**t, "alpha": np.full(len(t["P"]), len(t["X"][0]) * v * (1 - 1 / e)),
+                "alpha_xy": None if t["along"] is None else np.full((2, 2), len(t["X"][0]) * v * (e - 1))}
+            for s, t in sets.items()}
+    x = BS.by_hand(fake, e)
+    assert all(abs(x[k]) < 1e-3 for k in ("films along", "films across", "slabs across"))
+
+
 def test_dft_itself(fresh):
     """an arm that is DFT makes no error anywhere; one whose response DFT has with a miss on its O atoms is found."""
     sets, _ = fresh
