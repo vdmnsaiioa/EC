@@ -311,8 +311,8 @@ python scripts/interface_read.py b2a && python scripts/interface_read.py zero &&
 
 ## 12. Read, 28 and 29 Dec: the new hand-over, the control's three seeds, fresh slabs and films
 
-*GitHub f0e9b4a, 41e76b4, ec0cc71 and f1ed693. The slabs and films were labelled and read without a registration (Vadic,
-28 Dec): `notes/phaseb-b3-registration.md` §12.*
+*GitHub f0e9b4a, 41e76b4, ec0cc71, f1ed693 and a0a64e1. The slabs and films were labelled and read without a registration
+(Vadic, 28 Dec): `notes/phaseb-b3-registration.md` §12.*
 
 **`oursd` passes §11's rule at seed 0:**
 
@@ -339,9 +339,10 @@ others it is better on three or four and worse on none.
 
 **The control at three seeds: "physics" by §7's rule.** It passes T1, T2, T3a, T5a and T5b, and its slab error with the
 field in the vacuum alone is 0.46 against our 0.064. On fresh slabs and films its polarisability is 28–50 % too large
-across. Along a one-layer film it is right (−4 %). DFT has such a film 1.8 times as polarisable along as across, ours
-1.8, the control 1.4 and the recipes without labels 1.1–1.2. So our labels alone do not carry the polarisability to a new
-shape.
+across. Along films of one and two layers it is nearly right (−4 and −8 %). DFT has a film 1.8 times as polarisable along
+as across, ours 1.8, the control 1.2–1.4 and the recipes without labels 1.0–1.2. So our labels alone do not carry the
+polarisability to a new shape. On the readings of B3's rule, which hand the control the field inside, ours and the
+control are even (two each).
 
 **The eight fresh slabs and twelve films, in one line:** against uiu ours has the right polarisability (within 1 %) and
 3–5 times smaller errors in the energy of making a surface, and its plain forces are 1.4–1.5 times as wrong. That is no
@@ -464,6 +465,12 @@ one-step arm's three seeds lie within 17.1–17.5 and 10.6–11.1 mJ/m², so one
 size: polarisability along over across is 1.81 for DFT, 1.09 for one step, 1.36 for the control. For a flat layer it is
 about (1 + 2x)/(1 − x), with x = 0.2 at DFT's polarisability and less for one 25–37 % too low. So I expect 1.35–1.55 for
 seed 0 (65 %; `scripts/b3_side.py`).
+
+*And the sharper test, the same afternoon, before the training.* On four films every one-step model's error across is 21
+to 48 points above its error along, in every seed, with or without our labels. Coupled dipoles that are too weak are too
+weak in both directions: 0 to 14 points apart, down to 60 % of a molecule's right polarisability. So for `uiunsc` I expect
+at most 15 points on one and on two layers, whatever its polarisability (85 %). If it has more, its dipoles do not see
+each other as DFT's do, and the answers below say nothing about the idea.
 
 **What follows from each answer:**
 

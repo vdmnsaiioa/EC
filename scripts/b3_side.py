@@ -4,9 +4,15 @@ notes/phaseb-b3-registration.md, section 12).  Login node, env ec, a minute; aga
 
     python scripts/b3_side.py          # results/phaseb_b3/side.txt, side.json
 
-DIRECTIONS.  The polarisability of a film or slab for a field along it and for one across it, against DFT, and the first
-over the second: head to tail, dipoles help each other; side by side, they hold each other down.  A latent-charge
-model's is its atoms' sum.  Over the units with a field along them.
+HOME AND AWAY.  Every arm's errors in the liquid, where it was trained (sc_read.py's numbers), beside those along and
+across the films and across the fresh slabs.  Polarisability: the liquid's eps_inf - 1; a film's or slab's.  Forces in a
+field: b3_read.py's answers, the field inside handed to the learned charges.  Net force and torque at zero field.
+DIRECTIONS.  The polarisability of a film or slab for a field along it and for one across it, against DFT, how far apart
+the two errors are, in points, and the first polarisability over the second: head to tail, dipoles help each other; side
+by side, they hold each other down.  A latent-charge model's is its atoms' sum.  Over the units with a field along them.
+The points apart tell whether a model's dipoles see each other, however polarisable it is: a one-layer film's is about
+s / (1 - 0.19 s) along and s / (1 + 0.43 s) across at s times the right polarisability of a molecule, which from s = 0.6
+up keeps the two errors within 14 points.
 THE LABEL ALONG.  VASP's Born charges have to sum to zero over a unit.  The miss, e an atom (the length of the vector,
 rms over units and field directions); and every arm's error along, by b3_read.py's answer, with the miss left in, spread
 over all atoms, or put on the O atoms.  Where the order of the arms depends on that, the label decides nothing.
@@ -27,6 +33,7 @@ for _p in (os.path.dirname(HERE), HERE):
         sys.path.insert(0, _p)
 import b3_read as B                                                                    # noqa: E402
 import interface_read as IR                                                            # noqa: E402
+import sc_read as SR                                                                   # noqa: E402
 
 M_H = 1.008 / (1.008 + 15.999)
 WAYS = (("told nothing", ("vacuum",)), ("told", ("recipe", "inside")))
@@ -43,6 +50,37 @@ def directions(t, runs):
         x, z = np.stack([p["alpha_xy"][k].mean(1) for p in seeds]), np.stack([p["alpha"][k] for p in seeds])
         out[arm] = {"along": float(np.mean(x / a - 1)), "across": float(np.mean(z / c - 1)),
                     "ratio": float(np.mean(x / z))}
+    return out
+
+
+def home_and_away(S, runs, home):
+    """{quantity: {arm: {where: error, or None}}}; along the films: over those with a field along them."""
+    films = [s for s in S if s != "slab"]
+    flat, sc = [s for s in films if S[s]["along"] is not None], B.score(S, runs)
+    D = [directions(S[s], {a: [p[s] for p in r] for a, r in runs.items()}) for s in flat]
+    out = {k: {} for k in ("polarisability", "forces in a field", "net force", "torque")}
+
+    def mean(v):
+        return float(np.mean(v)) if v and None not in v else None
+    for a, seeds in runs.items():
+        def read(r, sets, a=a):
+            v = B.reading(sc, a, sets, r) if sets else None
+            return v if v != 1 else None                                               # 1: plain MACE has no answer
+
+        def liquid(k, w, a=a):
+            return mean([x[k].get(w) for x in home[a]])
+        t = S["slab"]
+        slab = [np.mean(p["slab"]["alpha"][t["ok"]] / t["alpha"][t["ok"]]) - 1 for p in seeds
+                if np.any(p["slab"].get("alpha", 0))]
+        x = {w: mean([d[a][w] if a in d else None for d in D]) for w in ("along", "across")}
+        out["polarisability"][a] = {"liquid": liquid("alpha", "liquid, chi") / 100 if slab else None,
+                                    "films along": x["along"], "films across": x["across"], "slabs across": mean(slab)}
+        out["forces in a field"][a] = {"liquid": liquid("field", "liquid, field inside given"),
+                                       "films along": read("along", flat), "films across": read("across", films),
+                                       "slabs across": read("across", ["slab"])}
+        for name, k in (("net force", "net"), ("torque", "torque")):
+            out[name][a] = {"liquid": liquid("forces", f"liquid, {k}"), "films": read(k, films),
+                            "slabs": read(k, ["slab"])}
     return out
 
 
@@ -103,9 +141,16 @@ def hydrogen(t, runs, me, slab=True, draws=None):
     return out, count
 
 
-def report(fresh, first, me):
-    """(lines, results): fresh, first: (sets, runs) of b3_read.now_runs and phase_a_runs."""
-    L, res = ["Beside the rule: directions, the label along, free O-H (scripts/b3_side.py says what is what)"], {}
+def report(fresh, first, home, me):
+    """(lines, results): fresh, first: (sets, runs) of b3_read.now_runs and phase_a_runs; home: sc_read.at_home's."""
+    L, res = ["Beside the rule (scripts/b3_side.py says what is what)", "", "home (the liquid) and away"], {}
+    res["home and away"] = H = home_and_away(*fresh, home)
+    for k, arms in H.items():
+        cols = list(arms[me])
+        L.append(f"  {k + (', %' if k == 'polarisability' else ''):22s}" + "".join(f"{c:>14s}" for c in cols))
+        f = (lambda v: f"{100 * v:+.1f}") if k == "polarisability" else (lambda v: f"{v:.3f}")
+        L += [f"    {a:20s}" + "".join(f"{'-' if x[c] is None else f(x[c]):>14s}" for c in cols)
+              for a, x in arms.items()]
 
     def on(R, s):
         return {a: [p[s] for p in seeds] for a, seeds in R.items()}
@@ -117,12 +162,13 @@ def report(fresh, first, me):
         res[s] = {"units": t["inplane"].tolist(), "directions": d, "miss_e": miss, "along": e}
         L += ["", f"{s}, units {', '.join(map(str, t['inplane']))}: DFT {d['dft']['ratio']:.2f} times as polarisable "
               f"along as across; its Born charges miss their sum rule by {miss:.3f} e an atom",
-              f"{'polarisability:':20s}{'along':>9s}{'across':>9s}{'ratio':>7s} | error along, the miss left in, "
-              "over all atoms, on the O"]
+              f"{'polarisability:':20s}{'along':>9s}{'across':>9s}{'apart':>7s}{'ratio':>7s} | error along, the miss "
+              "left in, over all atoms, on the O"]
         for a in e:
             x = d.get(a)
-            L.append(f"{a:20s}" + (f"{100 * x['along']:+7.1f} %{100 * x['across']:+7.1f} %{x['ratio']:7.2f}" if x else
-                                   " " * 25) + " | " + "".join(f"{v:8.3f}" for v in e[a].values()))
+            L.append(f"{a:20s}" + (f"{100 * x['along']:+7.1f} %{100 * x['across']:+7.1f} %"
+                                   f"{100 * (x['across'] - x['along']):+7.0f}{x['ratio']:7.2f}" if x else " " * 32)
+                     + " | " + "".join(f"{v:8.3f}" for v in e[a].values()))
     for title, (T, R), s in (("fresh slabs", fresh, "slab"), ("Phase A's slabs", first, "slab"),
                              *((s, fresh, s) for s in fresh[0] if s != "slab")):
         h, n = hydrogen(T[s], on(R, s), me, s == "slab")
@@ -143,7 +189,7 @@ def main():
     ap.add_argument("--ours", default="oursd")
     a = ap.parse_args()
     os.chdir(B.REPO)
-    B.write("side", *report(B.now_runs(a.ours), B.phase_a_runs(a.ours), a.ours))
+    B.write("side", *report(B.now_runs(a.ours), B.phase_a_runs(a.ours), SR.at_home(a.ours), a.ours))
 
 
 if __name__ == "__main__":

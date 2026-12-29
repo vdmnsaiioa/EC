@@ -10,6 +10,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [REPO, os.path.join(REPO, "scripts")]
 import b3_read as B                                                                    # noqa: E402
 import b3_side as BS                                                                   # noqa: E402
+import sc_read as SR                                                                   # noqa: E402
 import phaseb_interface as B3                                                          # noqa: E402
 import phaseb_read as PR                                                               # noqa: E402
 
@@ -42,6 +43,29 @@ def test_the_niflheim_tables(fresh):
         a = along[f"both {arm}"]["alpha_along"] / along["dft"]["alpha_along"]
         assert 1 + d[f"fs_both_{arm}"]["along"] == pytest.approx(a, abs=5e-3)
     assert "fs_both_maceles" not in d and d["oursd"]["ratio"] == pytest.approx(d["dft"]["ratio"], rel=0.02)
+
+
+def test_home_and_away(fresh):
+    """away: the scorer's own readings; home: B2a's reading of the same runs (T5b, by seed)."""
+    H = BS.home_and_away(*fresh, SR.at_home("oursd"))
+    now = json.load(open("results/phaseb_b3/now_oursd.json"))
+    b2a = {}
+    for line in open("results/fs/read/b2a.txt"):
+        w = line.split()
+        if w[0] == "both":
+            b2a.setdefault(w[1], []).append(float(w[6]))
+    for arm, x in now["readings"].items():
+        short = arm.removeprefix("fs_both_")
+        if short == "mace":
+            assert set(H["forces in a field"][arm].values()) == {None}
+            continue
+        f = H["forces in a field"][arm]
+        assert f["films across"] == pytest.approx(x["films"]["across"]) and f["films along"] < 0.2
+        assert H["net force"][arm]["slabs"] == pytest.approx(x["slabs"]["net"])
+        assert H["torque"][arm]["films"] == pytest.approx(x["films"]["torque"])
+        if short != "maceles":                                                 # B2a's table leaves its field forces out
+            assert f["liquid"] == pytest.approx(np.mean(b2a[short]), abs=6e-4)
+            assert H["polarisability"][arm]["slabs across"] == pytest.approx(now["alpha"][arm]["slab"])
 
 
 def test_dft_itself(fresh):

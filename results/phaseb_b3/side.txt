@@ -1,14 +1,62 @@
-Beside the rule: directions, the label along, free O-H (scripts/b3_side.py says what is what)
+Beside the rule (scripts/b3_side.py says what is what)
+
+home (the liquid) and away
+  polarisability, %             liquid   films along  films across  slabs across
+    fs_both_mace                     -             -             -             -
+    fs_both_maceles                  -             -             -             -
+    oursd                         +0.1          +0.8          +0.9          +0.3
+    fs_both_uiu45                -52.7         -52.8         -24.4         -21.7
+    fs_both_uiu                  -59.4         -59.3         -31.5         -31.8
+    fs_both_uiun                 -57.6         -58.8         -29.0         -29.5
+    fs_both_uiunr100              -0.3          -5.9         +33.0         +50.1
+    fs_both_uiunr10               -0.6          -2.9         +25.9         +48.0
+  forces in a field             liquid   films along  films across  slabs across
+    fs_both_mace                     -             -             -             -
+    fs_both_maceles              0.147         0.141         0.164         0.186
+    oursd                        0.088         0.099         0.082         0.079
+    fs_both_uiu45                0.095         0.095         0.092         0.112
+    fs_both_uiu                  0.079         0.081         0.071         0.093
+    fs_both_uiun                 0.112         0.106         0.090         0.099
+    fs_both_uiunr100             0.045         0.069         0.060         0.071
+    fs_both_uiunr10              0.046         0.070         0.051         0.064
+  net force                     liquid         films         slabs
+    fs_both_mace                 0.270         0.327         0.387
+    fs_both_maceles              0.231         0.272         0.248
+    oursd                        0.367         0.314         0.359
+    fs_both_uiu45                0.462         0.419         0.417
+    fs_both_uiu                  0.272         0.231         0.250
+    fs_both_uiun                 0.310         0.258         0.266
+    fs_both_uiunr100             0.340         0.286         0.304
+    fs_both_uiunr10              0.314         0.288         0.293
+  torque                        liquid         films         slabs
+    fs_both_mace                 0.188         0.274         0.381
+    fs_both_maceles              0.169         0.187         0.217
+    oursd                        0.284         0.245         0.261
+    fs_both_uiu45                0.344         0.338         0.343
+    fs_both_uiu                  0.183         0.171         0.177
+    fs_both_uiun                 0.197         0.178         0.182
+    fs_both_uiunr100             0.226         0.215         0.264
+    fs_both_uiunr10              0.219         0.203         0.237
 
 film1, units 0, 2: DFT 1.81 times as polarisable along as across; its Born charges miss their sum rule by 0.021 e an atom
-polarisability:         along   across  ratio | error along, the miss left in, over all atoms, on the O
-fs_both_maceles                               |    0.136   0.133   0.126
-oursd                  +1.4 %   +0.5 %   1.82 |    0.108   0.104   0.092
-fs_both_uiu45         -52.9 %  -30.3 %   1.22 |    0.091   0.086   0.101
-fs_both_uiu           -58.9 %  -34.5 %   1.14 |    0.083   0.078   0.093
-fs_both_uiun          -59.0 %  -32.0 %   1.09 |    0.101   0.096   0.121
-fs_both_uiunr100       -4.2 %  +27.1 %   1.36 |    0.088   0.083   0.066
-fs_both_uiunr10        -2.6 %  +26.4 %   1.39 |    0.089   0.084   0.068
+polarisability:         along   across  apart  ratio | error along, the miss left in, over all atoms, on the O
+fs_both_maceles                                      |    0.136   0.133   0.126
+oursd                  +1.4 %   +0.5 %     -1   1.82 |    0.108   0.104   0.092
+fs_both_uiu45         -52.9 %  -30.3 %    +23   1.22 |    0.091   0.086   0.101
+fs_both_uiu           -58.9 %  -34.5 %    +24   1.14 |    0.083   0.078   0.093
+fs_both_uiun          -59.0 %  -32.0 %    +27   1.09 |    0.101   0.096   0.121
+fs_both_uiunr100       -4.2 %  +27.1 %    +31   1.36 |    0.088   0.083   0.066
+fs_both_uiunr10        -2.6 %  +26.4 %    +29   1.39 |    0.089   0.084   0.068
+
+film2, units 0, 2: DFT 1.85 times as polarisable along as across; its Born charges miss their sum rule by 0.003 e an atom
+polarisability:         along   across  apart  ratio | error along, the miss left in, over all atoms, on the O
+fs_both_maceles                                      |    0.146   0.146   0.147
+oursd                  +0.1 %   +1.3 %     +1   1.83 |    0.091   0.091   0.090
+fs_both_uiu45         -52.7 %  -18.5 %    +34   1.08 |    0.099   0.099   0.097
+fs_both_uiu           -59.6 %  -28.6 %    +31   1.05 |    0.079   0.079   0.077
+fs_both_uiun          -58.6 %  -25.9 %    +33   1.04 |    0.111   0.111   0.108
+fs_both_uiunr100       -7.6 %  +39.0 %    +47   1.23 |    0.050   0.049   0.049
+fs_both_uiunr10        -3.1 %  +25.4 %    +28   1.43 |    0.052   0.051   0.051
 
 fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over the units)
   free O-H, on H: ours 0.071

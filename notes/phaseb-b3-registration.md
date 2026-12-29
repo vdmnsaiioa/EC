@@ -2,8 +2,8 @@
 
 *Drafted 20 Dec 2026, rewritten 28 Dec, Claude's, for Vadic. **Not registered.** On 28 Dec Vadic dropped the
 registration ("i dont care about registration anymore ... just run the comparison"). The twelve films and all eight slabs
-are labelled and read (§12), and two one-layer films for a field along them. So this is a test on structures nobody
-trained on, and not a blind one. The rule of §6 is a yardstick of our own.
+are labelled and read (§12), and two films each of one and two layers for a field along them. So this is a test on
+structures nobody trained on, and not a blind one. The rule of §6 is a yardstick of our own.
 `scripts/phaseb_interface.py` writes B3's VASP inputs with `B3_LABEL_BLIND=1` and parses them with `B3_UNREGISTERED=1`.*
 
 ## 1. The question
@@ -165,7 +165,9 @@ both (`notes/interface-comparison.md` §12).
    - measured: 17–19 h a slab and 1.0, 3.5 and 8.9 h a film, all four stages, about half of what was estimated. The
      estimates were 18, 82 and 212 core-hours a film;
    - in-plane: 4 slabs and 6 films. From the liquid cells (9.8–16 h on 12 cores, 68 GB) by the electrons squared and the
-     box: about 1, 6 and 15 h a film, 25–35 h a slab.
+     box: about 1, 6 and 15 h a film, 25–35 h a slab;
+   - measured, 29 Dec: 3.9–4.6 h for one layer and 13.9 h for two. The ground state takes all of the 150 steps it is
+     allowed, three times the liquid's. A slab would then take 60–80 h, not 25–35.
 5. **`b3_read.py check`, then `b3_read.py read`.**
 
 **The dry runs** (exempt from the guard; made from flexible training cell 0): `B3_DRY=1 sbatch --array=0
@@ -192,11 +194,11 @@ run_b3_vasp.sh`, then `B3_ONLY=fp`, then `B3_SET=inplane`; with `B3_FILM` a film
 
 ## 12. Read, 28 and 29 Dec: eight fresh slabs and the twelve films
 
-*Labels and first tables by the Niflheim session (41e76b4, ec0cc71, f1ed693), all converged. DFT's own check across: at
-most 0.0001 e Å on every unit. Scores: `python scripts/b3_read.py now --ours oursd` (`results/phaseb_b3/now_oursd.txt`).
-The readings beside the rule: `python scripts/b3_side.py` (`results/phaseb_b3/side.txt`), again when more DFT is parsed.
-Not registered, not blind. For a field along the plane there are two one-layer films so far. The thicker ones are
-running.*
+*Labels and first tables by the Niflheim session (41e76b4, ec0cc71, f1ed693, a0a64e1). DFT's own check across: at most
+0.0001 e Å on every unit. Scores: `python scripts/b3_read.py now --ours oursd` (`results/phaseb_b3/now_oursd.txt`). The
+readings beside the rule: `python scripts/b3_side.py` (`results/phaseb_b3/side.txt`), again when more DFT is parsed. Not
+registered, not blind. For a field along the plane there are two films each of one and two layers so far. The
+three-layer ones are running.*
 
 Ours is `oursd`, one seed. The rivals have three. Films: the mean of the three thicknesses.
 
@@ -204,59 +206,68 @@ Ours is `oursd`, one seed. The rivals have three. Films: the mean of the three t
 |---|---|---|---|---|---|---|---|---|
 | across, by the rivals' recipe | **0.079** | 0.093 | 0.099 | 0.186 | 0.082 | **0.071** | 0.090 | 0.164 |
 | across, as the model gives it | **0.079** | 0.145 | 0.126 | 0.473 | **0.082** | 0.108 | 0.106 | 0.412 |
-| along, two one-layer films | | | | | 0.108 | **0.083** | 0.101 | 0.136 |
+| along, one and two layers | | | | | 0.099 | **0.081** | 0.106 | 0.141 |
 | surface, mJ/m² | **3.4** | 13.3 | 17.3 | 3.8 | **1.8** | 8.5 | 10.9 | 3.9 |
 | net force, kcal/mol/Å | 0.359 | 0.250 | 0.266 | **0.248** | 0.314 | **0.231** | 0.258 | 0.272 |
 | torque, kcal/mol | 0.261 | **0.177** | 0.182 | 0.217 | 0.245 | **0.171** | 0.178 | 0.187 |
 | *polarisability across* | **+0.3 %** | −32 % | −30 % | −100 % | **+0.8 %** | −31 % | −28 % | −100 % |
 
-- **By §6's rule: no win.** Slabs 5–7 changed nothing. Against uiu ours is better on two readings of nine and worse on
-  five, against neutral uiu three and three. Against the published backbone it is six and none, against plain MACE five
-  and none, against MACE-LES four and two.
+- **By §6's rule: no win.** Against uiu ours is better on two readings of nine and worse on four, against neutral uiu
+  three and three. Against the published backbone it is six and none, against plain MACE five and none, against MACE-LES
+  four and two.
 - **What we win against uiu:** the polarisability, to 1 % on every shape, and the energy of making a surface. MACE-LES is
   level with us on the second on the slabs.
 - **What we lose:** plain forces. Net force and torque are 1.4–1.5 times uiu's.
 - **The response to a field is level** if uiu is told the field inside. Told nothing, it is 1.3 (films) and 1.8 times
   (slabs) as wrong as ours. With one number fitted to DFT uiu and neutral uiu are at 0.04–0.06 and ours stays at 0.08:
   their charges have the better pattern, ours the right size.
-- **The control** (our labels, one step) gets the polarisability across 28–50 % too large, and the more so the thicker the
-  water. By the rule ours beats it on two readings and loses one.
+- **The control** (our labels, one step) is no longer beaten on balance: two readings each. We win the two surface
+  energies (it has the worst of all, 22.5 and 13.7 mJ/m²). It wins the atoms' forces in a field on the films, across
+  (0.060) and along (0.069), once the field inside is handed to it. §6 says what to say then. For those forces the labels
+  do it, and not our architecture. What the labels do not give comes next.
 - **Polarisability across a molecule, over a lone one:** DFT 0.70, 0.68, 0.68 for one to three layers and 0.72 for the
   slabs.
 - **At zero field the long range matters less here than on Phase A's slabs:** plain MACE's net forces are as good as
   ours. Those slabs were cut from the liquid and had dipoles of 1–5 e Å.
 
-**Both directions of a one-layer film.** A field along the film lines the molecules' dipoles up head to tail, where they
-help each other. Across it they stand side by side and hold each other down. So the film is 1.8 times as polarisable along
-as across, though the same molecules alone would be equal to 2 %. Units 0 and 2, against DFT:
+**Home and away: the polarisability in both directions of a film.** A field along a film lines the molecules' dipoles up
+head to tail, where they help each other. Across it they stand side by side and hold each other down. So DFT has a film
+1.8 times as polarisable along as across, though the same molecules alone would be equal to 2 %. Errors in the liquid,
+where the models were trained, on the four films with a field along them, and on the slabs:
 
-| | ours | the control | uiu | neutral uiu | published backbone |
-|---|---|---|---|---|---|
-| polarisability along | +1.4 % | −4 % | −59 % | −59 % | −53 % |
-| polarisability across | +0.5 % | +27 % | −35 % | −32 % | −30 % |
-| along over across (DFT 1.81) | 1.82 | 1.36 | 1.14 | 1.09 | 1.22 |
+| | liquid | films, along | films, across | slabs, across |
+|---|---|---|---|---|
+| ours | +0.1 % | +0.8 % | +0.9 % | +0.3 % |
+| the control | −0.3 % | −5.9 % | +33 % | +50 % |
+| uiu | −59 % | −59 % | −32 % | −32 % |
+| neutral uiu | −58 % | −59 % | −29 % | −30 % |
+| uiu, published backbone | −53 % | −53 % | −24 % | −22 % |
 
-The control has our labels. It is right in the liquid and along the film and wrong across it. So the labels alone do not
-carry the polarisability to a new shape. Ours has two things that the control lacks: its dipoles are solved together, and
-its electrostatics is fixed before MACE is trained. `uiunsc` has the first and not the second
-(`notes/interface-comparison.md` §14).
+- **Along a film every model repeats its error in the liquid.** That direction is home. Across is the test.
+- **Across, every model that answers in one step moves by 21 to 48 points,** seed by seed, with or without our labels.
+  Trained on the liquid and clusters it can be right along or across, not both. Ours moves by one.
+- **That tells whether a model's dipoles see each other, however polarisable it is.** Coupled dipoles that are too weak
+  are too weak in both directions. At 60 % of the right molecule the errors would still be within 14 points.
+- The control has our labels. So the labels alone do not carry the polarisability to a new shape. Ours has two things that
+  it lacks: its dipoles are solved together, and its electrostatics is fixed before MACE is trained. `uiunsc` has the
+  first and not the second (`notes/interface-comparison.md` §14).
 
-**The forces of a field along the film decide nothing yet.** DFT's label is less exact here. The Born charges of a film
-have to sum to zero and miss by 0.021 e an atom, against 0.003 e in the liquid. All arms, ours included, miss the label in
-the same places by 0.06 of its rms, against 0.02–0.03 across. The order depends on where that miss belongs:
+**The forces of a field along a film** are home too: every arm is within 0.025 of its error in the liquid, ours 0.099
+(0.088), uiu 0.081 (0.079), neutral uiu 0.106 (0.112), the control 0.069 (0.045). By the rule ours is level with uiu and
+neutral uiu. The two thicknesses are not equally good labels. A film's Born charges have to sum to zero. In two layers
+they miss by 0.003 e an atom, as in the liquid, and in one by 0.021 e. There the order of uiu and ours depends on where
+the miss is put (`side.txt`), and all arms miss the label in the same places by 0.06 of its rms, against 0.05 in two
+layers and 0.04–0.05 in the liquid. So the two-layer films are the ones to quote: ours 0.091, uiu 0.079, neutral uiu
+0.111, the control 0.050.
 
-| error along, by the rule's answer | ours | uiu | neutral uiu | published backbone | the control |
-|---|---|---|---|---|---|
-| DFT as it is | 0.108 | 0.083 | 0.101 | 0.091 | 0.088 |
-| the miss spread over all atoms | 0.104 | 0.078 | 0.096 | 0.086 | 0.083 |
-| the miss put on the O atoms, where most of it seems to sit | 0.092 | 0.093 | 0.121 | 0.101 | 0.066 |
+*Corrected 29 Dec, afternoon.* I had put the one-layer miss down to an unfinished ground state. That was wrong. The
+two-layer runs stopped further from the end (4e-6 eV at the 150th step) and their charges add up. And the error of the
+ground state's forces, read against the separate converged run, does not explain what the models miss: taken off the
+label it makes every arm worse. The cause is open. It does not matter for what is claimed here, so no film needs to be
+repeated.
 
-The likely cause: VASP takes these charges from the forces with and without a field of 0.01 V/Å, where 0.021 e is 0.0002
-eV/Å, and the state without a field stops at 1e-6 eV. In a film it needed 146 and 144 of the 150 steps it is allowed, in
-the liquid's cells about 50. Three times the field in the plane (EFIELD_PEAD = 0.03 0.03 0.01) costs nothing and would
-cut such an error to a third. The polarisabilities above hardly suffer from it. **The slabs' in-plane runs (25–35 h each)
-should wait** until one film has been repeated that way, or be dropped: the films already answer the question about
-directions.
+**The slabs' in-plane runs are not worth their 60–80 h each.** Along the plane nothing is tested that the liquid has not
+tested already.
 
 **Free O–H bonds** (exploratory; free and bonded were to be read apart since 26 Dec, but not in the rule). On the eight
 slabs 27 bonds point out of the surface. The error on their H atoms, along the normal, over DFT's rms:
@@ -277,18 +288,18 @@ slabs 27 bonds point out of the surface. The error on their H atoms, along the n
 
 **Our response and good forces do not exclude each other.** Take the energies and zero-field forces of MACE-LES, already
 trained, and the response of our electrostatics (`b3_read.py now --ours oursd --zero maceles`). That is one energy
-function, E(x) − M(x)·E − E·α(x)·E/2. By §6 it wins on balance: against uiu better on two readings and worse on one, the
-force along the film, and against every other rival better on three or more and worse on none. On the first seventeen
-structures it was a clear win. Three cautions. It was tried after the results were known. Its wins over uiu are
-MACE-LES's surface energies. And on Phase A's polar slabs MACE-LES's torques are twice as wrong as ours. So it is no
-answer, but it shows what one model would have to do.
+function, E(x) − M(x)·E − E·α(x)·E/2. By §6 it is a clear win: better than every rival on two readings or more and worse
+on none. That verdict sits on an edge. With the one-layer films alone the force along them was 1.30 times uiu's, which
+counts as worse, and with the two-layer ones it is 1.22, which counts as level. Three more cautions. It was tried after
+the results were known. Its wins over uiu are MACE-LES's surface energies. And on Phase A's polar slabs MACE-LES's
+torques are twice as wrong as ours. So it is no answer, but it shows what one model would have to do.
 
-**§7's predictions.** Right: ours across, our polarisability and our surface energy on the slabs; along, on two films,
-uiu and neutral uiu. Just wrong: ours along (0.108, not 0.08–0.10). Wrong: by their recipe uiu and neutral uiu are better
-than I said, on the films (0.071 and 0.090, not 0.10–0.18 and 0.12–0.22) and on the slabs (0.093 and 0.099, not 0.10–0.14
-and 0.13–0.18). Their surface energies are worse than I said (13 and 17 mJ/m², not 4–12 and 6–16). And our net force and
-torque are not within 25 % of uiu's.
+**§7's predictions.** Right: ours across, our polarisability and our surface energy on the slabs; along, on four films,
+all three (0.099, 0.081 and 0.106). Wrong: by their recipe uiu and neutral uiu are better than I said, on the films (0.071
+and 0.090, not 0.10–0.18 and 0.12–0.22) and on the slabs (0.093 and 0.099, not 0.10–0.14 and 0.13–0.18). Their surface
+energies are worse than I said (13 and 17 mJ/m², not 4–12 and 6–16). And our net force and torque are not within 25 % of
+uiu's.
 
-**A correction.** The first tables gave 0.72–0.81 for `both uiu45` and `bulk uiu`, across and along. Seed 0 of each has all
+**A correction.** The first tables gave 0.71–0.81 for `both uiu45` and `bulk uiu`, across and along. Seed 0 of each has all
 its latent charges with the other sign, which leaves the energy as it is, and it was averaged in as it stood.
 `film_read.charge_sign` now reads every model with O negative: 0.09–0.13 and 0.09–0.18.

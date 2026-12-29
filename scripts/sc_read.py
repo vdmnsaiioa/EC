@@ -11,14 +11,16 @@ SURFACE  rms error of the energy of making a surface, mJ/m^2, on Phase A's polar
 ALPHA    errors in %, signed: a cluster's polarisability at 6, 16 and 32 molecules, chi = eps_inf - 1 of the liquid, and
          the polarisability of slabs and films across.  A one-step model's is its atoms' sum, as its authors take it.
 FIELD    the atoms' forces in a field across, told the field in the vacuum and nothing else: error over DFT's rms.  free
-         O-H: the H atoms of the bonds that point out of the surface, along the normal (interface_read.hydrogens).
-FORCES   kcal/mol/A (torque kcal/mol): atomic in the liquid and in clusters of 32, net force and torque a molecule on
-         the surfaces.
+         O-H: the H atoms of the bonds that point out of the surface, along the normal (interface_read.hydrogens).  In
+         the liquid the field inside is the applied one and every model has it (B2a's T5b).
+FORCES   kcal/mol/A (torque kcal/mol): atomic in the liquid and in clusters of 32, net force and torque a molecule in
+         the liquid and on the surfaces.
 judge() is the note's reading, written before the training."""
 import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -72,11 +74,13 @@ def surfaces(me):
 
 
 def inside(name, z, T, items, cells):
-    """a run's clusters and liquid: ({alpha: ...}, {forces: ...}) from its phaseb_read.py file z."""
+    """a run's clusters and liquid: {alpha, forces, field: {where: value}} from its phaseb_read.py file z."""
     import transfer as TR
     short = name.split("_")[2]
     q = (TR.quantities(z, "ours", T["both"], PR.ours_quantities(OC.lr_dir("both", short))) if short in OC.ARMS
          else IR.quantities(name, z, T))
+    if short == "maceles":                                             # B2a's reading left its Born charges out
+        q["dF"], q["dF_field"] = IR.field_forces(PR.les_born(z, T["both"]["eps_train"])[0]), PR.FIELD_V_A
     r = PR.read_arm(q, T["both"], items, cells)
     al = {f"clusters of {n}": 100 * x["mean_signed"] for n, x in r["T2"]["by_size"].items()}
     if "les_alpha_cell" in z.files:                                    # the model's own, not the recipe's given eps_inf
@@ -85,7 +89,25 @@ def inside(name, z, T, items, cells):
         chi = np.trace(np.asarray(q["eps"], float), axis1=1, axis2=2) / 3 - 1
     true = np.trace(np.asarray(T["both"]["eps_inf"], float), axis1=1, axis2=2) / 3 - 1
     al["liquid, chi"] = 100 * float(np.mean(chi / true) - 1)
-    return al, {"liquid": r["T3b"]["atomic_force_rmse"], "clusters of 32": r["T8"]["test_32"]["atomic_force_rmse"]}
+    b = [IR.bodies(f - t, PR.whole(p, cells["cell"]))
+         for f, t, p in zip(q["cell_F"], T["both"]["cell_F"], cells["positions"])]
+    k = PR.KCAL_PER_EV * PR.EV_A_PER_HARTREE_BOHR
+    net, torque = (float(np.sqrt(np.mean(np.stack([x[i] for x in b]) ** 2))) * k for i in (0, 1))
+    f = {"liquid": r["T3b"]["atomic_force_rmse"], "clusters of 32": r["T8"]["test_32"]["atomic_force_rmse"]}
+    return {"alpha": al, "forces": {**f, "liquid, net": net, "liquid, torque": torque},
+            "field": {"liquid, field inside given": r["T5"]["T5b"]["rel"]} if "T5" in r and short != "mace" else {}}
+
+
+def at_home(me):
+    """{arm: [inside() by seed]} of every run trained on clusters and the liquid."""
+    T, items, cells, out = IR.truths(), PR.test_items(), PR.test_cells(), {}
+    for f in sorted(glob.glob(os.path.join(OC.OUT, "mace", "fs_both_*_stagetwo.npz"))):
+        name = B.name_of(f)
+        short, arm = name.split("_")[2], re.sub(r"_s\d+$", "", name)
+        if short not in OC.ARMS or short == me:
+            out.setdefault(me if short == me else arm, []).append(
+                inside(name, np.load(f, allow_pickle=False), T, items, cells))
+    return out
 
 
 def mean(xs):
@@ -114,17 +136,14 @@ def main():
     ap.add_argument("--ours", choices=tuple(OC.ARMS), default="oursd")
     a = ap.parse_args()
     os.chdir(REPO)
-    (arms, first), T, items, cells = surfaces(a.ours), IR.truths(), PR.test_items(), PR.test_cells()
+    (arms, first), home = surfaces(a.ours), at_home(a.ours)
     names = {ONE: "one step", SC: "together", a.ours: f"ours, {a.ours}", "fs_both_uiu": "uiu",
              "fs_both_maceles": "MACE-LES"}
     show, n = [x for x in names if x in arms], {}
     for arm in show:
-        f = f"{'fs_both_' + arm if arm == a.ours else arm}_s?_stagetwo.npz"
-        r = [inside(B.name_of(p), np.load(p, allow_pickle=False), T, items, cells)
-             for p in sorted(glob.glob(os.path.join(OC.OUT, "mace", f)))]
-        n[arm] = len(r)
-        for i, k in enumerate(("alpha", "forces")):
-            arms[arm][k] = {**mean([x[i] for x in r]), **arms[arm][k]}
+        n[arm] = len(home[arm])
+        for k in ("alpha", "field", "forces"):
+            arms[arm][k] = {**mean([x[k] for x in home[arm]]), **arms[arm][k]}
 
     def row(name, values, spec):
         return f"{name:34s}" + "".join(f"{'-' if x is None else format(x, spec):>14s}" for x in values)
