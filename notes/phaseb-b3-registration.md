@@ -278,6 +278,14 @@ the miss is put (`side.txt`), and all arms miss the label in the same places by 
 layers and 0.04–0.05 in the liquid. So the two-layer films are the ones to quote: ours 0.091, uiu 0.079, neutral uiu
 0.111, the control 0.050.
 
+*A caution, 29 Dec, evening.* The learned charges' forces in the liquid and along the films rest on LES's own Born
+charges, and those depend on the size of the cell (`notes/hfo2-films.md` §7). The readings across do not. In its authors'
+12.4 Å cells the published water model's error by our measure is 0.056, and in a large cell 0.106. So 0.079 and 0.081
+for uiu flatter it. `run_large_cell.sh` reads the trained models again as in a large cell, half an hour on one GPU, and
+`b3_side.py` then shows both. My guess, before it: uiu and the published backbone come out at 0.11–0.16 in the liquid
+and along the films (60 %), neutral uiu and MACE-LES within 0.02 of what they have (65 %). Ours and the control do not
+use LES's routine.
+
 *Corrected 29 Dec, afternoon.* I had put the one-layer miss down to an unfinished ground state. That was wrong. The
 two-layer runs stopped further from the end (4e-6 eV at the 150th step) and their charges add up. And the error of the
 ground state's forces, read against the separate converged run, does not explain what the models miss: taken off the

@@ -14,8 +14,8 @@ chi), eps_inf = 5.365 given and chi their own in the bulk; told nothing, and tol
 vacuum's over eps_inf.
 FIELD FORCES, every atom's force per unit field: rms error over DFT's rms.  The learned charges by their authors'
 recipe, sqrt(eps_e) Z E, E the field in the vacuum (told nothing) or the field inside, handed over (told); Z as in a
-large cell (hfo2_read.born).  outer Hf: across films of 3 and 4 layers, the force on the Hf of the two outer layers over
-that on the others, which no overall number changes.
+large cell (large_cell.born).  outer Hf: across films of 3 and 4 layers, the force on the Hf of the two outer layers
+over that on the others, which no overall number changes.
 AT ZERO FIELD, the published models alone (ours needs MACE trained on the rest first): the atoms' forces, rms error; the
 field that would mend a model's forces best, V/A in the vacuum, rms: how wrong it has the pull of the film's own field;
 and the energy of making the film out of the bulk's unit cell, mJ/m^2 of both faces, rms and mean error.  The latent

@@ -165,10 +165,13 @@ def latent_answer(z, s, t, chi, eps_inf, kind):
     eps_e = eps_inf / (1 + chi)
     sign = -1.0 if own[:, ox, 2].mean() > 0 else 1.0                       # the latent charges' sign: O's negative
     out = {"across": {"recipe": sign * np.sqrt(eps_e) / eps_inf * own, "raw": dP, "vacuum": sign * lone}, "along": {}}
-    if f"{s}_Z" in z.files:
-        Z = np.moveaxis(np.asarray(z[f"{s}_Z"], float), 2, 1)                  # (U, 3, 3n, 3), the polarisation's first
-        Z = Z - Z.mean(2, keepdims=True)
-        out["along"] = {"recipe": sign * np.sqrt(eps_e) * Z[:, :2], "raw": Z[:, :2]}
+    for name, key in (("recipe", f"{s}_Z"), ("large cell", f"{s}_large")):     # LES's Born charges; large_cell.py's
+        if key in z.files:
+            Z = np.moveaxis(np.asarray(z[key], float), 2, 1)                   # (U, 3, 3n, 3), the polarisation's first
+            Z = Z - Z.mean(2, keepdims=True)
+            out["along"][name] = sign * np.sqrt(eps_e) * Z[:, :2]
+            if name == "recipe":
+                out["along"]["raw"] = Z[:, :2]
     return out
 
 
@@ -216,10 +219,10 @@ def ours(z, lr, cells, sets, mace):
 FILES = {"slab": ("b3slabs", "f0"), **{f"film{f}": ("films", f"f{f}") for f in B3.FILMS}}   # film_read.py's folder, key
 
 
-def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None):
+def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None, large=None):
     """a run as the Niflheim session wrote it on 28 Dec 2026 (film_read.py), in rival()'s and ours()'s form: files
-    {set: baselines/mace's file}, own {set: our electrostatics'}; arm: ours.  The files have no latent charges in the
-    wide box, so the images' field is taken off by film_dft.no_images."""
+    {set: baselines/mace's file}, own {set: our electrostatics'}; arm: ours; large: baselines/mace/large_cell.py's file.
+    The files have no latent charges in the wide box, so the images' field is taken off by film_dft.no_images."""
     import film_dft as FT
     out, (bulk, chi), kind = {}, liquid(mace), kind_of(name)
     if arm:
@@ -238,6 +241,8 @@ def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None):
                 v = View({f"{s}_dP": z[f"{k}_dP"][[u], 2], f"{s}_wide_dP": z[f"{k}_wide_dPz"][[u]],
                           f"{s}_Z": z[f"{k}_Z"][[u]], f"{s}_exact": z[f"{k}_dP"][[u], :2]},
                          wide_gap=float(z["wide_gap"]) + t["gap"] - float(gap), isolated=IR.isolated(z))
+                if large is not None and f"{k}_Z" in large.files:
+                    v[f"{s}_large"] = large[f"{k}_Z"][[u]]
                 one.append(latent_answer(v, s, t, chi, eps_inf, kind))
             al = np.asarray(z[f"{k}_alpha"], float) * IR.FOUR_PI_K / (4 * np.pi)
             x.update({r: {q: np.concatenate([y[r][q] for y in one]) for q in one[0][r]} for r in ("across", "along")},
@@ -453,7 +458,9 @@ def now_runs(me):
         mine = short if short == me else None
         files = {s: np.load(x, allow_pickle=False) for s, x in p.items()}
         bulk = np.load(os.path.join(OC.OUT, "mace", f), allow_pickle=False)
-        runs.setdefault(mine or arm, []).append(file_run(name, files, own, cells, sets, bulk, eps, mine))
+        large = os.path.join(OC.OUT, "large_cell", f)
+        large = np.load(large, allow_pickle=False) if os.path.exists(large) else None
+        runs.setdefault(mine or arm, []).append(file_run(name, files, own, cells, sets, bulk, eps, mine, large))
     return sets, runs
 
 

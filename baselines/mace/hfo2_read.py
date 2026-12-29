@@ -12,12 +12,11 @@ same 3,131 bulk cells, energies and forces: mace (short range), maceles (latent 
 
 FILMS.  Energies and forces are read in DFT's box.  The latent charges do not add up to zero, nothing makes them, so a
 film's energy also grows with the vacuum: "slope", eV per A of it, and "charge", their sum, say how much.
-BORN CHARGES, d M / d x of the latent charges (less their mean, as LES has it) and dipoles.  LES's own routine counts a
-charge that passes from one atom to another at a distance d as if it went L / 2 pi sin(2 pi d / L), L the cell: in the
-public cells of 10 A HfO2's Born charges come out a fifth smaller than in a large cell, in a film's of 7 A nearly half.
-born() takes the distance itself.  For cells both are kept, for films born()'s.  A periodic box adds a field of its own
-to a film with a dipole, a / L of it; it is read at two lengths (GAPS).  Z's rows: the field along x, along y, across in
-the vacuum (1 / L -> 0), and across with no field inside (L -> the film), which takes the field inside handed over.
+BORN CHARGES as in a large cell (large_cell.born says why): LES's own come out a fifth smaller in the public cells of
+10 A, in a film's of 7 A nearly half.  For cells both are kept, for films born()'s.  A periodic box adds a field of its
+own to a film with a dipole, a / L of it; it is read at two lengths (GAPS).  Z's rows: the field along x, along y,
+across in the vacuum (1 / L -> 0), and across with no field inside (L -> the film), which takes the field inside handed
+over.
 The bulk's unit cell is read too, for the surface's energy.
 sample: 300 K Langevin dynamics of the films with the short-range model, which favours neither side.  It knows no
 depolarising field and would keep a film as polar as the bulk: 4 layers would then drop more than 4 V across themselves,
@@ -37,6 +36,7 @@ for _p in (os.path.join(REPO, "scripts"), HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import hfo2_film as HF                                                                 # noqa: E402
+from large_cell import answers, born                                                   # noqa: E402
 
 ARMS = {"mace": "mace-r-5.0-nl-2", "maceles": "maceles-r-5.0-nl-2", "maceles_u": "maceles-u-r-5.0-nl-2",
         "uiu": "maceles-uiu-r-5.0-nl-2", "uQiu": "maceles-uQiu-r-5.0-nl-2"}
@@ -57,19 +57,9 @@ def atoms_of(x, cell, hf):
     return Atoms(numbers=np.where(hf, 72, 8), positions=x, cell=cell, pbc=True)
 
 
-def run(calc, at, force):
-    """(the batch, the model's answers); two precisions can be loaded side by side."""
-    import torch
-    from mace.tools import torch_tools
-    double = next(calc.models[0].parameters()).dtype == torch.float64
-    with torch_tools.default_dtype("float64" if double else "float32"):
-        batch = calc._atoms_to_batch(at).to_dict()
-        return batch, calc.models[0](batch, compute_force=force, compute_stress=False)
-
-
 def one(calc, at, les):
     """(E eV, F eV/A, the sum of the latent polarisabilities A^3 (a third of its trace), that of the charges e)."""
-    _, out = run(calc, at, True)
+    _, out = answers(calc, at, True)
     E, F, al = float(out["energy"].detach().sum()), out["forces"].detach().numpy(), 0.0
     if not les:
         return E, F, 0.0, 0.0
@@ -77,54 +67,6 @@ def one(calc, at, les):
         a = out["latent_alphas"].detach().numpy().reshape(len(at), -1)
         al = float(a.sum() if a.shape[1] == 1 else np.trace(a.sum(0).reshape(3, 3)) / 3) / E0 / (4 * np.pi)
     return E, F, al, float(out["latent_charges"].detach().sum())
-
-
-def latent(calc, at):
-    """(positions, the latent charges, the latent dipoles, the induced in), the graph kept."""
-    batch, out = run(calc, at, False)
-    q, u = out["latent_charges"].reshape(len(at), -1).sum(1), out["latent_dipoles"]
-    return batch["positions"], q, None if u is None else u.reshape(len(at), -1, 3).sum(1)
-
-
-def slope(y, x):
-    import torch
-    return torch.autograd.grad(y, x, retain_graph=True)[0].detach().double().numpy()
-
-
-def born(calc, x, cell, hf, film=False, as_les=False, bins=8, room=9.8):
-    """(3, n, 3) e, the dipole's component first: an atom's charge less the mean, the dipoles' slope, and what charge
-    passes from i to j when i moves times x_j - x_i.  That is taken along one edge of the cell at a time, the cell
-    repeated to room A along it, for a bin of atoms i at a time.  What does not come from another atom, the total not
-    being kept, comes from everywhere: from around i, or across a film from all its atoms alike, as LES has it.
-    as_les: LES's routine, the distance's sine, in the cell as it is."""
-    import torch
-    n, across = len(x), 1 / np.linalg.norm(np.linalg.inv(cell), axis=0)
-    first = latent(calc, atoms_of(x, cell, hf))
-    q, Z = first[1].detach().double().numpy(), 0.0
-    if first[2] is not None:
-        Z = np.stack([slope(first[2][:, c].sum(), first[0]) for c in range(3)])
-    Z = Z + (q - q.mean())[None, :, None] * np.eye(3)[:, None]
-    for a in range(3):
-        m, L = 1 if as_les else int(np.ceil(room / across[a])), np.array(cell, float)
-        X = np.concatenate([x + k * L[a] for k in range(m)])
-        L[a] *= m
-        at, q, _ = latent(calc, atoms_of(X, L, np.tile(hf, m))) if m > 1 else first
-        f, dQ, g = (X @ np.linalg.inv(L))[:, a] % 1.0, slope(q.sum(), at)[:n], np.zeros((n, 3))
-
-        def moved(w, back, at=at, q=q, dQ=dQ):
-            """d / dx_i of sum_j q_j w_j, less back for all the charge that comes or goes."""
-            return slope((q * torch.as_tensor(w, dtype=q.dtype)).sum(), at)[:n] - np.broadcast_to(back, n)[:, None] * dQ
-        if as_les:
-            c, s = np.cos(2 * np.pi * f), np.sin(2 * np.pi * f)
-            g = (moved(s, s.mean()) * c[:, None] - moved(c, c.mean()) * s[:, None]) / (2 * np.pi)
-        else:
-            k = (f[:n] * bins).astype(int) % bins
-            for b in np.unique(k):
-                w = f - (b + 0.5) / bins
-                w -= np.round(w)
-                g[k == b] = moved(w, w.mean() if film and a == 2 else w[:n])[k == b]
-        Z = Z + L[a][:, None, None] * g[None]
-    return Z
 
 
 def limits(thick, L, y):
@@ -151,7 +93,7 @@ def run_films(a):
                     r[k].append(v)
                 if les:                                    # along: tin-foil is the film's own condition at any length
                     box = [np.array(L) + np.diag([0, 0, thick + g - L[2, 2]]) for g in GAPS]
-                    Z = [born(single, x, b, hf, film=True) for b in box]
+                    Z = [born(single, x, b, np.where(hf, 72, 8), film=True) for b in box]
                     across = limits(thick, [b[2, 2] for b in box], [z[2:] for z in Z])
                     r["Z"].append(np.concatenate([Z[0][:2], *across]))
                     r["slope"].append((one(calc, atoms_of(x, L + np.diag([0, 0, 10.0]), hf), les)[0] - E) / 10)
@@ -172,9 +114,9 @@ def run_cells(a):
     if os.path.exists(dest):
         Z, Zl, chi = (np.load(dest)[q] for q in ("Z", "Z_les", "chi"))
     for i in np.flatnonzero(np.isnan(chi[:a.n])):
-        x, L, hf = z["x"][k + i], z["cell"][k + i], z["hf"][k + i]
-        chi[i] = 4 * np.pi * one(calc, atoms_of(x, L, hf), True)[2] / abs(np.linalg.det(L))
-        Z[i], Zl[i] = born(calc, x, L, hf), born(calc, x, L, hf, as_les=True)
+        x, L, kind = z["x"][k + i], z["cell"][k + i], np.where(z["hf"][k + i], 72, 8)
+        chi[i] = 4 * np.pi * one(calc, atoms_of(x, L, z["hf"][k + i]), True)[2] / abs(np.linalg.det(L))
+        Z[i], Zl[i] = born(calc, x, L, kind), born(calc, x, L, kind, as_les=True)
         print(f"cell {i}: chi {chi[i]:.3f}", flush=True)
         os.makedirs(HF.PRED, exist_ok=True)
         np.savez_compressed(dest, Z=Z, Z_les=Zl, chi=chi, eps_inf=EPS_INF)

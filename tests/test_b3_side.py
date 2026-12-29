@@ -68,6 +68,35 @@ def test_home_and_away(fresh):
             assert H["polarisability"][arm]["slabs across"] == pytest.approx(now["alpha"][arm]["slab"])
 
 
+def test_the_large_cell_beside_les(monkeypatch):
+    """large_cell.py's files with LES's own Born charges in them give LES's own errors; with some 1.1 times as large,
+    others; and without the files nothing is said."""
+    monkeypatch.chdir(REPO)
+    f, T, one = "fs_both_uiu_s0_stagetwo.npz", SR.IR.truths(), {}
+    z = np.load(os.path.join("results/fs/mace", f), allow_pickle=False)
+    films = np.load(os.path.join("results/fs/films", f), allow_pickle=False)
+    real = np.load
+
+    def read(p, **kw):
+        return one["large"] if "large_cell" in str(p) else real(p, **kw)
+    exists = os.path.exists
+    for scale in (1.0, 1.1):
+        one["large"] = B.View({"cell_Z": scale * z["les_Z"],
+                               **{f"f{k}_Z": scale * films[f"f{k}_Z"] for k in (1, 2, 3)}})
+        monkeypatch.setattr(np, "load", read)
+        monkeypatch.setattr(os.path, "exists", lambda p: "large_cell" in str(p) or exists(p))
+        sets, runs = B.now_runs("oursd")
+        got = BS.in_a_large_cell(sets, {"fs_both_uiu": runs["fs_both_uiu"][:1]}, {"fs_both_uiu": [SR.inside(
+            "fs_both_uiu_s0", z, T, PR.test_items(), PR.test_cells(), one["large"])]})["fs_both_uiu"]
+        monkeypatch.undo()
+        monkeypatch.chdir(REPO)
+        for k in ("liquid", "films along"):
+            les, large = got[k]
+            assert (large == pytest.approx(les, abs=1e-9)) == (scale == 1.0) and 0.06 < les < 0.1
+    sets, runs = B.now_runs("oursd")
+    assert BS.in_a_large_cell(sets, runs, SR.at_home("oursd")) == {} or exists("results/fs/large_cell")
+
+
 def test_a_sheet_by_hand(fresh):
     """with polarisabilities put in that are a sheet's, no error is left; and DFT's own are within 5 % of a sheet's."""
     sets, _ = fresh

@@ -8,6 +8,9 @@ HOME AND AWAY.  Every arm's errors in the liquid, where it was trained (sc_read.
 across the films and across the fresh slabs.  Polarisability: the liquid's eps_inf - 1; a film's or slab's.  Forces in a
 field: b3_read.py's answers, the field inside handed to the learned charges.  Net force and torque at zero field.
 By hand: no model, a sheet of dielectric with the liquid's eps_inf and its volume a molecule.
+A LARGE CELL.  LES's own Born charges depend on the cell (baselines/mace/large_cell.py).  They are what the readings in
+the liquid and along the films above have, in 12.4 A cells; here beside the same arms' as in a large cell, where
+large_cell.py has read them.  Across a surface they do not enter.
 DIRECTIONS.  The polarisability of a film or slab for a field along it and for one across it, against DFT, how far apart
 the two errors are, in points, and the first polarisability over the second: head to tail, dipoles help each other; side
 by side, they hold each other down.  Over the units with a field along them.  A latent-charge model's is taken two ways:
@@ -118,6 +121,21 @@ def by_hand(S, eps_inf):
             "slabs across": across["slab"], "each across": across}
 
 
+def in_a_large_cell(S, runs, home):
+    """{arm: {liquid, films along: (LES's own Born charges' error, that of the same as in a large cell)}}."""
+    flat, out = [s for s in S if s != "slab" and S[s]["along"] is not None], {}
+    for arm, seeds in runs.items():
+        if arm not in home or not all("liquid, large cell" in x["field"] for x in home[arm]):
+            continue
+        r = out[arm] = {"liquid": tuple(float(np.mean([x["field"][k] for x in home[arm]]))
+                                        for k in ("liquid, field inside given", "liquid, large cell"))}
+        if all("large cell" in p[s]["along"] for p in seeds for s in flat):
+            r["films along"] = tuple(float(np.mean([IR.rel(p[s]["along"][k][S[s]["inplane"]] - S[s]["along"],
+                                                           S[s]["along"]) for p in seeds for s in flat]))
+                                     for k in ("recipe", "large cell"))
+    return out
+
+
 def label_along(t, runs):
     """(the miss, {arm: {where the miss goes: error along}})."""
     T, n = t["along"], t["along"].shape[-2]
@@ -186,6 +204,12 @@ def report(fresh, first, home, me):
         f = (lambda v: f"{100 * v:+.1f}") if k == "polarisability" else (lambda v: f"{v:.3f}")
         L += [f"    {a:20s}" + "".join(f"{'-' if x[c] is None else f(x[c]):>14s}" for c in cols)
               for a, x in arms.items()]
+
+    res["large cell"] = in_a_large_cell(*fresh, home)
+    if res["large cell"]:
+        L += ["", "forces in a field: LES's own Born charges -> the same arms' as in a large cell"]
+    L += [f"    {a:20s}" + "   ".join(f"{k} {x:.3f} -> {y:.3f}" for k, (x, y) in r.items())
+          for a, r in res["large cell"].items()]
 
     def on(R, s):
         return {a: [p[s] for p in seeds] for a, seeds in R.items()}

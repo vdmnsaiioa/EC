@@ -143,5 +143,7 @@ rule of `notes/phaseb-uiu-registration.md`.
   induced dipoles solved together instead of in one step, an ablation. `train_uiu.py` applies it. Its latent quantities
   are physical ones, and the readers above read its slabs and films by themselves in vacuum. `python
   baselines/mace/les_sc.py <models>` prints every atom's own latent polarisability. `scripts/sc_read.py` scores it.
-- `hfo2_read.py` (29 Dec, `notes/hfo2-films.md`): the published HfO2 models on (111) films and bulk cells. Its `born` gives
-  latent Born charges that do not depend on the cell's size, as LES's own do. `scripts/hfo2_score.py` scores the films.
+- `large_cell.py <models>` (29 Dec, `run_large_cell.sh`): latent Born charges as in a large cell, for the liquid and the
+  films of water. LES's own depend on the cell. `scripts/b3_side.py` puts both side by side.
+- `hfo2_read.py` (29 Dec, `notes/hfo2-films.md`): the published HfO2 models on (111) films and bulk cells.
+  `scripts/hfo2_score.py` scores the films.

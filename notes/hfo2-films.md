@@ -119,18 +119,19 @@ that reason for doing HfO2 is gone. What is left is §1.
 **LES's Born charges depend on the size of the cell.** A charge that passes from one atom to another a distance d away is
 counted with (L/2π) sin(2πd/L), L being the cell. The published water model against its authors' own DFT, with their code:
 
-| cell along x | 12.4 Å | 24.9 Å | 37.3 Å | the limit (`hfo2_read.born`) |
+| cell along x | 12.4 Å | 24.9 Å | 37.3 Å | the limit (`large_cell.born`) |
 |---|---|---|---|---|
 | Born charges along x, rms error in e | 0.022 | 0.032 | 0.036 | 0.040 |
 | too large by | 1.00 | 1.07 | 1.08 | 1.09 |
 
 In the 10 Å cells of HfO2 they are 0.91 of DFT's and in a large cell 1.12. In the films' 7 Å cells LES's routine gives
-little more than half of what a large cell does. So `hfo2_read.born` takes the distance itself.
+little more than half of what a large cell does. So `baselines/mace/large_cell.py`'s `born` takes the distance itself.
 
 *For water:* across slabs and films the models were read by the dipole's own slope, which has no such error. In the
 liquid and along the films the learned charges were read by LES's routine in 12.4 Å cells (the control was not). For
-uiu and the published backbone, whose charges pass between molecules, those readings are too good and have to be done
-again. The neutral arms' charges stay within a molecule, so little should change. Ours is not touched.
+uiu and the published backbone, whose charges pass between molecules, those readings are probably too good. They have to
+be done again: `run_large_cell.sh`, and `notes/phaseb-b3-registration.md` §12 has my guess. The neutral arms' charges
+stay within a molecule, so little should change. Ours is not touched.
 
 ## 8. What this step cannot show, and the next one
 

@@ -75,8 +75,9 @@ def surfaces(me):
     return out, first
 
 
-def inside(name, z, T, items, cells):
-    """a run's clusters and liquid: {alpha, forces, field: {where: value}} from its phaseb_read.py file z."""
+def inside(name, z, T, items, cells, large=None):
+    """a run's clusters and liquid: {alpha, forces, field: {where: value}} from its phaseb_read.py file z; large: its
+    large_cell.py file, for the liquid's field forces once more."""
     import transfer as TR
     short = name.split("_")[2]
     q = (TR.quantities(z, "ours", T["both"], PR.ours_quantities(OC.lr_dir("both", short))) if short in OC.ARMS
@@ -96,8 +97,14 @@ def inside(name, z, T, items, cells):
     k = PR.KCAL_PER_EV * PR.EV_A_PER_HARTREE_BOHR
     net, torque = (float(np.sqrt(np.mean(np.stack([x[i] for x in b]) ** 2))) * k for i in (0, 1))
     f = {"liquid": r["T3b"]["atomic_force_rmse"], "clusters of 32": r["T8"]["test_32"]["atomic_force_rmse"]}
+    field = {"liquid, field inside given": r["T5"]["T5b"]["rel"]} if "T5" in r and short != "mace" else {}
+    if large is not None and "les_Z" in z.files:
+        y = {k: z[k] for k in ("les_alpha_cell", "cell_volume")}
+        dF = IR.field_forces(PR.les_born({**y, "les_Z": large["cell_Z"]}, T["both"]["eps_train"])[0])
+        field["liquid, large cell"] = PR.read_t5(dF, PR.truth_field(T["both"]), cells["positions"][cells["eps"]],
+                                                 cells["cell"])["T5b"]["rel"]
     return {"alpha": al, "chi": float(np.mean(chi)), "forces": {**f, "liquid, net": net, "liquid, torque": torque},
-            "field": {"liquid, field inside given": r["T5"]["T5b"]["rel"]} if "T5" in r and short != "mace" else {}}
+            "field": field}
 
 
 def at_home(me):
@@ -106,14 +113,16 @@ def at_home(me):
     for f in sorted(glob.glob(os.path.join(OC.OUT, "mace", "fs_both_*_stagetwo.npz"))):
         name = B.name_of(f)
         short, arm = name.split("_")[2], re.sub(r"_s\d+$", "", name)
+        large = os.path.join(OC.OUT, "large_cell", os.path.basename(f))
+        large = np.load(large, allow_pickle=False) if os.path.exists(large) else None
         if short not in OC.ARMS or short == me:
             out.setdefault(me if short == me else arm, []).append(
-                inside(name, np.load(f, allow_pickle=False), T, items, cells))
+                inside(name, np.load(f, allow_pickle=False), T, items, cells, large))
     return out
 
 
 def mean(xs):
-    return {k: float(np.mean([x[k] for x in xs])) for k in xs[0]}
+    return {k: float(np.mean([x[k] for x in xs])) for k in xs[0] if all(k in x for x in xs)}
 
 
 def judge(one, two):
