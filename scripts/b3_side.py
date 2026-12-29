@@ -1,0 +1,150 @@
+#!/usr/bin/env python
+"""b3_side.py -- what the test on fresh surfaces and films shows beside its rule (exploratory, 29 Dec 2026;
+notes/phaseb-b3-registration.md, section 12).  Login node, env ec, a minute; again whenever more DFT is parsed:
+
+    python scripts/b3_side.py          # results/phaseb_b3/side.txt, side.json
+
+DIRECTIONS.  The polarisability of a film or slab for a field along it and for one across it, against DFT, and the first
+over the second: head to tail, dipoles help each other; side by side, they hold each other down.  A latent-charge
+model's is its atoms' sum.  Over the units with a field along them.
+THE LABEL ALONG.  VASP's Born charges have to sum to zero over a unit.  The miss, e an atom (the length of the vector,
+rms over units and field directions); and every arm's error along, by b3_read.py's answer, with the miss left in, spread
+over all atoms, or put on the O atoms.  Where the order of the arms depends on that, the label decides nothing.
+FREE O-H.  The response of the bonds that point out of a surface (interface_read.hydrogens) to a field across: on their
+H atoms along the normal, and per stretch of the bond (dM_z/dr with the molecule's centre of mass at rest), which is
+what vibrational spectroscopy of a surface sees.  The films: all their O-H bonds, per stretch.  Told nothing: the field
+in the vacuum alone; told: the field inside.
+Errors over DFT's rms, means of the seeds.  Ours over a rival with the middle 90 % over the choice of units."""
+import argparse
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (os.path.dirname(HERE), HERE):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+import b3_read as B                                                                    # noqa: E402
+import interface_read as IR                                                            # noqa: E402
+
+M_H = 1.008 / (1.008 + 15.999)
+WAYS = (("told nothing", ("vacuum",)), ("told", ("recipe", "inside")))
+
+
+def directions(t, runs):
+    """{arm: {along, across: error; ratio: along over across}} over the units with a field along them; "dft": DFT's."""
+    k = t["inplane"]
+    a, c = t["alpha_xy"].mean(1), t["alpha"][k]
+    out = {"dft": {"along": 0.0, "across": 0.0, "ratio": float(np.mean(a / c))}}
+    for arm, seeds in runs.items():
+        if any("alpha_xy" not in p or not np.any(p["alpha"]) for p in seeds):         # none, or MACE-LES's nothing
+            continue
+        x, z = np.stack([p["alpha_xy"][k].mean(1) for p in seeds]), np.stack([p["alpha"][k] for p in seeds])
+        out[arm] = {"along": float(np.mean(x / a - 1)), "across": float(np.mean(z / c - 1)),
+                    "ratio": float(np.mean(x / z))}
+    return out
+
+
+def label_along(t, runs):
+    """(the miss, {arm: {where the miss goes: error along}})."""
+    T, n = t["along"], t["along"].shape[-2]
+    miss, ox = T.sum(-2, keepdims=True) / n, (np.arange(n) % 3 == 0)[:, None]
+    labels, out = {"left in": T, "over all": T - miss, "on the O": T - np.where(ox, 3 * miss, 0.0)}, {}
+    for arm, seeds in runs.items():
+        way = B.answers(arm, seeds[0])[1]
+        if way:
+            out[arm] = {k: float(np.mean([IR.rel(p["along"][way][t["inplane"]] - y, y) for p in seeds]))
+                        for k, y in labels.items()}
+    return float(np.sqrt(np.mean(np.sum(miss ** 2, -1)))), out
+
+
+def bonds(t, slab=True):
+    """({reading: f(F, u)}, [how many free, bonded]): F (3n, 3) on unit u's free or bonded H atoms, along the normal,
+    and per stretch of the same bonds and of all."""
+    side, every = np.sqrt(t["area"]), np.flatnonzero(np.arange(t["P"].shape[1]) % 3)
+    H = [IR.hydrogens(p, np.diag([side, side, t["Lz"]])) for p in t["P"]]
+
+    def stretch(F, u, i):
+        f, X = F.reshape(-1, 3, 3), np.asarray(t["X"][u])
+        d = X[:, 1:] - X[:, :1]
+        d = d / np.linalg.norm(d, axis=-1, keepdims=True)
+        return (d * ((1 - M_H) * f[:, 1:] - M_H * f[:, :1])).sum(-1)[i // 3, i % 3 - 1]
+    out = {}
+    for j, kind in enumerate(("free", "bonded") if slab else ()):
+        out[f"{kind} O-H, on H"] = lambda F, u, j=j: F[H[u][j], 2]
+        out[f"{kind} O-H, per stretch"] = lambda F, u, j=j: stretch(F, u, H[u][j])
+    out["all O-H, per stretch"] = lambda F, u: stretch(F, u, every)
+    return out, [sum(len(H[u][j]) for u in t["ok"]) for j in (0, 1)]
+
+
+def hydrogen(t, runs, me, slab=True, draws=None):
+    """({reading: {arm: {told nothing, told: [error, ours over it, low, high]}}}, how many free and bonded)."""
+    ok, (read, count) = t["ok"], bonds(t, slab)
+    rng, n, out = np.random.default_rng(B.SEED), len(ok), {}
+    w = np.stack([np.ones(n)] + [np.bincount(rng.integers(n, size=n), minlength=n) for _ in range(draws or B.DRAWS)])
+    for name, f in read.items():
+        T = [f(t["across"][u], u) for u in ok]
+        den = np.array([np.sum(x ** 2) for x in T])
+
+        def error(seeds, way):                                               # by draw, the first the units as they are
+            num = [[np.sum((f(p["across"][way][u], u) - x) ** 2) for u, x in zip(ok, T)] for p in seeds]
+            return np.mean([np.sqrt((w @ np.array(s)) / (w @ den)) for s in num], 0)
+        mine = error(runs[me], "vacuum")
+        out[name] = {me: {"told nothing": [float(mine[0])]}}
+        for arm, seeds in runs.items():
+            for said, ways in WAYS:
+                way = [k for k in ways if k in seeds[0]["across"]]
+                if arm != me and way:
+                    x = error(seeds, way[0])
+                    r = mine / np.where(x > 0, x, np.nan)
+                    q = np.quantile(r, (0.05, 0.95))
+                    out[name].setdefault(arm, {})[said] = [float(v) for v in (x[0], r[0], *q)]
+    return out, count
+
+
+def report(fresh, first, me):
+    """(lines, results): fresh, first: (sets, runs) of b3_read.now_runs and phase_a_runs."""
+    L, res = ["Beside the rule: directions, the label along, free O-H (scripts/b3_side.py says what is what)"], {}
+
+    def on(R, s):
+        return {a: [p[s] for p in seeds] for a, seeds in R.items()}
+    for s, t in fresh[0].items():
+        if t["along"] is None:
+            continue
+        runs = on(fresh[1], s)
+        d, (miss, e) = directions(t, runs), label_along(t, runs)
+        res[s] = {"units": t["inplane"].tolist(), "directions": d, "miss_e": miss, "along": e}
+        L += ["", f"{s}, units {', '.join(map(str, t['inplane']))}: DFT {d['dft']['ratio']:.2f} times as polarisable "
+              f"along as across; its Born charges miss their sum rule by {miss:.3f} e an atom",
+              f"{'polarisability:':20s}{'along':>9s}{'across':>9s}{'ratio':>7s} | error along, the miss left in, "
+              "over all atoms, on the O"]
+        for a in e:
+            x = d.get(a)
+            L.append(f"{a:20s}" + (f"{100 * x['along']:+7.1f} %{100 * x['across']:+7.1f} %{x['ratio']:7.2f}" if x else
+                                   " " * 25) + " | " + "".join(f"{v:8.3f}" for v in e[a].values()))
+    for title, (T, R), s in (("fresh slabs", fresh, "slab"), ("Phase A's slabs", first, "slab"),
+                             *((s, fresh, s) for s in fresh[0] if s != "slab")):
+        h, n = hydrogen(T[s], on(R, s), me, s == "slab")
+        res.setdefault(title, {})["errors"] = h
+        L += ["", title + (f": {n[0]} free O-H bonds, {n[1]} bonded" if s == "slab" else "")
+              + "; error, and ours over it (90 % over the units)"]
+        if s == "slab":
+            res[title].update(free=n[0], bonded=n[1])
+        for name, r in h.items():
+            L.append(f"  {name}: ours {r[me]['told nothing'][0]:.3f}")
+            L += [f"    {a:20s}" + "   ".join("{} {:.3f}, {:.2f} ({:.2f}-{:.2f})".format(k, *v) for k, v in x.items())
+                  for a, x in r.items() if a != me]
+    return L, res
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ours", default="oursd")
+    a = ap.parse_args()
+    os.chdir(B.REPO)
+    B.write("side", *report(B.now_runs(a.ours), B.phase_a_runs(a.ours), a.ours))
+
+
+if __name__ == "__main__":
+    main()

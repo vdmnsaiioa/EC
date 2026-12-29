@@ -4,18 +4,19 @@ EXPLORATORY (film_dft.py inplane, 28 Dec 2026): no registration; seed means; the
 chi: (eps_xx + eps_yy)/2 - 1 of the cell (models: 4 pi alpha_par / V); err: mean |chi_m/chi_t - 1|.
 alpha: alpha_par over the same molecules alone (DFT's on the first line).
 along: dM_x/dx, dM_y/dx of every atom (DFT: the Born charges' x and y rows), rms error over DFT's rms: all, O,
-  H; raw as the model gives it, and at the one scale that best matches DFT (best, the scale beside it).
+  H; raw as the model gives it, and at the one scale that best matches DFT (best, the scale beside it).  A
+  model with latent charges is read with O negative (film_read.charge_sign: the energy is the same).
 
 FILM 1 (16 molecules, units 0, 2): DFT chi 0.1334 (0.1351, 0.1318), alpha along 1.230 of the lone molecules'; sum rule broken by 0.030 of DFT's rms; ground state 146 steps |dE| 9.7e-07 eV, 144 steps |dE| 9.8e-07 eV (NELM 150)
 arm                  n     chi   err  alpha | along raw     O     H   best  scale
 ours (response)      1  0.1353 0.014  1.248 |     0.108 0.119 0.085  0.100   1.04
 both maceles         3  0.0000 1.000  0.000 |     0.316 0.339 0.267  0.133   1.41
 both uiu             3  0.0548 0.589  0.506 |     0.141 0.161 0.094  0.081   1.13
-both uiu45           3  0.0628 0.529  0.579 |     0.718 0.722 0.706  0.084   0.37
+both uiu45           3  0.0628 0.529  0.579 |     0.124 0.140 0.089  0.084   1.10
 both uiun            3  0.0547 0.590  0.504 |     0.115 0.131 0.076  0.082   1.09
 both uiunr10         1  0.1299 0.026  1.198 |     0.089 0.105 0.047  0.077   1.05
 both uiunr100        3  0.1278 0.042  1.179 |     0.088 0.105 0.041  0.077   1.04
-bulk uiu             3  0.0465 0.652  0.429 |     0.737 0.742 0.723  0.096   0.40
+bulk uiu             3  0.0465 0.652  0.429 |     0.182 0.202 0.137  0.096   1.18
 bulk uiun            3  0.0368 0.725  0.339 |     0.179 0.196 0.142  0.098   1.18
 
 FILM 2 (32 molecules, units 0, 2): DFT chi 0.2254 (0.2215, 0.2292), alpha along 1.237 of the lone molecules'; sum rule broken by 0.005 of DFT's rms; ground state 150 steps |dE| 4.2e-06 eV, 150 steps |dE| 3.8e-06 eV (NELM 150)

@@ -10,7 +10,8 @@ scores of b3_read.py and interface_read.py, whose numbers these are.  Means of t
 SURFACE  rms error of the energy of making a surface, mJ/m^2, on Phase A's polar slabs, the fresh slabs and the films.
 ALPHA    errors in %, signed: a cluster's polarisability at 6, 16 and 32 molecules, chi = eps_inf - 1 of the liquid, and
          the polarisability of slabs and films across.  A one-step model's is its atoms' sum, as its authors take it.
-FIELD    the atoms' forces in a field across, told the field in the vacuum and nothing else: error over DFT's rms.
+FIELD    the atoms' forces in a field across, told the field in the vacuum and nothing else: error over DFT's rms.  free
+         O-H: the H atoms of the bonds that point out of the surface, along the normal (interface_read.hydrogens).
 FORCES   kcal/mol/A (torque kcal/mol): atomic in the liquid and in clusters of 32, net force and torque a molecule on
          the surfaces.
 judge() is the note's reading, written before the training."""
@@ -36,6 +37,15 @@ ONE, SC = "fs_both_uiun", f"fs_both_{IR.TOGETHER}"
 SURFACE_YES, ALPHA_YES, HALF, KEPT = {"fresh slabs": 6.0, "films": 4.0}, 15.0, 0.5, 1.10
 
 
+def free_oh(t, seeds):
+    """told nothing: the error on the free O-H bonds' H atoms along the normal, over DFT's rms, the seeds' mean."""
+    side = np.sqrt(t["area"])
+    H = {u: IR.hydrogens(t["P"][u], np.diag([side, side, t["Lz"]]))[0] for u in t["ok"]}
+    pick = lambda F: np.concatenate([F[u][h, 2] for u, h in H.items()])                 # noqa: E731
+    return float(np.mean([IR.rel(pick(p["slab"]["across"]["vacuum"]) - pick(t["across"]), pick(t["across"]))
+                          for p in seeds]))
+
+
 def surfaces(me):
     """({arm: {"surface", "alpha", "field", "forces": {where: value}}} on the slabs and films, {arm: how many seeds were
     read on Phase A's slabs})."""
@@ -54,6 +64,8 @@ def surfaces(me):
                 v = [res["beside"].get(arm, {}).get(f"{s} across vacuum") for s in G[g]]
                 if None not in v:
                     o["field"][name] = float(np.mean(v))
+                    if g == "slabs":
+                        o["field"][f"{name}, free O-H"] = free_oh(runs[0]["slab"], runs[1][arm])
                 if arm in res["alpha"]:
                     o["alpha"][name] = 100 * float(np.mean([res["alpha"][arm][s] for s in G[g]]))
     return out, first

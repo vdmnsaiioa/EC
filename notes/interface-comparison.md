@@ -309,10 +309,10 @@ QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=10:00:00 run_gpu_queue.sh
 python scripts/interface_read.py b2a && python scripts/interface_read.py zero && python scripts/handover.py --arm oursd
 ```
 
-## 12. Read, 28 Dec: the new hand-over, the control's three seeds, fresh slabs and films
+## 12. Read, 28 and 29 Dec: the new hand-over, the control's three seeds, fresh slabs and films
 
-*GitHub f0e9b4a, 41e76b4 and ec0cc71. The slabs and films were labelled and read without a registration (Vadic, 28 Dec):
-`notes/phaseb-b3-registration.md` §12.*
+*GitHub f0e9b4a, 41e76b4, ec0cc71 and f1ed693. The slabs and films were labelled and read without a registration (Vadic,
+28 Dec): `notes/phaseb-b3-registration.md` §12.*
 
 **`oursd` passes §11's rule at seed 0:**
 
@@ -338,9 +338,12 @@ By the yardstick of B3's note (§6) that is better on two and level on two, the 
 others it is better on three or four and worse on none.
 
 **The control at three seeds: "physics" by §7's rule.** It passes T1, T2, T3a, T5a and T5b, and its slab error with the
-field in the vacuum alone is 0.46 against our 0.064. On fresh slabs and films its polarisability is 28–50 % too large.
+field in the vacuum alone is 0.46 against our 0.064. On fresh slabs and films its polarisability is 28–50 % too large
+across. Along a one-layer film it is right (−4 %). DFT has such a film 1.8 times as polarisable along as across, ours
+1.8, the control 1.4 and the recipes without labels 1.1–1.2. So our labels alone do not carry the polarisability to a new
+shape.
 
-**The five fresh slabs and twelve films, in one line:** against uiu ours has the right polarisability (within 1 %) and
+**The eight fresh slabs and twelve films, in one line:** against uiu ours has the right polarisability (within 1 %) and
 3–5 times smaller errors in the energy of making a surface, and its plain forces are 1.4–1.5 times as wrong. That is no
 win. These structures differ from Phase A's slabs in two ways. Their molecules are flexible, and they are hardly polar.
 
@@ -449,12 +452,18 @@ released bulk models, with one, two and three calls of the same step, 0.68, 0.67
 
 | | one step, 3 seeds | "yes" needs | my odds of "yes" |
 |---|---|---|---|
-| surface energy, rms error on the fresh slabs / films, mJ/m² | 17.1 / 10.9 | ≤ 6 / ≤ 4 | 40 %, at least partly 60 % |
+| surface energy, rms error on the fresh slabs / films, mJ/m² | 17.3 / 10.9 | ≤ 6 / ≤ 4 | 40 %, at least partly 60 % |
 | polarisability, error on clusters / liquid / fresh slabs / films | −50 / −58 / −30 / −28 % | all within 15 % | 15 %, at least partly 35 % |
-| forces, liquid / net on the fresh slabs / on the films, kcal/mol/Å | 0.266 / 0.271 / 0.258 | at most 1.1 times | 75 % |
+| forces, liquid / net on the fresh slabs / on the films, kcal/mol/Å | 0.266 / 0.266 / 0.258 | at most 1.1 times | 75 % |
 
 "Partly" (the first two rows) is at most half the one-step error everywhere. `scripts/sc_read.py` applies this rule. The
-one-step arm's three seeds lie within 16.9–17.3 and 10.6–11.1 mJ/m², so one seed can answer the first question.
+one-step arm's three seeds lie within 17.1–17.5 and 10.6–11.1 mJ/m², so one seed can answer the first question.
+(Baselines of 29 Dec, on all eight fresh slabs. The thresholds and odds are those of 28 Dec, before any training.)
+
+*Added 29 Dec, still before the training.* The one-layer films show how strongly a model's dipoles couple, whatever their
+size: polarisability along over across is 1.81 for DFT, 1.09 for one step, 1.36 for the control. For a flat layer it is
+about (1 + 2x)/(1 − x), with x = 0.2 at DFT's polarisability and less for one 25–37 % too low. So I expect 1.35–1.55 for
+seed 0 (65 %; `scripts/b3_side.py`).
 
 **What follows from each answer:**
 
@@ -478,5 +487,6 @@ QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=16:00:00 run_gpu_queue.sh
 # 2. meanwhile, login node, env mace-polar, minutes: the one-step arms' own alphas
 python baselines/mace/les_sc.py results/fs/runs/fs_both_uiun_s?/fs_both_uiun_s?_stagetwo.model
 # 3. when it has finished, env ec
-python scripts/sc_read.py && python scripts/b3_read.py now --ours oursd && python scripts/interface_read.py b2a
+python scripts/sc_read.py && python scripts/b3_read.py now --ours oursd && python scripts/b3_side.py
+python scripts/interface_read.py b2a
 ```

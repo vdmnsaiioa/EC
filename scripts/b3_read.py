@@ -5,7 +5,7 @@ env ec:
 
     python scripts/b3_read.py check                # DFT's own check of every labelled unit, before any model is read
     python scripts/b3_read.py read --ours oursd    # results/phaseb_b3/read.txt, read.json: the scores and the rule
-    python scripts/b3_read.py now --ours oursd     # the same from film_read.py's files, on the units whose DFT is there,
+    python scripts/b3_read.py now --ours oursd     # the same from film_read.py's files, on the units DFT has done,
                                                    # now_oursd.txt, now_oursd.json; with --zero maceles the energies
                                                    # and zero-field forces of MACE-LES's runs and our response
     python scripts/b3_read.py rehearse --ours oursc   # the same on Phase A's slabs, read before: rehearsal_oursc.txt
@@ -231,7 +231,7 @@ def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None):
         if arm:
             F, E = F + o[f"{k}_F_{arm}"], E + o[f"{k}_E_{arm}"]
             x.update(across={"vacuum": o[f"{k}_Z"][:, 2]}, along={"applied": o[f"{k}_Z"][:, :2]},
-                     alpha=o[f"{k}_alpha"][:, 2, 2])
+                     alpha=o[f"{k}_alpha"][:, 2, 2], alpha_xy=o[f"{k}_alpha"][:, [0, 1], [0, 1]])
         elif f"{k}_dP" in z.files:
             one = []                                       # its wide box has wide_gap beyond the unit's own atoms
             for u, gap in enumerate(z[f"{k}_gap"]):
@@ -239,8 +239,9 @@ def file_run(name, files, own, cells, sets, mace, eps_inf, arm=None):
                           f"{s}_Z": z[f"{k}_Z"][[u]], f"{s}_exact": z[f"{k}_dP"][[u], :2]},
                          wide_gap=float(z["wide_gap"]) + t["gap"] - float(gap), isolated=IR.isolated(z))
                 one.append(latent_answer(v, s, t, chi, eps_inf, kind))
+            al = np.asarray(z[f"{k}_alpha"], float) * IR.FOUR_PI_K / (4 * np.pi)
             x.update({r: {q: np.concatenate([y[r][q] for y in one]) for q in one[0][r]} for r in ("across", "along")},
-                     alpha=np.asarray(z[f"{k}_alpha"], float)[:, 2, 2] * IR.FOUR_PI_K / (4 * np.pi))
+                     alpha=al[:, 2, 2], alpha_xy=al[:, [0, 1], [0, 1]])
         out[s] = {"E": E / (F.shape[1] // 3) - bulk, "F": F, **x}
     return out
 

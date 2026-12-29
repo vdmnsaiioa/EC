@@ -4,8 +4,8 @@ EXPLORATORY (film_dft.py, 28 Dec 2026): no registration; seed means; 4 films a t
 alpha: the polarisability across a molecule, over the same molecules alone (DFT's on the first line).
 across: dM_z/dx (the field across, in the vacuum), rms error over DFT's rms: all atoms, O, H;
   raw as the model gives it (latent-charge arms: the structure alone in vacuum), and at the one scale that
-  best matches DFT (best, the scale beside it).  Ours' response is one calibration, every arm's.  A model with
-  latent charges is read with O negative (film_read.charge_sign: the other sign gives the same energy).
+  best matches DFT (best, the scale beside it).  Ours' response is one calibration, every arm's.  A model
+  with latent charges is read with O negative (film_read.charge_sign: the other sign gives the same energy).
 zero field: per-atom force error (meV/A, and over DFT's rms), every molecule's net force (kcal/mol/A) and
   torque (kcal/mol), rms; energy: rms error of the structures' energies about their mean, meV a molecule.
 

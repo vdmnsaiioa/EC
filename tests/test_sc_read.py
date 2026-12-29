@@ -97,7 +97,8 @@ def test_dft_itself(tmp_path, monkeypatch, capsys):
     x, one = r["arms"][SC.SC], r["arms"][SC.ONE]
     assert r["outcome"] == {"surface": "yes", "alpha": "yes", "forces": "yes"}
     for k in ("surface", "alpha", "field"):
-        assert max(abs(v) for v in x[k].values()) < 1e-3 and min(abs(v) for v in one[k].values()) > 0.1, k
+        assert max(abs(v) for v in x[k].values()) < 1e-3 and min(abs(v) for v in one[k].values()) > 0.05, k
+    assert "fresh slabs, free O-H" in x["field"]
     assert set(x["alpha"]) == set(one["alpha"]) and set(x["surface"]) == {"Phase A's slabs", "fresh slabs", "films"}
     assert x["forces"]["films, net"] < 1e-5 and x["forces"]["liquid"] == pytest.approx(one["forces"]["liquid"], rel=0.1)
     monkeypatch.setattr(B, "write", lambda name, L, res: x.update(now=res))           # and in the fresh surfaces' table

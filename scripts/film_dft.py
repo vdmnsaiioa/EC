@@ -207,8 +207,8 @@ def run_read(a):
          "across: dM_z/dx (the field across, in the vacuum), rms error over DFT's rms: all atoms, O, H"
          + (", and the z part on free and H-bonded O-H's H atoms;" if slabs else ";"),
          "  raw as the model gives it (latent-charge arms: the structure alone in vacuum), and at the one scale that",
-         "  best matches DFT (best, the scale beside it).  Ours' response is one calibration, every arm's.  A model with",
-         "  latent charges is read with O negative (film_read.charge_sign: the other sign gives the same energy).",
+         "  best matches DFT (best, the scale beside it).  Ours' response is one calibration, every arm's.  A model",
+         "  with latent charges is read with O negative (film_read.charge_sign: the other sign gives the same energy).",
          "zero field: per-atom force error (meV/A, and over DFT's rms), every molecule's net force (kcal/mol/A) and",
          "  torque (kcal/mol), rms; energy: rms error of the structures' energies about their mean, meV a molecule."]
     res = {}
@@ -320,16 +320,21 @@ def truth_inplane(tag, sample, units):
 
 
 def run_inplane(a):
+    import film_read as FR
+    import ours_c as OC
     groups, pred, _, slabs = SETS[a.set]
     o = np.load(os.path.join(REPO, pred, "ours_both.npz"), allow_pickle=False)
     files = sorted(glob.glob(os.path.join(REPO, pred, "fs_*_stagetwo.npz")))
+    dest = os.path.join(REPO, OUT, ("slabs" if slabs else "films") + "_inplane_dft")
+    was = json.load(open(dest + ".json")) if os.path.exists(dest + ".json") else {}
     what = "slabs (liquid-vapour, 64 molecules)" if slabs else "films of confined water"
     L = [f"B3's {what} along the surface: every arm with a field route against DFT (revPBE0, LCALCEPS, 3D box)",
          "EXPLORATORY (film_dft.py inplane, 28 Dec 2026): no registration; seed means; the units parsed so far.", "",
          "chi: (eps_xx + eps_yy)/2 - 1 of the cell (models: 4 pi alpha_par / V); err: mean |chi_m/chi_t - 1|.",
          "alpha: alpha_par over the same molecules alone (DFT's on the first line).",
          "along: dM_x/dx, dM_y/dx of every atom (DFT: the Born charges' x and y rows), rms error over DFT's rms: all, O,",
-         "  H; raw as the model gives it, and at the one scale that best matches DFT (best, the scale beside it)."]
+         "  H; raw as the model gives it, and at the one scale that best matches DFT (best, the scale beside it).  A",
+         "  model with latent charges is read with O negative (film_read.charge_sign: the energy is the same)."]
     res = {}
     for label, tag, sample, key in groups:
         tag = inplane_tag(tag)
@@ -337,6 +342,9 @@ def run_inplane(a):
         if not units:
             continue
         D = truth_inplane(tag, sample, units)
+        old = was.get(label.lower().replace(" ", ""), {}).get("dft", {})
+        if not any(s for s, _ in D["ground"]) and old.get("units") == units:    # VASP's files are on Niflheim only
+            D["ground"] = [tuple(x) for x in old["ground_steps_dE"]]
         n = len(D["along"][0]) // 3
         own = o[f"{key}_own"][units]
         lone = (own[:, 0, 0] + own[:, 1, 1]) / 2
@@ -361,11 +369,13 @@ def run_inplane(a):
             if f"{key}_dP" not in z.files:
                 continue
             name, side, arm, seed = arm_of(os.path.basename(p)[:-4])
-            if arm in ("oursc", "oursd"):
+            if arm in OC.ARMS:
                 continue
             neutral = str(z["les_neutral"]) not in ("none", "")
             along = ([z[f"{key}_dP"][k][ax] for ax in (0, 1) for k in units] if neutral
                      else [z[f"{key}_Z"][k][:, ax, :] for ax in (0, 1) for k in units])
+            g = FR.charge_sign([z[f"{key}_dP"][k][2] for k in units])
+            along = [g * v for v in along]
             x = reading(z[f"{key}_alpha"][units] * K_E, along)
             arms.setdefault(name, []).append({**x, "run": os.path.basename(p)[:-4], "neutral": neutral})
         for name, rs in sorted(arms.items()):
@@ -385,11 +395,9 @@ def run_inplane(a):
             ar = x["along_raw"]
             L.append(f"{name:20s}{x['seeds']:2d}{x['chi']:8.4f}{x['chi_err']:6.3f}{x['alpha_along']:7.3f} |"
                      f"{ar['all']:10.3f}{ar['O']:6.3f}{ar['H']:6.3f}{x['along_best']['all']:7.3f}{x['scale']:7.2f}")
-    out = os.path.join(REPO, OUT)
-    os.makedirs(out, exist_ok=True)
-    name = ("slabs" if slabs else "films") + "_inplane_dft"
-    open(os.path.join(out, f"{name}.txt"), "w").write("\n".join(L) + "\n")
-    json.dump(res, open(os.path.join(out, f"{name}.json"), "w"), indent=1)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    open(dest + ".txt", "w").write("\n".join(L) + "\n")
+    json.dump(res, open(dest + ".json", "w"), indent=1)
     print("\n".join(L))
 
 

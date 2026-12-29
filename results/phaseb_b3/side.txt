@@ -1,0 +1,112 @@
+Beside the rule: directions, the label along, free O-H (scripts/b3_side.py says what is what)
+
+film1, units 0, 2: DFT 1.81 times as polarisable along as across; its Born charges miss their sum rule by 0.021 e an atom
+polarisability:         along   across  ratio | error along, the miss left in, over all atoms, on the O
+fs_both_maceles                               |    0.136   0.133   0.126
+oursd                  +1.4 %   +0.5 %   1.82 |    0.108   0.104   0.092
+fs_both_uiu45         -52.9 %  -30.3 %   1.22 |    0.091   0.086   0.101
+fs_both_uiu           -58.9 %  -34.5 %   1.14 |    0.083   0.078   0.093
+fs_both_uiun          -59.0 %  -32.0 %   1.09 |    0.101   0.096   0.121
+fs_both_uiunr100       -4.2 %  +27.1 %   1.36 |    0.088   0.083   0.066
+fs_both_uiunr10        -2.6 %  +26.4 %   1.39 |    0.089   0.084   0.068
+
+fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over the units)
+  free O-H, on H: ours 0.071
+    fs_both_maceles     told nothing 0.856, 0.08 (0.06-0.10)   told 0.443, 0.16 (0.12-0.21)
+    fs_both_uiu45       told nothing 0.140, 0.51 (0.36-0.65)   told 0.172, 0.41 (0.28-0.56)
+    fs_both_uiu         told nothing 0.219, 0.32 (0.25-0.39)   told 0.163, 0.43 (0.32-0.56)
+    fs_both_uiun        told nothing 0.104, 0.68 (0.51-0.82)   told 0.112, 0.63 (0.44-0.87)
+    fs_both_uiunr100    told nothing 0.122, 0.58 (0.41-0.81)   told 0.179, 0.39 (0.29-0.49)
+    fs_both_uiunr10     told nothing 0.115, 0.61 (0.43-0.84)   told 0.145, 0.49 (0.34-0.67)
+  free O-H, per stretch: ours 0.090
+    fs_both_maceles     told nothing 1.139, 0.08 (0.06-0.10)   told 0.647, 0.14 (0.11-0.17)
+    fs_both_uiu45       told nothing 0.176, 0.51 (0.38-0.64)   told 0.231, 0.39 (0.29-0.51)
+    fs_both_uiu         told nothing 0.285, 0.32 (0.25-0.38)   told 0.238, 0.38 (0.29-0.47)
+    fs_both_uiun        told nothing 0.139, 0.65 (0.51-0.78)   told 0.166, 0.54 (0.42-0.69)
+    fs_both_uiunr100    told nothing 0.142, 0.63 (0.48-0.86)   told 0.217, 0.41 (0.31-0.52)
+    fs_both_uiunr10     told nothing 0.137, 0.66 (0.50-0.87)   told 0.184, 0.49 (0.35-0.66)
+  bonded O-H, on H: ours 0.063
+    fs_both_maceles     told nothing 0.446, 0.14 (0.13-0.15)   told 0.138, 0.45 (0.43-0.47)
+    fs_both_uiu45       told nothing 0.122, 0.51 (0.50-0.53)   told 0.104, 0.60 (0.57-0.63)
+    fs_both_uiu         told nothing 0.139, 0.45 (0.43-0.46)   told 0.083, 0.76 (0.71-0.80)
+    fs_both_uiun        told nothing 0.126, 0.50 (0.48-0.51)   told 0.095, 0.66 (0.62-0.69)
+    fs_both_uiunr100    told nothing 0.430, 0.15 (0.14-0.15)   told 0.062, 1.00 (0.94-1.07)
+    fs_both_uiunr10     told nothing 0.379, 0.17 (0.16-0.17)   told 0.058, 1.09 (1.01-1.16)
+  bonded O-H, per stretch: ours 0.083
+    fs_both_maceles     told nothing 0.405, 0.20 (0.19-0.22)   told 0.147, 0.56 (0.50-0.63)
+    fs_both_uiu45       told nothing 0.152, 0.54 (0.52-0.56)   told 0.113, 0.73 (0.69-0.77)
+    fs_both_uiu         told nothing 0.148, 0.56 (0.54-0.58)   told 0.079, 1.04 (0.96-1.15)
+    fs_both_uiun        told nothing 0.134, 0.62 (0.60-0.64)   told 0.084, 0.99 (0.91-1.07)
+    fs_both_uiunr100    told nothing 0.311, 0.27 (0.25-0.28)   told 0.055, 1.51 (1.33-1.72)
+    fs_both_uiunr10     told nothing 0.281, 0.29 (0.28-0.31)   told 0.055, 1.50 (1.33-1.71)
+  all O-H, per stretch: ours 0.087
+    fs_both_maceles     told nothing 0.442, 0.20 (0.19-0.20)   told 0.179, 0.48 (0.44-0.52)
+    fs_both_uiu45       told nothing 0.155, 0.56 (0.53-0.58)   told 0.121, 0.72 (0.68-0.75)
+    fs_both_uiu         told nothing 0.153, 0.57 (0.55-0.58)   told 0.089, 0.98 (0.92-1.05)
+    fs_both_uiun        told nothing 0.135, 0.64 (0.62-0.67)   told 0.090, 0.97 (0.91-1.02)
+    fs_both_uiunr100    told nothing 0.317, 0.27 (0.26-0.28)   told 0.063, 1.37 (1.24-1.52)
+    fs_both_uiunr10     told nothing 0.288, 0.30 (0.29-0.32)   told 0.061, 1.42 (1.27-1.58)
+
+Phase A's slabs: 25 free O-H bonds, 324 bonded; error, and ours over it (90 % over the units)
+  free O-H, on H: ours 0.084
+    fs_both_maceles     told nothing 0.945, 0.09 (0.07-0.12)   told 0.512, 0.16 (0.13-0.24)
+    fs_both_uiu45       told nothing 0.127, 0.66 (0.59-0.76)   told 0.257, 0.33 (0.26-0.48)
+    fs_both_uiu         told nothing 0.221, 0.38 (0.32-0.45)   told 0.281, 0.30 (0.23-0.42)
+    fs_both_uiun        told nothing 0.121, 0.70 (0.58-0.84)   told 0.254, 0.33 (0.25-0.48)
+    fs_both_uiunr100    told nothing 0.226, 0.37 (0.32-0.46)   told 0.280, 0.30 (0.24-0.40)
+    fs_both_uiunr10     told nothing 0.215, 0.39 (0.31-0.52)   told 0.270, 0.31 (0.24-0.43)
+  free O-H, per stretch: ours 0.117
+    fs_both_maceles     told nothing 1.381, 0.08 (0.07-0.11)   told 0.832, 0.14 (0.11-0.19)
+    fs_both_uiu45       told nothing 0.160, 0.73 (0.60-0.87)   told 0.350, 0.33 (0.24-0.48)
+    fs_both_uiu         told nothing 0.298, 0.39 (0.33-0.46)   told 0.398, 0.29 (0.22-0.40)
+    fs_both_uiun        told nothing 0.159, 0.74 (0.58-0.92)   told 0.356, 0.33 (0.24-0.47)
+    fs_both_uiunr100    told nothing 0.281, 0.42 (0.34-0.53)   told 0.377, 0.31 (0.23-0.42)
+    fs_both_uiunr10     told nothing 0.303, 0.39 (0.28-0.55)   told 0.364, 0.32 (0.24-0.45)
+  bonded O-H, on H: ours 0.052
+    fs_both_maceles     told nothing 0.543, 0.10 (0.09-0.10)   told 0.206, 0.25 (0.24-0.27)
+    fs_both_uiu45       told nothing 0.120, 0.44 (0.41-0.45)   told 0.151, 0.35 (0.33-0.37)
+    fs_both_uiu         told nothing 0.142, 0.37 (0.35-0.39)   told 0.134, 0.39 (0.37-0.41)
+    fs_both_uiun        told nothing 0.137, 0.38 (0.36-0.40)   told 0.149, 0.35 (0.34-0.37)
+    fs_both_uiunr100    told nothing 0.480, 0.11 (0.10-0.12)   told 0.101, 0.52 (0.48-0.56)
+    fs_both_uiunr10     told nothing 0.436, 0.12 (0.11-0.13)   told 0.100, 0.53 (0.48-0.58)
+  bonded O-H, per stretch: ours 0.067
+    fs_both_maceles     told nothing 0.534, 0.12 (0.12-0.13)   told 0.215, 0.31 (0.28-0.34)
+    fs_both_uiu45       told nothing 0.154, 0.43 (0.42-0.45)   told 0.184, 0.36 (0.34-0.39)
+    fs_both_uiu         told nothing 0.157, 0.43 (0.40-0.45)   told 0.155, 0.43 (0.39-0.47)
+    fs_both_uiun        told nothing 0.152, 0.44 (0.41-0.47)   told 0.166, 0.40 (0.37-0.43)
+    fs_both_uiunr100    told nothing 0.369, 0.18 (0.17-0.19)   told 0.121, 0.55 (0.49-0.62)
+    fs_both_uiunr10     told nothing 0.350, 0.19 (0.18-0.20)   told 0.125, 0.53 (0.47-0.61)
+  all O-H, per stretch: ours 0.077
+    fs_both_maceles     told nothing 0.605, 0.13 (0.12-0.13)   told 0.282, 0.27 (0.26-0.29)
+    fs_both_uiu45       told nothing 0.157, 0.49 (0.48-0.50)   told 0.197, 0.39 (0.37-0.43)
+    fs_both_uiu         told nothing 0.167, 0.46 (0.44-0.48)   told 0.176, 0.44 (0.40-0.49)
+    fs_both_uiun        told nothing 0.154, 0.50 (0.48-0.52)   told 0.184, 0.42 (0.39-0.46)
+    fs_both_uiunr100    told nothing 0.381, 0.20 (0.19-0.21)   told 0.145, 0.53 (0.49-0.61)
+    fs_both_uiunr10     told nothing 0.362, 0.21 (0.20-0.22)   told 0.146, 0.53 (0.47-0.62)
+
+film1; error, and ours over it (90 % over the units)
+  all O-H, per stretch: ours 0.169
+    fs_both_maceles     told nothing 0.603, 0.28 (0.24-0.33)   told 0.355, 0.48 (0.43-0.53)
+    fs_both_uiu45       told nothing 0.171, 0.99 (0.88-1.09)   told 0.121, 1.40 (1.19-1.65)
+    fs_both_uiu         told nothing 0.124, 1.37 (1.28-1.47)   told 0.099, 1.71 (1.57-1.93)
+    fs_both_uiun        told nothing 0.137, 1.23 (1.16-1.34)   told 0.139, 1.21 (1.17-1.26)
+    fs_both_uiunr100    told nothing 0.207, 0.82 (0.77-0.88)   told 0.123, 1.38 (1.28-1.51)
+    fs_both_uiunr10     told nothing 0.182, 0.93 (0.83-1.09)   told 0.129, 1.32 (1.26-1.40)
+
+film2; error, and ours over it (90 % over the units)
+  all O-H, per stretch: ours 0.109
+    fs_both_maceles     told nothing 0.460, 0.24 (0.21-0.27)   told 0.144, 0.76 (0.66-0.86)
+    fs_both_uiu45       told nothing 0.141, 0.78 (0.62-0.95)   told 0.136, 0.80 (0.69-0.95)
+    fs_both_uiu         told nothing 0.141, 0.77 (0.65-0.90)   told 0.088, 1.24 (1.07-1.47)
+    fs_both_uiun        told nothing 0.142, 0.77 (0.69-0.86)   told 0.121, 0.90 (0.81-1.01)
+    fs_both_uiunr100    told nothing 0.317, 0.35 (0.30-0.41)   told 0.052, 2.09 (1.77-2.42)
+    fs_both_uiunr10     told nothing 0.227, 0.48 (0.41-0.57)   told 0.053, 2.05 (1.75-2.36)
+
+film3; error, and ours over it (90 % over the units)
+  all O-H, per stretch: ours 0.099
+    fs_both_maceles     told nothing 0.518, 0.19 (0.18-0.21)   told 0.191, 0.52 (0.48-0.57)
+    fs_both_uiu45       told nothing 0.167, 0.60 (0.56-0.64)   told 0.135, 0.74 (0.68-0.84)
+    fs_both_uiu         told nothing 0.161, 0.62 (0.60-0.64)   told 0.096, 1.04 (0.94-1.22)
+    fs_both_uiun        told nothing 0.148, 0.67 (0.64-0.71)   told 0.112, 0.89 (0.80-1.07)
+    fs_both_uiunr100    told nothing 0.372, 0.27 (0.25-0.29)   told 0.059, 1.69 (1.54-1.89)
+    fs_both_uiunr10     told nothing 0.304, 0.33 (0.30-0.36)   told 0.065, 1.54 (1.35-1.74)
