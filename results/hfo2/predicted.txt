@@ -1,0 +1,20 @@
+What the arms say of the films before any DFT (scripts/hfo2_score.py predicted); means of 4 frames
+polarisability along and across, A^3 (told: the field inside); energy of making the film, mJ/m^2; and by how
+much every A of vacuum more raises it
+
+             layers    along   across     told  ratio  outer Hf  surface  per A
+ours              2    115.3     19.5        -   5.91         -        -      -
+ours              3    155.1     27.6        -   5.62      1.28        -      -
+ours              4    201.5     36.3        -   5.56      1.29        -      -
+by hand           2     91.0     17.0        -   5.37         -        -      -
+by hand           3    136.5     25.4        -   5.37      1.00        -      -
+by hand           4    182.0     33.9        -   5.37      1.00        -      -
+uiu               2     41.3     41.3      7.7   1.00         -     1788     33
+uiu               3     59.0     59.0     11.0   1.00      0.58     2221     66
+uiu               4     77.3     77.3     14.4   1.00      0.52     2623    104
+maceles           2        -        -        -      -         -     2061     24
+maceles           3        -        -        -      -      0.68     2542     44
+maceles           4        -        -        -      -      0.70     3056     71
+mace              2        -        -        -      -         -     1476      0
+mace              3        -        -        -      -         -     1623      0
+mace              4        -        -        -      -         -     1706      0

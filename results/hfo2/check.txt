@@ -1,0 +1,13 @@
+Our electrostatics on HfO2's bulk (scripts/ions_c.py says what is what)
+
+                                          Born charges, e   / DFT eps_inf: mean spread  pull   scaled
+ours, the 12 cells it was calibrated on   0.207     0.131   0.097      +0.008   0.224   1.00
+ours, 40 cells held out                   0.211     0.143   0.099      +0.096   0.267   0.98
+
+on 16 of these at least 9.8 A across:
+ours                                      0.185     0.131   0.086      -0.011   0.280   0.99
+uiu, LES's Born charges in these cells    0.223     0.155   0.104      -0.003   0.412   0.64   0.100
+uiu, as in a large cell                   0.283     0.188   0.132      -0.003   0.412   0.98   0.093
+uiu's eps_inf is given, 5.365; scaled: its Born charges with one number fitted to DFT
+
+the dipoles are safe while this is above 0: 0.11 at least over the held-out cells
