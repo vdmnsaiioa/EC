@@ -210,13 +210,19 @@ Ours is `oursd`, one seed. The rivals have three. Films: the mean of the three t
 | surface, mJ/m² | **3.4** | 13.3 | 17.3 | 3.8 | **1.8** | 8.5 | 10.9 | 3.9 |
 | net force, kcal/mol/Å | 0.359 | 0.250 | 0.266 | **0.248** | 0.314 | **0.231** | 0.258 | 0.272 |
 | torque, kcal/mol | 0.261 | **0.177** | 0.182 | 0.217 | 0.245 | **0.171** | 0.178 | 0.187 |
-| *polarisability across* | **+0.3 %** | −32 % | −30 % | −100 % | **+0.8 %** | −31 % | −28 % | −100 % |
+| *polarisability across, the atoms' own* | **+0.3 %** | −32 % | −30 % | −100 % | **+0.8 %** | −31 % | −28 % | −100 % |
+| *the same as uiu's authors scale it* | | −9 % | −6 % | | | −7 % | −4 % | |
+
+*Corrected 29 Dec, evening.* Until then the atoms' own answer stood here alone, and `sc_read.py` called it the authors'
+way. It is not. uiu's authors multiply it by ε_e (1.34 for uiu, 1.33 for neutral uiu; `extract.py` in their repository).
+So "uiu's polarisability across is 32 % too small" was unfair to it. What holds either way is below, under "Home and
+away".
 
 - **By §6's rule: no win.** Against uiu ours is better on two readings of nine and worse on four, against neutral uiu
   three and three. Against the published backbone it is six and none, against plain MACE five and none, against MACE-LES
   four and two.
-- **What we win against uiu:** the polarisability, to 1 % on every shape, and the energy of making a surface. MACE-LES is
-  level with us on the second on the slabs.
+- **What we win against uiu:** the energy of making a surface, and one polarisability that is right to 1 % in every shape
+  and direction. MACE-LES is level with us on the first on the slabs.
 - **What we lose:** plain forces. Net force and torque are 1.4–1.5 times uiu's.
 - **The response to a field is level** if uiu is told the field inside. Told nothing, it is 1.3 (films) and 1.8 times
   (slabs) as wrong as ours. With one number fitted to DFT uiu and neutral uiu are at 0.04–0.06 and ours stays at 0.08:
@@ -239,13 +245,20 @@ where the models were trained, on the four films with a field along them, and on
 |---|---|---|---|---|
 | ours | +0.1 % | +0.8 % | +0.9 % | +0.3 % |
 | the control | −0.3 % | −5.9 % | +33 % | +50 % |
-| uiu | −59 % | −59 % | −32 % | −32 % |
-| neutral uiu | −58 % | −59 % | −29 % | −30 % |
-| uiu, published backbone | −53 % | −53 % | −24 % | −22 % |
+| uiu, the atoms' own | −59 % | −59 % | −32 % | −32 % |
+| uiu as its authors scale it | −46 % | −45 % | −8 % | −9 % |
+| the same, told the field inside | −46 % | −45 % | −48 % | −48 % |
+| neutral uiu as uiu's authors scale it | −44 % | −45 % | −6 % | −6 % |
+| the same, told the field inside | −44 % | −45 % | −46 % | −47 % |
 
 - **Along a film every model repeats its error in the liquid.** That direction is home. Across is the test.
-- **Across, every model that answers in one step moves by 21 to 48 points,** seed by seed, with or without our labels.
-  Trained on the liquid and clusters it can be right along or across, not both. Ours moves by one.
+- **Told the applied field and nothing else, every model that answers in one step moves by 21 to 48 points across,** seed
+  by seed, with or without our labels (by uiu's authors' scaling 29 to 44). Trained on the liquid and clusters it can be
+  right along or across, not both. Ours moves by one.
+- **Handed the field inside, uiu does not move.** Then it is 45–48 % too small in both directions, and what is wrong is its
+  size, which its authors put in as ε∞. So the claim is not that uiu's polarisability fails to carry over. It is that a
+  one-step model has to be told the field inside, and that ours finds it. For a flat film that field can be written
+  down. For most shapes it cannot.
 - **That tells whether a model's dipoles see each other, however polarisable it is.** Coupled dipoles that are too weak
   are too weak in both directions. At 60 % of the right molecule the errors would still be within 14 points.
 - The control has our labels. So the labels alone do not carry the polarisability to a new shape. Ours has two things that

@@ -9,7 +9,11 @@ across the films and across the fresh slabs.  Polarisability: the liquid's eps_i
 field: b3_read.py's answers, the field inside handed to the learned charges.  Net force and torque at zero field.
 DIRECTIONS.  The polarisability of a film or slab for a field along it and for one across it, against DFT, how far apart
 the two errors are, in points, and the first polarisability over the second: head to tail, dipoles help each other; side
-by side, they hold each other down.  A latent-charge model's is its atoms' sum.  Over the units with a field along them.
+by side, they hold each other down.  Over the units with a field along them.  A latent-charge model's is taken two ways:
+  - its atoms' answer as it comes, to the applied field and nothing else;
+  - by uiu's authors (their extract.py for the water surface): times eps_e = eps_inf / (1 + its own chi in the liquid).
+    Told nothing it answers the field outside; told, across, the field inside, the outside one over eps_inf.
+    (29 Dec 2026, evening: the first tables had the atoms' answer alone and called it the authors'.)
 The points apart tell whether a model's dipoles see each other, however polarisable it is: a one-layer film's is about
 s / (1 - 0.19 s) along and s / (1 + 0.43 s) across at s times the right polarisability of a molecule, which from s = 0.6
 up keeps the two errors within 14 points.
@@ -33,6 +37,7 @@ for _p in (os.path.dirname(HERE), HERE):
         sys.path.insert(0, _p)
 import b3_read as B                                                                    # noqa: E402
 import interface_read as IR                                                            # noqa: E402
+import phaseb_read as PR                                                               # noqa: E402
 import sc_read as SR                                                                   # noqa: E402
 
 M_H = 1.008 / (1.008 + 15.999)
@@ -50,6 +55,21 @@ def directions(t, runs):
         x, z = np.stack([p["alpha_xy"][k].mean(1) for p in seeds]), np.stack([p["alpha"][k] for p in seeds])
         out[arm] = {"along": float(np.mean(x / a - 1)), "across": float(np.mean(z / c - 1)),
                     "ratio": float(np.mean(x / z))}
+    return out
+
+
+def authors(t, runs, home, eps_inf):
+    """{arm: {eps_e, along, across, told: errors}} of the arms with a recipe: the atoms' answer times each seed's eps_e,
+    and across once more with the field inside handed over."""
+    out, k = {}, t["inplane"]
+    a, c = t["alpha_xy"].mean(1), t["alpha"][k]
+    for arm, seeds in runs.items():
+        if not arm.startswith("fs_") or B.kind_of(arm) or any(not np.any(p.get("alpha", 0)) for p in seeds):
+            continue
+        e = np.array([eps_inf / (1 + x["chi"]) for x in home[arm]])
+        along = float(np.mean([f * p["alpha_xy"][k].mean(1) / a for f, p in zip(e, seeds)]))
+        across = float(np.mean([f * p["alpha"][k] / c for f, p in zip(e, seeds)]))
+        out[arm] = {"eps_e": float(e.mean()), "along": along - 1, "across": across - 1, "told": across / eps_inf - 1}
     return out
 
 
@@ -159,7 +179,8 @@ def report(fresh, first, home, me):
             continue
         runs = on(fresh[1], s)
         d, (miss, e) = directions(t, runs), label_along(t, runs)
-        res[s] = {"units": t["inplane"].tolist(), "directions": d, "miss_e": miss, "along": e}
+        w = authors(t, runs, home, PR.load_truth()["eps_train"])
+        res[s] = {"units": t["inplane"].tolist(), "directions": d, "authors": w, "miss_e": miss, "along": e}
         L += ["", f"{s}, units {', '.join(map(str, t['inplane']))}: DFT {d['dft']['ratio']:.2f} times as polarisable "
               f"along as across; its Born charges miss their sum rule by {miss:.3f} e an atom",
               f"{'polarisability:':20s}{'along':>9s}{'across':>9s}{'apart':>7s}{'ratio':>7s} | error along, the miss "
@@ -169,6 +190,10 @@ def report(fresh, first, home, me):
             L.append(f"{a:20s}" + (f"{100 * x['along']:+7.1f} %{100 * x['across']:+7.1f} %"
                                    f"{100 * (x['across'] - x['along']):+7.0f}{x['ratio']:7.2f}" if x else " " * 32)
                      + " | " + "".join(f"{v:8.3f}" for v in e[a].values()))
+        L += ["  the same by uiu's authors, times eps_e:"] + [
+            f"{a:20s}{100 * x['along']:+7.1f} %{100 * x['across']:+7.1f} %{100 * (x['across'] - x['along']):+7.0f}"
+            f"{'':7s} | eps_e {x['eps_e']:.3f}; told the field inside: across {100 * x['told']:+.1f} %"
+            for a, x in w.items()]
     for title, (T, R), s in (("fresh slabs", fresh, "slab"), ("Phase A's slabs", first, "slab"),
                              *((s, fresh, s) for s in fresh[0] if s != "slab")):
         h, n = hydrogen(T[s], on(R, s), me, s == "slab")

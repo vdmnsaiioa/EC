@@ -9,7 +9,9 @@ Everything comes from files that are there: the models' readings (run_fs.sh uiun
 scores of b3_read.py and interface_read.py, whose numbers these are.  Means of the seeds.
 SURFACE  rms error of the energy of making a surface, mJ/m^2, on Phase A's polar slabs, the fresh slabs and the films.
 ALPHA    errors in %, signed: a cluster's polarisability at 6, 16 and 32 molecules, chi = eps_inf - 1 of the liquid, and
-         the polarisability of slabs and films across.  A one-step model's is its atoms' sum, as its authors take it.
+         the polarisability of slabs and films across.  Every model's is its atoms' answer as it comes.  uiu's
+         authors multiply it by eps_e = eps_inf / (1 + its own chi) (b3_side.py has both): not done here, where the arms
+         compared see clusters in vacuum too and are asked for physical quantities.
 FIELD    the atoms' forces in a field across, told the field in the vacuum and nothing else: error over DFT's rms.  free
          O-H: the H atoms of the bonds that point out of the surface, along the normal (interface_read.hydrogens).  In
          the liquid the field inside is the applied one and every model has it (B2a's T5b).
@@ -94,7 +96,7 @@ def inside(name, z, T, items, cells):
     k = PR.KCAL_PER_EV * PR.EV_A_PER_HARTREE_BOHR
     net, torque = (float(np.sqrt(np.mean(np.stack([x[i] for x in b]) ** 2))) * k for i in (0, 1))
     f = {"liquid": r["T3b"]["atomic_force_rmse"], "clusters of 32": r["T8"]["test_32"]["atomic_force_rmse"]}
-    return {"alpha": al, "forces": {**f, "liquid, net": net, "liquid, torque": torque},
+    return {"alpha": al, "chi": float(np.mean(chi)), "forces": {**f, "liquid, net": net, "liquid, torque": torque},
             "field": {"liquid, field inside given": r["T5"]["T5b"]["rel"]} if "T5" in r and short != "mace" else {}}
 
 

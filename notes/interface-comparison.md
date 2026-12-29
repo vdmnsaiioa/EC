@@ -344,9 +344,10 @@ as across, ours 1.8, the control 1.2–1.4 and the recipes without labels 1.0–
 polarisability to a new shape. On the readings of B3's rule, which hand the control the field inside, ours and the
 control are even (two each).
 
-**The eight fresh slabs and twelve films, in one line:** against uiu ours has the right polarisability (within 1 %) and
-3–5 times smaller errors in the energy of making a surface, and its plain forces are 1.4–1.5 times as wrong. That is no
-win. These structures differ from Phase A's slabs in two ways. Their molecules are flexible, and they are hardly polar.
+**The eight fresh slabs and twelve films, in one line:** against uiu ours has the right polarisability in every direction
+without being told the field inside (within 1 %) and 3–5 times smaller errors in the energy of making a surface, and its
+plain forces are 1.4–1.5 times as wrong. That is no win. (uiu's own polarisability errors depend on how it is scaled:
+B3's note §12, corrected 29 Dec.) These structures differ from Phase A's slabs in two ways. Their molecules are flexible, and they are hardly polar.
 
 ## 13. Why our plain forces lag: what it is not
 
@@ -456,6 +457,9 @@ released bulk models, with one, two and three calls of the same step, 0.68, 0.67
 | surface energy, rms error on the fresh slabs / films, mJ/m² | 17.3 / 10.9 | ≤ 6 / ≤ 4 | 40 %, at least partly 60 % |
 | polarisability, error on clusters / liquid / fresh slabs / films | −50 / −58 / −30 / −28 % | all within 15 % | 15 %, at least partly 35 % |
 | forces, liquid / net on the fresh slabs / on the films, kcal/mol/Å | 0.266 / 0.266 / 0.258 | at most 1.1 times | 75 % |
+
+The polarisabilities are the atoms' own answers, for both arms. uiu's authors' scaling (times ε_e, 1.33) is not used here:
+the arms see clusters in vacuum too, where no ε_e belongs.
 
 "Partly" (the first two rows) is at most half the one-step error everywhere. `scripts/sc_read.py` applies this rule. The
 one-step arm's three seeds lie within 17.1–17.5 and 10.6–11.1 mJ/m², so one seed can answer the first question.
