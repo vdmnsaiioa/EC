@@ -1,0 +1,216 @@
+{
+ "films": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "all": {
+  "ours": {
+   "alpha along": 12.243190309672057,
+   "alpha across": 3.6493866620369553,
+   "alpha apart": -8.593803647635102,
+   "field along": 0.06116224343254019,
+   "field across": 0.31851512983175123,
+   "outer Hf": 1.2827349289816676
+  },
+  "by hand": {
+   "alpha along": -3.9287091071731837,
+   "alpha across": -5.80438341567875,
+   "alpha apart": -1.875674308505566,
+   "field along": 0.1959341464959783,
+   "field across": 0.17074106793233343,
+   "outer Hf": 1.0
+  },
+  "uiu": {
+   "alpha along": -58.033369406810664,
+   "alpha across": 120.77728084452883,
+   "alpha apart": 178.8106502513395,
+   "alpha across, told": -58.84859630111299,
+   "field along": 0.1572254053921527,
+   "field across": 1.7286886048776233,
+   "field across, told": 0.23855289839402202,
+   "outer Hf": 0.5538470803068285,
+   "forces": 0.6973763401941326,
+   "missing field": 0.06049518147627235,
+   "surface": 601.357873882448,
+   "surface, mean": 557.0644804625732
+  },
+  "maceles": {
+   "field along": 0.04673471069036807,
+   "field across": 3.607907059740292,
+   "field across, told": 0.2225894501345049,
+   "outer Hf": 0.6878576982091059,
+   "forces": 0.43756557869631774,
+   "missing field": 0.15171370329350267,
+   "surface": 945.4196722323384,
+   "surface, mean": 899.5137772039666
+  },
+  "mace": {
+   "forces": 0.2592614283100323,
+   "missing field": 0.21606403952969153,
+   "surface": 58.8165795650082,
+   "surface, mean": -52.30954256847067
+  }
+ },
+ "2 layers": {
+  "ours": {
+   "alpha along": 17.66334515078669,
+   "alpha across": 5.0777704616238655,
+   "alpha apart": -12.585574689162824,
+   "field along": 0.06880094436639507,
+   "field across": 0.40967695347183974
+  },
+  "by hand": {
+   "alpha along": -7.125104234787563,
+   "alpha across": -8.664268131001041,
+   "alpha apart": -1.539163896213478,
+   "field along": 0.21102264487580563,
+   "field across": 0.17719328380953703
+  },
+  "uiu": {
+   "alpha along": -57.8179971656553,
+   "alpha across": 122.56062774447287,
+   "alpha apart": 180.37862491012817,
+   "alpha across, told": -58.51619240550365,
+   "field along": 0.15068226724764341,
+   "field across": 1.4198226854911444,
+   "field across, told": 0.1793822810295509,
+   "forces": 0.4809095819185425,
+   "missing field": 0.07141692450033114,
+   "surface": 279.2147845812228,
+   "surface, mean": 278.51501140811297
+  },
+  "maceles": {
+   "field along": 0.057770308663420936,
+   "field across": 3.233711603905316,
+   "field across, told": 0.24235437557431846,
+   "forces": 0.253237092802249,
+   "missing field": 0.18045993941366062,
+   "surface": 552.1658266261414,
+   "surface, mean": 552.1131759340531
+  },
+  "mace": {
+   "forces": 0.2216246574128042,
+   "missing field": 0.2479815592611139,
+   "surface": 35.11594347582473,
+   "surface, mean": -33.65345135605014
+  },
+  "dft": {
+   "ratio": 5.276668664618143,
+   "outer Hf": null
+  }
+ },
+ "3 layers": {
+  "ours": {
+   "alpha along": 9.987391898459641,
+   "alpha across": 3.3045621160167626,
+   "alpha apart": -6.682829782442878,
+   "field along": 0.05989562222874671,
+   "field across": 0.3231380229818388,
+   "outer Hf": 1.276813668120209
+  },
+  "by hand": {
+   "alpha along": -3.2000665208034795,
+   "alpha across": -4.7224942883037135,
+   "alpha apart": -1.522427767500234,
+   "field along": 0.1884120661104063,
+   "field across": 0.15650599025799605,
+   "outer Hf": 1.0
+  },
+  "uiu": {
+   "alpha along": -58.14510998661222,
+   "alpha across": 121.02114454054478,
+   "alpha apart": 179.166254527157,
+   "alpha across, told": -58.80314174453966,
+   "field along": 0.1557833354325569,
+   "field across": 1.7313187359773903,
+   "field across, told": 0.2248209642112403,
+   "outer Hf": 0.5829572683646711,
+   "forces": 0.6542131369443155,
+   "missing field": 0.0722863911371605,
+   "surface": 563.2676603854885,
+   "surface, mean": 562.7047545972314
+  },
+  "maceles": {
+   "field along": 0.04763335479736897,
+   "field across": 3.6380671183555697,
+   "field across, told": 0.21741033766347903,
+   "outer Hf": 0.6798451578275478,
+   "forces": 0.3932549471633362,
+   "missing field": 0.13986493404840897,
+   "surface": 882.9458399889883,
+   "surface, mean": 882.8959172531149
+  },
+  "mace": {
+   "forces": 0.22801753765064267,
+   "missing field": 0.21877309952364368,
+   "surface": 37.7285414384789,
+   "surface, mean": -36.045669817785665
+  },
+  "dft": {
+   "ratio": 5.2807605094504,
+   "outer Hf": 0.9135301031338944
+  }
+ },
+ "4 layers": {
+  "ours": {
+   "alpha along": 9.078833879769837,
+   "alpha across": 2.5658274084702395,
+   "alpha apart": -6.513006471299597,
+   "field along": 0.05789826129678431,
+   "field across": 0.2638825897774014,
+   "outer Hf": 1.288656189843126
+  },
+  "by hand": {
+   "alpha along": -1.4609565659285089,
+   "alpha across": -4.0263878277314955,
+   "alpha apart": -2.5654312618029866,
+   "field along": 0.1935058343410006,
+   "field across": 0.17748947087975206,
+   "outer Hf": 1.0
+  },
+  "uiu": {
+   "alpha along": -58.13700106816451,
+   "alpha across": 118.75007024856885,
+   "alpha apart": 176.88707131673334,
+   "alpha across, told": -59.226454753295656,
+   "field along": 0.16149540570239904,
+   "field across": 1.8484146647065591,
+   "field across, told": 0.2693435296653476,
+   "outer Hf": 0.524736892248986,
+   "forces": 0.810936387941336,
+   "missing field": 0.025559763238747354,
+   "surface": 830.459224933033,
+   "surface, mean": 829.973675382375
+  },
+  "maceles": {
+   "field along": 0.03918362568033928,
+   "field across": 3.7422409978727997,
+   "field across, told": 0.21697397244722533,
+   "outer Hf": 0.6958702385906639,
+   "forces": 0.5317344991138448,
+   "missing field": 0.13008902256354704,
+   "surface": 1263.714609191536,
+   "surface, mean": 1263.532238424732
+  },
+  "mace": {
+   "forces": 0.29611544366545195,
+   "missing field": 0.1751984153036462,
+   "surface": 87.87262241397194,
+   "surface, mean": -87.22950653157619
+  },
+  "dft": {
+   "ratio": 5.225510940134441,
+   "outer Hf": 0.9214265491583108
+  }
+ }
+}

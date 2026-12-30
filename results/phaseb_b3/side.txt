@@ -4,22 +4,24 @@ home (the liquid) and away
   polarisability, %             liquid   films along  films across  slabs across
     fs_both_mace                     -             -             -             -
     fs_both_maceles                  -             -             -             -
-    oursd                         +0.1          +0.8          +0.9          +0.3
-    fs_both_uiu45                -52.7         -52.8         -24.4         -21.7
-    fs_both_uiu                  -59.4         -59.3         -31.5         -31.8
-    fs_both_uiun                 -57.6         -58.8         -29.0         -29.5
-    fs_both_uiunr100              -0.3          -5.9         +33.0         +50.1
-    fs_both_uiunr10               -0.6          -2.9         +25.9         +48.0
-    by hand                       +0.0          -2.7          +1.6          -4.0
+    oursd                         +0.1          +0.3          +0.9          +0.3
+    fs_both_uiu45                -52.7         -52.8         -22.7         -21.7
+    fs_both_uiu                  -59.4         -59.4         -30.7         -31.8
+    fs_both_uiun                 -57.6         -58.6         -27.9         -29.5
+    fs_both_uiunr100              -0.3          -5.6         +38.6         +50.1
+    fs_both_uiunr10               -0.6          -2.5         +30.8         +48.0
+    fs_both_uiunsc                -3.0          -3.8          -1.1          -2.0
+    by hand                       +0.0          -1.9          +2.4          -4.0
   forces in a field             liquid   films along  films across  slabs across
     fs_both_mace                     -             -             -             -
-    fs_both_maceles              0.147         0.141         0.164         0.186
-    oursd                        0.088         0.099         0.082         0.079
-    fs_both_uiu45                0.095         0.095         0.092         0.112
+    fs_both_maceles              0.147         0.142         0.164         0.186
+    oursd                        0.088         0.095         0.082         0.079
+    fs_both_uiu45                0.095         0.096         0.092         0.112
     fs_both_uiu                  0.079         0.081         0.071         0.093
-    fs_both_uiun                 0.112         0.106         0.090         0.099
-    fs_both_uiunr100             0.045         0.069         0.060         0.071
-    fs_both_uiunr10              0.046         0.070         0.051         0.064
+    fs_both_uiun                 0.112         0.109         0.090         0.099
+    fs_both_uiunr100             0.045         0.060         0.060         0.071
+    fs_both_uiunr10              0.046         0.063         0.051         0.064
+    fs_both_uiunsc               0.054         0.065         0.053         0.051
   net force                     liquid         films         slabs
     fs_both_mace                 0.270         0.327         0.387
     fs_both_maceles              0.231         0.272         0.248
@@ -29,6 +31,7 @@ home (the liquid) and away
     fs_both_uiun                 0.310         0.258         0.266
     fs_both_uiunr100             0.340         0.286         0.304
     fs_both_uiunr10              0.314         0.288         0.293
+    fs_both_uiunsc               0.337         0.268         0.301
   torque                        liquid         films         slabs
     fs_both_mace                 0.188         0.274         0.381
     fs_both_maceles              0.169         0.187         0.217
@@ -38,6 +41,13 @@ home (the liquid) and away
     fs_both_uiun                 0.197         0.178         0.182
     fs_both_uiunr100             0.226         0.215         0.264
     fs_both_uiunr10              0.219         0.203         0.237
+    fs_both_uiunsc               0.210         0.188         0.199
+
+forces in a field: LES's own Born charges -> the same arms' as in a large cell
+    fs_both_maceles     liquid 0.147 -> 0.106   films along 0.142 -> 0.125
+    fs_both_uiu45       liquid 0.095 -> 0.099   films along 0.096 -> 0.100
+    fs_both_uiu         liquid 0.079 -> 0.084   films along 0.081 -> 0.087
+    fs_both_uiun        liquid 0.112 -> 0.112   films along 0.109 -> 0.109
 
 film1, units 0, 2: DFT 1.81 times as polarisable along as across; its Born charges miss their sum rule by 0.021 e an atom
 polarisability:         along   across  apart  ratio | error along, the miss left in, over all atoms, on the O
@@ -48,6 +58,7 @@ fs_both_uiu           -58.9 %  -34.5 %    +24   1.14 |    0.083   0.078   0.093
 fs_both_uiun          -59.0 %  -32.0 %    +27   1.09 |    0.101   0.096   0.121
 fs_both_uiunr100       -4.2 %  +27.1 %    +31   1.36 |    0.088   0.083   0.066
 fs_both_uiunr10        -2.6 %  +26.4 %    +29   1.39 |    0.089   0.084   0.068
+fs_both_uiunsc         -4.4 %   -1.7 %     +3   1.76 |    0.085   0.080   0.070
   the same by uiu's authors, times eps_e:
 fs_both_uiu45         -39.2 %  -10.0 %    +29        | eps_e 1.292; told the field inside: across -48.6 %
 fs_both_uiu           -44.9 %  -12.2 %    +33        | eps_e 1.343; told the field inside: across -49.9 %
@@ -62,10 +73,26 @@ fs_both_uiu           -59.6 %  -28.6 %    +31   1.05 |    0.079   0.079   0.077
 fs_both_uiun          -58.6 %  -25.9 %    +33   1.04 |    0.111   0.111   0.108
 fs_both_uiunr100       -7.6 %  +39.0 %    +47   1.23 |    0.050   0.049   0.049
 fs_both_uiunr10        -3.1 %  +25.4 %    +28   1.43 |    0.052   0.051   0.051
+fs_both_uiunsc         -4.0 %   -1.0 %     +3   1.80 |    0.057   0.057   0.056
   the same by uiu's authors, times eps_e:
 fs_both_uiu45         -38.9 %   +5.3 %    +44        | eps_e 1.292; told the field inside: across -39.9 %
 fs_both_uiu           -45.9 %   -4.3 %    +42        | eps_e 1.343; told the field inside: across -45.4 %
 fs_both_uiun          -45.1 %   -1.7 %    +43        | eps_e 1.328; told the field inside: across -43.9 %
+
+film3, units 0, 2: DFT 1.82 times as polarisable along as across; its Born charges miss their sum rule by 0.003 e an atom
+polarisability:         along   across  apart  ratio | error along, the miss left in, over all atoms, on the O
+fs_both_maceles                                      |    0.143   0.143   0.145
+oursd                  -0.7 %   +1.0 %     +2   1.80 |    0.085   0.085   0.086
+fs_both_uiu45         -52.9 %  -19.2 %    +34   1.07 |    0.098   0.098   0.094
+fs_both_uiu           -59.7 %  -28.9 %    +31   1.03 |    0.080   0.080   0.076
+fs_both_uiun          -58.2 %  -25.7 %    +33   1.03 |    0.114   0.114   0.109
+fs_both_uiunr100       -5.0 %  +49.8 %    +55   1.16 |    0.044   0.043   0.044
+fs_both_uiunr10        -1.8 %  +40.7 %    +43   1.27 |    0.047   0.047   0.047
+fs_both_uiunsc         -2.9 %   -0.5 %     +2   1.78 |    0.054   0.054   0.053
+  the same by uiu's authors, times eps_e:
+fs_both_uiu45         -39.1 %   +4.4 %    +43        | eps_e 1.292; told the field inside: across -40.4 %
+fs_both_uiu           -46.0 %   -4.8 %    +41        | eps_e 1.343; told the field inside: across -45.6 %
+fs_both_uiun          -44.6 %   -1.4 %    +43        | eps_e 1.328; told the field inside: across -43.7 %
 
 fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over the units)
   free O-H, on H: ours 0.071
@@ -75,6 +102,7 @@ fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over t
     fs_both_uiun        told nothing 0.104, 0.68 (0.51-0.82)   told 0.112, 0.63 (0.44-0.87)
     fs_both_uiunr100    told nothing 0.122, 0.58 (0.41-0.81)   told 0.179, 0.39 (0.29-0.49)
     fs_both_uiunr10     told nothing 0.115, 0.61 (0.43-0.84)   told 0.145, 0.49 (0.34-0.67)
+    fs_both_uiunsc      told nothing 0.069, 1.02 (0.76-1.28)
   free O-H, per stretch: ours 0.090
     fs_both_maceles     told nothing 1.139, 0.08 (0.06-0.10)   told 0.647, 0.14 (0.11-0.17)
     fs_both_uiu45       told nothing 0.176, 0.51 (0.38-0.64)   told 0.231, 0.39 (0.29-0.51)
@@ -82,6 +110,7 @@ fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over t
     fs_both_uiun        told nothing 0.139, 0.65 (0.51-0.78)   told 0.166, 0.54 (0.42-0.69)
     fs_both_uiunr100    told nothing 0.142, 0.63 (0.48-0.86)   told 0.217, 0.41 (0.31-0.52)
     fs_both_uiunr10     told nothing 0.137, 0.66 (0.50-0.87)   told 0.184, 0.49 (0.35-0.66)
+    fs_both_uiunsc      told nothing 0.098, 0.92 (0.72-1.12)
   bonded O-H, on H: ours 0.063
     fs_both_maceles     told nothing 0.446, 0.14 (0.13-0.15)   told 0.138, 0.45 (0.43-0.47)
     fs_both_uiu45       told nothing 0.122, 0.51 (0.50-0.53)   told 0.104, 0.60 (0.57-0.63)
@@ -89,6 +118,7 @@ fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over t
     fs_both_uiun        told nothing 0.126, 0.50 (0.48-0.51)   told 0.095, 0.66 (0.62-0.69)
     fs_both_uiunr100    told nothing 0.430, 0.15 (0.14-0.15)   told 0.062, 1.00 (0.94-1.07)
     fs_both_uiunr10     told nothing 0.379, 0.17 (0.16-0.17)   told 0.058, 1.09 (1.01-1.16)
+    fs_both_uiunsc      told nothing 0.045, 1.40 (1.33-1.48)
   bonded O-H, per stretch: ours 0.083
     fs_both_maceles     told nothing 0.405, 0.20 (0.19-0.22)   told 0.147, 0.56 (0.50-0.63)
     fs_both_uiu45       told nothing 0.152, 0.54 (0.52-0.56)   told 0.113, 0.73 (0.69-0.77)
@@ -96,6 +126,7 @@ fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over t
     fs_both_uiun        told nothing 0.134, 0.62 (0.60-0.64)   told 0.084, 0.99 (0.91-1.07)
     fs_both_uiunr100    told nothing 0.311, 0.27 (0.25-0.28)   told 0.055, 1.51 (1.33-1.72)
     fs_both_uiunr10     told nothing 0.281, 0.29 (0.28-0.31)   told 0.055, 1.50 (1.33-1.71)
+    fs_both_uiunsc      told nothing 0.058, 1.43 (1.38-1.48)
   all O-H, per stretch: ours 0.087
     fs_both_maceles     told nothing 0.442, 0.20 (0.19-0.20)   told 0.179, 0.48 (0.44-0.52)
     fs_both_uiu45       told nothing 0.155, 0.56 (0.53-0.58)   told 0.121, 0.72 (0.68-0.75)
@@ -103,6 +134,7 @@ fresh slabs: 27 free O-H bonds, 782 bonded; error, and ours over it (90 % over t
     fs_both_uiun        told nothing 0.135, 0.64 (0.62-0.67)   told 0.090, 0.97 (0.91-1.02)
     fs_both_uiunr100    told nothing 0.317, 0.27 (0.26-0.28)   told 0.063, 1.37 (1.24-1.52)
     fs_both_uiunr10     told nothing 0.288, 0.30 (0.29-0.32)   told 0.061, 1.42 (1.27-1.58)
+    fs_both_uiunsc      told nothing 0.061, 1.43 (1.38-1.50)
 
 Phase A's slabs: 25 free O-H bonds, 324 bonded; error, and ours over it (90 % over the units)
   free O-H, on H: ours 0.084
@@ -112,6 +144,7 @@ Phase A's slabs: 25 free O-H bonds, 324 bonded; error, and ours over it (90 % ov
     fs_both_uiun        told nothing 0.121, 0.70 (0.58-0.84)   told 0.254, 0.33 (0.25-0.48)
     fs_both_uiunr100    told nothing 0.226, 0.37 (0.32-0.46)   told 0.280, 0.30 (0.24-0.40)
     fs_both_uiunr10     told nothing 0.215, 0.39 (0.31-0.52)   told 0.270, 0.31 (0.24-0.43)
+    fs_both_uiunsc      told nothing 0.080, 1.05 (0.77-1.87)
   free O-H, per stretch: ours 0.117
     fs_both_maceles     told nothing 1.381, 0.08 (0.07-0.11)   told 0.832, 0.14 (0.11-0.19)
     fs_both_uiu45       told nothing 0.160, 0.73 (0.60-0.87)   told 0.350, 0.33 (0.24-0.48)
@@ -119,6 +152,7 @@ Phase A's slabs: 25 free O-H bonds, 324 bonded; error, and ours over it (90 % ov
     fs_both_uiun        told nothing 0.159, 0.74 (0.58-0.92)   told 0.356, 0.33 (0.24-0.47)
     fs_both_uiunr100    told nothing 0.281, 0.42 (0.34-0.53)   told 0.377, 0.31 (0.23-0.42)
     fs_both_uiunr10     told nothing 0.303, 0.39 (0.28-0.55)   told 0.364, 0.32 (0.24-0.45)
+    fs_both_uiunsc      told nothing 0.116, 1.01 (0.74-1.55)
   bonded O-H, on H: ours 0.052
     fs_both_maceles     told nothing 0.543, 0.10 (0.09-0.10)   told 0.206, 0.25 (0.24-0.27)
     fs_both_uiu45       told nothing 0.120, 0.44 (0.41-0.45)   told 0.151, 0.35 (0.33-0.37)
@@ -126,6 +160,7 @@ Phase A's slabs: 25 free O-H bonds, 324 bonded; error, and ours over it (90 % ov
     fs_both_uiun        told nothing 0.137, 0.38 (0.36-0.40)   told 0.149, 0.35 (0.34-0.37)
     fs_both_uiunr100    told nothing 0.480, 0.11 (0.10-0.12)   told 0.101, 0.52 (0.48-0.56)
     fs_both_uiunr10     told nothing 0.436, 0.12 (0.11-0.13)   told 0.100, 0.53 (0.48-0.58)
+    fs_both_uiunsc      told nothing 0.048, 1.09 (1.06-1.13)
   bonded O-H, per stretch: ours 0.067
     fs_both_maceles     told nothing 0.534, 0.12 (0.12-0.13)   told 0.215, 0.31 (0.28-0.34)
     fs_both_uiu45       told nothing 0.154, 0.43 (0.42-0.45)   told 0.184, 0.36 (0.34-0.39)
@@ -133,6 +168,7 @@ Phase A's slabs: 25 free O-H bonds, 324 bonded; error, and ours over it (90 % ov
     fs_both_uiun        told nothing 0.152, 0.44 (0.41-0.47)   told 0.166, 0.40 (0.37-0.43)
     fs_both_uiunr100    told nothing 0.369, 0.18 (0.17-0.19)   told 0.121, 0.55 (0.49-0.62)
     fs_both_uiunr10     told nothing 0.350, 0.19 (0.18-0.20)   told 0.125, 0.53 (0.47-0.61)
+    fs_both_uiunsc      told nothing 0.067, 0.99 (0.92-1.07)
   all O-H, per stretch: ours 0.077
     fs_both_maceles     told nothing 0.605, 0.13 (0.12-0.13)   told 0.282, 0.27 (0.26-0.29)
     fs_both_uiu45       told nothing 0.157, 0.49 (0.48-0.50)   told 0.197, 0.39 (0.37-0.43)
@@ -140,6 +176,7 @@ Phase A's slabs: 25 free O-H bonds, 324 bonded; error, and ours over it (90 % ov
     fs_both_uiun        told nothing 0.154, 0.50 (0.48-0.52)   told 0.184, 0.42 (0.39-0.46)
     fs_both_uiunr100    told nothing 0.381, 0.20 (0.19-0.21)   told 0.145, 0.53 (0.49-0.61)
     fs_both_uiunr10     told nothing 0.362, 0.21 (0.20-0.22)   told 0.146, 0.53 (0.47-0.62)
+    fs_both_uiunsc      told nothing 0.073, 1.06 (0.99-1.14)
 
 film1; error, and ours over it (90 % over the units)
   all O-H, per stretch: ours 0.169
@@ -149,6 +186,7 @@ film1; error, and ours over it (90 % over the units)
     fs_both_uiun        told nothing 0.137, 1.23 (1.16-1.34)   told 0.139, 1.21 (1.17-1.26)
     fs_both_uiunr100    told nothing 0.207, 0.82 (0.77-0.88)   told 0.123, 1.38 (1.28-1.51)
     fs_both_uiunr10     told nothing 0.182, 0.93 (0.83-1.09)   told 0.129, 1.32 (1.26-1.40)
+    fs_both_uiunsc      told nothing 0.111, 1.52 (1.39-1.70)
 
 film2; error, and ours over it (90 % over the units)
   all O-H, per stretch: ours 0.109
@@ -158,6 +196,7 @@ film2; error, and ours over it (90 % over the units)
     fs_both_uiun        told nothing 0.142, 0.77 (0.69-0.86)   told 0.121, 0.90 (0.81-1.01)
     fs_both_uiunr100    told nothing 0.317, 0.35 (0.30-0.41)   told 0.052, 2.09 (1.77-2.42)
     fs_both_uiunr10     told nothing 0.227, 0.48 (0.41-0.57)   told 0.053, 2.05 (1.75-2.36)
+    fs_both_uiunsc      told nothing 0.068, 1.62 (1.48-1.74)
 
 film3; error, and ours over it (90 % over the units)
   all O-H, per stretch: ours 0.099
@@ -167,3 +206,4 @@ film3; error, and ours over it (90 % over the units)
     fs_both_uiun        told nothing 0.148, 0.67 (0.64-0.71)   told 0.112, 0.89 (0.80-1.07)
     fs_both_uiunr100    told nothing 0.372, 0.27 (0.25-0.29)   told 0.059, 1.69 (1.54-1.89)
     fs_both_uiunr10     told nothing 0.304, 0.33 (0.30-0.36)   told 0.065, 1.54 (1.35-1.74)
+    fs_both_uiunsc      told nothing 0.082, 1.22 (0.93-1.75)
