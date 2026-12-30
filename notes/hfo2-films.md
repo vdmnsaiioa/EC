@@ -257,3 +257,35 @@ Here I let the bulk alone fit both.
   may leave its outermost layer open too. The twelve films' energies and forces are there to train on if so.
 - **A number that the training data cannot fix has to be given or looked for.** Two good fits in the bulk said opposite
   things about a surface, and nothing in the bulk's errors showed it.
+
+## 13. Would a polarisability that knows its coordination mend the films? (Vadic's idea)
+
+*30 Dec, evening. Exploratory: quick fits after all twelve films were seen. The script comes with the next patch.*
+
+**The diagnosis holds.** The error sits on atoms that lack neighbours, inside the bulk too. On the 40 held-out bulk cells the
+Born charges of Hf with 6 O or fewer are wrong by 0.40 e, with 8 or more by 0.23. O with 2 Hf: 0.26, with 4 or more: 0.15.
+On the films' outermost layer 46 % of the O have 2 neighbours. In the 12 calibration cells 2 % do.
+
+**The terms tried,** on top of the 77 numbers. N counts the unlike neighbours, 1 below 2.6 Å and 0 above 3.2 Å; v is the sum
+of their directions. C already depends on N to first order, since every neighbour adds its own term.
+
+| calibrated on the 12 bulk cells alone | new numbers | polarisability along | atoms across, 3 / 4 layers | held-out bulk, e |
+|---|---|---|---|---|
+| C as it is | | +12 % | 0.32 / 0.26 | 0.211 |
+| γ (N − N_ref)² in C | 2 | **+2 %** | 0.40 / 0.34 | 0.215 |
+| (N − N_ref) w¹(r) in C | 64 | +2 % | 0.40 / 0.34 | 0.209 |
+| β v vᵀ in C | 2 | +12 % | 0.36 / 0.30 | 0.212 |
+| N in the charge transfer | 16 | +12 % | 0.32 / 0.26 | 0.209 |
+| no new term, bulk atoms that lack neighbours counted 16 times | | +15 % | 0.31 / 0.26 | 0.197 |
+| **no new term, the two-layer films in (§11)** | | **0 %** | **0.07 / 0.08** | **0.193** |
+| all 84, the two-layer films in | 84 | +1 % | 0.07 / 0.08 | 0.190 |
+
+- **Coordination in C mends one of the two errors,** the polarisability along, and learns that from the bulk alone. Two
+  numbers do as much as 64. The 64 are worse on held-out O with 2 neighbours (0.34 e against 0.26).
+- **It does not touch the larger one,** the atoms across. That is the charges' width (§11): not how many neighbours an atom
+  has, but whether there is vacuum beside it. No bulk cell shows that, however its atoms are weighted.
+- **β comes out near zero** (0.1 Å³).
+- **With the thinnest films in the calibration the present C is enough.**
+
+So C stays as it is. If the new films fail on faces with still fewer neighbours, the two-number term is the first to add.
+The new films should therefore include such faces.
