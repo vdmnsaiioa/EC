@@ -180,6 +180,21 @@ def test_the_scores_give_back_what_was_put_in(tmp_path, monkeypatch, capsys):
     h = S.by_hand()
     assert h[0]["along"] / h[0]["across"] == pytest.approx(S.EPS_INF)
     assert h[11]["along"] == pytest.approx(2 * h[0]["along"], rel=1e-6)
+    # where: a line through DFT's own polarisabilities, the kinds of atoms, and 0.3 of a film's own field missed
+    b = np.trace(np.diag([5.0, 5.0, 5.0])) / 3
+    np.savez(tmp_path / "DFT" / "bulk_0.npz", e_E=-4 * 33.0, eps=np.eye(3) * b)
+    A3, layer = S.arms_there(), float(np.load(HF.FILMS)["layer"])
+    for k in T:
+        T[k]["M"] = 0.1 * (k - 5)
+        own = -4 * np.pi * S.K_E * T[k]["M"] * b / (S.area(k) * HF.LAYERS[k // HF.FRAMES] * layer)
+        A3["uiu"][k]["F"] = T[k]["F"] - 0.3 * own * T[k]["Z"][2]
+    w = S.where(T, A3)[1]
+    assert w["own field missed"]["uiu"] == pytest.approx(0.3) and w["grows"]["ours"] == w["grows"]["DFT"]
+    a = [np.mean([T[k]["along"] for k in K]) for _, K in S.KINDS]
+    assert w["grows"]["DFT"][0][0] == pytest.approx((a[2] - a[0]) / 2)
+    assert w["kinds"]["ours"] == pytest.approx(w["kinds"]["DFT"]) and 4 < w["kinds"]["DFT"]["outer Hf"] * 1.4 < 6
+    k = S.kinds(8)
+    assert sorted(np.concatenate(list(k.values()))) == list(range(48)) and [len(v) for v in k.values()] == [8, 24, 8, 8]
     S.run_score(None)
     S.run_predicted(None)
     out = capsys.readouterr().out

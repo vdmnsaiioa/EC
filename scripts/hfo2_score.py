@@ -20,7 +20,11 @@ AT ZERO FIELD, the published models alone (ours needs MACE trained on the rest f
 field that would mend a model's forces best, V/A in the vacuum, rms: how wrong it has the pull of the film's own field;
 and the energy of making the film out of the bulk's unit cell, mJ/m^2 of both faces, rms and mean error.  The latent
 charges do not add up to zero, so their energies hold for DFT's 20 A of vacuum alone; predicted says how fast they grow
-with it."""
+with it.
+WHERE (30 Dec 2026, after the score was read).  What one layer more adds to a film's polarisability and what its two
+faces have beside that, a line through the three thicknesses; the force across on the outermost O, the Hf of the outer
+layers and the rest; and, of the field that DFT's dipole makes in a film, how much a model's forces at zero field miss:
+the fields that would mend them against DFT's."""
 import argparse
 import json
 import os
@@ -35,7 +39,7 @@ if HERE not in sys.path:
 import hfo2_film as HF                                                                 # noqa: E402
 
 PUBLISHED = ("uiu", "uQiu", "maceles_u", "maceles", "mace")
-EPS_INF = 5.365
+EPS_INF, K_E = 5.365, 14.3996454784255                                                # given; eV A / e^2
 KINDS = tuple((n, tuple(range(i * HF.FRAMES, (i + 1) * HF.FRAMES))) for i, n in enumerate(HF.LAYERS))
 
 
@@ -48,7 +52,8 @@ def truth():
             z = np.load(p)
             if np.abs(z["x"] - HF.unit("film", k)["x"]).max() > 1e-6:
                 raise SystemExit(f"{p}: not the film that was sampled")
-            out[k] = {**HF.answers(z), "F": z["e_F"], "E": float(z["e_E"])}
+            out[k] = {**HF.answers(z), "F": z["e_F"], "E": float(z["e_E"]),
+                      "M": -float(z["e_dipole"][2]) if "e_dipole" in z.files else np.nan}      # VASP counts electrons
     b = os.path.join(HF.DFT, "bulk_0.npz")
     return out, float(np.load(b)["e_E"]) / 4 if os.path.exists(b) else None
 
@@ -175,6 +180,55 @@ def table(rows):
     return L
 
 
+def kinds(k):
+    """{kind of atom: which atoms of film k}: four O and four Hf a face are the outer ones."""
+    u = HF.unit("film", k)
+    z, hf, n = u["x"][:, 2], u["hf"], np.arange(len(u["x"]))
+    O, H = (n[s][np.argsort(z[s])] for s in (~hf, hf))
+    return {"outermost O": np.r_[O[:4], O[-4:]], "other O": O[4:-4],
+            "outer Hf": np.r_[H[:4], H[-4:]], "inner Hf": H[4:-4]}
+
+
+def grows(x, films, way):
+    """(what one layer more adds, what the two faces have beside) of the polarisability of the films there, A^3."""
+    a = [(n, np.mean([x[k][way] for k in K if k in films])) for n, K in KINDS if any(k in films for k in K)]
+    return tuple(float(v) for v in np.polyfit(*zip(*a), 1)) if len(a) > 1 else None
+
+
+def where(T, arms):
+    """(lines, results): where the arms go wrong."""
+    L, res, every = ["", "where"], {"grows": {}, "kinds": {}, "own field missed": {}}, {"DFT": T, **arms}
+    for name, x in every.items():
+        g = [grows(x, T, w) for w in ("along", "across")] if "along" in x[next(iter(T))] else [None]
+        if None not in g:
+            res["grows"][name] = g
+    if res["grows"]:
+        L += [f"{'polarisability, A^3':24s}{'a layer more, along':>21s}{'the faces':>11s}{'across':>9s}"
+              f"{'the faces':>11s}"]
+        L += [f"  {n:22s}{a[0]:21.1f}{a[1]:+11.1f}{b[0]:9.1f}{b[1]:+11.1f}" for n, (a, b) in res["grows"].items()]
+    L.append(f"{'force across, e':24s}" + "".join(f"{w:>13s}" for w in kinds(0)))
+    for name, x in every.items():
+        for how in ("told nothing", "told"):
+            Z = (lambda k: x[k]["Z"]) if name == "DFT" else (lambda k: x[k]["fields"].get(how))        # noqa: B023
+            if (name == "DFT" and how == "told") or Z(next(iter(T))) is None:
+                continue
+            r = {w: [Z(k)[2, i, 2] for k in T for i in kinds(k)[w]] for w in kinds(0)}
+            tag = name + (", told" if how == "told" else "")
+            res["kinds"][tag] = r = {w: float(np.mean(v)) if v else None for w, v in r.items()}
+            L.append(f"  {tag:22s}" + "".join(f"{'-' if v is None else format(v, '+.2f'):>13s}" for v in r.values()))
+    b = os.path.join(HF.DFT, "bulk_0.npz")
+    if os.path.exists(b) and all(np.isfinite(T[k]["M"]) for k in T):
+        eps, layer = np.trace(np.load(b)["eps"]) / 3, float(np.load(HF.FILMS)["layer"])
+        own = {k: -4 * np.pi * K_E * T[k]["M"] * eps / (area(k) * HF.LAYERS[k // HF.FRAMES] * layer) for k in T}
+        for name, x in arms.items():
+            if "F" in x[next(iter(T))]:
+                m = {k: ((x[k]["F"] - T[k]["F"]) * T[k]["Z"][2]).sum() / (T[k]["Z"][2] ** 2).sum() for k in T}
+                res["own field missed"][name] = -sum(m[k] * own[k] for k in T) / sum(v * v for v in own.values())
+        L.append("of a film's own field the forces miss: " + ", ".join(
+            f"{n} {100 * v:.0f} %" for n, v in res["own field missed"].items()))
+    return L, res
+
+
 def run_score(a):
     T, bulk = truth()
     if not T:
@@ -193,6 +247,8 @@ def run_score(a):
             res[f"{n} layers"]["dft"] = {"ratio": float(np.mean(r)), "outer Hf": o}
             L += ["", f"{n} layers, {len(S)} films: DFT {np.mean(r):.2f} times as polarisable along as across"
                   + (f", outer Hf {o:.2f}" if o else ""), *table({a: res[f"{n} layers"][a] for a in A})]
+    M, res["where"] = where(T, A)
+    L += M
     open(os.path.join(HF.OUT, "score.txt"), "w").write("\n".join(L) + "\n")
     json.dump(res, open(os.path.join(HF.OUT, "score.json"), "w"), indent=1)
     print("\n".join(L))

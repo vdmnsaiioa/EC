@@ -31,3 +31,19 @@ by hand                -1            -4           -3                   -        
 uiu                   -58          +119         +177                 -59        0.161         1.848               0.269      0.52    0.811          0.026      830           +830
 maceles                 -             -            -                   -        0.039         3.742               0.217      0.70    0.532          0.130     1264          +1264
 mace                    -             -            -                   -            -             -                   -         -    0.296          0.175       88            -87
+
+where
+polarisability, A^3       a layer more, along  the faces   across  the faces
+  DFT                                    43.4      +11.2      8.4       +1.7
+  ours                                   43.1      +28.0      8.4       +2.7
+  by hand                                45.5       -0.0      8.5       -0.0
+  uiu                                    18.0       +5.2     18.0       +5.2
+force across, e           outermost O      other O     outer Hf     inner Hf
+  DFT                           -0.46        -0.49        +0.94        +1.02
+  ours                          -0.73        -0.53        +1.29        +1.01
+  by hand                       -0.48        -0.48        +0.96        +0.96
+  uiu                           -0.80        -1.47        +2.01        +3.45
+  uiu, told                     -0.26        -0.54        +0.73        +1.20
+  maceles                       -1.40        -2.55        +3.79        +5.42
+  maceles, told                 -0.26        -0.48        +0.71        +1.01
+of a film's own field the forces miss: uiu 9 %, maceles 29 %, mace 44 %

@@ -5,6 +5,11 @@ films". Not a registration, but everything below was written, and the files it q
 existed. Code: `scripts/ions_c.py` (ours), `scripts/hfo2_film.py` (the films and their DFT), `baselines/mace/hfo2_read.py`
 (the published models), `scripts/hfo2_score.py`, `run_hfo2_vasp.sh`.*
 
+*Read on 30 Dec, §10: ours is right inside a film and wrong on its outermost layer. Of the three bets that were to earn
+"it works on a second material" one came in. §11, found afterwards: one smearing width decides it, and the bulk does not
+fix that width. With the thinnest films in the calibration the same design is right on the thicker ones. That is evidence,
+not a test. §1–9 stand as written before.*
+
 ## 1. The question
 
 **Our electrostatics is calibrated on 12 bulk cells of HfO2. Does it say how a thin film answers a field, along it and
@@ -130,7 +135,8 @@ little more than half of what a large cell does. So `baselines/mace/large_cell.p
 *For water:* across slabs and films the models were read by the dipole's own slope, which has no such error. In the
 liquid and along the films the learned charges were read by LES's routine in 12.4 Å cells (the control was not). For
 uiu and the published backbone, whose charges pass between molecules, those readings are probably too good. They have to
-be done again: `run_large_cell.sh`, and `notes/phaseb-b3-registration.md` §12 has my guess. The neutral arms' charges
+be done again: `run_large_cell.sh`, and `notes/phaseb-b3-registration.md` §12 has my guess (done 30 Dec: they move by
+0.004–0.006, much less than I guessed). The neutral arms' charges
 stay within a molecule, so little should change. Ours is not touched.
 
 ## 8. What this step cannot show, and the next one
@@ -155,3 +161,99 @@ of `ChengUCB/extended_les_fit`, then `baselines/mace/hfo2_read.py films` and `ce
 
 The bulk cells, their DFT and the published models are Park et al.'s (arXiv:2605.05746), CC BY-NC 4.0; `results/hfo2/cells.npz`,
 `bulk.npz` and `check_cell.npz` are taken from them.
+
+## 10. Read, 30 Dec: right inside a film, wrong on its outermost layer
+
+*All twelve films (14ac713; `results/hfo2/score.txt`). The public check cell came out as published, to 0.00 meV an atom and
+0.00 meV/Å. A film took 38 core-hours.*
+
+| | ours | sheet by hand | uiu | MACE-LES |
+|---|---|---|---|---|
+| polarisability, along / across | +12 / +4 % | **−4 / −6 %** | −58 / +121 % | none |
+| the same, told the field inside | | | −58 / −59 % | |
+| force on the atoms, field along | 0.061 | 0.196 | 0.157 | **0.047** |
+| field across, told nothing | 0.319 | **0.171** | 1.73 | 3.61 |
+| field across, told the field inside | | | 0.239 | 0.223 |
+| outer Hf over inner (DFT 0.92) | 1.28 | **1** | 0.55 | 0.69 |
+
+| §6 | said | came out |
+|---|---|---|
+| 1 | ours within 15 % along and across, at most 15 points apart (75 %) | **yes:** +12, +4, 9 apart |
+| 2 | atom by atom better than the sheet, both ways (80 %) | **no:** along yes, across no |
+| 3 | DFT's outer Hf respond more than the inner ones (80 %) | **no:** less, 0.92 |
+| 4 | told the field inside, uiu at least 1.25 times as wrong as ours across (75 %) | **no:** 0.75 times. Told nothing it is off by more than 0.8, as said (95 %) |
+| 5 | along, uiu 0.13–0.25 (65 %) and ours at most 0.13 (70 %) | **yes, yes** |
+| 6 | the public cell as published (75 %) | **yes** |
+
+**So "our electrostatics works on a second material" is not earned.** It works along a film, and inside one.
+
+**Where it fails** ("where" in `score.txt`):
+
+- **Inside it is right.** One layer more adds 43.1 Å³ along and 8.4 across, DFT 43.4 and 8.4. A field across pulls the inner
+  Hf with 1.01 e, DFT 1.02 (force over the field in the vacuum).
+- **The outermost layer is not.** The two faces have 28.0 Å³ along beside their layers, DFT 11.2. The outer Hf are pulled
+  with 1.29 e instead of 0.94, the outermost O with −0.73 instead of −0.46. These two kinds hold 96 % of the squared error
+  across.
+- **The sheet wins across because DFT's outer atoms respond nearly like the inner ones.** Its polarisability is this good
+  partly by luck: with DFT's own ε∞ for this phase, 5.05 in place of the 5.365 that uiu's authors give, it would be 11 and
+  7 % low.
+
+**The published models at zero field** (not counted, §6). Of the field that a film makes in itself their forces miss 44 %
+(MACE), 29 % (MACE-LES) and 9 % (uiu). So latent charges do bring in what plain MACE lacks. Yet their forces get worse in
+that order, 0.26, 0.44 and 0.70 eV/Å. The likely reason is §6's: in a film their charges do not add up to zero.
+
+## 11. It was the calibration, not the design
+
+*30 Dec, after the score, so exploratory. The finding is the Niflheim session's, checked and taken further here:
+`python scripts/ions_width.py`, `results/hfo2/width.txt`. §10 stays the blind result.*
+
+**The finding.** Our electrostatics has two smearing widths, one for the charges' field at the dipoles and one for the
+dipoles' field at each other. The fit had put them at 2.055 and 1.104 Å. With the first at 1.85 Å and the nine charge
+numbers refitted on the same 12 bulk cells, the error on the films' atoms across falls from 0.319 to 0.126. The
+polarisabilities do not change. Every number of theirs comes out again.
+
+| charges' width, Å | 1.5 | 1.6 | 1.7 | 1.8 | 1.85 | 1.9 | 2.0 | **2.055** | 2.2 |
+|---|---|---|---|---|---|---|---|---|---|
+| bulk: Born charges, 40 held-out cells, e | 0.322 | 0.296 | 0.268 | 0.242 | 0.232 | 0.223 | 0.213 | 0.211 | 0.214 |
+| films: atoms, field across | 0.233 | 0.178 | 0.116 | 0.098 | 0.126 | 0.169 | 0.265 | 0.319 | 0.442 |
+| outer Hf over inner (DFT 0.92) | 0.71 | 0.76 | 0.84 | 0.94 | 1.00 | 1.07 | 1.20 | 1.28 | 1.48 |
+
+**Why a film sees it.** A charge smeared over 2 Å at the outermost atoms hangs out of the film, into a field five times as
+strong as inside. At 2.055 Å the outermost O feel 0.27 of the field in the vacuum and the O inside 0.19. At 1.8 Å both feel
+0.20–0.21.
+
+**Why the bulk does not.** It has no outside. With this width held at 1.85 Å and the other 76 numbers refitted on the 12
+cells, the held-out Born charges are as good as before (0.213 e against 0.211), and the films' atoms across are at 0.151.
+So two calibrations that 12 bulk cells cannot tell apart differ by a factor of two on a surface.
+
+**My mistake.** In water both widths are given (0.75 and 1.225 Å), and the calibration has clusters, which are all surface.
+Here I let the bulk alone fit both.
+
+**So: with a surface in the calibration.** All 77 numbers refitted on the 12 bulk cells and the four films of two layers
+(24 atoms each). The films of three and four layers stay out:
+
+| | bulk, held out: Born charges, e | 3 / 4 layers: polarisability along | across | atoms, field along | field across | outer Hf over inner |
+|---|---|---|---|---|---|---|
+| ours, bulk alone (§10) | 0.211 | +10 / +9 % | +3 / +3 % | 0.060 / 0.058 | 0.323 / 0.264 | 1.28 / 1.29 |
+| ours, with the two-layer films | **0.193** | **−1 / 0 %** | +5 / +4 % | **0.053 / 0.051** | **0.074 / 0.078** | **0.89 / 0.92** |
+| sheet by hand | 0.46 | −3 / −1 % | −5 / −4 % | 0.188 / 0.194 | 0.157 / 0.177 | 1 |
+| uiu, told the field inside | | −58 / −58 % | −59 / −59 % | 0.156 / 0.161 | 0.225 / 0.269 | 0.58 / 0.52 |
+| MACE-LES, told the field inside | | none | none | 0.048 / 0.039 | 0.217 / 0.217 | 0.68 / 0.70 |
+
+- **The same design is then right in the bulk, inside a film and on its outermost layer.** The two faces' share of the
+  polarisability along becomes 12.8 Å³ (DFT 11.2, before 28.0), and the bulk gets better, not worse.
+- **The fit moves the width to 1.81 Å by itself.** Nobody has to pick it.
+- **What it is not:** a prediction. It was made after all twelve films had been seen. And I changed one thing after a first
+  try. With absolute errors the across part hardly counts, because its Born charges are 4.5 times smaller, and the atoms
+  across were still at 0.25 when I stopped that fit. Now along and across count alike.
+
+## 12. What follows
+
+- **The second material is not lost, but the claim needs a new test:** films that nobody has looked at, of another cut or
+  phase, with the calibration of §11 frozen and everything said before their DFT. Eight films are about 300 core-hours, no
+  GPU.
+- **The same films would test the learned model with coupled dipoles** (`uiunsc`, which did in water what ours does,
+  `interface-comparison.md` §14), once it is trained on the public bulk cells. This section is a warning for it: bulk cells
+  may leave its outermost layer open too. The twelve films' energies and forces are there to train on if so.
+- **A number that the training data cannot fix has to be given or looked for.** Two good fits in the bulk said opposite
+  things about a surface, and nothing in the bulk's errors showed it.

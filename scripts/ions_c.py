@@ -208,10 +208,16 @@ def errors(p, C):
 
 
 # ------------------------------------------------------------------------------------------------------------- the fit
+def scaled(dZ, de, c):
+    """(..., 9 n + 9) differences in Z (..., 3, n, 3) and in eps (..., 3, 3) as the fit counts them.  A film among the
+    cells (ions_width.py) brings weights of its own for the field's three directions, "wZ", and for eps, "we"."""
+    dZ, de = np.asarray(dZ) * c.get("wZ", 1.0), np.asarray(de) * c.get("we", 1.0)
+    return np.concatenate([dZ.reshape(*dZ.shape[:-3], -1) / W_Z / np.sqrt(9 * len(c["x"])),
+                           W_EPS * de.reshape(*de.shape[:-2], -1) / 15], -1)
+
+
 def residual(Z, e, c):
-    n = len(c["x"])
-    return np.concatenate([(np.asarray(Z) - c["Z"]).ravel() / W_Z / np.sqrt(9 * n),
-                           W_EPS * (np.asarray(e) - c["eps"]).ravel() / 15])
+    return scaled(np.asarray(Z) - c["Z"], np.asarray(e) - c["eps"], c)
 
 
 @jax.jit
@@ -219,13 +225,15 @@ def _tangents(p, x, cell, hf, k, T, V):
     return jax.lax.map(lambda v: jax.jvp(lambda q: bulk(q, x, cell, hf, k, T), (p,), (v,))[1], V)
 
 
-def fit(C, p=None, steps=12, tol=2e-3, say=print):
-    """Levenberg-Marquardt from start(); C and the flux are pulled to zero (RIDGE), the node terms weakly to 2 A^3."""
+def fit(C, p=None, steps=12, tol=2e-3, say=print, S=None, lam=1e-2):
+    """Levenberg-Marquardt from start(); C and the flux are pulled to zero (RIDGE), the node terms weakly to 2 A^3.
+    S (77, m): the directions in which the numbers may move, None for all."""
     p0 = start()
     p, w, nk = (p0 if p is None else p).copy(), np.zeros(N_PAR), pad_to(C)
     w[AT["C"]] = w[AT["flux"]] = RIDGE
     w[AT["node"]] = 0.1 * RIDGE
-    A, eye, lam, t0 = [args_of(c, nk) for c in C], jnp.eye(N_PAR), 1e-2, time.time()
+    A, eye, t0 = [args_of(c, nk) for c in C], jnp.eye(N_PAR), time.time()
+    S = np.eye(N_PAR) if S is None else S
 
     def res(q):
         return np.concatenate([residual(*bulk(jnp.asarray(q), *a), c) for a, c in zip(A, C)])
@@ -237,11 +245,11 @@ def fit(C, p=None, steps=12, tol=2e-3, say=print):
     for i in range(steps):
         H, g, at = np.diag(w), w * (p - p0), 0
         for a, c in zip(A, C):
-            dZ, de = (np.asarray(v).reshape(N_PAR, -1) for v in _tangents(jnp.asarray(p), *a, eye))
-            J = np.concatenate([dZ / W_Z / np.sqrt(9 * len(c["x"])), W_EPS * de / 15], 1)
+            J = scaled(*_tangents(jnp.asarray(p), *a, eye), c)
             H, g, at = H + J @ J.T, g + J @ r[at:at + J.shape[1]], at + J.shape[1]
+        H, g = S.T @ H @ S, S.T @ g
         for _ in range(7):
-            q = p - np.linalg.solve(H + lam * np.diag(np.diag(H) + 1e-7), g)
+            q = p - S @ np.linalg.solve(H + lam * np.diag(np.diag(H) + 1e-7), g)
             if q[0] > 1 and np.all((q[AT["widths"]] > 0.9) & (q[AT["widths"]] < 3.2)):
                 rn = res(q)
                 if np.isfinite(rn).all() and cost(q, rn) < best:
