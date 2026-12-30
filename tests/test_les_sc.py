@@ -168,6 +168,8 @@ def test_a_read_out_far_out_answers_in_one_step():
 
 def test_config():
     assert les_args("les_uiu_neutral_sc.yaml") == {**les_args("les_uiu_neutral.yaml"), "self_consistent": True}
+    for name in ("les_uiu_neutral", "les_uiu_neutral_sc"):                              # dl alone for the finer sum
+        assert les_args(f"{name}_fine.yaml") == {**les_args(f"{name}.yaml"), "dl": 1.25}
 
 
 @pytest.mark.parametrize("periodic", [True, False])

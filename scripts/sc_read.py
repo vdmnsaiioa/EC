@@ -3,7 +3,9 @@
 2026; notes/interface-comparison.md section 14.)  Neutral uiu, one step (uiun), against the same model with its dipoles
 solved together (uiunsc, baselines/mace/les_sc.py), our arm beside.  Login node, env ec, a minute:
 
-    python scripts/sc_read.py                     # results/fs/read/together.txt, together.json
+    python scripts/sc_read.py                               # results/fs/read/together.txt, together.json
+    python scripts/sc_read.py --one uiunf --sc uiunscf      # the pair with LES's sum made finer (section 15), in
+                                                            # together_uiunf_uiunscf.*; until uiunf is there --one uiun
 
 Everything comes from files that are there: the models' readings (run_fs.sh uiunsc writes all of its own), DFT, and the
 scores of b3_read.py and interface_read.py, whose numbers these are.  Means of the seeds.
@@ -145,10 +147,13 @@ def judge(one, two):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ours", choices=tuple(OC.ARMS), default="oursd")
+    ap.add_argument("--one", default=ONE.removeprefix("fs_both_"), help="the arm that answers in one step")
+    ap.add_argument("--sc", default=IR.TOGETHER, help="the arm whose dipoles are solved together")
     a = ap.parse_args()
+    one, two = f"fs_both_{a.one}", f"fs_both_{a.sc}"
     os.chdir(REPO)
     (arms, first), home = surfaces(a.ours), at_home(a.ours)
-    names = {ONE: "one step", SC: "together", a.ours: f"ours, {a.ours}", "fs_both_uiu": "uiu",
+    names = {one: "one step", two: "together", a.ours: f"ours, {a.ours}", "fs_both_uiu": "uiu",
              "fs_both_maceles": "MACE-LES"}
     show, n = [x for x in names if x in arms], {}
     for arm in show:
@@ -166,17 +171,17 @@ def main():
                            ("forces", "plain forces, kcal/mol/A, and torques, kcal/mol", ".3f")):
         L += ["", title] + [row(f"  {w}", [arms[x][k].get(w) for x in show], spec) for w in arms[show[0]][k]]
     res = {"arms": {x: arms[x] for x in show}, "seeds": n}
-    short = sorted({w for k in ("surface", "alpha") for w in arms[ONE][k] if SC in show and w not in arms[SC][k]})
+    short = sorted({w for k in ("surface", "alpha") for w in arms[one][k] if two in show and w not in arms[two][k]})
     if short:
-        L += ["", f"{SC} is not read yet on: {', '.join(short)}"]
-    elif SC in show:
-        res["outcome"] = o = judge(arms[ONE], arms[SC])
+        L += ["", f"{two} is not read yet on: {', '.join(short)}"]
+    elif two in show:
+        res["outcome"] = o = judge(arms[one], arms[two])
         L += ["", f"does solving them together fix the surface energy?      {o['surface']}",
               f"does the polarisability come right without our labels?  {o['alpha']}",
               f"do the forces survive?                                  {o['forces']}"]
     else:
-        L += ["", f"{SC}: not read yet (bash run_fs.sh {IR.TOGETHER} 0 both)"]
-    IR.write("together", L, res)
+        L += ["", f"{two}: not read yet (bash run_fs.sh {a.sc} 0 both)"]
+    IR.write("together" + ("" if (one, two) == (ONE, SC) else f"_{a.one}_{a.sc}"), L, res)
 
 
 if __name__ == "__main__":

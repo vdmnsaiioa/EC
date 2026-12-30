@@ -1,0 +1,27 @@
+LES's coarse sum and the energy of a surface (scripts/les_sum.py says what is what)
+
+                            tail, meV  slabs, mJ/m^2    films  clusters of 32, meV
+fs_both_mace_s0                  0.00           +4.5     +3.0                -0.94
+fs_both_mace_s1                  0.00           +4.7     +2.4                -0.83
+fs_both_mace_s2                  0.00           +4.8     +3.1                -1.25
+fs_both_maceles_s0              -4.78           -2.0     -3.1                +1.24
+fs_both_maceles_s1              -4.52           -5.1     -4.8                +0.03
+fs_both_maceles_s2              -4.58           -1.9     -2.7                +1.19
+fs_both_uiu45_s0               -16.44          -19.1    -13.4                +3.24
+fs_both_uiu45_s1               -15.74          -17.3    -11.6                +2.98
+fs_both_uiu45_s2               -16.50          -17.7    -12.2                +3.35
+fs_both_uiu_s0                 -12.66          -13.8     -8.6                +2.10
+fs_both_uiu_s1                 -11.99          -12.6     -8.5                +2.16
+fs_both_uiu_s2                 -10.62          -13.4     -8.2                +1.29
+fs_both_uiun_s0                -17.00          -17.3    -10.6                +3.30
+fs_both_uiun_s1                -16.36          -17.4    -10.8                +2.83
+fs_both_uiun_s2                -16.31          -17.0    -11.1                +2.73
+fs_both_uiunr100_s0            -15.95          -20.4    -11.9                +2.04
+fs_both_uiunr100_s1            -16.17          -24.6    -15.7                +1.23
+fs_both_uiunr100_s2            -16.18          -22.4    -13.4                +1.12
+fs_both_uiunr10_s0             -15.37          -19.7    -12.1                +2.03
+fs_both_uiunsc_s0              -19.15          -20.6    -13.0                +3.87
+
+the slabs' surface energy, 13 runs: correlation +0.98, +1.07 per meV of tail, which leaves 1.4 of 14.8
+the films', 13 runs: correlation +0.97, +0.71 per meV of tail, which leaves 0.9 of 9.8
+the clusters of 32, 13 runs: correlation -0.94, -0.18 per meV of tail, which leaves 0.4 of 2.6

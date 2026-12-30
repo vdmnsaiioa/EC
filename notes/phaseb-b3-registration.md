@@ -197,8 +197,10 @@ run_b3_vasp.sh`, then `B3_ONLY=fp`, then `B3_SET=inplane`; with `B3_FILM` a film
 *Labels and first tables by the Niflheim session (41e76b4, ec0cc71, f1ed693, a0a64e1). DFT's own check across: at most
 0.0001 e Å on every unit. Scores: `python scripts/b3_read.py now --ours oursd` (`results/phaseb_b3/now_oursd.txt`). The
 readings beside the rule: `python scripts/b3_side.py` (`results/phaseb_b3/side.txt`), again when more DFT is parsed. Not
-registered, not blind. For a field along the plane there are two films each of one and two layers so far. The
-three-layer ones are running.*
+registered, not blind. For a field along the plane there are two films each of one, two and three layers.*
+
+*30 Dec: the last part of this section changes its message. Neutral uiu with its dipoles solved together does what ours
+does, and our lead in the energy of a surface was LES's coarse sum, not our physics.*
 
 Ours is `oursd`, one seed. The rivals have three. Films: the mean of the three thicknesses.
 
@@ -206,7 +208,7 @@ Ours is `oursd`, one seed. The rivals have three. Films: the mean of the three t
 |---|---|---|---|---|---|---|---|---|
 | across, by the rivals' recipe | **0.079** | 0.093 | 0.099 | 0.186 | 0.082 | **0.071** | 0.090 | 0.164 |
 | across, as the model gives it | **0.079** | 0.145 | 0.126 | 0.473 | **0.082** | 0.108 | 0.106 | 0.412 |
-| along, one and two layers | | | | | 0.099 | **0.081** | 0.106 | 0.141 |
+| along | | | | | 0.095 | **0.081** | 0.109 | 0.142 |
 | surface, mJ/m² | **3.4** | 13.3 | 17.3 | 3.8 | **1.8** | 8.5 | 10.9 | 3.9 |
 | net force, kcal/mol/Å | 0.359 | 0.250 | 0.266 | **0.248** | 0.314 | **0.231** | 0.258 | 0.272 |
 | torque, kcal/mol | 0.261 | **0.177** | 0.182 | 0.217 | 0.245 | **0.171** | 0.178 | 0.187 |
@@ -221,8 +223,10 @@ away".
 - **By §6's rule: no win.** Against uiu ours is better on two readings of nine and worse on four, against neutral uiu
   three and three. Against the published backbone it is six and none, against plain MACE five and none, against MACE-LES
   four and two.
-- **What we win against uiu:** the energy of making a surface, and one polarisability that is right to 1 % in every shape
-  and direction. MACE-LES is level with us on the first on the slabs.
+- **What we win against uiu:** one polarisability that is right to 1 % in every shape and direction. *Corrected 30 Dec:*
+  the energy of making a surface stood here too. That lead comes from how LES sums a periodic cell
+  (`notes/interface-comparison.md` §15), and it counts for nothing until the arms with a finer sum are read. The two
+  readings on which ours beats uiu by the rule were these.
 - **What we lose:** plain forces. Net force and torque are 1.4–1.5 times uiu's.
 - **The response to a field is level** if uiu is told the field inside. Told nothing, it is 1.3 (films) and 1.8 times
   (slabs) as wrong as ours. With one number fitted to DFT uiu and neutral uiu are at 0.04–0.06 and ours stays at 0.08:
@@ -286,6 +290,10 @@ for uiu flatter it. `run_large_cell.sh` reads the trained models again as in a l
 and along the films (60 %), neutral uiu and MACE-LES within 0.02 of what they have (65 %). Ours and the control do not
 use LES's routine.
 
+*Read, 30 Dec: it hardly matters, and I was wrong.* In the liquid and along the films uiu goes from 0.079 and 0.081 to
+0.084 and 0.087, the published backbone from 0.095 and 0.096 to 0.099 and 0.100, neutral uiu stays at 0.112 and 0.109, and
+MACE-LES gets better, from 0.147 and 0.142 to 0.106 and 0.125. The table above keeps LES's own.
+
 *Corrected 29 Dec, afternoon.* I had put the one-layer miss down to an unfinished ground state. That was wrong. The
 two-layer runs stopped further from the end (4e-6 eV at the 150th step) and their charges add up. And the error of the
 ground state's forces, read against the separate converged run, does not explain what the models miss: taken off the
@@ -317,8 +325,9 @@ trained, and the response of our electrostatics (`b3_read.py now --ours oursd --
 function, E(x) − M(x)·E − E·α(x)·E/2. By §6 it is a clear win: better than every rival on two readings or more and worse
 on none. That verdict sits on an edge. With the one-layer films alone the force along them was 1.30 times uiu's, which
 counts as worse, and with the two-layer ones it is 1.22, which counts as level. Three more cautions. It was tried after
-the results were known. Its wins over uiu are MACE-LES's surface energies. And on Phase A's polar slabs MACE-LES's
-torques are twice as wrong as ours. So it is no answer, but it shows what one model would have to do.
+the results were known. Its wins over uiu are MACE-LES's surface energies, and those count for nothing since 30 Dec. And
+on Phase A's polar slabs MACE-LES's torques are twice as wrong as ours. So it is no answer, but it shows what one model
+would have to do. Since 30 Dec there is one that does most of it, below.
 
 **§7's predictions.** Right: ours across, our polarisability and our surface energy on the slabs; along, on four films,
 all three (0.099, 0.081 and 0.106). Wrong: by their recipe uiu and neutral uiu are better than I said, on the films (0.071
@@ -329,3 +338,28 @@ uiu's.
 **A correction.** The first tables gave 0.71–0.81 for `both uiu45` and `bulk uiu`, across and along. Seed 0 of each has all
 its latent charges with the other sign, which leaves the energy as it is, and it was averaged in as it stood.
 `film_read.charge_sign` now reads every model with O negative: 0.09–0.13 and 0.09–0.18.
+
+**Read, 30 Dec: the same network with its dipoles solved together** (`uiunsc`, one seed, trained on energies and forces
+alone; `interface-comparison.md` §14 has the test it was built for):
+
+| told nothing but the field in the vacuum | slabs: ours | together | films: ours | together |
+|---|---|---|---|---|
+| polarisability, along | | | **+0.3 %** | −3.8 % |
+| polarisability, across | **+0.3 %** | −2.0 % | +0.9 % | −1.1 % |
+| forces in a field, along | | | 0.095 | **0.065** |
+| forces in a field, across | 0.079 | **0.051** | 0.082 | **0.053** |
+| free O–H, on the H | 0.071 | 0.069 | | |
+| net force, kcal/mol/Å | 0.359 | **0.301** | 0.314 | **0.268** |
+| torque, kcal/mol | 0.261 | **0.199** | 0.245 | **0.188** |
+| surface, mJ/m² | 3.4 | 20.6 | 1.8 | 13.1 |
+
+- **By §6's rule ours is better on two readings and worse on five.** The two are the surface energies, and those are the
+  coarse sum's. So on B3 this arm is ahead of ours.
+- **What B3 can claim has changed.** Not that physics fixed beforehand carries over to a surface where learned charges do
+  not. But that dipoles solved together carry over, whether the charges come from a lone molecule's DFT or from energies and
+  forces, and that dipoles answered in one step do not.
+- **What ours still has:** a polarisability within 1 % where this arm's is within 4, from 66 numbers that never see an
+  energy. That makes it the reference, not the winner.
+- **The three-layer films along their plane** change nothing: ours −0.7 % and +1.0 % across, together −2.9 and −0.5 %, the
+  control −5 and +50 %, uiu's atoms −60 and −29 %.
+- One seed, and the table is not final. It is read again with `uiunscf` and `uiunf` (§15 there).

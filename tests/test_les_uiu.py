@@ -151,7 +151,7 @@ def test_train_sh_backbone(tmp_path):
 
 
 @pytest.mark.parametrize("arm, les", [("r45", "les_uiu.yaml"), ("r6", "les_uiu.yaml"), ("r6", "les_uiu_neutral.yaml"),
-                                      ("r6", "les_uiu_neutral_sc.yaml")])
+                                      ("r6", "les_uiu_neutral_sc.yaml"), ("r6", "les_uiu_neutral_sc_fine.yaml")])
 def test_training_moves_every_readout(arm, les, tmp_path):
     """train_uiu.py, 3 epochs (stage two from 2) of a tiny model on toy clusters and a cell: every read-out's weights
     move from where a run at learning rate 0 leaves them, and the saved model loads without the wrapper."""

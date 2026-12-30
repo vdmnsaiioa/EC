@@ -342,8 +342,8 @@ def run_rerun(a):
 
 
 # ------------------------------------------------------------------------------------------------ B2a's structures
-ARM = {"uiu": "maceles_uiu_r6", "uiun": "maceles_uiun_r6", "uiu45": "maceles_uiu_r45", "mace": "mace",
-       "maceles": "maceles"}
+ARM = {"uiu": "maceles_uiu_r6", "uiun": "maceles_uiun_r6", "uiunf": "maceles_uiun_r6", "uiu45": "maceles_uiu_r45",
+       "mace": "mace", "maceles": "maceles"}
 
 
 def truths():

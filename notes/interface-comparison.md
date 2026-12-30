@@ -249,8 +249,11 @@ The sign is the same on every slab for every uiu model. DFT's energies carry the
 kcal/mol a molecule on this difference, or −26 mJ/m²), as the training labels do. A 5 % error in it would move every
 row by 1.3 mJ/m².
 
+*Corrected 30 Dec:* the uiu models' errors here are mostly LES's coarse sum (§15). They say nothing about their physics.
+
 **So on slabs, after training on clusters and bulk:** ours is ahead on the response to a field and on the surface's
-energy. Neutral uiu is ahead on ordinary forces (net 0.24 against 0.29 kcal/mol/Å, torque 0.155 against 0.206 kcal/mol).
+energy (the second falls with the correction above). Neutral uiu is ahead on ordinary forces (net 0.24 against 0.29
+kcal/mol/Å, torque 0.155 against 0.206 kcal/mol).
 
 ## 11. Why our forces are worse, and the hand-over moved
 
@@ -346,7 +349,7 @@ control are even (two each).
 
 **The eight fresh slabs and twelve films, in one line:** against uiu ours has the right polarisability in every direction
 without being told the field inside (within 1 %) and 3–5 times smaller errors in the energy of making a surface, and its
-plain forces are 1.4–1.5 times as wrong. That is no win. (uiu's own polarisability errors depend on how it is scaled:
+plain forces are 1.4–1.5 times as wrong. That is no win. (*30 Dec:* the second of these is LES's coarse sum, §15. uiu's own polarisability errors depend on how it is scaled:
 B3's note §12, corrected 29 Dec.) These structures differ from Phase A's slabs in two ways. Their molecules are flexible, and they are hardly polar.
 
 ## 13. Why our plain forces lag: what it is not
@@ -500,4 +503,102 @@ python baselines/mace/les_sc.py results/fs/runs/fs_both_uiun_s?/fs_both_uiun_s?_
 # 3. when it has finished, env ec
 python scripts/sc_read.py && python scripts/b3_read.py now --ours oursd && python scripts/b3_side.py
 python scripts/interface_read.py b2a
+```
+
+**Read, 30 Dec: "no" and "yes", and the first is not the dipoles' fault (§15).** One seed (14ac713; `sc_read.py`):
+
+| | one step, 3 seeds | together, seed 0 | ours, `oursd` |
+|---|---|---|---|
+| **polarisability:** clusters of 6 / 16 / 32 | −52 / −50 / −50 % | **−2.9 / −3.3 / −3.2 %** | −0.2 / −0.3 / 0 % |
+| the liquid, χ | −58 % | **−3.0 %** | +0.1 % |
+| films along / across | −59 / −28 % | **−3.8 / −1.1 %** | +0.3 / +0.9 % |
+| slabs, fresh / Phase A's | −30 / −31 % | **−2.0 / −1.6 %** | +0.3 / +0.7 % |
+| **forces in a field,** told nothing: liquid | 0.112 | **0.054** | 0.088 |
+| fresh slabs / films across | 0.126 / 0.106 | **0.051 / 0.053** | 0.079 / 0.082 |
+| free O–H on the fresh slabs | 0.104 | **0.069** | 0.071 |
+| **surface energy,** fresh slabs / films, mJ/m² | 17.3 / 10.9 | 20.6 / 13.1 | **3.4 / 1.8** |
+| **plain forces:** liquid / net on the slabs / on the films | 0.266 / 0.266 / 0.258 | 0.277 / 0.301 / 0.268 | 0.359 / 0.359 / 0.314 |
+
+- **Energies and forces alone teach the right polarisability once the dipoles are solved together.** No response label, no
+  ε∞ and no field went into this model. The same network with one step ends at half of it. I gave this 15 %.
+- **It holds on every shape,** seen or not, and in both directions of a film: 2 to 3 points apart, where one step is 24 to
+  34 apart.
+- **It holds structure by structure.** Over 40 clusters it is 0.969 of DFT's with a spread of 0.009, and the part of the
+  polarisability that depends on direction has slope 0.86 (one step 0.33, the control with our labels 0.83, ours 0.90).
+- **Its forces in a field are better than ours and uiu's everywhere.** Only the control is level or ahead (0.045 in the
+  liquid, 0.051–0.060 on the films), and that has our labels and is handed the field inside.
+- **Plain forces:** 4 % worse than one step in the liquid and on the films, 13 % in the net force on the slabs. That is just
+  over the 10 % allowed, so "no" by the rule.
+
+*My predictions of 28 and 29 Dec.* Right: at most 15 points between a film's two directions (85 %). Wrong: polarisability
+("yes" 15 %), a one-layer film's ratio of 1.35–1.55 (65 %; it is 1.76, DFT 1.81), surface energy ("yes" 40 %), forces ("yes"
+75 %). I expected the polarisability to stay 25–37 % too low because one-step models leave 0.66–0.70 of a far field where
+DFT leaves 0.57. The coupled model leaves 0.58. So those 0.66–0.70 were the one step's compromise, not what the data teach.
+
+*Is it new?* A quick look on 30 Dec at eight papers of 2025 and 2026 found nobody who trains on energies and forces alone
+with dipoles solved together and then checks the polarisability against DFT, at home and on new shapes. Closest:
+
+- MACE-POLAR-1 (arXiv:2602.19411): energies and forces alone, two updates and no more. Its small molecules' polarisabilities
+  are off by 1.8 Å³.
+- Baldwin et al. (arXiv:2603.14700): solved to the end, but trained on DFT's multipoles and dipoles, as far as section
+  VI.A. The results after that could not be read here. **They have to be read before anything is claimed.**
+
+## 15. LES's coarse sum made every learned-charge model's surfaces too cheap
+
+*30 Dec 2026. Found on files already read. The predictions at the end are written before the new arms are trained. Code:
+`scripts/les_sum.py`; `run_fs.sh uiunf` and `uiunscf`.*
+
+**What is wrong.** LES sums an open cluster pair by pair and a periodic cell in reciprocal space, up to 2π/dl. At its
+default, dl = 2 Å, the second leaves a tail out, but all of every charge's and dipole's own energy is taken off. The same 16
+molecules with the same charges and dipoles, in a 50 Å box less in the open, in meV a molecule:
+
+| dl | MACE-LES | uiu | neutral uiu | together |
+|---|---|---|---|---|
+| 2 Å (LES's default, every learned-charge arm so far) | −4.5 | −12.0 | −16.4 | −18.6 |
+| 1.5 Å | −0.08 | −0.15 | −0.22 | −0.26 |
+| 1.25 Å | −0.003 | −0.005 | −0.007 | −0.009 |
+
+**What it does.** We train on clusters and cells together. MACE has to make up for the difference, and all it can see is where
+a molecule sits: inside a liquid it adds the tail back, at a cluster's surface it does not. A slab is summed as a cell. So
+its surface molecules come out too low and the surface too cheap, and the inside of a large cluster too high.
+
+**The evidence.** Over 13 runs of five arms the error in the slabs' surface energy follows the tail of the run's own charges:
+correlation 0.98, 1.07 mJ/m² per meV, which leaves 1.4 of 14.8 mJ/m². The films: 0.97. The clusters of 32, with the other
+sign: −0.94. 1.07 mJ/m² per meV is what a third of a slab's molecules would give.
+
+**What falls.**
+
+- **Our lead over uiu in the energy of a surface** (3.4 against 13.3 mJ/m² on the fresh slabs) says how we trained uiu, not
+  how good its physics is. The same goes for neutral uiu, the published backbone, the control and `uiunsc`. MACE-LES has a
+  small tail and was level with us all along.
+- §7 of `claude/our-force-error-diagnosis.md` looked for the cause in the one-step dipoles. That was wrong.
+- **It was avoidable.** Jobs 16.5 and 16.6 found in November that dl = 2 Å is too coarse for water, and Phase A's patched arm
+  has 1 Å. On 24 Dec I left the uiu arms at the published 2 Å to change one thing at a time, and did not see what that does
+  when clusters and cells are trained together.
+- uiu's own authors train on periodic cells alone, where the tail is the same everywhere. Their results are not touched.
+
+**The arms that settle it:** `uiunscf` (together) and `uiunf` (one step), with dl = 1.25 Å and nothing else changed.
+
+**Predicted for seed 0:**
+
+| | `uiunscf` | `uiunf` |
+|---|---|---|
+| surface energy at most 6 mJ/m² on the fresh slabs and 4 on the films | 75 % | 70 % |
+| polarisability | every error within 6 % (65 %), within 15 % (85 %) | the liquid still 45–60 % too low (90 %) |
+| clusters of 32, mean energy error within 1.5 meV a molecule | 75 % | 75 % |
+| forces at most 1.1 times `uiunf`'s, as in §14 | 55 % | |
+
+**If `uiunscf` passes the first two rows** it is level with ours or ahead on every reading of B3, with energies and forces as
+its only labels. My proposal then: it becomes the paper's model, seeds 1 and 2 of both follow, and ours is the reference
+with fixed physics. Vadic decides.
+
+```bash
+# one GPU, about 12 h each, the coupled one first (the finer sum takes 0.1 GB more a cell); on Niflheim, ~/EC
+mkdir -p queue/new queue/todo
+echo "bash run_fs.sh uiunscf 0 both" > queue/new/06_uiunscf_s0.sh && mv queue/new/06_uiunscf_s0.sh queue/todo/
+echo "bash run_fs.sh uiunf 0 both" > queue/new/07_uiunf_s0.sh && mv queue/new/07_uiunf_s0.sh queue/todo/
+#    if no worker of run_gpu_queue.sh is running:
+QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=32:00:00 run_gpu_queue.sh
+# after the first: python scripts/sc_read.py --one uiun --sc uiunscf ; after both: --one uiunf --sc uiunscf
+python scripts/les_sum.py && python scripts/b3_read.py now --ours oursd && python scripts/b3_side.py
 ```
