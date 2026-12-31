@@ -21,6 +21,11 @@ answers in one step, as in uiu:  u_i = g_i (E_i + sum_j T_ij v_j) + (alpha_i - g
 itself where atoms of water lie (O about 1, H 0.1 to 0.9 A^3 by direction: to 0.02), and between -0.71 and 3.01 A^3
 whatever the read-out.  A read-out far out trains as uiu's does, and nothing can blow up.  `python
 baselines/mace/les_sc.py <model> ...` prints a trained uiu's own alphas and how many of its atoms the guard touches.
+HfO2's atoms are more polarisable (DFT's eps_inf takes 2.2 A^3 on every atom, or 2.8 on O alone), so its LES yaml has a
+guard of its own (31 Dec 2026): `guard: [1.6, 1.754, 1.3]`, MID, WIDE and SKEW, keeps g between -0.45 and 3.65 A^3 and
+leaves an alpha of 0.1 to 2.9 as it is to 0.05, or one of 0.5 to 2.6 whose three values are up to 0.8 apart.  T's
+eigenvalues are above -14 V/(e A^2) there (69 public cells, the densest at 9.8 A^3 an atom, and three films), so that
+anything above -1 A^3 is safe.
 
 WHAT ITS OUTPUTS MEAN.  latent_dipoles hold the induced ones, as LES's own do.  latent_alphas are not the read-out's but
 what every atom's dipole answers to a uniform field, all atoms together: summed over a cluster, its polarisability; over
@@ -42,7 +47,8 @@ from les.module.make_kernels import make_kernels
 from les_patch import ZeroNetChargeLes
 
 K_E = 14.3996454784255                                      # eV A / e^2: A^3 in an e A^2/V
-MID, WIDE, SKEW = 1.15, 1.55, 1.25                          # A^3, the guard's
+MID, WIDE, SKEW = 1.15, 1.55, 1.25                          # A^3, the guard's, for water
+LOWEST, HIGHEST = -0.8, 3.76                                # A^3: what a guard may let through at all
 
 
 def matrix(alpha):
@@ -50,15 +56,23 @@ def matrix(alpha):
     return alpha if alpha.dim() == 3 else alpha.reshape(-1, 1, 1) * torch.eye(3, dtype=alpha.dtype, device=alpha.device)
 
 
-def guarded(alpha):
+def bounds(guard):
+    """(the least, the largest eigenvalue, A^3) that guarded() lets through."""
+    mid, wide, skew = guard
+    r = (wide ** 2 + 2 / 3 * skew ** 2) ** 0.5
+    return mid - r, mid + r
+
+
+def guarded(alpha, guard=(MID, WIDE, SKEW)):
     """the part of alpha (n, 3, 3), e A^2/V, that can be coupled (see the top): alpha pulled back on the straight line
     to MID.  With a its mean (A^3), B the rest and N^2 = ((a - MID) / WIDE)^2 + |B|^2 / SKEW^2, the distance to MID is
     divided by (1 + N^8)^(1/8), which keeps N below 1 and leaves it as it is where it is well below."""
+    mid, wide, skew = guard
     eye = torch.eye(3, dtype=alpha.dtype, device=alpha.device)
     x = alpha * K_E
     a = x.diagonal(dim1=1, dim2=2).mean(1)
-    N2 = ((a - MID) / WIDE) ** 2 + ((x - a[:, None, None] * eye) ** 2).sum((1, 2)) / SKEW ** 2
-    return (MID * eye + ((1 + N2 ** 4) ** -0.125)[:, None, None] * (x - MID * eye)) / K_E
+    N2 = ((a - mid) / wide) ** 2 + ((x - a[:, None, None] * eye) ** 2).sum((1, 2)) / skew ** 2
+    return (mid * eye + ((1 + N2 ** 4) ** -0.125)[:, None, None] * (x - mid * eye)) / K_E
 
 
 def solved(A, b):
@@ -76,11 +90,12 @@ def solved(A, b):
 class SelfConsistentEwald(Ewald):
     """les's Ewald with the induced dipoles solved together."""
     slab = False                                            # isolated(): the slab's boundary along z
+    guard = (MID, WIDE, SKEW)                               # patch_model(guard=...) sets another on the instance
 
     def solve(self, out, alpha, T, field=None):
         """LES's result out of the permanent charges and dipoles (their energy and field) with the induced dipoles of
         alpha added; T (3n, 3n) the dipoles' field at each other; field: a further one on every atom, (3,)."""
-        n, g = len(alpha), guarded(alpha)
+        n, g = len(alpha), guarded(alpha, self.guard)
         E = out["field"].reshape(n, 3) + (0.0 if field is None else field)
         eye = torch.eye(3 * n, dtype=E.dtype, device=E.device)
         A = eye - torch.einsum("icd,idj->icj", g, T.reshape(n, 3, 3 * n)).reshape(3 * n, 3 * n)
@@ -153,10 +168,18 @@ def is_self_consistent(model) -> bool:
     return isinstance(getattr(model, "les", None), SelfConsistentLes)
 
 
-def patch_model(model):
-    """solve a built MACELES's induced dipoles together, in place; les_patch.patch_model(model, ...) first."""
+def patch_model(model, guard=None):
+    """solve a built MACELES's induced dipoles together, in place; les_patch.patch_model(model, ...) first.  guard: MID,
+    WIDE and SKEW where not water's."""
     les = model.les
+    if guard is not None:
+        guard = tuple(float(v) for v in guard)
+        lo, hi = bounds(guard)
+        if len(guard) != 3 or hi >= HIGHEST or lo < LOWEST:
+            raise ValueError(f"guard {guard} lets {lo:.2f} to {hi:.2f} A^3 through: not safe ({LOWEST} to {HIGHEST})")
     if isinstance(les, SelfConsistentLes):
+        if guard is not None and les.ewald.guard != guard:
+            raise ValueError(f"solved together already, with the guard {les.ewald.guard}, not {guard}")
         return model
     if type(les) is not ZeroNetChargeLes or not isinstance(les, Les) or type(les.ewald) is not Ewald:
         raise TypeError(f"model.les is a {type(les).__name__} on {type(les.ewald).__name__}: les_sc.py changes a "
@@ -164,6 +187,8 @@ def patch_model(model):
     if not getattr(model, "use_induced_dipoles", False) or getattr(model, "use_quads", False):
         raise ValueError("les_sc.py needs a model with induced dipoles and without quadrupoles")
     les.__class__, les.ewald.__class__ = SelfConsistentLes, SelfConsistentEwald
+    if guard is not None:
+        les.ewald.guard = guard
     return model
 
 

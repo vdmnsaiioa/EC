@@ -1,0 +1,30 @@
+#!/bin/bash
+# One training of the learned model on HfO2 (31 Dec 2026; notes/hfo2-films.md section 14), a task of run_gpu_queue.sh:
+#   bash run_hf.sh <one|sc> <bulk|thin> <seed>
+# one: neutral uiu, its induced dipoles answering in one step; sc: the same, solved together.  bulk: the 3,131 public
+# cells alone; thin: with the films of two (111) layers (scripts/hfo2_train.py makes the files).  The published models'
+# reach and depth (5 A, 2 layers), our 64 channels, loss and precision.  About 9 h on an RTX 3090 by the water runs'
+# times.  Continues from its checkpoint when run again; then reads all films (baselines/mace/hfo2_read.py trained).
+set -uo pipefail
+cd "${SLURM_SUBMIT_DIR:-$HOME/EC}" || exit 1
+if [ -z "${HF_NO_CONDA:-}" ]; then
+    source ~/anaconda3/etc/profile.d/conda.sh
+    conda activate "${A3_MACE_ENV:-mace-polar}"
+fi
+export PYTHONNOUSERSITE=1
+export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
+ARM=${1:?one or sc}; SIDE=${2:?bulk or thin}; SEED=${3:?seed}
+case "$ARM" in one|sc) ;; *) echo "arm $ARM?"; exit 1 ;; esac
+case "$SIDE" in bulk|thin) ;; *) echo "side $SIDE?"; exit 1 ;; esac
+FILES=data/hfo2/$SIDE
+for f in ${FILES}_train.extxyz ${FILES}_valid.extxyz; do
+    [ -s "$f" ] || { echo "no $f: python scripts/hfo2_train.py $SIDE --public ~/extended_les_fit"; exit 1; }
+done
+NAME=hf_${SIDE}_${ARM}_s${SEED}; OUT=results/hfo2/runs/$NAME
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD 2>/dev/null)  $NAME"
+env MODEL=MACELES_UIU LES=baselines/mace/les_hfo2_${ARM}.yaml NAME="$NAME" OUT="$OUT" N0=0 SEED="$SEED" \
+    EPOCHS="${HF_EPOCHS:-240}" SWA="${HF_SWA:-160}" BATCH="${HF_BATCH:-4}" RMAX=5.0 LAYERS=2 \
+    CHANNELS="${HF_CHANNELS:-64}" MAXL=1 E0S='{8: 0.0, 72: -33.56}' \
+    TRAIN="${FILES}_train.extxyz" VALID="${FILES}_valid.extxyz" bash baselines/mace/train.sh || exit $?
+python -u baselines/mace/hfo2_read.py trained "$OUT/${NAME}_stagetwo.model"
+echo "== done: $(date), exit $?"

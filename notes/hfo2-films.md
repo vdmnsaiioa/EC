@@ -10,6 +10,9 @@ existed. Code: `scripts/ions_c.py` (ours), `scripts/hfo2_film.py` (the films and
 fix that width. With the thinnest films in the calibration the same design is right on the thicker ones. That is evidence,
 not a test. §1–9 stand as written before.*
 
+*31 Dec, §14: the test. Eight films of four faces nobody has looked at, and four trainings of the learned model. The rule,
+the odds and what every arm says so far were written before any of that DFT.*
+
 ## 1. The question
 
 **Our electrostatics is calibrated on 12 bulk cells of HfO2. Does it say how a thin film answers a field, along it and
@@ -260,7 +263,8 @@ Here I let the bulk alone fit both.
 
 ## 13. Would a polarisability that knows its coordination mend the films? (Vadic's idea)
 
-*30 Dec, evening. Exploratory: quick fits after all twelve films were seen. The script comes with the next patch.*
+*30 Dec, evening. Exploratory: quick fits after all twelve films were seen (`scripts/ions_coord.py`,
+`results/hfo2/coord.txt`).*
 
 **The diagnosis holds.** The error sits on atoms that lack neighbours, inside the bulk too. On the 40 held-out bulk cells the
 Born charges of Hf with 6 O or fewer are wrong by 0.40 e, with 8 or more by 0.23. O with 2 Hf: 0.26, with 4 or more: 0.15.
@@ -281,7 +285,7 @@ of their directions. C already depends on N to first order, since every neighbou
 | all 84, the two-layer films in | 84 | +1 % | 0.07 / 0.08 | 0.190 |
 
 - **Coordination in C mends one of the two errors,** the polarisability along, and learns that from the bulk alone. Two
-  numbers do as much as 64. The 64 are worse on held-out O with 2 neighbours (0.34 e against 0.26).
+  numbers do as much as 64. The 64 are worse on held-out O with 2 neighbours (0.33 e against 0.26).
 - **It does not touch the larger one,** the atoms across. That is the charges' width (§11): not how many neighbours an atom
   has, but whether there is vacuum beside it. No bulk cell shows that, however its atoms are weighted.
 - **β comes out near zero** (0.1 Å³).
@@ -289,3 +293,115 @@ of their directions. C already depends on N to first order, since every neighbou
 
 So C stays as it is. If the new films fail on faces with still fewer neighbours, the two-number term is the first to add.
 The new films should therefore include such faces.
+
+## 14. What does a surface take? Eight new films, written before their DFT
+
+*31 Dec. Everything here, and the files it quotes, was committed before any of this DFT existed.*
+
+**The question is now the paper's: what does a machine-learned potential need to get the electrical response of a surface
+right that it has never seen?** Two things, by what we have so far: its induced dipoles feel each other, and its training
+holds an edge (a cluster, a very thin film). In HfO₂ §11 showed the second for ours, but after all twelve films had been
+seen. No learned model has been through either.
+
+**The arms.** Two things vary:
+
+| | trained on bulk cells alone | with films of two (111) layers too |
+|---|---|---|
+| neutral uiu, one step | `hf_bulk_one` | `hf_thin_one` |
+| the same, dipoles solved together | `hf_bulk_sc` | `hf_thin_sc` |
+| ours, dipoles solved together | `ours_bulk` (§2) | `ours_thin` (§11), frozen |
+
+- **The learned ones train on energies and forces at zero field,** as the published models did, on the same 3,131 bulk
+  cells (one in twenty held out). "Thin" adds 40 films of two layers, 24 atoms each, a tenth of the forces' loss. Reach and
+  depth as published (5 Å, two layers); 64 channels, 240 epochs, and charges that add up to zero in every cell and film.
+- **Ours has seen other data:** Born charges and ε∞ of 12 bulk cells, or of these and four of the thin films. So the columns
+  compare within a row. Across rows the data differ in kind: many energies and forces, or a few responses.
+- **Beside them:** the published uiu and MACE-LES, and the sheet by hand (§5).
+- Solving together needs a bound on the atoms' polarisabilities. Water's would cut into HfO₂'s, so it has its own
+  (`baselines/mace/les_sc.py`).
+
+**The films** (`results/hfo2/faces.npz`), made as in §3, about 10 Å thick. Every face is cut where the fewest Hf–O bonds
+break and has no dipole by nominal charges. Two frames each: the film's dipole held near zero, and near what drops about
+1.2 V across it.
+
+| | atoms | outermost Hf have |
+|---|---|---|
+| polar phase, (100) | 24 | 5 or 6 O |
+| polar phase, (110) | 36 | 5 or 6 O |
+| monoclinic phase, (001) | 24 | 4 O |
+| monoclinic phase, (101) | 36 | 5 or 6 O |
+| *for comparison: (111), the one trained on* | *24* | *6 O* |
+
+So every face lacks more neighbours than the one in the training, which is what §13 asked for. The 40 thin films are four
+runs, at 300 and 600 K, each without and with a dipole. In the one at 600 K without, the film turned into another structure
+by itself: 1 of its 8 Hf has 7 O in the first frame, 7 or 8 have in the last three. That stays in, it is more variety.
+
+**The rule** (`scripts/hfo2_blind.py`; over the eight films, means of the seeds):
+
+- ***Right*** is all of this, told nothing: the polarisability within 10 % along and across; the force on the atoms in a
+  field off by at most 0.15 of DFT's, along and across; and that force better than the sheet's by hand, both ways. The
+  polarisabilities alone are easy: a slab of dielectric with the right ε∞ gets them.
+- ***Needs the edge*** is: not right from bulk alone, and there at least 1.5 times as wrong on the atoms across as with the
+  thin films.
+- **One step is wrong** if neither of its trainings is right and its errors along and across are more than 50 points apart.
+  It is also judged its authors' way, with the field inside handed over. Its atoms' polarisabilities are read as the
+  tensors they are, so it may answer differently along and across if it has learned to.
+
+The (111) films of three and four layers are read too. For the learned models they are new, for ours they are not.
+
+**What ours says already** (`results/hfo2/blind_predicted.txt`). The two calibrations part on the atoms that lack
+neighbours. Pull on those Hf, field across, e:
+
+| | (100) | (110) | (001) | (101) |
+|---|---|---|---|---|
+| ours, bulk alone | 1.34 | 1.50 | 1.56 | 1.29 |
+| ours, with the thin films | 0.96 | 1.05 | 1.26 | 1.00 |
+| sheet by hand | 0.96 | 0.96 | 0.96 | 0.96 |
+
+**My odds.** Lower than I would have put them a week ago: of my last 15 bets, at 74 % on average, 7 came in.
+
+| | | |
+|---|---|---|
+| 1 | one step is wrong, with an edge and without | 85 % |
+| 2 | and when told the field inside | 90 % |
+| 3 | ours needs the edge | 80 % |
+| 4 | **ours is right with it** | 45 % |
+| 5 | the learned model needs the edge | 50 % |
+| 6 | **the learned model, solved together, is right with it** | 25 % |
+
+What could break 4: the (001) face, whose outermost Hf have 4 O. Nothing like them is in the calibration, and there ours
+already leaves the sheet. What could break 6: the bulk cells are 10 Å across and the network sees 10 Å. It can take over
+much of the long-range part, and then nothing says how large its charges and polarisabilities have to be. In water it came
+out right with clusters in the training. Whether the liquid alone would do is not known yet (`run_fs.sh uiunscf 0 bulk`).
+
+**What each outcome means:**
+
+- **4 and 6 yes:** the answer holds in a second material, for a physical and for a learned model. That is the paper.
+- **4 yes, 6 no:** solving together and an edge are not enough for a model that sees energies and forces only. Then response
+  labels, or physics put in by hand, are the third thing it takes, and ours leads.
+- **Both no:** one kind of edge is not enough. Next come more faces in the training, and §13's two-number term in ours.
+- **5 no:** the learned model does not need an edge here. Then ours needs one because of its fitted width (§11), and the
+  claim shrinks to the dipoles.
+
+**What it costs.** About 290 core-hours for the eight films (24 to 47 each) and about 70 for the 40 thin ones. I had not
+counted those 70 when I said 300: a network needs more than the four thin films that were enough for ours. Four trainings
+of 8 to 10 h each on one RTX 3090, by the water runs' times.
+
+```bash
+cd ~/EC && git pull --ff-only
+# 1. the DFT, CPU nodes: 11 tasks of 24 cores, 1 to 2 h each
+sbatch --array=14-24 run_hfo2_vasp.sh
+# 2. at the same time the two trainings on bulk cells alone
+[ -d ~/extended_les_fit ] || git clone --depth 1 https://github.com/ChengUCB/extended_les_fit ~/extended_les_fit
+python scripts/hfo2_train.py bulk --public ~/extended_les_fit                        # env ec
+mkdir -p queue/todo
+for a in one sc; do echo "bash run_hf.sh $a bulk 0" > queue/t && mv queue/t queue/todo/hf_bulk_${a}_s0.sh; done
+#    if no worker of run_gpu_queue.sh is running: two GPUs
+QUEUE_IDLE_HOURS=1 sbatch --array=0-1 --time=16:00:00 run_gpu_queue.sh
+# 3. once `python scripts/hfo2_film.py status` says thin: 40 of 40
+python scripts/hfo2_train.py thin --public ~/extended_les_fit
+for a in one sc; do echo "bash run_hf.sh $a thin 0" > queue/t && mv queue/t queue/todo/hf_thin_${a}_s0.sh; done
+#    again two GPUs if no worker is running
+# 4. the score, any time after the first new film
+python scripts/hfo2_blind.py                                        # results/hfo2/blind.txt
+```

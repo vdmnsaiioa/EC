@@ -39,7 +39,7 @@ def configure_model(args, *a, **kw):
         logging.info(f"train_uiu.py: latent charges neutral per {mode} ({les_patch.les_settings(model)})")
     if together:
         import les_sc
-        les_sc.patch_model(model)
+        les_sc.patch_model(model, args.les_arguments.get("guard"))
         logging.info(f"train_uiu.py: induced dipoles solved together ({les_patch.les_settings(model)})")
     return model, output_args
 

@@ -54,7 +54,7 @@ BOX = {"cell": torch.eye(3, dtype=D)[None] * L, "open": torch.zeros(1, 3, 3, dty
 
 @pytest.mark.parametrize("box", BOX)
 def test_against_les_itself(box, monkeypatch):
-    monkeypatch.setattr(les_sc, "guarded", lambda x: x)                                # the bare equations
+    monkeypatch.setattr(les_sc, "guarded", lambda x, _: x)                              # the bare equations
     r, q, u, a = liquid()
     one, two = ewald(), ewald(True)
     e = lambda m, u, a=None: m(q=q, r=r, cell=BOX[box], u=u, alpha=a)                                # noqa: E731

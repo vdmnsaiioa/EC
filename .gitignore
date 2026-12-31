@@ -21,6 +21,8 @@ results/**/*.pkl
 /scratch/e3qp8_summary.json
 # E4's data (scripts/e4_data.py)
 /data/e4/
+# HfO2's training files (scripts/hfo2_train.py), made from the public data
+/data/hfo2/
 /scratch/matched_*.pkl
 /scratch/e3qp3_coverage_data.pkl
 /scratch/e3qp2_summary.json
@@ -42,7 +44,8 @@ POTCAR
 /results/flex_data/eps_train/
 # Phase B, B3: the slabs' VASP run directories (POTCARs, WAVECARs); the parsed units are committed
 /results/phaseb_b3/vasp/
-# HfO2's films: the same
+# HfO2's films: the same; and its trainings (models, checkpoints): what is read of them is committed, in pred/
 /results/hfo2/vasp/
+/results/hfo2/runs/
 # the flexible speed bench's saved forces (the precision check reads them on Niflheim)
 /results/speed_bench/*.forces.npy

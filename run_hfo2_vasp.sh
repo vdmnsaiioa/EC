@@ -12,18 +12,26 @@
 #SBATCH --output=logs/hfo2_vasp_%A_%a.out
 #SBATCH --error=logs_error/hfo2_vasp_%A_%a.err
 
-# HfO2's (111) films (notes/hfo2-films.md; scripts/hfo2_film.py): VASP, PBEsol, the public data set's settings.
-# Array tasks: 0 the bulk's unit cell; 1 the public check cell; 2 to 13 the films (2-5: 2 layers, 6-9: 3, 10-13: 4).
+# HfO2's films (notes/hfo2-films.md; scripts/hfo2_film.py): VASP, PBEsol, the public data set's settings.
+# Array tasks: 0 the bulk's unit cell; 1 the public check cell; 2 to 13 the (111) films (2-5: 2 layers, 6-9: 3, 10-13:
+# 4); section 14 (31 Dec): 14 to 21 the blind test's films, 22 the monoclinic unit cell, 23 and 24 the forty thin films
+# to train on, twenty in each, one after another.
 #   sbatch run_hfo2_vasp.sh                             # first: bulk, check and one film of 4 layers, for the settings
 #   python scripts/hfo2_film.py status                  #   and the cost
 #   sbatch --array=2-9,11-13 run_hfo2_vasp.sh           # then the other eleven films
-# A task runs its stages in order (e: energy and forces; r: eps_inf and Born charges), skips one whose OUTCAR finished,
-# and parses when both are there.  Environment for tests: HFO2_VASP, HFO2_POTCARS, HFO2_PY, HFO2_NO_MODULES, HFO2_TASK.
+#   sbatch --array=14-24 run_hfo2_vasp.sh               # section 14's
+# A task runs its stages in order (e: energy and forces; r: eps_inf and Born charges; f: energy and forces of a thin
+# film), skips one whose OUTCAR finished, and parses when all are there.  Environment for tests: HFO2_VASP,
+# HFO2_POTCARS, HFO2_PY, HFO2_NO_MODULES, HFO2_TASK.
 
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"
 T=${HFO2_TASK:-${SLURM_ARRAY_TASK_ID:?an array task, or HFO2_TASK}}
-case $T in 0) SET=bulk K=0 ;; 1) SET=check K=0 ;; *) SET=film K=$((T - 2)) ;; esac
+case $T in
+    0) SET=bulk KS=0 ;; 1) SET=check KS=0 ;; 22) SET=bulk KS=1 ;;
+    23) SET=thin KS=$(seq 0 19) ;; 24) SET=thin KS=$(seq 20 39) ;;
+    *) if [ "$T" -lt 14 ]; then SET=film KS=$((T - 2)); else SET=new KS=$((T - 14)); fi ;;
+esac
 if [ -z "${HFO2_PY:-}" ]; then
     source ~/anaconda3/etc/profile.d/conda.sh
     conda activate ec
@@ -31,20 +39,25 @@ fi
 export PYTHONNOUSERSITE=1
 PY=${HFO2_PY:-$(which python)}
 VASP=${HFO2_VASP:-vasp_std}
-D=results/hfo2/vasp/${SET}_$K
-echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD 2>/dev/null)  $SET $K  Ranks: ${SLURM_NTASKS:-24}"
-if [ -f "results/hfo2/dft/${SET}_$K.npz" ]; then echo "== $SET $K: done before, skipped"; exit 0; fi
+echo "Node: $(hostname)  Date: $(date)  Git commit: $(git rev-parse HEAD 2>/dev/null)  $SET $(echo $KS)  Ranks:" \
+    "${SLURM_NTASKS:-24}"
 IN=()
 [ -n "${HFO2_POTCARS:-}" ] && IN+=(--potcars "$HFO2_POTCARS")
-"$PY" scripts/hfo2_film.py inputs "$SET" "$K" ${IN[@]+"${IN[@]}"} || exit 1
-if [ -z "${HFO2_NO_MODULES:-}" ]; then
+export OMP_NUM_THREADS=1
+modules () {                                            # on: VASP's; off: none, or python takes their libraries
+    [ -n "${HFO2_NO_MODULES:-}" ] && return 0
     type module > /dev/null 2>&1 || source /usr/share/lmod/lmod/init/bash
     module purge
+    [ "$1" = off ] && return 0
     module use /home/modules/energy/modules/all
     module load VASP/6.5.1-intel-2025b
-fi
-export OMP_NUM_THREADS=1
+}
 finished () { grep -q "General timing and accounting" "$1" 2>/dev/null; }
+for K in $KS; do
+D=results/hfo2/vasp/${SET}_$K
+if [ -f "results/hfo2/dft/${SET}_$K.npz" ]; then echo "== $SET $K: done before, skipped"; continue; fi
+"$PY" scripts/hfo2_film.py inputs "$SET" "$K" ${IN[@]+"${IN[@]}"} || exit 1
+modules on
 while read -r s; do
     if finished "$D/OUTCAR.$s"; then echo "== $SET $K: $s finished before"; continue; fi
     W=$D/work_$s
@@ -64,6 +77,7 @@ while read -r s; do
     [ -f "$W/OSZICAR" ] && mv "$W/OSZICAR" "$D/OSZICAR.$s"
     rm -rf "$W"
 done < "$D/stages.list"
-type module > /dev/null 2>&1 && [ -z "${HFO2_NO_MODULES:-}" ] && module purge
-"$PY" scripts/hfo2_film.py parse "$SET" "$K"
+modules off
+"$PY" scripts/hfo2_film.py parse "$SET" "$K" || exit 1
 echo "== $SET $K: finished $(date)"
+done

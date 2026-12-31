@@ -32,6 +32,7 @@
 #            (baselines/mace/train_resp.py; run_resp.sh)
 #   RMAX, LAYERS, CHANNELS, MAXL   the backbone, where an arm's differs from the one below (MACELES-uiu at its published
 #            settings: 4.5, 1, 128, 2; run_flex_uiu.sh)
+# 31 Dec: E0S   the atoms' own energies where they are not water's zeros (run_hf.sh, HfO2)
 #
 # --restart_latest: a run continues from its latest checkpoint in <OUT>/checkpoints, if any (a resubmission; job 15's
 # releases put a trained run's checkpoints there first).
@@ -77,6 +78,7 @@ if [ -n "${DIPOLE:-}" ]; then
             --swa_dipole_weight="${SWA_DIPOLE:-$DIPOLE}")
 fi
 mkdir -p "$OUT"
+WATER='{1: 0.0, 8: 0.0}'
 
 "${RUN[@]}" \
     --name="$NAME" \
@@ -86,7 +88,7 @@ mkdir -p "$OUT"
     --valid_file="${VALID:-data/e4/valid_n${N0}.extxyz}" \
     --energy_key=REF_energy \
     --forces_key=REF_forces \
-    --E0s='{1: 0.0, 8: 0.0}' \
+    --E0s="${E0S:-$WATER}" \
     --r_max="${RMAX:-6.0}" \
     --num_interactions="${LAYERS:-2}" \
     --num_channels="${CHANNELS:-64}" \

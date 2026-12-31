@@ -1,0 +1,20 @@
+A polarisability that knows its coordination (scripts/ions_coord.py says what is what); EXPLORATORY
+calibrated on: the variant.  films: errors as in score.txt.  bulk: 40 held-out cells, Born charges, e
+
+                                   alpha along  across  field along    across, by layers    bulk  Hf <= 6   >= 8  O <= 2   >= 4         beta        gamma
+bulk: as it was scored                   +12.2    +3.6        0.061    0.410 0.323 0.264   0.211    0.398  0.232   0.258  0.146            -            -
+bulk: C as it is                         +11.8    +3.6        0.062    0.417 0.329 0.269   0.212    0.400  0.234   0.258  0.147            -            -
+bulk: beta v v^T                         +11.6    +3.1        0.062    0.458 0.360 0.296   0.212    0.399  0.234   0.261  0.148  +0.08 -0.09            -
+bulk: gamma N^2                           +2.4    +1.9        0.070    0.522 0.401 0.343   0.215    0.403  0.239   0.274  0.151            -  -0.07 -0.12
+bulk: N w(r)                              +2.0    +2.1        0.080    0.535 0.402 0.336   0.209    0.382  0.240   0.333  0.149            -            -
+bulk: N in the charge transfer           +11.8    +3.5        0.058    0.408 0.320 0.261   0.209    0.399  0.226   0.258  0.144            -            -
+bulk: all four                            -6.8    -1.0        0.079    0.711 0.517 0.459   0.210    0.384  0.239   0.391  0.149  +0.06 -0.12  -0.12 -0.11
+bulk: low                                +14.9    +4.7        0.071    0.396 0.314 0.256   0.197    0.336  0.234   0.233  0.150            -            -
+films: C as it is                         +0.3    +5.7        0.053    0.075 0.074 0.078   0.190    0.369  0.207   0.282  0.134            -            -
+films: beta v v^T                         +0.3    +5.7        0.053    0.075 0.075 0.079   0.189    0.364  0.207   0.285  0.134  +0.17 +0.05            -
+films: gamma N^2                          +0.4    +5.4        0.054    0.076 0.075 0.078   0.193    0.375  0.207   0.282  0.136            -  -0.05 -0.06
+films: N w(r)                             +0.1    +5.6        0.050    0.068 0.074 0.075   0.194    0.378  0.239   0.282  0.139            -            -
+films: N in the charge transfer           +0.1    +5.5        0.052    0.066 0.071 0.073   0.188    0.368  0.198   0.292  0.132            -            -
+films: all four                           +0.5    +5.5        0.050    0.063 0.074 0.075   0.190    0.363  0.223   0.294  0.137  +0.11 +0.07  -0.19 +0.01
+
+O with 2 Hf or fewer: 46 % of the films' outermost, 2 % in the calibration cells
