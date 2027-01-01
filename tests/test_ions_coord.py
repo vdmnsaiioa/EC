@@ -1,5 +1,6 @@
 """scripts/ions_coord.py (notes/hfo2-films.md section 13): with the new numbers at zero it is ions_c.py; each term does
-what its line says to an atom's polarisability; the counts of neighbours; and the weights."""
+what its line says to an atom's polarisability; the counts of neighbours; the weights; and the new films' table."""
+import json
 import os
 import sys
 
@@ -66,3 +67,18 @@ def test_what_counts_more(extended, monkeypatch):
     C.low()
     s = (C.residual(K.pad(I.params())) / r)[:108].reshape(3, 12, 3)
     assert np.allclose(np.delete(s, 3, 1), 1) and np.allclose(s[:, 3], 4) and np.allclose(C.weight[-9:], 1)
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(REPO, HF.DFT, "new_7.npz")), reason="no DFT of the new films here")
+def test_the_new_films(extended, monkeypatch, tmp_path):
+    """what was scored is scored the same here as by hfo2_blind.py."""
+    json.dump({"p": {"films: gamma N^2": K.pad(I.params()).tolist()}}, open(tmp_path / "coord.json", "w"))
+    monkeypatch.setattr(K, "OUT", str(tmp_path / "coord"))
+    K.run_new(None)
+    rows = (tmp_path / "coord_new.txt").read_text().split("\n")
+    blind = json.load(open(os.path.join(REPO, "results", "hfo2", "blind.json")))["new"]
+    for name, arm in (("bulk: as it was scored", "ours, bulk"), ("films: as it was scored", "ours, thin"),
+                      ("sheet by hand", "by hand, -"), ("films: gamma N^2", "ours, bulk")):
+        row = next(r for r in rows if r.startswith(name))[34:].split()
+        want = [blind[arm][k] for k in ("alpha along", "alpha across", "field along", "field across", "edge")]
+        assert np.all(np.abs(np.array(row[:5], float) - want) < [0.051, 0.051, 6e-4, 6e-4, 6e-4]) and len(row) == 9

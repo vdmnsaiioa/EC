@@ -602,3 +602,42 @@ QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=32:00:00 run_gpu_queue.sh
 # after the first: python scripts/sc_read.py --one uiun --sc uiunscf ; after both: --one uiunf --sc uiunscf
 python scripts/les_sum.py && python scripts/b3_read.py now --ours oursd && python scripts/b3_side.py
 ```
+
+**Read, 1 Jan: everything above came true** (a7fe133; `together_uiunf_uiunscf.txt`, `now_oursd.txt`, `les_sum.txt`). One seed
+of each:
+
+| | one step, `uiunf` | together, `uiunscf` | ours, `oursd` |
+|---|---|---|---|
+| **plain forces,** kcal/mol/Å: liquid / clusters of 32 | 0.255 / 0.256 | 0.256 / 0.269 | 0.359 / 0.306 |
+| net force, liquid / fresh slabs / films | 0.235 / 0.230 / 0.239 | 0.237 / 0.227 / 0.235 | 0.367 / 0.359 / 0.314 |
+| **surface energy,** mJ/m²: fresh slabs / films / Phase A's | 5.0 / 2.3 / 4.9 | 3.1 / 2.7 / 1.3 | 3.4 / 1.8 / 2.4 |
+| clusters of 32, mean energy error, meV a molecule | +0.27 | +0.63 | +0.56 |
+| **polarisability:** clusters / liquid | −50 to −52 / −57 % | **+2 / +4 %** | 0 / 0 % |
+| fresh slabs / films across | −29 / −28 % | **+2 / +3 %** | 0 / +1 % |
+| the same by uiu's authors' scaling: liquid / slabs / films | −43 / −6 / −4 % | | |
+| **forces in a field:** liquid / slabs / films | 0.124 / 0.129 / 0.110 | **0.059 / 0.047 / 0.050** | 0.088 / 0.079 / 0.082 |
+| free O–H on the fresh slabs | 0.146 | 0.094 | **0.071** |
+
+- **The coarse sum was the whole reason for the cheap surfaces.** With the finer one the one-step model goes from 17.3 to 5.0
+  mJ/m², the coupled one from 20.2 to 3.1. So a good surface energy says nothing for coupled dipoles, nor for ours.
+- **Nothing that is usually reported tells the two models apart:** the same forces, torques and surface energies, on polar
+  slabs too. One has the polarisability off by about half, the other by 2 to 4 %. Only a field shows it.
+- **Against ours** the coupled model is better on 7 of B3's 9 readings and worse on one, the films' surface energy (2.7
+  against 1.8). Ours stays ahead on the free O–H bonds. Its pull between far clusters is as good as ours (1.4–1.6 % against
+  1.5–2.8 %).
+- **How much one seed says.** The coarse-sum arm now has three: −3, −11 and −7 % in clusters. So "within 15 %" stands for that
+  arm, and for `uiunscf` the last few per cent are open. Seeds 1 and 2 are needed before a number goes into a paper.
+- My eight odds above (55 to 90 %) all came in.
+
+**What decides which model leads** is still not run: `uiunscf` trained on the liquid alone (`run_fs.sh uiunscf 0 bulk`). It is
+also the open box of the table at the end of `hfo2-films.md` §14: does the learned model need an edge in water?
+
+```bash
+# Niflheim, ~/EC; one GPU, about 10 h for the first and 12 h for each of the others
+mkdir -p queue/todo
+q () { echo "bash run_fs.sh uiunscf $1 $2" > queue/t && mv queue/t queue/todo/$3.sh; }
+q 0 bulk 10_uiunscf_bulk_s0; q 1 both 11_uiunscf_both_s1; q 2 both 12_uiunscf_both_s2
+#    if no worker of run_gpu_queue.sh is running:
+QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=40:00:00 run_gpu_queue.sh
+# after each: python scripts/interface_read.py b2a ; after the seeds: python scripts/sc_read.py --one uiunf --sc uiunscf
+```

@@ -1,0 +1,31 @@
+The same numbers on section 14's new films, 8 of 8 (scripts/ions_coord.py new)
+errors as in blind.txt; the last four: field across, face by face
+
+                                   alpha along  across  field along  across   edge  Pca21 100  Pca21 110  P21/c 001  P21/c 101
+sheet by hand                             +2.8    -7.1        0.247   0.191  0.186      0.114      0.193      0.246      0.187
+bulk: as it was scored                    +8.3    +1.2        0.085   0.324  0.506      0.270      0.368      0.351      0.293
+films: as it was scored                   +1.8    +2.4        0.074   0.136  0.196      0.066      0.126      0.205      0.124
+bulk: C as it is                          +7.6    +1.1        0.086   0.330  0.516      0.278      0.375      0.357      0.299
+bulk: beta v v^T                          +7.4    +0.9        0.087   0.347  0.543      0.295      0.402      0.340      0.327
+bulk: gamma N^2                           -5.0    -1.7        0.108   0.455  0.723      0.434      0.439      0.534      0.430
+bulk: N w(r)                              -6.0    -1.4        0.116   0.445  0.707      0.467      0.423      0.466      0.438
+bulk: N in the charge transfer            +7.7    +1.1        0.079   0.311  0.482      0.266      0.353      0.340      0.275
+bulk: all four                           -14.9    -5.8        0.126   0.637  1.012      0.662      0.536      0.715      0.654
+bulk: low                                +12.0    +2.3        0.089   0.309  0.478      0.229      0.361      0.346      0.275
+films: C as it is                         +1.9    +2.4        0.073   0.134  0.192      0.066      0.124      0.201      0.122
+films: beta v v^T                         +2.0    +2.7        0.071   0.113  0.147      0.071      0.113      0.136      0.118
+films: gamma N^2                          -0.5    +1.8        0.077   0.151  0.226      0.067      0.126      0.253      0.123
+films: N w(r)                             -3.8    +1.3        0.075   0.158  0.237      0.106      0.123      0.254      0.134
+films: N in the charge transfer           +1.7    +2.3        0.062   0.118  0.164      0.063      0.106      0.176      0.108
+films: all four                           -7.6    +0.5        0.086   0.190  0.296      0.109      0.115      0.348      0.140
+
+force across by the number of unlike neighbours, e: the mean, and the rms error
+          atoms    DFT   films: as it was scored         films: beta v v^T          films: gamma N^2             sheet by hand
+ Hf, 4 O      4  +0.87             +1.26    0.40             +1.04    0.18             +1.38    0.52             +0.96    0.11
+ Hf, 5 O     15  +0.95             +1.07    0.13             +1.03    0.10             +1.09    0.15             +0.96    0.07
+ Hf, 6 O     15  +0.97             +0.94    0.15             +0.93    0.14             +0.97    0.14             +0.96    0.10
+ Hf, 7 O     44  +1.02             +0.98    0.07             +0.99    0.08             +0.98    0.07             +0.96    0.08
+ Hf, 8 O      2  +1.02             +0.97    0.05             +0.98    0.04             +0.97    0.05             +0.96    0.07
+  O, 2 Hf    27  -0.56             -0.54    0.05             -0.51    0.06             -0.57    0.06             -0.48    0.11
+  O, 3 Hf    81  -0.47             -0.49    0.04             -0.48    0.03             -0.49    0.04             -0.48    0.10
+  O, 4 Hf    52  -0.50             -0.50    0.03             -0.50    0.03             -0.50    0.03             -0.48    0.06

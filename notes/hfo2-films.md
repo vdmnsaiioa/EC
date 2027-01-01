@@ -13,6 +13,9 @@ not a test. §1–9 stand as written before.*
 *31 Dec, §14: the test. Eight films of four faces nobody has looked at, and four trainings of the learned model. The rule,
 the odds and what every arm says so far were written before any of that DFT.*
 
+*1 Jan: ours passes it, with the thin films in its calibration and not without them (end of §14). The learned models are
+still training.*
+
 ## 1. The question
 
 **Our electrostatics is calibrated on 12 bulk cells of HfO2. Does it say how a thin film answers a field, along it and
@@ -294,6 +297,8 @@ of their directions. C already depends on N to first order, since every neighbou
 So C stays as it is. If the new films fail on faces with still fewer neighbours, the two-number term is the first to add.
 The new films should therefore include such faces.
 
+*1 Jan: on such faces it is β v vᵀ that helps, and γ that hurts. End of §14.*
+
 ## 14. What does a surface take? Eight new films, written before their DFT
 
 *31 Dec. Everything here, and the files it quotes, was committed before any of this DFT existed.*
@@ -405,3 +410,63 @@ for a in one sc; do echo "bash run_hf.sh $a thin 0" > queue/t && mv queue/t queu
 # 4. the score, any time after the first new film
 python scripts/hfo2_blind.py                                        # results/hfo2/blind.txt
 ```
+
+### Read, 1 Jan: ours passes, the learned models are still training
+
+*All eight films (a7fe133; `results/hfo2/blind.txt`), 28 core-hours each. Rows 1, 2, 5 and 6 of the odds wait for the four
+trainings.*
+
+| the eight new films | polarisability along / across | atoms, field along | field across | the same, atoms that lack neighbours |
+|---|---|---|---|---|
+| ours, bulk alone | +8 / +1 % | 0.085 | 0.324 | 0.506 |
+| **ours, with the thin films** | **+2 / +2 %** | **0.074** | **0.136** | 0.196 |
+| sheet by hand | +3 / −7 % | 0.247 | 0.191 | 0.186 |
+| published uiu, told nothing | −56 / +111 % | 0.148 | 1.79 | 0.94 |
+| the same, told the field inside | −56 / −61 % | | 0.289 | |
+| published MACE-LES, told the field inside | none | 0.048 | 0.270 | |
+
+- **Ours needs the edge: yes** (I gave 80 %). Without it the atoms across are 2.4 times as wrong.
+- **Ours is right with it: yes** (45 %). It also is with any one of the four faces left out: across 0.113 to 0.148.
+- So "our electrostatics works on a second material" (§6) is earned now: on faces and in a phase it had not seen, said before
+  the DFT. It took twelve bulk cells and four films of 24 atoms.
+
+**Its weak spot is the one I named.** On the (001) face alone it fails, 0.205. Force across, e:
+
+| | atoms | DFT | ours | off by | sheet, off by |
+|---|---|---|---|---|---|
+| Hf with 4 O | 4 | 0.87 | 1.26 | 0.40 | 0.11 |
+| Hf with 5 O | 15 | 0.95 | 1.07 | 0.13 | 0.07 |
+| Hf with 6 O | 15 | 0.97 | 0.94 | 0.15 | 0.10 |
+| Hf with 7 O | 44 | 1.02 | 0.98 | 0.07 | 0.08 |
+| O with 2, 3 and 4 Hf | 160 | −0.49 | −0.50 | 0.03–0.05 | 0.06–0.11 |
+
+DFT pulls a Hf less the fewer O it has, ours more. On O ours is twice as good as the sheet. On Hf that lack O the sheet is
+better, and on all atoms that lack neighbours together the two are level.
+
+**Vadic's coordination terms on these films** (`scripts/ions_coord.py new`, `results/hfo2/coord_new.txt`). §13's numbers were
+committed before this DFT, so each row is blind. Which row to pick is not: there were six.
+
+| calibrated with the thin films | new numbers | atoms across | that lack neighbours | (001) |
+|---|---|---|---|---|
+| C as it is | | 0.134 | 0.192 | 0.201 |
+| **β v vᵀ in C** | 2 | **0.113** | **0.147** | **0.136** |
+| N in the charge transfer | 16 | 0.118 | 0.164 | 0.176 |
+| γ (N − N_ref)² in C | 2 | 0.151 | 0.226 | 0.253 |
+| (N − N_ref) w¹(r) in C | 64 | 0.158 | 0.237 | 0.254 |
+| sheet by hand | | 0.191 | 0.186 | 0.246 |
+
+- **β v vᵀ takes most of the weak spot away:** Hf with 4 O at 1.04 e, every face within 0.14, and better than the sheet on
+  the atoms that lack neighbours too.
+- **I had it the wrong way round.** β did nothing on (111), so I dropped it, and named γ as the first term to add. On faces
+  with fewer neighbours γ makes things worse.
+- Four atoms carry most of this. Ours stays as it was scored. If C is ever changed, this is the term.
+
+**Both materials, so far:**
+
+| | no edge in the training | an edge in it |
+|---|---|---|
+| one step | water: clusters −61 to −69 %. HfO₂, published uiu: −56 / +111 % | water: liquid −57 % (−43 % by its authors' scaling), films across −28 %. HfO₂: training |
+| learned, solved together | water: not run (`run_fs.sh uiunscf 0 bulk`). HfO₂: training | **water: +2 to +4 % everywhere** (`interface-comparison.md` §15). HfO₂: training |
+| ours, solved together | water: −2 to 0 %, a lone molecule being built in. **HfO₂: atoms across 0.32, wrong** | water: 0 to +1 %. **HfO₂: 2 %, atoms across 0.14, right** |
+
+Nothing read so far contradicts the answer. Three boxes are open.

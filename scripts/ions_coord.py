@@ -5,6 +5,8 @@ notes/hfo2-films.md section 13).  EXPLORATORY: every number here was made after 
     python scripts/ions_coord.py fit bulk     # an hour: the variants, calibrated on the 12 bulk cells
     python scripts/ions_coord.py fit films    # 25 min: on these and the four films of two layers
     python scripts/ions_coord.py              # results/hfo2/coord.txt from coord.json, 10 min
+    python scripts/ions_coord.py new          # results/hfo2/coord_new.txt: the same numbers on section 14's eight new
+                                              # films, 2 min
 
 THE TERMS, beside the 77 numbers of scripts/ions_c.py.  N counts an ion's unlike neighbours, each 1 below 2.6 A and 0
 above 3.2 A, less the calibration cells' mean (7.28 on Hf, 3.64 on O); v is the sum of the unit vectors to them:
@@ -15,7 +17,9 @@ above 3.2 A, less the calibration cells' mean (7.28 on Hf, 3.64 on O); v is the 
 "low": no new number, but the bulk's Hf with 6 O or fewer and O with 2 Hf or fewer count 16 times in the calibration.
 THE FIT starts at the calibration as it is (bulk: ions_c.py's; films: ions_width.py's) with the new numbers at 0, held
 there by the same weak ridge as C.  The slopes are taken once and shared by the variants (a chord fit); where the
-conclusion rests on one, again at its answer (AGAIN)."""
+conclusion rests on one, again at its answer (AGAIN).
+new (1 Jan 2027).  The fits were committed on 31 Dec, before any DFT of the new films existed, so for them these numbers
+are blind.  Which variant one then points at is not: there are twelve."""
 import argparse
 import json
 import os
@@ -207,14 +211,55 @@ def run_table(a):
     print("\n".join(L))
 
 
+def run_new(a):
+    import hfo2_blind as BL
+    (T, B), new = BL.truth(), BL.SETS["new"]
+    T, d = {u: T[u] for u in new if u in T}, json.load(open(OUT + ".json"))["p"]
+    P = {"bulk: as it was scored": pad(I.params()),
+         "films: as it was scored": pad(np.array(json.load(open(W.OUT + ".json"))["p"]["refit, films"])),
+         **{k: np.array(v) for k, v in d.items()}}
+    X = {"sheet by hand": {u: BL.by_hand(u) for u in T}}
+    for n, p in P.items():
+        X[n] = {}
+        for u in T:
+            f = HF.unit(*u)
+            Z, e = (np.asarray(v) for v in I.bulk(jnp.asarray(p), *I.args_of(f)))
+            r = HF.answers({"cell": f["cell"], "eps": e, "Z": Z})
+            X[n][u] = {"along": r["along"], "across": r["across"], "fields": {"told nothing": r["Z"]}}
+    L = [f"The same numbers on section 14's new films, {len(T)} of {len(new)} (scripts/ions_coord.py new)",
+         "errors as in blind.txt; the last four: field across, face by face", "",
+         f"{'':34s}{'alpha along':>12s}{'across':>8s}{'field along':>13s}{'across':>8s}{'edge':>7s}"
+         + "".join(f"{BL.face(i):>11s}" for i in range(len(HF.FACES)))]
+    for n, x in X.items():
+        r = BL.score(T, B, x)
+        by = [BL.score({u: T[u] for u in new[2 * i:2 * i + 2]}, B, x)["field across"] for i in range(len(HF.FACES))]
+        L.append(f"{n:34s}{r['alpha along']:+12.1f}{r['alpha across']:+8.1f}{r['field along']:13.3f}"
+                 f"{r['field across']:8.3f}{r['edge']:7.3f}" + "".join(f"{v:11.3f}" for v in by))
+    show = [n for n in ("films: as it was scored", "films: beta v v^T", "films: gamma N^2", "sheet by hand") if n in X]
+    L += ["", "force across by the number of unlike neighbours, e: the mean, and the rms error",
+          f"{'':9s}{'atoms':>6s}{'DFT':>7s}" + "".join(f"{n:>26s}" for n in show)]
+    U = {u: HF.unit(*u) for u in T}
+    N = {u: HF.neighbours(f["cell"], f["x"], f["hf"]) for u, f in U.items()}
+    for hf, kinds in ((True, range(4, 9)), (False, range(2, 5))):
+        for k in kinds:
+            s = {u: (U[u]["hf"] == hf) & (N[u] == k) for u in T}
+            t = np.concatenate([T[u]["Z"][2, s[u], 2] for u in T])
+            if len(t):
+                v = [np.concatenate([X[n][u]["fields"]["told nothing"][2, s[u], 2] for u in T]) for n in show]
+                L.append(f"{'Hf' if hf else 'O':>3s}, {k} {'O' if hf else 'Hf':2s}{len(t):6d}{t.mean():+7.2f}"
+                         + "".join(f"{w.mean():+18.2f}{S.rms(w - t):8.2f}" for w in v))
+    open(OUT + "_new.txt", "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", nargs="?", choices=("fit", "table"), default="table")
+    ap.add_argument("cmd", nargs="?", choices=("fit", "table", "new"), default="table")
     ap.add_argument("way", nargs="?", choices=("bulk", "films"), default="bulk")
     a = ap.parse_args()
     os.chdir(I.REPO)
     extend()
-    {"fit": run_fit, "table": run_table}[a.cmd](a)
+    {"fit": run_fit, "table": run_table, "new": run_new}[a.cmd](a)
 
 
 if __name__ == "__main__":
