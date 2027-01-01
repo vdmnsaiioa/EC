@@ -1,0 +1,92 @@
+{
+ "new": {
+  "ours, bulk": {
+   "alpha along": 8.338695373180702,
+   "alpha across": 1.195223187739189,
+   "apart": -7.143472185441513,
+   "field along": 0.08482035204171509,
+   "field across": 0.32395346963669946,
+   "edge": 0.5062903551482685
+  },
+  "ours, thin": {
+   "alpha along": 1.8265745111849905,
+   "alpha across": 2.4316557817845945,
+   "apart": 0.605081270599604,
+   "field along": 0.07400965701032096,
+   "field across": 0.13628159894585198,
+   "edge": 0.19612286411455654
+  },
+  "published uiu, bulk": {
+   "alpha along": -56.41489375636517,
+   "alpha across": 111.37836224063334,
+   "apart": 167.7932559969985,
+   "alpha across, told": -60.60049166064616,
+   "field along": 0.1476381066426299,
+   "field across": 1.791682076715268,
+   "field across, told": 0.28942149901351055,
+   "edge": 0.9415554403261457,
+   "forces": 0.7811997367932371,
+   "surface": 882.1421760977986,
+   "surface, mean": 842.2515638069403
+  },
+  "published maceles, bulk": {
+   "field along": 0.04817958283126698,
+   "field across": 3.5143243341876658,
+   "field across, told": 0.2701964118971299,
+   "edge": 2.362226642859818,
+   "forces": 0.6104802459450175,
+   "surface": 940.3580455395696,
+   "surface, mean": 904.0659867637162
+  },
+  "published mace, bulk": {
+   "forces": 0.2692767468215319,
+   "surface": 190.54132637202414,
+   "surface, mean": -155.32546666368683
+  },
+  "by hand, -": {
+   "alpha along": 2.801087824931439,
+   "alpha across": -7.113902919214908,
+   "apart": -9.914990744146348,
+   "field along": 0.2469292887651755,
+   "field across": 0.19069131150961904,
+   "edge": 0.18643557046133777
+  }
+ },
+ "thicker": {
+  "ours, bulk": {
+   "alpha along": 9.53311288911474,
+   "alpha across": 2.935194762243501,
+   "apart": -6.597918126871239,
+   "field along": 0.05876290752859534,
+   "field across": 0.2901623941505014,
+   "edge": 0.3977096407509606
+  },
+  "ours, thin": {
+   "alpha along": -0.46320465261364824,
+   "alpha across": 4.590141234145703,
+   "apart": 5.0533458867593515,
+   "field along": 0.05182053774785154,
+   "field across": 0.07624716904302169,
+   "edge": 0.0885836710067926
+  },
+  "published uiu, bulk": {},
+  "published maceles, bulk": {},
+  "published mace, bulk": {},
+  "by hand, -": {
+   "alpha along": -2.3305115433659944,
+   "alpha across": -4.374441058017604,
+   "apart": -2.0439295146516097,
+   "field along": 0.19133858195282963,
+   "field across": 0.1690233510700895,
+   "edge": 0.15425512911188421
+  }
+ },
+ "rule": {
+  "one step is wrong, with an edge and without": null,
+  "and when told the field inside": null,
+  "the learned model needs the edge": null,
+  "ours needs the edge": true,
+  "the learned model is right with it": null,
+  "ours is right with it": true
+ }
+}

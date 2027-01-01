@@ -1,0 +1,34 @@
+HfO2: what a surface's response takes (scripts/hfo2_blind.py says what is what)
+alpha: errors in %; field: error over DFT's rms; forces eV/A; surface mJ/m^2; means of the seeds
+
+new faces, the test: 8 of 8 films
+                                    alpha along  alpha across    apart  alpha across, told  field along  field across     edge  field across, told   forces  surface  surface, mean
+ours, bulk                                   +8            +1       -7                   -        0.085         0.324    0.506                   -        -        -              -
+ours, thin                                   +2            +2       +1                   -        0.074         0.136    0.196                   -        -        -              -
+published uiu, bulk                         -56          +111     +168                 -61        0.148         1.792    0.942               0.289    0.781      882           +842
+published maceles, bulk                       -             -        -                   -        0.048         3.514    2.362               0.270    0.610      940           +904
+published mace, bulk                          -             -        -                   -            -             -        -                   -    0.269      191           -155
+by hand, -                                   +3            -7      -10                   -        0.247         0.191    0.186                   -        -        -              -
+
+(111), 3 and 4 layers, which ours has seen: 8 of 8 films
+                                    alpha along  alpha across    apart  alpha across, told  field along  field across     edge  field across, told   forces  surface  surface, mean
+ours, bulk                                  +10            +3       -7                   -        0.059         0.290    0.398                   -        -        -              -
+ours, thin                                   -0            +5       +5                   -        0.052         0.076    0.089                   -        -        -              -
+by hand, -                                   -2            -4       -2                   -        0.191         0.169    0.154                   -        -        -              -
+
+the rule
+  one step is wrong, with an edge and without     not read yet
+  and when told the field inside                  not read yet
+  the learned model needs the edge                not read yet
+  ours needs the edge                             yes
+  the learned model is right with it              not read yet
+  ours is right with it                           yes
+
+new faces one by one: field across
+                                      Pca21 100    Pca21 110    P21/c 001    P21/c 101
+ours, bulk                                0.270        0.368        0.351        0.293
+ours, thin                                0.066        0.126        0.205        0.124
+published uiu, bulk                       1.558        1.905        1.867        1.773
+published maceles, bulk                   3.230        3.764        3.577        3.410
+published mace, bulk                          -            -            -            -
+by hand, -                                0.114        0.193        0.246        0.187

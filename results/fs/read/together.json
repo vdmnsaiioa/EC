@@ -39,38 +39,38 @@
   },
   "fs_both_uiunsc": {
    "surface": {
-    "Phase A's slabs": 21.681303678788996,
-    "fresh slabs": 20.610180432767592,
-    "films": 13.064684555953704
+    "Phase A's slabs": 21.0402750825736,
+    "fresh slabs": 20.229863616230112,
+    "films": 12.714857094790103
    },
    "alpha": {
-    "clusters of 6": -2.9458572846041675,
-    "clusters of 16": -3.2768716826348654,
-    "clusters of 32": -3.217128279989122,
-    "liquid, chi": -2.957621064955762,
-    "Phase A's slabs": -1.6141551378756698,
-    "fresh slabs": -2.021541905247923,
-    "films": -1.4408026323026837
+    "clusters of 6": -6.9034641178543446,
+    "clusters of 16": -6.909296410596775,
+    "clusters of 32": -6.741840428110316,
+    "liquid, chi": -6.786449016229883,
+    "Phase A's slabs": -4.815909928052433,
+    "fresh slabs": -5.053323694538559,
+    "films": -4.047515698485061
    },
    "field": {
-    "liquid, field inside given": 0.054042464278095094,
-    "Phase A's slabs": 0.05026243361685052,
-    "Phase A's slabs, free O-H": 0.08026801940594423,
-    "fresh slabs": 0.050608743080851254,
-    "fresh slabs, free O-H": 0.06923867521585425,
-    "films": 0.05258432212564106
+    "liquid, field inside given": 0.05360117985572548,
+    "Phase A's slabs": 0.05955041823640237,
+    "Phase A's slabs, free O-H": 0.0972770575443044,
+    "fresh slabs": 0.05584549858831359,
+    "fresh slabs, free O-H": 0.06737992215515655,
+    "films": 0.0549048269904678
    },
    "forces": {
-    "liquid": 0.27742845781977027,
-    "clusters of 32": 0.25098692562673874,
-    "liquid, net": 0.33694215223042195,
-    "liquid, torque": 0.20964214941002232,
-    "Phase A's slabs, net": 0.2582667348084348,
-    "Phase A's slabs, torque": 0.17576158332146247,
-    "fresh slabs, net": 0.30092184531566063,
-    "fresh slabs, torque": 0.19918844329338456,
-    "films, net": 0.2680265465305669,
-    "films, torque": 0.18844157981945742
+    "liquid": 0.27687172364938756,
+    "clusters of 32": 0.24886620083687142,
+    "liquid, net": 0.33127436456641474,
+    "liquid, torque": 0.20650060629753006,
+    "Phase A's slabs, net": 0.25030140566277925,
+    "Phase A's slabs, torque": 0.1669602297402604,
+    "fresh slabs, net": 0.28365926075704795,
+    "fresh slabs, torque": 0.1916895302985517,
+    "films, net": 0.2735166347803682,
+    "films, torque": 0.1844399441402528
    }
   },
   "oursd": {
@@ -186,7 +186,7 @@
  },
  "seeds": {
   "fs_both_uiun": 3,
-  "fs_both_uiunsc": 1,
+  "fs_both_uiunsc": 3,
   "oursd": 1,
   "fs_both_uiu": 3,
   "fs_both_maceles": 3
@@ -194,6 +194,6 @@
  "outcome": {
   "surface": "no",
   "alpha": "yes",
-  "forces": "no"
+  "forces": "yes"
  }
 }

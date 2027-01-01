@@ -10,7 +10,8 @@ fs_both_maceles        3            0.186           3.790           0.248       
 fs_both_mace           3            1.000           7.422           0.387           0.381           1.000           1.000           3.482           0.327           0.274
 fs_both_uiunr100       3            0.071          22.526           0.304           0.264           0.060           0.060          13.725           0.286           0.215
 fs_both_uiunr10        1            0.064          19.708           0.293           0.237           0.051           0.063          12.178           0.288           0.203
-fs_both_uiunsc         1            0.051          20.610           0.301           0.199           0.053           0.065          13.065           0.268           0.188
+fs_both_uiunsc         3            0.056          20.230           0.284           0.192           0.055           0.066          12.715           0.274           0.184
+fs_both_uiunscf        1            0.047           3.104           0.227           0.170           0.050           0.068           2.690           0.235           0.193
 
 ours over each rival (the middle 90 % over the choice of units): + better, - worse
 fs_both_uiu                         0.85            0.26+           1.44-           1.48-           1.15            1.17            0.21+           1.36-           1.43-   better on 2, worse on 4
@@ -27,8 +28,10 @@ fs_both_uiunr100                    1.11            0.15+           1.18        
                                1.07-1.15       0.10-0.20       1.11-1.25       0.89-1.11       1.31-1.40       1.54-1.60       0.09-0.16       1.04-1.16       1.06-1.22
 fs_both_uiunr10                     1.23            0.17+           1.23            1.10            1.60-           1.51-           0.15+           1.09            1.21    better on 2, worse on 2
                                1.17-1.29       0.11-0.23       1.16-1.31       1.03-1.19       1.53-1.69       1.50-1.53       0.10-0.18       0.99-1.23       1.13-1.27
-fs_both_uiunsc                      1.56-           0.17+           1.19            1.31-           1.55-           1.45-           0.14+           1.17            1.30-   better on 2, worse on 5
-                               1.50-1.62       0.11-0.22       1.11-1.28       1.24-1.39       1.41-1.73       1.38-1.52       0.10-0.17       1.12-1.22       1.21-1.38
+fs_both_uiunsc                      1.41-           0.17+           1.27-           1.36-           1.49-           1.43-           0.14+           1.15            1.33-   better on 2, worse on 6
+                               1.37-1.45       0.11-0.22       1.18-1.35       1.31-1.42       1.38-1.62       1.38-1.48       0.10-0.17       1.08-1.22       1.24-1.42
+fs_both_uiunscf                     1.68-           1.11            1.58-           1.54-           1.62-           1.38-           0.67+           1.34-           1.27-   better on 1, worse on 7
+                               1.60-1.76       0.93-1.25       1.46-1.72       1.47-1.61       1.54-1.72       1.29-1.49       0.48-0.81       1.25-1.45       1.17-1.37
 
 the rule: no win
 
@@ -38,9 +41,11 @@ every way of answering a field:
   fs_both_uiu45         slab across recipe 0.112  slab across best scale 0.071  slab across vacuum 0.127  film1 across recipe 0.065  film1 across best scale 0.066  film1 across vacuum 0.087  film1 along recipe 0.091  film1 along best scale 0.085  film1 along large cell 0.093  film2 across recipe 0.103  film2 across best scale 0.066  film2 across vacuum 0.099  film2 along recipe 0.099  film2 along best scale 0.067  film2 along large cell 0.104  film3 across recipe 0.106  film3 across best scale 0.075  film3 across vacuum 0.119  film3 along recipe 0.098  film3 along best scale 0.062  film3 along large cell 0.103
   fs_both_uiu           slab across recipe 0.093  slab across best scale 0.057  slab across vacuum 0.145  film1 across recipe 0.051  film1 across best scale 0.040  film1 across vacuum 0.071  film1 along recipe 0.083  film1 along best scale 0.080  film1 along large cell 0.086  film2 across recipe 0.075  film2 across best scale 0.043  film2 across vacuum 0.115  film2 along recipe 0.079  film2 along best scale 0.059  film2 along large cell 0.087  film3 across recipe 0.087  film3 across best scale 0.051  film3 across vacuum 0.138  film3 along recipe 0.080  film3 along best scale 0.056  film3 along large cell 0.087
   fs_both_uiun          slab across recipe 0.099  slab across best scale 0.047  slab across vacuum 0.126  film1 across recipe 0.068  film1 across best scale 0.044  film1 across vacuum 0.084  film1 along recipe 0.101  film1 along best scale 0.081  film1 along large cell 0.101  film2 across recipe 0.102  film2 across best scale 0.047  film2 across vacuum 0.112  film2 along recipe 0.111  film2 along best scale 0.064  film2 along large cell 0.112  film3 across recipe 0.102  film3 across best scale 0.053  film3 across vacuum 0.122  film3 along recipe 0.114  film3 along best scale 0.062  film3 along large cell 0.114
+  fs_both_uiunf         slab across recipe 0.111  slab across best scale 0.050  slab across vacuum 0.129  film1 across recipe 0.090  film1 across best scale 0.054  film1 across vacuum 0.091  film1 along recipe 0.107  film1 along best scale 0.083  film2 across recipe 0.117  film2 across best scale 0.049  film2 across vacuum 0.119  film2 along recipe 0.121  film2 along best scale 0.069  film3 across recipe 0.113  film3 across best scale 0.054  film3 across vacuum 0.122  film3 along recipe 0.127  film3 along best scale 0.066
   fs_both_uiunr100      slab across inside 0.071  slab across vacuum 0.426  film1 across inside 0.074  film1 across vacuum 0.248  film1 along inside 0.088  film2 across inside 0.053  film2 across vacuum 0.340  film2 along inside 0.050  film3 across inside 0.054  film3 across vacuum 0.451  film3 along inside 0.044
   fs_both_uiunr10       slab across inside 0.064  slab across vacuum 0.376  film1 across inside 0.058  film1 across vacuum 0.246  film1 along inside 0.089  film2 across inside 0.046  film2 across vacuum 0.225  film2 along inside 0.052  film3 across inside 0.049  film3 across vacuum 0.352  film3 along inside 0.047
-  fs_both_uiunsc        slab across vacuum 0.051  film1 across vacuum 0.047  film1 along applied 0.085  film2 across vacuum 0.051  film2 along applied 0.057  film3 across vacuum 0.060  film3 along applied 0.054
+  fs_both_uiunsc        slab across vacuum 0.056  film1 across vacuum 0.047  film1 along applied 0.089  film2 across vacuum 0.056  film2 along applied 0.057  film3 across vacuum 0.062  film3 along applied 0.053
+  fs_both_uiunscf       slab across vacuum 0.047  film1 across vacuum 0.048  film1 along applied 0.084  film2 across vacuum 0.050  film2 along applied 0.061  film3 across vacuum 0.053  film3 along applied 0.060
 
 the unit's polarisability across, mean error (a latent-charge model's: its atoms' summed):
   fs_both_maceles       slab -100.0 %  film1 -100.0 %  film2 -100.0 %  film3 -100.0 %
@@ -48,6 +53,8 @@ the unit's polarisability across, mean error (a latent-charge model's: its atoms
   fs_both_uiu45         slab -21.7 %  film1 -30.1 %  film2 -17.1 %  film3 -19.2 %
   fs_both_uiu           slab -31.8 %  film1 -34.8 %  film2 -28.2 %  film3 -29.0 %
   fs_both_uiun          slab -29.5 %  film1 -32.4 %  film2 -25.7 %  film3 -25.9 %
+  fs_both_uiunf         slab -29.3 %  film1 -31.4 %  film2 -25.8 %  film3 -25.7 %
   fs_both_uiunr100      slab +50.1 %  film1 +27.6 %  film2 +38.7 %  film3 +49.2 %
   fs_both_uiunr10       slab +48.0 %  film1 +26.6 %  film2 +24.9 %  film3 +39.9 %
-  fs_both_uiunsc        slab -2.0 %  film1 -1.7 %  film2 -1.7 %  film3 -1.0 %
+  fs_both_uiunsc        slab -5.1 %  film1 -4.4 %  film2 -4.1 %  film3 -3.6 %
+  fs_both_uiunscf       slab +1.8 %  film1 +2.5 %  film2 +2.4 %  film3 +3.1 %
