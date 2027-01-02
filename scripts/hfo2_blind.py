@@ -14,7 +14,10 @@ THE ARMS.  Two things vary: whether the induced dipoles are solved together, and
 bulk: bulk cells alone; thin: films of two (111) layers too.  Beside them the published models (bulk, one step or none)
 and a sheet of dielectric by hand: eps_inf = 5.365 given, the calibration cells' mean charges.
 HOW THEY ARE READ.  Those solved together, as DFT: in DFT's periodic box (hfo2_film.answers).  Those in one step by
-their authors' recipe, told nothing or handed the field inside (hfo2_score.py says how).
+their authors' recipe, told nothing or handed the field inside (hfo2_score.py says how).  All with O negative: the
+energy does not change when all latent charges change sign, so energies and forces do not fix it, and all 12 HfO2
+trainings (one step and solved together) came out with O positive; the rule is a convention (the solved-together
+arm's added 2 Jan 2027, as the water readers' charge_sign).
 READINGS, over the films of a set.  alpha: the film's polarisability along and across, mean error in %, and how far
 apart the two are.  field: every atom's force per unit field, rms error over DFT's rms; edge: across, on the atoms
 that lack neighbours alone (Hf with 6 O or fewer, O with 2 Hf or fewer), over DFT's rms on them.  forces and surface,
@@ -68,10 +71,12 @@ def edge(u):
 
 # ------------------------------------------------------------------------------------- the arms: {unit: {along, ...}}
 def together(z, u):
-    """a film's answers from a file that holds its box's eps and Z."""
+    """a film's answers from a file that holds its box's eps and Z, read with O negative as in recipe()."""
     n = f"{u[0]}{u[1]}"
     r = HF.answers({"cell": HF.unit(*u)["cell"], "eps": z[f"{n}_eps"], "Z": z[f"{n}_Z"]})
-    return {"along": r["along"], "across": r["across"], "fields": {"told nothing": r["Z"]}}
+    Z, hf = r["Z"], HF.unit(*u)["hf"]
+    Z = Z * (-1 if Z[[0, 1], :, [0, 1]][:, ~hf].mean() > 0 else 1)                                   # O negative
+    return {"along": r["along"], "across": r["across"], "fields": {"told nothing": Z}}
 
 
 def recipe(z, u):
