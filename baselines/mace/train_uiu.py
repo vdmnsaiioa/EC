@@ -17,10 +17,21 @@ A LES yaml with zero_net_charge (les_uiu_neutral.yaml) also gets les_patch.py's 
 built, fresh or restarted. Such a model pickles its les as les_patch.ZeroNetChargeLes: loading it needs baselines/mace
 on sys.path, as every script here has.  With self_consistent besides (les_uiu_neutral_sc.yaml) its induced dipoles are
 solved together, by les_sc.py.
-"""
-import logging
-import sys
 
+ONE NUMBER GIVEN (2 Jan 2027; notes/hfo2-films.md section 15).  Energies and forces fix how charges pull on each other
+through the material, Z / sqrt(eps_inf), and leave the two apart.  A LES yaml with eps_inf gives the second: the loss
+gets eps_weight (100) times the forces weight's share of its start (1000) times the square of the relative error of the
+mean chi = eps_inf - 1 over a batch's bulk cells (OneNumber), the model's own chi, sum alpha / (eps_0 V), from the same
+pass.  Films and clusters have none and are left out.  For a model whose dipoles are solved together: in one step a chi
+above 1 would turn the field inside round.
+"""
+import importlib
+import logging
+import math
+import sys
+import time
+
+import torch
 from mace.cli import run_train
 
 READOUTS = ("les_u_readouts", "les_quad_1o_readouts", "les_quad_2e_readouts", "les_alpha_readouts",
@@ -29,8 +40,64 @@ _get_params_options = run_train.get_params_options
 _configure_model = run_train.configure_model
 
 
+K_E = 14.3996454784255                                                                 # eV A / e^2
+DENSE, FORCES, SHOW = 20.0, 1000.0, 500         # A^3 an atom: a bulk cell has less; the weight's unit; steps a log line
+
+
+class OneNumber:
+    """the loss term of eps_inf (see the top), for a batch the model has just answered."""
+
+    def __init__(self, eps_inf, weight=100.0):
+        self.chi, self.weight, self.seen = float(eps_inf) - 1.0, float(weight), []
+        if self.chi <= 0 or self.weight <= 0:
+            raise ValueError(f"eps_inf {eps_inf} and weight {weight}?")
+
+    def chis(self, out, batch):
+        """chi of the batch's bulk cells, with the graph."""
+        n, V = batch["ptr"][1:] - batch["ptr"][:-1], torch.linalg.det(batch["cell"].reshape(-1, 3, 3)).abs()
+        a = out["latent_alphas"].reshape(len(batch["batch"]), -1)
+        a = a[:, 0] if a.shape[1] == 1 else a[:, [0, 4, 8]].sum(1) / 3
+        total = torch.zeros(len(n), dtype=a.dtype, device=a.device).index_add(0, batch["batch"], a)
+        bulk = (V > 1.0) & (V < DENSE * n)
+        return total[bulk] * 4 * math.pi * K_E / V[bulk]
+
+    def __call__(self, out, batch, forces_weight):
+        chi = self.chis(out, batch)
+        if not len(chi):
+            return 0.0
+        self.seen.append(float(chi.mean().detach()))
+        if len(self.seen) == SHOW:
+            logging.info(f"train_uiu.py: eps_inf {1 + sum(self.seen) / SHOW:.3f} over the last {SHOW} batches' bulk "
+                         f"cells ({1 + self.chi:.3f} given)")
+            self.seen = []
+        return self.weight * forces_weight / FORCES * (chi.mean() / self.chi - 1) ** 2
+
+
+def step_with(term):
+    """mace.tools.train.take_step with the term in the loss that is differentiated; the loss reported is without it."""
+    from mace.tools.torch_tools import to_numpy
+
+    def take_step(model, loss_fn, batch, optimizer, ema, output_args, max_grad_norm, device):
+        t0 = time.time()
+        batch = batch.to(device)
+        d = batch.to_dict()
+        optimizer.zero_grad(set_to_none=True)
+        out = model(d, training=True, compute_force=output_args["forces"], compute_virials=output_args["virials"],
+                    compute_stress=output_args["stress"])
+        loss = loss_fn(pred=out, ref=batch)
+        (loss + term(out, d, float(loss_fn.forces_weight))).backward()
+        if max_grad_norm is not None:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=max_grad_norm)
+        optimizer.step()
+        if ema is not None:
+            ema.update()
+        return loss, {"loss": to_numpy(loss), "time": time.time() - t0}
+    return take_step
+
+
 def configure_model(args, *a, **kw):
-    """mace-torch's, with les_patch.py's neutral charges and les_sc.py's dipoles where the LES yaml asks for them."""
+    """mace-torch's, with les_patch.py's neutral charges, les_sc.py's dipoles and OneNumber where the LES yaml asks for
+    them."""
     model, output_args = _configure_model(args, *a, **kw)
     mode, together = ((args.les_arguments or {}).get(k) for k in ("zero_net_charge", "self_consistent"))
     if mode is not None:
@@ -41,6 +108,14 @@ def configure_model(args, *a, **kw):
         import les_sc
         les_sc.patch_model(model, args.les_arguments.get("guard"))
         logging.info(f"train_uiu.py: induced dipoles solved together ({les_patch.les_settings(model)})")
+    eps = (args.les_arguments or {}).get("eps_inf")
+    if eps is not None:
+        if not together:
+            raise SystemExit("eps_inf in the loss is for dipoles solved together (self_consistent: True)")
+        train = importlib.import_module("mace.tools.train")       # the module; the attribute of that name is a function
+        assert callable(train.take_step)
+        train.take_step = step_with(OneNumber(eps, args.les_arguments.get("eps_weight", 100.0)))
+        logging.info(f"train_uiu.py: eps_inf = {float(eps):.3f} in the loss, one number")
     return model, output_args
 
 

@@ -24,6 +24,28 @@ ours, bulk                                  +10            +3       -7          
 ours, thin                                   -0            +5       +5                   -        0.052         0.076    0.089                   -        -        -              -
 by hand, -                                   -2            -4       -2                   -        0.191         0.169    0.154                   -        -        -              -
 
+the learned arms given the bulk's eps_inf, 5.365, and nothing else (section 15; exploratory)
+
+new faces
+                                    alpha along  alpha across    apart  alpha across, told  field along  field across     edge  field across, told   forces  surface  surface, mean
+one step, bulk                              +11          +430     +419                  -1        0.051         1.551    1.116               0.186    0.099       66            -50
+one step, thin                               +9          +417     +408                  -4        0.060         1.736    1.430               0.142    0.061       45            -28
+self-consistent, bulk                        +4            -4       -9                   -        0.038         0.194    0.304                   -    0.109       60            -46
+self-consistent, thin                        +4            -5       -9                   -        0.057         0.130    0.203                   -    0.061       37            -24
+
+(111), 3 and 4 layers
+                                    alpha along  alpha across    apart  alpha across, told  field along  field across     edge  field across, told   forces  surface  surface, mean
+one step, bulk                               +5          +447     +443                  +2        0.035         1.534    1.159               0.171    0.097       19            -12
+one step, thin                               +3          +434     +432                  -0        0.038         1.709    1.446               0.129    0.025        6             -6
+self-consistent, bulk                        -0            -2       -2                   -        0.027         0.183    0.269                   -    0.101       14             -9
+self-consistent, thin                        -0            -2       -2                   -        0.036         0.121    0.177                   -    0.024        5             -5
+  right by the rule, one step, bulk, told nothing: no
+  right by the rule, one step, bulk, told the field inside too: no
+  right by the rule, one step, thin, told nothing: no
+  right by the rule, one step, thin, told the field inside too: yes
+  right by the rule, self-consistent, bulk, told nothing: no
+  right by the rule, self-consistent, thin, told nothing: yes
+
 the rule
   one step is wrong, with an edge and without     yes
   and when told the field inside                  yes

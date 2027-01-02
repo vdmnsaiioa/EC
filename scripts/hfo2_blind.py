@@ -11,6 +11,8 @@ THE ARMS.  Two things vary: whether the induced dipoles are solved together, and
   self-consistent     hf_{bulk,thin}_sc_s*, the same with its dipoles solved together
   ours                ours_{bulk,thin}, fixed charges, solved together (ions_c.py), calibrated on the Born charges and
                       eps_inf of 12 bulk cells, or of these and four films of two (111) layers (ions_width.py's "films")
+  one number given    hf_{bulk,thin}_sce_s*, self-consistent with the bulk's eps_inf in its training (2 Jan 2027, the
+                      note's section 15)
 bulk: bulk cells alone; thin: films of two (111) layers too.  Beside them the published models (bulk, one step or none)
 and a sheet of dielectric by hand: eps_inf = 5.365 given, the calibration cells' mean charges.
 HOW THEY ARE READ.  Those solved together, as DFT: in DFT's periodic box (hfo2_film.answers).  Those in one step by
@@ -24,7 +26,13 @@ that lack neighbours alone (Hf with 6 O or fewer, O with 2 Hf or fewer), over DF
 of the trained and published models: at zero field, in the same periodic box as DFT's r run, eV/A, and the energy of
 making the film out of its phase's unit cell, mJ/m^2 of both faces, rms and mean error.
 THE RULE (rule()): "right" is alpha within 10 % both ways, field at most 0.15 both ways, and field below the sheet's
-both ways.  Told nothing; the one-step arms are also judged with the field inside handed over, their authors' way."""
+both ways.  Told nothing; the one-step arms are also judged with the field inside handed over, their authors' way.
+GIVEN THE BULK'S eps_inf (given(); 2 Jan 2027, after the score, so exploratory; section 15).  Energies and forces fix
+Z / sqrt(eps) alone (one_number.py).  The one-step arms' recipe has always had the second number, 5.365; here every
+learned arm gets it, and nothing else, the charges and polarisabilities taken to it all alike: solved together, Z along
+times s, across over s, the film's own eps times s^2, s^2 = eps_inf / the model's own in the bulk; one step, Z times
+sqrt(eps_inf (1 - chi)) and its polarisabilities times (eps_inf - 1) / chi, which is what its energy means (its authors'
+factor, sqrt(eps_inf / (1 + chi)), is 14 % more)."""
 import argparse
 import glob
 import json
@@ -93,6 +101,23 @@ def recipe(z, u):
     return out
 
 
+def given(z, u):
+    """a learned film's answers once the bulk's eps_inf is given (see the top)."""
+    n, p, eps = f"{u[0]}{u[1]}", phase(u), float(z["eps_inf"])
+    chi = 4 * np.pi * float(z[f"bulk{p}_alpha"]) / float(z[f"bulk{p}_V"])
+    if not bool(z["together"]):
+        x = recipe(z, u)
+        a = z[f"{n}_alphas"] * (eps - 1) / chi
+        s = np.sqrt(max(1 - chi ** 2, 0.0))                            # the recipe's charges have sqrt(eps / (1 + chi))
+        return {"along": float(a[0]), "across": float(a[1]), "told": float(a[1]) / eps,
+                "fields": {k: s * v for k, v in x["fields"].items()}}
+    s2, V, c = eps / (1 + chi), HF.thick(*u) * area(u), HF.unit(*u)["cell"]
+    part, e, Z = V / abs(np.linalg.det(c)), np.diag(z[f"{n}_eps"]), together(z, u)["fields"]["told nothing"]
+    along, across = 1 + ((e[0] + e[1]) / 2 - 1) / part, 1 / (1 - (1 - 1 / e[2]) / part)          # the film's own eps
+    return {"along": V * (s2 * along - 1) / (4 * np.pi), "across": V * (1 - 1 / (s2 * across)) / (4 * np.pi),
+            "fields": {"told nothing": np.concatenate([Z[:2] * np.sqrt(s2), Z[2:] / np.sqrt(s2)])}}
+
+
 def by_hand(u):
     c = np.load(HF.CELLS)
     m, f = int(c["n_cal"]), HF.unit(*u)
@@ -106,23 +131,27 @@ def by_hand(u):
             "fields": {"told nothing": Z}}
 
 
-def arm(path):
-    """{unit: answers} of a prediction file, zero-field energies and forces where it has them."""
+def arm(path, told_eps=False):
+    """{unit: answers} of a prediction file, zero-field energies and forces where it has them; told_eps: given()'s."""
     z, out = np.load(path), {}
     for u in SETS["new"] + SETS["thicker"]:
         n = f"{u[0]}{u[1]}"
         if f"{n}_eps" not in z.files and f"{n}_alphas" not in z.files:
             continue
-        out[u] = together(z, u) if bool(z["together"]) else recipe(z, u)
+        out[u] = given(z, u) if told_eps else together(z, u) if bool(z["together"]) else recipe(z, u)
         if f"{n}_F" in z.files:
             out[u].update(F=z[f"{n}_F"], E=float(z[f"{n}_E"]), bulk=float(z[f"bulk{phase(u)}_E"]) / 4)
     return out
 
 
-def arms():
-    """{(what, what it was trained on): [a seed's arm]}, whatever is there."""
+def arms(told_eps=False):
+    """{(what, what it was trained on): [a seed's arm]}, whatever is there; told_eps: the learned ones, given()'s."""
     f = {("one step", s): f"hf_{s}_one_s?.npz" for s in ("bulk", "thin")}
     f.update({("self-consistent", s): f"hf_{s}_sc_s?.npz" for s in ("bulk", "thin")})
+    if told_eps:
+        out = {k: [arm(p, True) for p in sorted(glob.glob(os.path.join(HF.PRED, v)))] for k, v in f.items()}
+        return {k: v for k, v in out.items() if v}
+    f.update({("one number given", s): f"hf_{s}_sce_s?.npz" for s in ("bulk", "thin")})
     f.update({("ours", s): f"ours_{s}.npz" for s in ("bulk", "thin")})
     f.update({(f"published {p}", "bulk"): f"new_{p}.npz" for p in ("uiu", "maceles", "mace")})
     out = {k: [arm(p) for p in sorted(glob.glob(os.path.join(HF.PRED, v)))] for k, v in f.items()}
@@ -236,6 +265,21 @@ def run_score(a):
         if t:
             res[name] = {k: mean_of([score(t, B, x) for x in v]) for k, v in A.items()}
             L += table(res[name])
+    G, told = arms(True), {}
+    if G and res:
+        L += ["", "the learned arms given the bulk's eps_inf, 5.365, and nothing else (section 15; exploratory)"]
+        for name, U in SETS.items():
+            t = {u: T[u] for u in U if u in T}
+            if t:
+                told[name] = {k: mean_of([score(t, B, x) for x in v]) for k, v in G.items()}
+                L += ["", "new faces" if name == "new" else "(111), 3 and 4 layers", *table(told[name])]
+        if "new" in told:
+            for k, r in told["new"].items():
+                way = [("told nothing", False)] + ([("told the field inside too", True)] if "told" in G[k][0][
+                    next(iter(G[k][0]))] else [])
+                L += [f"  right by the rule, {k[0]}, {k[1]}, {w}: "
+                      + ("yes" if right(r, res["new"][("by hand", "-")], q) else "no") for w, q in way]
+        res["given eps_inf"] = {f"{n}: {', '.join(k)}": r for n, x in told.items() for k, r in x.items()}
     if "new" in res:
         done = len([u for u in SETS["new"] if u in T]) == len(SETS["new"])
         L += ["", "the rule" + ("" if done else ", so far")]
@@ -250,7 +294,7 @@ def run_score(a):
             L.append(f"{k[0] + ', ' + k[1]:34s}" + "".join(
                 f"{format(r['field across'], '.3f') if r.get('field across') else '-':>13s}" for r in c))
     open(OUT + ".txt", "w").write("\n".join(L) + "\n")
-    json.dump({k: ({", ".join(q): v for q, v in r.items()} if k != "rule" else r) for k, r in res.items()},
+    json.dump({k: ({", ".join(q): v for q, v in r.items()} if k in SETS else r) for k, r in res.items()},
               open(OUT + ".json", "w"), indent=1)
     print("\n".join(L))
 

@@ -641,3 +641,26 @@ q 0 bulk 10_uiunscf_bulk_s0; q 1 both 11_uiunscf_both_s1; q 2 both 12_uiunscf_bo
 QUEUE_IDLE_HOURS=1 sbatch --array=0 --time=40:00:00 run_gpu_queue.sh
 # after each: python scripts/interface_read.py b2a ; after the seeds: python scripts/sc_read.py --one uiunf --sc uiunscf
 ```
+
+**Read, 2 Jan: three seeds of both, and the liquid alone** (69f676f). Means of three seeds:
+
+| | one step, `uiunf` | together, `uiunscf` | together, trained on the liquid alone | ours, liquid alone |
+|---|---|---|---|---|
+| plain forces, liquid, kcal/mol/Å | 0.251 | 0.246 | 0.235 | 0.372 |
+| net force on the fresh slabs / films | 0.215 / 0.231 | 0.209 / 0.238 | | |
+| surface energy, fresh slabs / films, mJ/m² | 3.5 / 1.9 | 2.4 / 2.1 | | |
+| polarisability of clusters | −48 % | +1 % (−2 to +4) | −1 % (−10 to +7) | −1 % |
+| of the liquid, χ | −55 % | +4 % (−1 to +10) | −1 % (−10 to +7) | 0 % |
+| slabs and films, along / across | −43 / −1 %, by its authors' scaling | +2 / +2 % | **−2 / −1 %** | −2 / 0 % |
+| their atoms in a field, along / across | 0.113 / 0.106 | 0.063 / 0.046 | **0.067 / 0.060** | 0.092 / 0.079 |
+| pull between clusters 12–30 Å apart, error | 2–3 % | 2 % | 4 % | 2–3 % |
+| forces on clusters of 6 / 16 / 32 | | | 0.26 / 0.31 / 0.31 | 0.25 / 0.33 / 0.36 |
+
+- **The headline pair stands with three seeds each:** the same forces, torques and surface energies, and half the
+  polarisability in one of them.
+- **In water the coupled model needs no edge.** Trained on the liquid alone it is right on slabs, films and clusters. Its
+  one-step twin is not (along −60 %, across −30 %, atoms across 0.180).
+- **It leads in water.** §13 of `our-force-error-diagnosis.md` (project) said ours would if the coupled model were more than twice as
+  wrong on the pull between far clusters and 1.1 times on their forces. It is 1.5 to 2.2 times on the first and level or ahead on
+  the second. Four of my five guesses for it came in.
+- What it has learned, and what not, is the same as in HfO₂: `hfo2-films.md` §15.

@@ -1,6 +1,7 @@
-"""The learned models on HfO2 (notes/hfo2-films.md section 14) with toy weights: the two LES settings are the water
+"""The learned models on HfO2 (notes/hfo2-films.md sections 14 and 15) with toy weights: the LES settings are the water
 ones but for what is said; the guard's bounds, what it refuses, and that it travels with the model; the answers in DFT's
-box are the box's dipole's slope; and the reader's file is one the scorer takes.  Where torch, les and mace are."""
+box are the box's dipole's slope; the reader's file is one the scorer takes; and the one number of section 15: the
+model's own eps_inf, of bulk cells alone, and the steps take it where it is told.  Where torch, les and mace are."""
 import os
 import sys
 
@@ -22,10 +23,17 @@ import les_patch                                                                
 import les_sc                                                                          # noqa: E402
 from large_cell import answers, latent                                                 # noqa: E402
 
-ONE, SC = les_args("les_hfo2_one.yaml"), les_args("les_hfo2_sc.yaml")
+ONE, SC, SCE = (les_args(f"les_hfo2_{a}.yaml") for a in ("one", "sc", "sce"))
 
 
 def toy(args, scale=8.0, seed=5):
+    m = fresh(args, scale, seed)
+    les_patch.patch_model(m, args["zero_net_charge"])
+    return les_sc.patch_model(m, args["guard"]) if args.get("self_consistent") else m
+
+
+def fresh(args, scale=8.0, seed=5):
+    """as mace-torch builds it."""
     from e3nn import o3
     from mace import modules
     from mace.modules.extensions import MACELES
@@ -41,8 +49,7 @@ def toy(args, scale=8.0, seed=5):
             p.mul_(scale)
         for p in m.les_alpha_1o_readouts.parameters():                                      # and tensors, not numbers
             p.mul_(40.0)
-    les_patch.patch_model(m, args["zero_net_charge"])
-    return les_sc.patch_model(m, args["guard"]) if args.get("self_consistent") else m
+    return m
 
 
 def calculator(m, path):
@@ -54,6 +61,48 @@ def calculator(m, path):
 def test_the_settings():
     assert ONE == {**les_args("les_uiu_neutral_fine.yaml"), "zero_net_charge": "structure"}
     assert SC == {**ONE, "self_consistent": True, "guard": [1.6, 1.754, 1.3]}
+    assert SCE == {**SC, "eps_inf": RD.EPS_INF, "eps_weight": 100.0}
+    fine = les_args("les_uiu_neutral_sc_fine.yaml")
+    assert les_args("les_uiu_neutral_sc_fine_eps.yaml") == {**fine, "eps_inf": 1.753, "eps_weight": 100.0}
+
+
+def test_one_number(tmp_path, monkeypatch):
+    import types
+    import train_uiu as TU
+    m, term = toy(SC), TU.OneNumber(3.0)
+    calc, bulk, film = calculator(m, tmp_path / "m.model"), HF.unit("bulk", 0), HF.unit("film", 0)
+    u = {k: RD.atoms_of(v["x"], v["cell"], v["hf"]) for k, v in (("bulk", bulk), ("film", film))}
+    d, out = answers(calc, u["bulk"], False)
+    chi = float(term.chis(out, d)[0])
+    assert chi == pytest.approx(4 * np.pi * RD.one(calc, u["bulk"], True)[2].mean() / np.linalg.det(bulk["cell"]))
+    assert float(term(out, d, 100.0)) == pytest.approx(10.0 * (chi / 2.0 - 1) ** 2)            # stage two's tenth
+    assert abs(chi / 2.0 - 1) > 0.3                                                       # far off to begin with
+    d, out = answers(calc, u["film"], False)
+    assert len(term.chis(out, d)) == 0 and term(out, d, 1000.0) == 0.0                     # a film has no eps_inf
+
+    class Loss(torch.nn.Module):
+        forces_weight = torch.tensor(1000.0)
+
+        def forward(self, pred, ref):
+            return 1e-6 * (pred["forces"] ** 2).mean()
+    step, model = TU.step_with(term), calc.models[0]
+    for p in model.parameters():
+        p.requires_grad_(True)
+    opt = torch.optim.Adam(model.parameters(), lr=0.01)
+    from mace.tools import torch_tools
+    with torch_tools.default_dtype("float64"):
+        for _ in range(40):
+            step(model, Loss(), calc._atoms_to_batch(u["bulk"]), opt, None,
+                 {"forces": True, "virials": False, "stress": False}, 10.0, "cpu")
+    assert 1 + np.mean(term.seen[-5:]) == pytest.approx(3.0, abs=0.1)
+    import importlib
+    train = importlib.import_module("mace.tools.train")
+    monkeypatch.setattr(train, "take_step", train.take_step)
+    monkeypatch.setattr(TU, "_configure_model", lambda args, *a, **kw: (fresh(ONE), {}))
+    TU.configure_model(types.SimpleNamespace(les_arguments=SCE))
+    assert train.take_step.__qualname__.startswith("step_with")
+    with pytest.raises(SystemExit, match="solved together"):
+        TU.configure_model(types.SimpleNamespace(les_arguments={**ONE, "eps_inf": 5.0}))
 
 
 def test_the_guard(tmp_path):

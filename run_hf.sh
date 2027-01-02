@@ -1,7 +1,8 @@
 #!/bin/bash
 # One training of the learned model on HfO2 (31 Dec 2026; notes/hfo2-films.md section 14), a task of run_gpu_queue.sh:
-#   bash run_hf.sh <one|sc> <bulk|thin> <seed>
-# one: neutral uiu, its induced dipoles answering in one step; sc: the same, solved together.  bulk: the 3,131 public
+#   bash run_hf.sh <one|sc|sce> <bulk|thin> <seed>
+# one: neutral uiu, its induced dipoles answering in one step; sc: the same, solved together; sce (2 Jan 2027; section
+# 15): and the bulk's eps_inf given in the loss, one number (baselines/mace/train_uiu.py).  bulk: the 3,131 public
 # cells alone; thin: with the films of two (111) layers (scripts/hfo2_train.py makes the files).  The published models'
 # reach and depth (5 A, 2 layers), our 64 channels, loss and precision.  About 9 h on an RTX 3090 by the water runs'
 # times.  Continues from its checkpoint when run again; then reads all films (baselines/mace/hfo2_read.py trained).
@@ -13,8 +14,8 @@ if [ -z "${HF_NO_CONDA:-}" ]; then
 fi
 export PYTHONNOUSERSITE=1
 export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
-ARM=${1:?one or sc}; SIDE=${2:?bulk or thin}; SEED=${3:?seed}
-case "$ARM" in one|sc) ;; *) echo "arm $ARM?"; exit 1 ;; esac
+ARM=${1:?one, sc or sce}; SIDE=${2:?bulk or thin}; SEED=${3:?seed}
+case "$ARM" in one|sc|sce) ;; *) echo "arm $ARM?"; exit 1 ;; esac
 case "$SIDE" in bulk|thin) ;; *) echo "side $SIDE?"; exit 1 ;; esac
 FILES=data/hfo2/$SIDE
 for f in ${FILES}_train.extxyz ${FILES}_valid.extxyz; do

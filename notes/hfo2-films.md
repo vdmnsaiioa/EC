@@ -16,6 +16,10 @@ the odds and what every arm says so far were written before any of that DFT.*
 *1 Jan: ours passes it, with the thin films in its calibration and not without them (end of §14). The learned models are
 still training.*
 
+*2 Jan: the learned models fail it, dipoles solved together or not. §15 says why: energies and forces leave one number open,
+the bulk's ε∞. Given that number, the model with coupled dipoles and an edge in its training is right on the same films. That
+was found after the score. Six trainings test it.*
+
 ## 1. The question
 
 **Our electrostatics is calibrated on 12 bulk cells of HfO2. Does it say how a thin film answers a field, along it and
@@ -469,4 +473,118 @@ committed before this DFT, so each row is blind. Which row to pick is not: there
 | learned, solved together | water: not run (`run_fs.sh uiunscf 0 bulk`). HfO₂: training | **water: +2 to +4 % everywhere** (`interface-comparison.md` §15). HfO₂: training |
 | ours, solved together | water: −2 to 0 %, a lone molecule being built in. **HfO₂: atoms across 0.32, wrong** | water: 0 to +1 %. **HfO₂: 2 %, atoms across 0.14, right** |
 
-Nothing read so far contradicts the answer. Three boxes are open.
+Nothing read so far contradicts the answer. Three boxes are open. *(2 Jan: they are read, below; the whole grid is in
+`results/grid.txt`.)*
+
+### Read, 2 Jan: the learned models fail it
+
+*All twelve trainings, three seeds a box (69f676f; `results/hfo2/blind.txt`). The Niflheim session corrected my reader: a
+model's charges may come out with either sign, and I had not turned those of the coupled arms round.*
+
+| the eight new films | polarisability along / across | atoms, field along | field across | told the field inside | plain forces, eV/Å | surface energy, mJ/m² |
+|---|---|---|---|---|---|---|
+| one step, bulk | −57 / +107 % | 0.166 | 1.88 | 0.163 | 0.099 | −50 |
+| one step, with the thin films | −59 / +96 % | 0.167 | 2.06 | 0.121 | 0.061 | −28 |
+| solved together, bulk | −55 / −21 % | 0.259 | 0.247 | | 0.109 | −46 |
+| **solved together, with the thin films** | **−63 / −27 %** | **0.283** | **0.353** | | 0.061 | −24 |
+| ours, with the thin films | +2 / +2 % | 0.074 | 0.136 | | | |
+
+- Rows 1 and 2: yes, one step is wrong (85 and 90 %).
+- Row 5: no, the learned model does not do better with an edge (50 %). Row 6: **no, it is not right with it** (I gave "right"
+  25 %).
+- So it is "4 yes, 6 no". Solving the dipoles together and an edge are not enough in HfO₂ for a model that sees energies and
+  forces only.
+- As in water, the two kinds of model have the same plain forces and surface energies. The thin films make the forces of both
+  1.6 to 1.8 times better.
+
+## 15. Energies and forces leave one number open
+
+*2 Jan. Found after the score, so exploratory. `scripts/grid.py` (`results/grid.txt`); the last tables of `hfo2_blind.py`.*
+
+**What they see.** Forces show how charges pull on each other through the material. At a distance that is Z²/ε∞: a model with
+charges twice as large and four times the ε∞ has the same forces. So they should fix the screened charge Z/√ε∞ and nothing
+else. For a model with one step I had this in `uiu-self-consistency-check.md` (project). It holds for coupled dipoles too:
+
+| 30 trainings, in the bulk | trainings | the model's ε∞ | DFT's | Z over DFT's | **Z/√ε∞ over DFT's** |
+|---|---|---|---|---|---|
+| water, one step | 9 | 1.20–1.35 | 1.75 | 0.85–0.95 | **1.01–1.05** |
+| water, solved together | 9 | 1.66–1.83 | 1.75 | 0.98–1.02 | **1.00–1.01** |
+| HfO₂, one step | 6 | 1.45–1.49 | 5.43 | 0.58–0.60 | **1.00–1.01** |
+| HfO₂, solved together | 6 | 2.49–2.93 | 5.43 | 0.70–0.74 | **1.01–1.03** |
+
+(One step: Z√(1 − χ), what its energy has in place of Z/√ε∞.)
+
+- **Every training has the screened charges right, to 5 %,** and which atom has how much (4 to 7 % left once one factor is taken
+  off).
+- **ε∞ is another matter.** In water coupled dipoles find it by themselves, χ within 12 %. In HfO₂ they stop half way. Why water
+  fixes it I do not know. My guess is the near fields of whole molecules.
+- **An edge does not give it either.** With the thin films it is lower still, 2.55 against 2.87. The network sees a film of 6 Å
+  whole, and can learn it without any electrostatics.
+- From cell to cell its ε∞ hardly follows DFT's (correlation 0.2; ours 0.8).
+
+**So give it that one number.** uiu's recipe has always had the bulk's ε∞, 5.365. I had given it to the one-step arms and not to
+the coupled ones, which was not an even test. Here every learned arm gets it, after the training, and nothing else
+(`given()` in `hfo2_blind.py`):
+
+| told the bulk's ε∞ | polarisability along / across | atoms, field along | field across | the same, atoms that lack neighbours | right by §14's rule |
+|---|---|---|---|---|---|
+| one step, bulk | +11 / +430 % | 0.051 | 1.55 | 1.12 | no |
+| one step, with the thin films | +9 / +417 % | 0.060 | 1.74 | 1.43 | no; told the field inside too, 0.142: yes |
+| solved together, bulk | +4 / −4 % | 0.038 | 0.194 | 0.304 | no |
+| **solved together, with the thin films** | **+4 / −5 %** | **0.057** | **0.130** | 0.203 | **yes** |
+| ours, with the thin films | +2 / +2 % | 0.074 | 0.136 | 0.196 | yes |
+| sheet by hand | +3 / −7 % | 0.247 | 0.191 | 0.186 | |
+
+With DFT's own ε∞ of each phase's unit cell (5.05 and 4.86) the coupled model with the films is at −6 / −7 %, 0.036, 0.112 and
+0.175, and right too.
+
+- **Solved together, a model needs one number of the bulk. In one step it needs that and the field inside the film,** which
+  nobody knows at a surface.
+- **Then the edge counts:** without it the atoms across are 1.5 times as wrong.
+- **The learned model is then as good as ours,** without any response label. Ours still knows how ε∞ changes with the structure.
+
+**What the paper can say, if it holds:** *energies and forces teach a potential how charges pull on each other, not how they
+answer a field. One number is missing, and no usual error shows it. With dipoles solved together that number is enough, on
+surfaces never seen; in water not even that is needed.*
+
+**The test.** So far the number was put in by hand, after the training, by an argument about the bulk. It has to go into the
+training: `run_hf.sh sce` is `sc` with one term more in its loss, the error of the mean χ of a batch's bulk cells against
+5.365 − 1. It costs no extra pass and no label. If the number really is free, the forces will not notice. Same films, so this is
+a check and not a blind test. `run_fs.sh uiunscfe` is the same for water (1.753), where it should only narrow the seeds'
+spread in χ, now −10 to +10 %.
+
+**A small trial on the CPU first** (64 bulk cells, 16 channels, 40 epochs, one run each; thrown away):
+
+| | forces on held-out bulk cells | ε∞ over the 40 cells | blind films: polarisability along / across | atoms, field along / across | plain forces on the films |
+|---|---|---|---|---|---|
+| `sc` | 0.122 eV/Å | 1.78 | −82 / −48 % | 0.43 / 0.58 | 0.194 eV/Å |
+| `sce` | 0.123 | **5.20** | **−1 / +1 %** | 0.17 / 0.39 | 0.293 |
+
+In the bulk the number is free: the same forces to 1 %, with ε∞ three times as large. The polarisability of films then comes out
+right as it is. But without an edge in the training the stronger electrostatics makes the plain forces on the films worse, by
+half. So the edge may count twice.
+
+Predicted for the full runs, three seeds each, after this trial:
+
+| | | |
+|---|---|---|
+| 1 | `sce` with the thin films is right by §14's rule, as it comes | 60 % |
+| 2 | `sce` on bulk alone is not: atoms across above 0.15 | 75 % |
+| 3 | forces on held-out bulk cells at most 1.05 times `sc`'s | 90 % |
+| 4 | plain forces on the blind films at most 1.1 times `sc`'s: with the thin films / on bulk alone | 60 / 30 % |
+| 5 | its ε∞ over the 40 held-out cells within 5 % of the number given | 90 % |
+| 6 | water: χ within 4 % in every seed | 75 % |
+
+If 3 fails, the number is not free, and the argument above is wrong somewhere. If 4 fails with the thin films in, giving the
+number costs accuracy at surfaces, and that has to be said beside 1.
+
+```bash
+# Niflheim, ~/EC; about 9 h each on one GPU, the water ones 12 h
+mkdir -p queue/todo
+q () { compgen -G "queue/*/*$2.sh" > /dev/null && { echo "$2: there already"; return; }; echo "bash $3" > queue/t && mv queue/t "queue/todo/$1_$2.sh"; }
+for s in 0 1 2; do q 1$s hf_thin_sce_s$s "run_hf.sh sce thin $s"; q 2$s hf_bulk_sce_s$s "run_hf.sh sce bulk $s"; done
+for s in 0 1 2; do q 3$s uiunscfe_both_s$s "run_fs.sh uiunscfe $s both"; done
+# as many workers as GPUs are free, at most nine
+QUEUE_IDLE_HOURS=1 sbatch --array=0-8 --time=16:00:00 run_gpu_queue.sh
+# when they are read: python scripts/hfo2_blind.py && python scripts/grid.py
+```

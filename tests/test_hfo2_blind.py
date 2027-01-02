@@ -151,7 +151,7 @@ def test_the_scores_and_the_rule(tmp_path, monkeypatch, capsys):
         os.makedirs(tmp_path / k)
     monkeypatch.setattr(BL, "OUT", str(tmp_path / "blind"))
     rng, units = np.random.default_rng(1), BL.SETS["new"] + BL.SETS["thicker"]
-    good, bad, step = {"together": True}, {"together": True}, {"together": False, "eps_inf": 5.365}
+    good, bad, step = ({"together": t, "eps_inf": 5.365} for t in (True, True, False))
     for i in (0, 1):
         np.savez(tmp_path / "DFT" / f"bulk_{i}.npz", e_E=-120.0 - i)
         for f in (good, bad, step):
@@ -198,3 +198,48 @@ def test_the_scores_and_the_rule(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["x", "predicted"])
     BL.main()
     assert "by hand, -" in capsys.readouterr().out
+
+
+@FACES
+def test_given_one_number():
+    """a model that is DFT but for the number energies and forces leave open comes out as DFT once it is given; one step
+    gets its charges' size by what its energy means."""
+    u, s2 = ("new", 6), 1.8
+    f, p = HF.unit(*u), BL.phase(u)
+    rng, V = np.random.default_rng(0), HF.thick(*u) * BL.area(u)
+    box = abs(np.linalg.det(f["cell"]))
+    Z = np.where(f["hf"], 5.0, -2.5)[None, :, None] * np.eye(3)[:, None] + 0.1 * rng.normal(size=(3, len(f["x"]), 3))
+    Z -= Z.mean(1, keepdims=True)
+    true = {"along": 5.0, "across": 4.6}                                          # the film's own eps, and the model's
+    own = {k: e / s2 for k, e in true.items()}
+    eps = np.diag([1 + V / box * (own["along"] - 1)] * 2 + [1 / (1 - V / box * (1 - 1 / own["across"]))])
+    vacuum = Z / np.array([1, 1, 4.0])[:, None, None]                                  # the forces a field makes, DFT's
+    mine = vacuum * np.array([s2 ** -0.5, s2 ** -0.5, s2 ** 0.5])[:, None, None]
+    chi = 5.365 / s2 - 1
+    z = {"together": True, "eps_inf": 5.365, f"bulk{p}_alpha": chi * 130 / (4 * np.pi), f"bulk{p}_V": 130.0,
+         "new6_eps": eps, "new6_Z": mine * np.array([1, 1, eps[2, 2]])[:, None, None]}
+    r = BL.given(z, u)
+    assert np.allclose(r["fields"]["told nothing"], vacuum)
+    assert r["along"] == pytest.approx(V * (true["along"] - 1) / (4 * np.pi))
+    assert r["across"] == pytest.approx(V * (1 - 1 / true["across"]) / (4 * np.pi))
+
+    class File(dict):
+        files = ("new6_Z",)
+    chi = 0.48
+    z = File(together=False, eps_inf=5.365, new6_Z=np.concatenate([Z, Z[2:]]) / np.sqrt(5.365 * (1 - chi)),
+             new6_alphas=np.array([chi, chi]) * V / (4 * np.pi))
+    z.update({f"bulk{p}_alpha": chi * 130 / (4 * np.pi), f"bulk{p}_V": 130.0})
+    r = BL.given(z, u)
+    assert np.allclose(r["fields"]["told"][:2], Z[:2]) and np.allclose(r["fields"]["told"][2], Z[2] / 5.365)
+    assert r["along"] == pytest.approx(V * 4.365 / (4 * np.pi)) == pytest.approx(5.365 * r["told"])
+
+
+def test_what_a_model_has_learned():
+    import grid as G
+    rng = np.random.default_rng(0)
+    true, eps = rng.normal(size=(4, 3, 6, 3)), np.array([5.0, 5.2, 4.9, 5.4])
+    r = G.scales(0.7 * true, true, 0.49 * eps, eps, False)
+    assert r["Z"] == pytest.approx(0.7) and r["screened"] == pytest.approx(1.0) and r["pattern left"] < 1e-9
+    chi = 0.4
+    r = G.scales(true / np.sqrt(eps * (1 - chi))[:, None, None, None], true, np.full(4, 1 + chi), eps, True)
+    assert r["screened"] == pytest.approx(1.0) and r["eps_inf"] == pytest.approx(1.4)

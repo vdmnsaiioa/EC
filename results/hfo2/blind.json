@@ -177,6 +177,104 @@
    "edge": 0.15425512911188421
   }
  },
+ "given eps_inf": {
+  "new: one step, bulk": {
+   "alpha along": 10.617066548839443,
+   "alpha across": 429.5841743844564,
+   "apart": 418.9671078356169,
+   "alpha across, told": -1.289063488451755,
+   "field along": 0.05132754323624288,
+   "field across": 1.550712878726622,
+   "field across, told": 0.1863241447703833,
+   "edge": 1.1159618872849004,
+   "forces": 0.09899684438819685,
+   "surface": 65.775451325439,
+   "surface, mean": -49.88519506390685
+  },
+  "new: one step, thin": {
+   "alpha along": 8.623355291990825,
+   "alpha across": 416.67962714417627,
+   "apart": 408.0562718521854,
+   "alpha across, told": -3.694384502483448,
+   "field along": 0.05998340650242131,
+   "field across": 1.7357978425786766,
+   "field across, told": 0.14236780744438857,
+   "edge": 1.4301049989700345,
+   "forces": 0.06094329623767109,
+   "surface": 45.11868900265852,
+   "surface, mean": -28.153953583145665
+  },
+  "new: self-consistent, bulk": {
+   "alpha along": 4.417217374129646,
+   "alpha across": -4.384046599949129,
+   "apart": -8.801263974078774,
+   "field along": 0.038394556244449915,
+   "field across": 0.1939196431098399,
+   "edge": 0.30380454535529516,
+   "forces": 0.10873972114145763,
+   "surface": 60.21620833875113,
+   "surface, mean": -45.64245102140973
+  },
+  "new: self-consistent, thin": {
+   "alpha along": 4.17886755474419,
+   "alpha across": -5.201126284035808,
+   "apart": -9.379993838779997,
+   "field along": 0.05737369431198144,
+   "field across": 0.1301876404069068,
+   "edge": 0.20251042561570318,
+   "forces": 0.060628746410792723,
+   "surface": 37.40783163985757,
+   "surface, mean": -24.038011022535443
+  },
+  "thicker: one step, bulk": {
+   "alpha along": 4.634454225226746,
+   "alpha across": 447.2691523869753,
+   "apart": 442.63469816174853,
+   "alpha across, told": 2.0072977422134684,
+   "field along": 0.03478617894575555,
+   "field across": 1.5336011172792314,
+   "field across, told": 0.17117567057205318,
+   "edge": 1.1593553576562445,
+   "forces": 0.0965410302639148,
+   "surface": 18.63828569792442,
+   "surface, mean": -12.42639515067664
+  },
+  "thicker: one step, thin": {
+   "alpha along": 2.6043702559402178,
+   "alpha across": 434.20917035531556,
+   "apart": 431.6048000993753,
+   "alpha across, told": -0.42699527393932996,
+   "field along": 0.03756050146142625,
+   "field across": 1.7091246049154847,
+   "field across, told": 0.1285171616883921,
+   "edge": 1.445847798859669,
+   "forces": 0.02457143782625994,
+   "surface": 6.335763776017127,
+   "surface, mean": -5.522878854570521
+  },
+  "thicker: self-consistent, bulk": {
+   "alpha along": -0.03774465775594713,
+   "alpha across": -2.068091848481149,
+   "apart": -2.0303471907252018,
+   "field along": 0.02728829007726891,
+   "field across": 0.18320401879379059,
+   "edge": 0.26898404782539026,
+   "forces": 0.10073679650634469,
+   "surface": 14.349111096778033,
+   "surface, mean": -9.44271400337453
+  },
+  "thicker: self-consistent, thin": {
+   "alpha along": -0.1979191143688904,
+   "alpha across": -2.4831142515886118,
+   "apart": -2.2851951372197217,
+   "field along": 0.035620556899438695,
+   "field across": 0.12125768496632072,
+   "edge": 0.1769849128606035,
+   "forces": 0.023735360161869928,
+   "surface": 4.963591178519482,
+   "surface, mean": -4.764425112821575
+  }
+ },
  "rule": {
   "one step is wrong, with an edge and without": true,
   "and when told the field inside": true,
