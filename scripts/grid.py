@@ -12,8 +12,9 @@ UIU learn from different things.
 A BOX is read on surfaces that no training has seen: water's eight fresh slabs and twelve films, HfO2's eight blind
 films.  Polarisability, mean error in %, along and across; force on every atom in a field, error over DFT's rms, along
 and across; the seeds' means.  Nobody is told the field inside ("told": the one-step arms' force across when they are).
-One step is read by its authors' recipe, eps_inf given; solved together as it comes.  HfO2's "told eps_inf": both given
-that one number after the training (hfo2_blind.py's given(); exploratory).
+One step is read by its authors' recipe, eps_inf given; solved together as it comes, and so is whatever was trained on
+our response labels.  HfO2's "told eps_inf": both given that one number after the training (hfo2_blind.py's given();
+exploratory).
 RIGHT in every box: polarisability within 10 %, forces at most 0.15, both ways (hfo2_blind.py's numbers; HfO2 also has
 to beat a sheet by hand).
 WHAT THE TRAININGS HAVE LEARNED, in the bulk.  Energies and forces see how charges pull on each other through the
@@ -45,7 +46,9 @@ WATER = (("UIU, one step", {"bulk": "uiun", "both": "uiunf"}), ("UIU, solved tog
     ("UIU, one step, our response labels", {"both": "uiunr100"}), ("EFT, solved together", {s: "ours" for s in (
         "bulk", "both")}))
 HFO2 = (("UIU, one step", "one step"), ("UIU, solved together", "self-consistent"),
-        ("UIU, solved together, eps_inf given", "one number given"), ("EFT, solved together", "ours"))
+        ("UIU, solved together, eps_inf given", "one number given"), ("UIU, one step, our response labels",
+                                                                       "one step, our labels"),
+        ("UIU, solved together, our response labels", "self-consistent, our labels"), ("EFT, solved together", "ours"))
 COLUMNS = ("alpha along", "alpha across", "field along", "field across", "field across, told")
 
 
@@ -148,11 +151,11 @@ def hfo2():
 
 
 def table(title, R):
-    L = ["", title, f"{'':38s}{'edge':>5s}{'seeds':>6s}{'alpha along':>12s}{'across':>8s}{'field along':>12s}"
+    L = ["", title, f"{'':42s}{'edge':>5s}{'seeds':>6s}{'alpha along':>12s}{'across':>8s}{'field along':>12s}"
                     f"{'across':>8s}{'told':>7s}{'right':>7s}"]
     for (row, edge), (r, n, ok) in R.items():
         v = [format(r[c], f) if c in r else "-" for c, f in zip(COLUMNS, ("+.0f", "+.0f", ".3f", ".3f", ".3f"))]
-        L.append(f"{row:38s}{'yes' if edge else 'no':>5s}{n:6d}{v[0]:>12s}{v[1]:>8s}{v[2]:>12s}{v[3]:>8s}{v[4]:>7s}"
+        L.append(f"{row:42s}{'yes' if edge else 'no':>5s}{n:6d}{v[0]:>12s}{v[1]:>8s}{v[2]:>12s}{v[3]:>8s}{v[4]:>7s}"
                  f"{'yes' if ok else 'no':>7s}")
     return L
 

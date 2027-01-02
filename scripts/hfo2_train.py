@@ -5,6 +5,7 @@ Login node, env ec, a minute each:
     python scripts/hfo2_train.py bulk --public ~/extended_les_fit    # data/hfo2/bulk_{train,valid}.extxyz
     python scripts/hfo2_train.py thin --public ~/extended_les_fit    # data/hfo2/thin_{train,valid}.extxyz, once the
                                                                      # thin films' DFT is parsed
+    python scripts/hfo2_train.py response                            # results/hfo2/response_{bulk,thin}.npz, committed
 
 bulk: the 3,131 public cells of 96 and 108 atoms the published models were trained on, energies and forces (Park et al.,
 arXiv:2605.05746), one in twenty held out for validation (seed 0).
@@ -12,7 +13,10 @@ thin: the same split, and films of two (111) layers, 24 atoms: the four that cal
 film 0-3) and thirty-six of the forty made for this (thin 0-35; 36-39 go to the validation).  Their energies and forces
 are DFT's in the same periodic box, without a dipole correction, which is what a model has to give there: film 0-3's r
 run, thin's f.  A film is a quarter of a cell and there are few, so each stands in the file COPIES times and counts
-WEIGHT times: a tenth of the forces' loss is theirs."""
+WEIGHT times: a tenth of the forces' loss is theirs.
+response (2 Jan 2027; the note's section 16): the labels our electrostatics is calibrated on, for the learned models'
+trainings that get them too (baselines/mace/train_resp.py's Ions): Born charges and eps_inf of ions_c.py's 12 bulk
+cells; thin: and of film 0-3, with ions_width.py's weights."""
 import argparse
 import io
 import os
@@ -77,12 +81,32 @@ def write(path, frames):
     os.replace(path + ".tmp", path)
 
 
+def response():
+    import ions_c as I
+    import ions_width as W
+    C = I.cells("fit")
+    for side, S in (("bulk", C), ("thin", C + W.labelled(range(HF.FRAMES)))):
+        path = os.path.join(HF.OUT, f"response_{side}.npz")
+        one = [np.broadcast_to(np.ravel(c.get("wZ", 1.0)), 3) for c in S]
+        np.savez_compressed(
+            path, offsets=np.cumsum([0] + [len(c["x"]) for c in S]), x=np.concatenate([c["x"] for c in S]),
+            hf=np.concatenate([c["hf"] for c in S]), Z=np.concatenate([np.moveaxis(c["Z"], 1, 0) for c in S]),
+            cell=np.stack([c["cell"] for c in S]), eps=np.stack([c["eps"] for c in S]), wZ=np.stack(one),
+            we=np.array([c.get("we", 1.0) for c in S]), size=np.sqrt(np.mean([np.mean(c["Z"] ** 2) for c in C])),
+            eps_bulk=np.mean([np.trace(c["eps"]) / 3 for c in C]))
+        print(f"{path}: {len(S)} structures")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("side", choices=("bulk", "thin"))
-    ap.add_argument("--public", required=True, help="a clone of ChengUCB/extended_les_fit")
+    ap.add_argument("side", choices=("bulk", "thin", "response"))
+    ap.add_argument("--public", help="a clone of ChengUCB/extended_les_fit")
     a = ap.parse_args()
     os.chdir(REPO)
+    if a.side == "response":
+        return response()
+    if not a.public:
+        ap.error("bulk and thin need --public")
     os.makedirs(DATA, exist_ok=True)
     C = public(a.public)
     held = np.zeros(len(C), bool)

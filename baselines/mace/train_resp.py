@@ -14,6 +14,14 @@ times that of
 ours_c.py's calibration, drawn a piece at a time.  The forces weight goes from 1000 to 100 in stage two, and the term
 with it.
 
+IONS (2 Jan 2027; notes/hfo2-films.md section 16).  With RESP one of scripts/hfo2_train.py's response files the labels
+are HfO2's, Born charges and eps_inf of bulk cells and films in DFT's box, the ones our electrostatics is calibrated on,
+and the term is that of one structure, one direction j and one atom c, drawn: the mean square of the error of d P_j / d
+x of c and the atoms bonded to it over the bulk's rms, and W^2 / 10 times that of eps_inf over the bulk's chi.  Along
+and across a film count alike, as in ions_width.py.  A crystal's charges pass between ions, so in P = sum q r the
+positions are taken from c, through the nearest image: what charge comes to an atom counts from where it came.
+    RESP=results/hfo2/response_thin.npz ... --les_arguments=baselines/mace/les_hfo2_sc.yaml       # run_hf.sh scr
+
 THE LATENT QUANTITIES AS PHYSICAL ONES.  In vacuum a uiu model's dipole is sum q r + sum u, its polarisability the sum
 of its atoms'.  In a cell they are its published scheme's at eps_e = 1: chi = sum alpha / (eps_0 V), so eps_inf = 1 +
 chi is the model's own and need not be given.  With neutral molecules the polarisation needs no phase: P = sum q r +
@@ -60,9 +68,10 @@ def susceptibility(a, V):
 
 
 class Batches:
-    """frames [(positions A, cell A or None)] of waters as mace-torch's loader would batch them, for a model."""
+    """frames [(positions A, cell A or None)] as mace-torch's loader would batch them, for a model: waters, or whatever
+    numbers (a frame's atomic numbers each) says."""
 
-    def __init__(self, frames, model):
+    def __init__(self, frames, model, numbers=None):
         from ase import Atoms
         from mace import data as D
         from mace.tools import torch_tools, utils
@@ -70,8 +79,9 @@ class Batches:
         heads, self.items = list(getattr(model, "heads", ["Default"])), []
         keys = D.KeySpecification(info_keys={}, arrays_keys={})
         with torch_tools.default_dtype("float64"):
-            for pos, cell in frames:
-                at = Atoms("OHH" * (len(pos) // 3), positions=pos, cell=cell, pbc=cell is not None)
+            for k, (pos, cell) in enumerate(frames):
+                at = Atoms("OHH" * (len(pos) // 3) if numbers is None else numbers[k], positions=pos, cell=cell,
+                           pbc=cell is not None)
                 c = D.config_from_atoms(at, key_specification=keys, head_name=heads[0])
                 self.items.append(D.AtomicData.from_config(c, z_table=z, cutoff=float(model.r_max), heads=heads))
 
@@ -150,6 +160,40 @@ class Response:
         return out
 
 
+class Ions:
+    """the labels of scripts/hfo2_train.py response and a model's loss on them, a piece at a time (see the top)."""
+    NEAR = 2.6                                             # A: an ion's neighbours share its pass
+
+    def __init__(self, path, model, device):
+        z = np.load(path, allow_pickle=False)
+        o, t = z["offsets"], lambda x: torch.tensor(np.asarray(x), dtype=torch.float64, device=device)
+        cut, kinds = [slice(a, b) for a, b in zip(o[:-1], o[1:])], np.where(z["hf"], 72, 8)
+        self.device, self.size, self.chi = device, float(z["size"]), float(z["eps_bulk"]) - 1
+        self.frames = Batches([(z["x"][s], c) for s, c in zip(cut, z["cell"])], model, [kinds[s] for s in cut])
+        self.Z = [t(z["Z"][s]) for s in cut]                                    # (n, P's direction, the atom's) e
+        self.cell, self.eps, self.wZ, self.we = (t(z[k]) for k in ("cell", "eps", "wZ", "we"))
+
+    def values(self, model, i, j, c, training=True):
+        """(which atoms are near atom c, their dP_j / dx (m, 3) e, eps (3, 3)) of structure i."""
+        d = self.frames([i], self.device).to_dict()
+        d["positions"].requires_grad_(True)
+        x, one = d["positions"], torch.eye(3, dtype=torch.float64, device=self.device)
+        q, u, a = latents(model(d, training=training, compute_force=False, compute_stress=False), len(x))
+        with torch.no_grad():
+            s = (x - x[c]) @ torch.linalg.inv(self.cell[i])
+            r = (s - torch.round(s)) @ self.cell[i]
+            near = torch.linalg.norm(r, dim=1) < self.NEAR
+        g = torch.autograd.grad((q * r[:, j]).sum() + u[:, j].sum(), x, create_graph=training)[0]
+        eps = one + 4 * np.pi * K_E * a.sum(0) / torch.linalg.det(self.cell[i]).abs()
+        return near, g[near] + q[near, None] * one[j], eps
+
+    def loss(self, model, rng):
+        i, j = int(rng.integers(len(self.Z))), int(rng.integers(3))
+        near, Z, eps = self.values(model, i, j, int(rng.integers(len(self.Z[i]))))
+        dZ = (Z - self.Z[i][near, j]) * self.wZ[i, j] / self.size
+        return (dZ ** 2).mean() + W ** 2 / 10 * (((eps - self.eps[i]) * self.we[i] / self.chi) ** 2).sum() / 3
+
+
 class Term:
     """the response labels in the training step: built at the first step, when there is a model."""
     SHOW = 500                                             # the loss goes into the log, averaged over this many draws
@@ -164,11 +208,17 @@ class Term:
         if self.weight == 0 or self.step % self.every:
             return
         if self.resp is None:
-            self.resp = Response(self.path, model, device)
-            logging.info(f"train_resp.py: {int((~self.resp.held).sum())} clusters and "
-                         f"{int((~self.resp.cell_held).sum())} cells of {self.path} in the loss, weight {self.weight} "
-                         f"every {self.every} steps")
+            ions = "offsets" in np.load(self.path, allow_pickle=False).files
+            self.resp = (Ions if ions else Response)(self.path, model, device)
+            what = f"{len(self.resp.Z)} structures" if ions else (
+                f"{int((~self.resp.held).sum())} clusters and {int((~self.resp.cell_held).sum())} cells")
+            logging.info(f"train_resp.py: {what} of {self.path} in the loss, weight {self.weight} every {self.every} "
+                         "steps")
         r, w = self.resp, self.weight * self.every * float(loss_fn.forces_weight) / FORCES
+        if isinstance(r, Ions):
+            x = w * r.loss(model, self.rng)
+            x.backward()
+            return self.show(0.0, float(x.detach()) / w)
         a, c = 0.0, 0.0
         fit = np.flatnonzero(~r.held)
         if len(fit):
@@ -180,6 +230,9 @@ class Term:
             x = w * r.cell_loss(model, int(self.rng.choice(fit)), int(self.rng.integers(3)))
             x.backward()
             c = float(x.detach()) / w
+        self.show(a, c)
+
+    def show(self, a, c):
         self.log.append((a, c))
         if len(self.log) == self.SHOW:
             m = np.mean(self.log, 0)

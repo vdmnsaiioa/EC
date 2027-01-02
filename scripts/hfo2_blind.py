@@ -13,6 +13,8 @@ THE ARMS.  Two things vary: whether the induced dipoles are solved together, and
                       eps_inf of 12 bulk cells, or of these and four films of two (111) layers (ions_width.py's "films")
   one number given    hf_{bulk,thin}_sce_s*, self-consistent with the bulk's eps_inf in its training (2 Jan 2027, the
                       note's section 15)
+  our labels          hf_{bulk,thin}_{one,sc}r_s*, one step and self-consistent with the response labels of ours in
+                      their training (section 16); one step's latent quantities are then physical, told: its own eps_inf
 bulk: bulk cells alone; thin: films of two (111) layers too.  Beside them the published models (bulk, one step or none)
 and a sheet of dielectric by hand: eps_inf = 5.365 given, the calibration cells' mean charges.
 HOW THEY ARE READ.  Those solved together, as DFT: in DFT's periodic box (hfo2_film.answers).  Those in one step by
@@ -88,9 +90,12 @@ def together(z, u):
 
 
 def recipe(z, u):
-    """the same by the recipe of uiu's authors: eps_inf given, eps_e = eps_inf / (1 + chi) of the phase's bulk."""
-    n, p, eps = f"{u[0]}{u[1]}", phase(u), float(z["eps_inf"])
-    eps_e = eps / (1 + 4 * np.pi * float(z[f"bulk{p}_alpha"]) / float(z[f"bulk{p}_V"]))
+    """the same by the recipe of uiu's authors: eps_inf given, eps_e = eps_inf / (1 + chi) of the phase's bulk; of a
+    model trained on response labels, whose latent quantities are physical: eps_inf its own, eps_e 1."""
+    n, p = f"{u[0]}{u[1]}", phase(u)
+    own = 1 + 4 * np.pi * float(z[f"bulk{p}_alpha"]) / float(z[f"bulk{p}_V"])
+    eps = own if "physical" in z and bool(z["physical"]) else float(z["eps_inf"])
+    eps_e = eps / own
     a, out = eps_e * z[f"{n}_alphas"], {"fields": {}}
     if a.any():
         out.update(along=float(a[0]), across=float(a[1]), told=float(a[1]) / eps)
@@ -152,6 +157,8 @@ def arms(told_eps=False):
         out = {k: [arm(p, True) for p in sorted(glob.glob(os.path.join(HF.PRED, v)))] for k, v in f.items()}
         return {k: v for k, v in out.items() if v}
     f.update({("one number given", s): f"hf_{s}_sce_s?.npz" for s in ("bulk", "thin")})
+    f.update({(f"{w}, our labels", s): f"hf_{s}_{a}r_s?.npz" for w, a in (("one step", "one"), (
+        "self-consistent", "sc")) for s in ("bulk", "thin")})
     f.update({("ours", s): f"ours_{s}.npz" for s in ("bulk", "thin")})
     f.update({(f"published {p}", "bulk"): f"new_{p}.npz" for p in ("uiu", "maceles", "mace")})
     out = {k: [arm(p) for p in sorted(glob.glob(os.path.join(HF.PRED, v)))] for k, v in f.items()}

@@ -18,7 +18,7 @@ still training.*
 
 *2 Jan: the learned models fail it, dipoles solved together or not. §15 says why: energies and forces leave one number open,
 the bulk's ε∞. Given that number, the model with coupled dipoles and an edge in its training is right on the same films. That
-was found after the score. Six trainings test it.*
+was found after the score. Six trainings test it, and eight more give the learned models our response labels (§16).*
 
 ## 1. The question
 
@@ -586,5 +586,74 @@ for s in 0 1 2; do q 1$s hf_thin_sce_s$s "run_hf.sh sce thin $s"; q 2$s hf_bulk_
 for s in 0 1 2; do q 3$s uiunscfe_both_s$s "run_fs.sh uiunscfe $s both"; done
 # as many workers as GPUs are free, at most nine
 QUEUE_IDLE_HOURS=1 sbatch --array=0-8 --time=16:00:00 run_gpu_queue.sh
+# when they are read: python scripts/hfo2_blind.py && python scripts/grid.py
+```
+
+## 16. The same labels as ours (Vadic's question)
+
+*2 Jan, evening: "what about running the self consistent uiu with E, F, and response label supervision too to see if this
+helps the architecture and its not only ours that extrapolates well in the hfo2 experiments". Written before the runs.*
+
+**Why it is worth it.** Ours has seen responses, the learned models have not. So in HfO₂ nobody can tell yet whether ours passes
+because of its physics or because of its labels. With the same labels the learned model is a fair rival. And its one-step twin
+with the same labels is the control that water has already (`uiunr`: right in the liquid, 43 % off across surfaces).
+
+**The arms** (`run_hf.sh`; `baselines/mace/train_resp.py`'s Ions):
+
+| | energies and forces of | Born charges and ε∞ of |
+|---|---|---|
+| `scr bulk`, solved together | the public bulk cells | 12 other public cells, those ours is calibrated on |
+| `scr thin` | and 40 films of two layers | and four of these films |
+| `oner bulk`, `oner thin`: one step | the same | the same |
+
+Every second step one structure, one direction and one atom are drawn. The error of the Born charges of that atom and its
+neighbours and the error of ε∞ go into the loss, along and across a film alike, as in our calibration.
+
+**With `sce` (§15) this makes three amounts of help for the same model:** nothing, one number, 16 labelled structures. If §15 is
+right, the one number does most of it.
+
+**A short trial on the CPU** (64 bulk cells, 16 channels; 14 epochs, `sc` and `sce` 40; one run each, thrown away):
+
+| trained on bulk alone | ε∞ over the 40 cells, DFT 5.43 | Born charges, error over DFT's | blind films: polarisability along / across | atoms, along / across |
+|---|---|---|---|---|
+| `sc` | 1.78 | 0.43 | −82 / −48 % | 0.43 / 0.58 |
+| `sce` | 5.20 | 0.15 | −1 / +1 % | 0.17 / 0.39 |
+| `scr` | 5.05 | 0.14 | −4 / 0 % | 0.14 / 0.32 |
+| `oner` | **1.89** | 0.19 | −78 / +5 % | 0.20 / 0.41 |
+
+- **One step cannot have it all.** Its charges pull on each other with Z√(1 − χ). With DFT's Z that is DFT's pull only at
+  χ = 1 − 1/5.43, so at ε∞ = 1 + χ = 1.82. At 2 they no longer pull, and beyond it like charges attract. The trial stopped at
+  1.89. The full runs push 800 times longer and may go over. Then the forces pay, and across a film nothing holds its dipoles
+  back.
+- **The labels cost force accuracy at first.** After 10 epochs the held-out bulk forces were 0.177, 0.200, 0.201 and 0.207 eV/Å,
+  in the table's order. `sce` had caught up by 40. In water the same labels cost one step 14 % for good.
+
+Predicted for the full runs (`scr` three seeds, `oner` one):
+
+| | | |
+|---|---|---|
+| 1 | `scr thin` is right by §14's rule | 75 % |
+| 2 | and better than ours on the atoms across that lack neighbours (0.196) | 65 % |
+| 3 | `scr bulk` is not right: atoms across above 0.15 | 65 % |
+| 4 | `scr`'s ε∞ follows DFT's from cell to cell, correlation above 0.5 (now 0.2, ours 0.8) | 55 % |
+| 5 | `oner` is wrong, both | 95 % |
+| 6 | in one of two ways: ε∞ stays below 2.05 and along a film it is −70 % or worse, or ε∞ is right within 15 % and across it is +100 % or worse | 85 % |
+| 7 | `scr`'s forces on held-out bulk cells are at most 1.1 times `sc`'s | 65 % |
+
+**What each outcome means.**
+
+- 1 yes, 5 yes: it is not only ours. Two unlike models carry over once their dipoles are solved together and their response is
+  pinned, and one step with the same labels does not. That is the stronger paper, and ours is then one of its two examples.
+- 1 yes, but `sce thin` (§15) no: one number is not enough, and the labels are needed.
+- 1 no: our fixed physics does something that a network with the same labels does not, and that has to be found out.
+
+```bash
+# Niflheim, ~/EC; about 10 h each on one GPU
+mkdir -p queue/todo
+q () { compgen -G "queue/*/*$2.sh" > /dev/null && { echo "$2: there already"; return; }; echo "bash $3" > queue/t && mv queue/t "queue/todo/$1_$2.sh"; }
+for s in 0 1 2; do q 1$s hf_thin_scr_s$s "run_hf.sh scr thin $s"; q 2$s hf_bulk_scr_s$s "run_hf.sh scr bulk $s"; done
+for d in thin bulk; do q 25 hf_${d}_oner_s0 "run_hf.sh oner $d 0"; done
+# as many workers as GPUs are free, if those already running are not enough
+QUEUE_IDLE_HOURS=1 sbatch --array=0-7 --time=16:00:00 run_gpu_queue.sh
 # when they are read: python scripts/hfo2_blind.py && python scripts/grid.py
 ```

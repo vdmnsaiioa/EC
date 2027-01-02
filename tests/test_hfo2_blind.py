@@ -169,7 +169,8 @@ def test_the_scores_and_the_rule(tmp_path, monkeypatch, capsys):
         step.update({f"{n}_alphas": np.array([30.0, 24.0]), f"{n}_Z": np.concatenate([Z, Z[2:]]), f"{n}_F": F,
                      f"{n}_E": E})
     for name, f in (("hf_bulk_sc_s0", bad), ("hf_thin_sc_s0", good), ("ours_bulk", bad), ("ours_thin", bad),
-                    ("hf_bulk_one_s0", step), ("hf_thin_one_s0", step)):
+                    ("hf_bulk_one_s0", step), ("hf_thin_one_s0", step), ("hf_thin_scr_s0", good),
+                    ("hf_bulk_oner_s0", {**step, "physical": True})):
         np.savez(tmp_path / "PRED" / f"{name}.npz", **f)
     monkeypatch.setattr(sys, "argv", ["x"])
     BL.main()
@@ -185,6 +186,11 @@ def test_the_scores_and_the_rule(tmp_path, monkeypatch, capsys):
     assert s["alpha along"] == pytest.approx(100 * np.mean([a / T[u]["along"] - 1 for u in BL.SETS["new"]]))
     told = [0.8 * a / 5.365 / T[u]["across"] - 1 for u in BL.SETS["new"]]
     assert s["alpha across, told"] == pytest.approx(100 * np.mean(told))
+    o, own = r["new"]["one step, our labels, bulk"], 1 + 4 * np.pi * 20 / 130               # physical: as it comes
+    assert o["alpha along"] == pytest.approx(100 * np.mean([30 / T[u]["along"] - 1 for u in BL.SETS["new"]]))
+    told = [24 / own / T[u]["across"] - 1 for u in BL.SETS["new"]]
+    assert o["alpha across, told"] == pytest.approx(100 * np.mean(told))
+    assert o["field along"] < 1e-9 and r["new"]["self-consistent, our labels, thin"] == pytest.approx(g)
     v = r["rule"]
     assert v["the learned model needs the edge"] and v["the learned model is right with it"]
     assert not v["ours needs the edge"] and not v["ours is right with it"]

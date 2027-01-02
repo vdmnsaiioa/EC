@@ -1,7 +1,8 @@
-"""The learned models on HfO2 (notes/hfo2-films.md sections 14 and 15) with toy weights: the LES settings are the water
+"""The learned models on HfO2 (notes/hfo2-films.md sections 14 to 16) with toy weights: the LES settings are the water
 ones but for what is said; the guard's bounds, what it refuses, and that it travels with the model; the answers in DFT's
-box are the box's dipole's slope; the reader's file is one the scorer takes; and the one number of section 15: the
-model's own eps_inf, of bulk cells alone, and the steps take it where it is told.  Where torch, les and mace are."""
+box are the box's dipole's slope; the reader's file is one the scorer takes; the one number of section 15: the model's
+own eps_inf, of bulk cells alone, and the steps take it where it is told; and the response labels of section 16: the
+Born charges that the loss sees are the reader's, and the steps lower it.  Where torch, les and mace are."""
 import os
 import sys
 
@@ -103,6 +104,41 @@ def test_one_number(tmp_path, monkeypatch):
     assert train.take_step.__qualname__.startswith("step_with")
     with pytest.raises(SystemExit, match="solved together"):
         TU.configure_model(types.SimpleNamespace(les_arguments={**ONE, "eps_inf": 5.0}))
+
+
+@pytest.mark.parametrize("args", (ONE, SC), ids=("one", "sc"))
+def test_response_labels(args, tmp_path, monkeypatch):
+    import train_resp as TR
+    monkeypatch.chdir(REPO)
+    z = np.load("results/hfo2/response_thin.npz")
+    o, film = z["offsets"], HF.unit("film", 2)
+    assert len(o) == 17 and np.array_equal(z["x"][o[14]:o[15]], film["x"])
+    assert np.abs(np.add.reduceat(z["Z"], o[:-1]).round(6)).max() < 2e-3                         # the sum rule
+    model = toy(args)
+    calc, ions = calculator(model, tmp_path / "m.model"), TR.Ions("results/hfo2/response_thin.npz", model, "cpu")
+    with_all = RD.born(calc, film["x"], film["cell"], np.where(film["hf"], 72, 8), film=True)
+    for c, j in ((3, 2), (20, 0), (11, 1)):
+        near, Z, eps = ions.values(model, 14, j, c, False)
+        near = near.numpy()
+        assert near[c] and 3 <= near.sum() <= 10
+        assert np.abs(Z.detach().numpy() - with_all[j][near]).max() < 0.02 * np.abs(with_all).max()
+    _, out = answers(calc, RD.atoms_of(film["x"], film["cell"], film["hf"]), False)
+    a = out["latent_alphas"].detach().numpy().reshape(24, 3, 3).sum(0) * les_sc.K_E
+    assert np.allclose(eps.detach().numpy(), np.eye(3) + 4 * np.pi * a / np.linalg.det(film["cell"]))
+
+    class Loss:
+        forces_weight = torch.tensor(1000.0)
+    for p in model.parameters():
+        p.requires_grad_(True)
+    term, opt = TR.Term("results/hfo2/response_bulk.npz", 1.0, every=1), torch.optim.Adam(model.parameters(), lr=0.03)
+    from mace.tools import torch_tools
+    with torch_tools.default_dtype("float64"):
+        for _ in range(120):
+            opt.zero_grad(set_to_none=True)
+            term.backward(model, Loss(), "cpu")
+            opt.step()
+    log = [c for _, c in term.log]
+    assert len(log) == 120 and np.mean(log[-15:]) < 0.25 * np.mean(log[:15])
 
 
 def test_the_guard(tmp_path):

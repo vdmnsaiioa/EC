@@ -35,7 +35,8 @@ every 0.4 ps after the first 1.2.
 trained (run_hf.sh's models).  One step: read as the published uiu is; an atom's polarisability is a tensor here, a
 number there, so a film's own may differ along and across ("alphas").  Solved together: read as DFT is, in DFT's
 periodic box, eps from the sum of its atoms' answers and the Born charges by born(), and hfo2_film.answers makes both
-into the film's own.  Also the two unit cells, eps_inf of the 40 held-out bulk cells and the Born charges of ten."""
+into the film's own.  Also the two unit cells, eps_inf of the 40 held-out bulk cells and the Born charges of ten.  "one"
+step with response labels (run_hf.sh oner): read alike, but its latent quantities are physical ones ("physical")."""
 import argparse
 import os
 import sys
@@ -142,7 +143,7 @@ def run_trained(a):
         calc, single = (MACECalculator(model_paths=path, device=device, default_dtype=t, compute_stress=False)
                         for t in ("float64", "float32"))
         sc = is_self_consistent(calc.models[0])
-        out = {"eps_inf": EPS_INF, "together": sc}
+        out = {"eps_inf": EPS_INF, "together": sc, "physical": sc or "_oner_" in os.path.basename(path)}
         for i in range(HF.SETS["bulk"]):
             u = HF.unit("bulk", i)
             E, _, al, _ = one(calc, atoms_of(u["x"], u["cell"], u["hf"]), True)
